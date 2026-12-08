@@ -4,17 +4,17 @@
 
 `main` is protected and always releasable. All work goes through a pull request.
 
-### 1. Start from an issue
+### 1. Issues are optional
 
-Every change starts as a GitHub issue in a milestone (one milestone per release).
+Use a GitHub issue when work needs discussion first or for bug reports. A planned change can go straight to a pull request.
 
 ### 2. Create a branch
 
 ```
-<type>/<issue-number>-<short-description>
+<type>/<short-description>
 ```
 
-Examples: `feat/12-task-deadlines`, `fix/31-board-drag-flicker`, `chore/4-eslint-setup`
+Examples: `feat/task-deadlines`, `fix/board-drag-flicker`, `chore/eslint-setup`
 
 ### 3. Commit with Conventional Commits
 
@@ -47,7 +47,7 @@ Examples:
 
 - **Small**: one change per PR, aim for under ~400 changed lines.
 - Title follows the commit format above (checked by CI).
-- Link the issue: `Closes #12`.
+- If there is an issue, link it: `Closes #12`.
 - Fill in the PR template; add screenshots for UI changes.
 - Review your own diff before asking for a review.
 
