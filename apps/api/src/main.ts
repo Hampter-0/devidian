@@ -1,8 +1,15 @@
+import { createDatabase } from "@devidian/db";
 import { parseEnv } from "./config/env.js";
 import { buildServer } from "./server.js";
+import { createServices } from "./services.js";
 
 const env = parseEnv(process.env);
-const app = buildServer(env);
+const database = createDatabase(env.DATABASE_URL);
+const app = buildServer(env, createServices(database.db));
+
+app.addHook("onClose", async () => {
+  await database.close();
+});
 
 async function shutdown(signal: NodeJS.Signals) {
   app.log.info({ signal }, "shutting down");
