@@ -1,0 +1,39 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
+
+/* values from brand/README.md */
+@theme {
+  --color-obsidian-100: #e6ddff;
+  --color-obsidian-300: #b9a2ff;
+  --color-obsidian-500: #7c5cff;
+  --color-obsidian-700: #4c27c4;
+  --color-obsidian-900: #2a1270;
+
+  --color-bg: #0f0f11;
+  --color-panel: #16161a;
+  --color-border: #26262b;
+  --color-text: #f4f2fa;
+  --color-text-muted: #a7a3b8;
+
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-bg font-sans text-text antialiased;
+  }
+
+  ::selection {
+    @apply bg-obsidian-500/40;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-obsidian-500;
+  }
+}

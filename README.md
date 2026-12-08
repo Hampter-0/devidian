@@ -20,7 +20,8 @@ Requirements: Node.js 24, pnpm (`corepack enable`), Docker.
 pnpm install
 cp .env.example .env
 docker compose up -d        # Postgres + Mailpit (http://localhost:8025)
-pnpm --filter @devidian/api dev
+pnpm --filter @devidian/api dev   # http://localhost:3000
+pnpm --filter @devidian/web dev   # http://localhost:5173, proxies /api to the API
 ```
 
 Checks:
@@ -29,6 +30,7 @@ Checks:
 pnpm lint
 pnpm typecheck
 pnpm test
+pnpm build
 ```
 
 ## Contributing

@@ -3,6 +3,7 @@ brand/
 public/
 dist/
 coverage/
+routeTree.gen.ts
 CLAUDE.md
 FEATURES.md
 ROADMAP.md
