@@ -4,10 +4,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "tsx watch src/main.ts",
+    "dev": "tsx watch --env-file-if-exists=../../.env src/main.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@devidian/db": "workspace:*",
     "fastify": "^5.12.8",
     "zod": "^4.6.7"
   },
