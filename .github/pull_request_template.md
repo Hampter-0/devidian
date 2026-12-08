@@ -1,8 +1,6 @@
 ## What
 
-<!-- What does this PR change, and why? -->
-
-Closes #
+<!-- What does this PR change, and why? Add "Closes #123" if it fixes an issue. -->
 
 ## How to test
 
