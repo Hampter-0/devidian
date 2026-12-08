@@ -1,0 +1,9 @@
+pnpm-lock.yaml
+brand/
+public/
+dist/
+coverage/
+CLAUDE.md
+FEATURES.md
+ROADMAP.md
+DEVIDIAN_BRIEF.md
