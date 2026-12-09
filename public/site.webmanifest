@@ -4,8 +4,8 @@
   "description": "Plan, document & design together. Self-hosted.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0f0f11",
-  "theme_color": "#0f0f11",
+  "background_color": "#1c1c1c",
+  "theme_color": "#1c1c1c",
   "icons": [
     {
       "src": "/icon-192.png",
