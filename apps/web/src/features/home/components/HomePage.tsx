@@ -1,11 +1,32 @@
 import { APP_NAME } from "@devidian/shared";
+import { CheckSquare, NotebookText, Shapes } from "lucide-react";
+import { PageHeader } from "../../../components/ui/PageHeader.js";
+import { HomeCard } from "./HomeCard.js";
 
 export function HomePage() {
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center gap-6 px-6 text-center">
-      <img src="/favicon.svg" alt="" width={72} height={72} />
-      <h1 className="text-3xl font-semibold tracking-tight">{APP_NAME}</h1>
-      <p className="max-w-sm text-text-muted">Plan, document and design together. Self-hosted.</p>
-    </main>
+    <>
+      <PageHeader
+        title="Home"
+        description={`Welcome to ${APP_NAME}. Plan, document and design together.`}
+      />
+      <div className="grid gap-4 px-6 md:grid-cols-3 md:px-10">
+        <HomeCard
+          icon={<CheckSquare />}
+          title="Tasks"
+          text="Boards, lists and sprints for every project."
+        />
+        <HomeCard
+          icon={<NotebookText />}
+          title="Vault"
+          text="Linked markdown notes for the whole team."
+        />
+        <HomeCard
+          icon={<Shapes />}
+          title="Canvas"
+          text="Diagrams and whiteboards next to your docs."
+        />
+      </div>
+    </>
   );
 }

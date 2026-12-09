@@ -1,0 +1,76 @@
+import { APP_NAME } from "@devidian/shared";
+import { CheckSquare, Home, Inbox, NotebookText, PanelLeft, Settings, X } from "lucide-react";
+import { Button } from "../../../components/ui/Button.js";
+import { cn } from "../../../lib/cn.js";
+import { SidebarLink } from "./SidebarLink.js";
+import { SidebarProjects } from "./SidebarProjects.js";
+
+interface SidebarProps {
+  collapsed: boolean;
+  onToggleCollapsed?: () => void;
+  onNavigate?: () => void;
+  onClose?: () => void;
+  className?: string;
+}
+
+export function Sidebar({
+  collapsed,
+  onToggleCollapsed,
+  onNavigate,
+  onClose,
+  className,
+}: SidebarProps) {
+  const linkProps = { collapsed, onNavigate };
+
+  return (
+    <aside
+      className={cn(
+        "flex h-full w-60 shrink-0 flex-col gap-5 border-r border-border bg-panel p-3",
+        collapsed && "w-16",
+        className,
+      )}
+    >
+      <div className={cn("flex h-8 items-center gap-2 px-2", collapsed && "justify-center px-0")}>
+        <img src="/favicon.svg" alt="" width={22} height={22} />
+        {!collapsed && <span className="font-semibold">{APP_NAME}</span>}
+        {onClose && (
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Close navigation"
+            onClick={onClose}
+            className="ml-auto -mr-1 [&_svg]:size-5"
+          >
+            <X />
+          </Button>
+        )}
+      </div>
+
+      <nav aria-label="Main" className="flex flex-col gap-0.5">
+        <SidebarLink to="/" icon={<Home />} label="Home" {...linkProps} />
+        <SidebarLink to="/inbox" icon={<Inbox />} label="Inbox" {...linkProps} />
+        <SidebarLink to="/my-tasks" icon={<CheckSquare />} label="My tasks" {...linkProps} />
+        <SidebarLink to="/vault" icon={<NotebookText />} label="My vault" {...linkProps} />
+      </nav>
+
+      {!collapsed && <SidebarProjects />}
+
+      <div className="mt-auto flex flex-col gap-0.5">
+        <SidebarLink to="/settings" icon={<Settings />} label="Settings" {...linkProps} />
+        {onToggleCollapsed && (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={onToggleCollapsed}
+            aria-label="Toggle sidebar"
+            aria-expanded={!collapsed}
+            className={cn("justify-start px-2", collapsed && "justify-center px-0")}
+          >
+            <PanelLeft />
+            {!collapsed && <span>Collapse</span>}
+          </Button>
+        )}
+      </div>
+    </aside>
+  );
+}
