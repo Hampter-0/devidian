@@ -5,7 +5,7 @@ import { createServices } from "./services.js";
 
 const env = parseEnv(process.env);
 const database = createDatabase(env.DATABASE_URL);
-const app = buildServer(env, createServices(database.db));
+const app = await buildServer(env, createServices(database.db));
 
 app.addHook("onClose", async () => {
   await database.close();

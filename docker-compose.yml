@@ -1,4 +1,4 @@
-name: devidian
+name: devidian-dev
 
 services:
   postgres:
