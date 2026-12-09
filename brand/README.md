@@ -20,7 +20,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<meta name="theme-color" content="#0f0f11">
+<meta name="theme-color" content="#1c1c1c">
 <meta property="og:image" content="/og-image.png">
 ```
 
@@ -33,11 +33,12 @@
 | `obsidian-500` | `#7c5cff` | Primary accent, links, buttons |
 | `obsidian-700` | `#4c27c4` | Pressed states, dark facet |
 | `obsidian-900` | `#2a1270` | Deep shadow |
-| `bg` | `#0f0f11` | App background |
-| `panel` | `#16161a` | Panels, cards |
-| `border` | `#26262b` | Hairlines |
+| `bg` | `#1c1c1c` | App background |
+| `panel` | `#212121` | Panels, cards |
+| `panel-raised` | `#2a2a2a` | Inputs, hover states |
+| `border` | `#333333` | Hairlines |
 | `text` | `#f4f2fa` | Primary text |
-| `text-muted` | `#a7a3b8` | Secondary text |
+| `text-muted` | `#a3a3a3` | Secondary text |
 
 ## Typography
 
