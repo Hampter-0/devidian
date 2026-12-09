@@ -33,6 +33,17 @@ pnpm test
 pnpm build
 ```
 
+## Running with Docker
+
+Devidian ships as one image: the API also serves the web app. Published images come with the first release; until then, build it from source:
+
+```sh
+echo "POSTGRES_PASSWORD=change-me" > .env
+docker compose -f docker-compose.prod.yml up -d --build   # http://localhost:3000
+```
+
+Set `DEVIDIAN_PORT` in `.env` to use another port.
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the git workflow and [docs/CODE_STYLE.md](docs/CODE_STYLE.md) for code structure and style.

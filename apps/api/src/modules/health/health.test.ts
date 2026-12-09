@@ -16,7 +16,7 @@ function buildTestServer(repository: HealthRepository) {
 
 describe("GET /health", () => {
   it("responds 200 when the database is up", async () => {
-    const app = buildTestServer({ pingDatabase: () => Promise.resolve() });
+    const app = await buildTestServer({ pingDatabase: () => Promise.resolve() });
 
     const response = await app.inject({ method: "GET", url: "/health" });
 
@@ -26,7 +26,7 @@ describe("GET /health", () => {
   });
 
   it("responds 503 when the database is down", async () => {
-    const app = buildTestServer({
+    const app = await buildTestServer({
       pingDatabase: () => Promise.reject(new Error("connection refused")),
     });
 
