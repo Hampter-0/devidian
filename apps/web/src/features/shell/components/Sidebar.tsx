@@ -1,4 +1,5 @@
 import { APP_NAME } from "@devidian/shared";
+import type { ReactNode } from "react";
 import { CheckSquare, Home, Inbox, NotebookText, PanelLeft, Settings, X } from "lucide-react";
 import { Button } from "../../../components/ui/Button.js";
 import { cn } from "../../../lib/cn.js";
@@ -10,6 +11,7 @@ interface SidebarProps {
   onToggleCollapsed?: () => void;
   onNavigate?: () => void;
   onClose?: () => void;
+  userMenu?: ReactNode;
   className?: string;
 }
 
@@ -18,6 +20,7 @@ export function Sidebar({
   onToggleCollapsed,
   onNavigate,
   onClose,
+  userMenu,
   className,
 }: SidebarProps) {
   const linkProps = { collapsed, onNavigate };
@@ -70,6 +73,7 @@ export function Sidebar({
             {!collapsed && <span>Collapse</span>}
           </Button>
         )}
+        {userMenu && <div className="mt-2 border-t border-border pt-2">{userMenu}</div>}
       </div>
     </aside>
   );

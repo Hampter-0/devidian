@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as SetupRouteImport } from './routes/setup'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppInboxRouteImport } from './routes/_app/inbox'
@@ -19,6 +20,11 @@ import { Route as AppVaultRouteImport } from './routes/_app/vault'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SetupRoute = SetupRouteImport.update({
@@ -54,6 +60,7 @@ const AppVaultRoute = AppVaultRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
+  '/login': typeof LoginRoute
   '/setup': typeof SetupRoute
   '/inbox': typeof AppInboxRoute
   '/my-tasks': typeof AppMyTasksRoute
@@ -61,6 +68,7 @@ export interface FileRoutesByFullPath {
   '/vault': typeof AppVaultRoute
 }
 export interface FileRoutesByTo {
+  '/login': typeof LoginRoute
   '/setup': typeof SetupRoute
   '/inbox': typeof AppInboxRoute
   '/my-tasks': typeof AppMyTasksRoute
@@ -71,6 +79,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
+  '/login': typeof LoginRoute
   '/setup': typeof SetupRoute
   '/_app/inbox': typeof AppInboxRoute
   '/_app/my-tasks': typeof AppMyTasksRoute
@@ -80,12 +89,15 @@ export interface FileRoutesById {
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/setup' | '/inbox' | '/my-tasks' | '/settings' | '/vault'
+  fullPaths:
+    '/' | '/login' | '/setup' | '/inbox' | '/my-tasks' | '/settings' | '/vault'
   fileRoutesByTo: FileRoutesByTo
-  to: '/setup' | '/inbox' | '/my-tasks' | '/settings' | '/vault' | '/'
+  to:
+    '/login' | '/setup' | '/inbox' | '/my-tasks' | '/settings' | '/vault' | '/'
   id:
     | '__root__'
     | '/_app'
+    | '/login'
     | '/setup'
     | '/_app/inbox'
     | '/_app/my-tasks'
@@ -96,6 +108,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
+  LoginRoute: typeof LoginRoute
   SetupRoute: typeof SetupRoute
 }
 
@@ -106,6 +119,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/setup': {
@@ -173,6 +193,7 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
+  LoginRoute: LoginRoute,
   SetupRoute: SetupRoute,
 }
 export const routeTree = rootRouteImport
