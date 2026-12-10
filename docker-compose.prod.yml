@@ -13,6 +13,8 @@ services:
       APP_URL: ${APP_URL:-http://localhost:3000}
       AUTH_SECRET: ${AUTH_SECRET:?set AUTH_SECRET in .env, e.g. openssl rand -base64 32}
       SETUP_TOKEN: ${SETUP_TOKEN:-}
+      SMTP_URL: ${SMTP_URL:-}
+      MAIL_FROM: ${MAIL_FROM:-}
       LOG_LEVEL: ${LOG_LEVEL:-info}
     ports:
       - "${DEVIDIAN_PORT:-3000}:3000"

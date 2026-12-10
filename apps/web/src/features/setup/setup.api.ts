@@ -1,4 +1,5 @@
 import { setupStatusSchema, type SetupInput } from "@devidian/shared";
+import { redirect } from "@tanstack/react-router";
 import { apiFetch } from "../../lib/api.js";
 
 // Setup can only go from required to done, so a "done" answer never needs refetching.
@@ -29,4 +30,10 @@ export async function completeSetup(input: SetupInput) {
 
 export function clearSetupStatusCache() {
   setupDone = false;
+}
+
+export async function redirectToSetupIfNeeded() {
+  if (await isSetupRequired()) {
+    throw redirect({ to: "/setup" });
+  }
 }

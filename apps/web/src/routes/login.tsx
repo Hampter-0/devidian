@@ -2,15 +2,13 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 import { z } from "zod";
 import { LoginPage } from "../features/auth/components/LoginPage.js";
 import { getSessionUser } from "../features/auth/session.api.js";
-import { isSetupRequired } from "../features/setup/setup.api.js";
+import { redirectToSetupIfNeeded } from "../features/setup/setup.api.js";
 
 export const Route = createFileRoute("/login")({
   staticData: { title: "Sign in" },
   validateSearch: z.object({ redirect: z.string().optional() }),
   beforeLoad: async () => {
-    if (await isSetupRequired()) {
-      throw redirect({ to: "/setup" });
-    }
+    await redirectToSetupIfNeeded();
     if (await getSessionUser()) {
       throw redirect({ to: "/" });
     }
