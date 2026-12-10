@@ -1,15 +1,9 @@
-import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createAppRouter } from "./router.js";
-
-function renderAt(path: string) {
-  const router = createAppRouter(createMemoryHistory({ initialEntries: [path] }));
-  render(<RouterProvider router={router} />);
-}
+import { installFakeApi, renderApp } from "./testing/fake-api.js";
 
 beforeEach(() => {
-  vi.stubGlobal("fetch", () => Promise.resolve(Response.json({ required: false })));
+  installFakeApi();
 });
 
 afterEach(() => {
@@ -20,14 +14,14 @@ afterEach(() => {
 
 describe("router", () => {
   it("renders the home page inside the app shell", async () => {
-    renderAt("/");
+    renderApp("/");
 
     expect(await screen.findByRole("heading", { name: "Home" })).toBeDefined();
     expect(screen.getAllByRole("navigation", { name: "Main" }).length).toBeGreaterThan(0);
   });
 
   it("navigates with the sidebar", async () => {
-    renderAt("/");
+    renderApp("/");
 
     fireEvent.click(await screen.findByRole("link", { name: "Inbox" }));
 
@@ -35,7 +29,7 @@ describe("router", () => {
   });
 
   it("collapses the sidebar and remembers it", async () => {
-    renderAt("/");
+    renderApp("/");
 
     fireEvent.click(await screen.findByRole("button", { name: "Toggle sidebar" }));
 
@@ -44,7 +38,7 @@ describe("router", () => {
   });
 
   it("opens and closes the mobile navigation", async () => {
-    renderAt("/");
+    renderApp("/");
 
     fireEvent.click(await screen.findByRole("button", { name: "Open navigation" }));
     expect(screen.getByRole("dialog", { name: "Navigation" })).toBeDefined();
@@ -54,7 +48,7 @@ describe("router", () => {
   });
 
   it("renders the not found page for unknown paths", async () => {
-    renderAt("/does-not-exist");
+    renderApp("/does-not-exist");
 
     expect(await screen.findByRole("heading", { name: "Page not found" })).toBeDefined();
     expect(screen.getByRole("link", { name: "Back to home" }).getAttribute("href")).toBe("/");

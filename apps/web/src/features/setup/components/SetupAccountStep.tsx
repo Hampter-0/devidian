@@ -3,7 +3,7 @@ import { useState, type SubmitEvent } from "react";
 import { Alert } from "../../../components/ui/Alert.js";
 import { Button } from "../../../components/ui/Button.js";
 import { FormField } from "../../../components/ui/FormField.js";
-import { fieldErrors, formValues, type FieldErrors } from "../field-errors.js";
+import { fieldErrors, formValues, type FieldErrors } from "../../../lib/form.js";
 import { completeSetup } from "../setup.api.js";
 
 interface SetupAccountStepProps {

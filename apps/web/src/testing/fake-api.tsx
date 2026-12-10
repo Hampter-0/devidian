@@ -1,0 +1,90 @@
+import type { SessionUser } from "@devidian/shared";
+import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
+import { render } from "@testing-library/react";
+import { vi } from "vitest";
+import { clearSessionCache } from "../features/auth/session.api.js";
+import { clearSetupStatusCache } from "../features/setup/setup.api.js";
+import { createAppRouter } from "../router.js";
+
+export const testUser: SessionUser = {
+  id: "00000000-0000-4000-8000-000000000001",
+  name: "Jane Doe",
+  email: "jane@example.com",
+  image: null,
+  role: "owner",
+};
+export const testPassword = "correct-horse-battery";
+
+interface FakeApiState {
+  setupRequired: boolean;
+  signedIn: boolean;
+  requests: { url: string; method: string; body: unknown }[];
+}
+
+function parseBody(init: RequestInit) {
+  if (typeof init.body !== "string") {
+    return undefined;
+  }
+  return JSON.parse(init.body) as unknown;
+}
+
+function signIn(state: FakeApiState, body: unknown) {
+  const { password } = body as { password?: string };
+  if (password !== testPassword) {
+    return Response.json({ message: "Invalid email or password" }, { status: 401 });
+  }
+  state.signedIn = true;
+  return Response.json({});
+}
+
+function sessionResponse(state: FakeApiState) {
+  if (!state.signedIn) {
+    return Response.json(null);
+  }
+  return Response.json({ session: { userId: testUser.id }, user: testUser });
+}
+
+function respond(state: FakeApiState, url: string, method: string, body: unknown) {
+  const route = `${method} ${url}`;
+  if (route === "GET /api/setup") {
+    return Response.json({ required: state.setupRequired });
+  }
+  if (route === "POST /api/setup/verify") {
+    return new Response(null, { status: 204 });
+  }
+  if (route === "POST /api/setup") {
+    state.setupRequired = false;
+    return new Response(null, { status: 201 });
+  }
+  if (route === "GET /api/auth/get-session") {
+    return sessionResponse(state);
+  }
+  if (route === "POST /api/auth/sign-in/email") {
+    return signIn(state, body);
+  }
+  if (route === "POST /api/auth/sign-out") {
+    state.signedIn = false;
+  }
+  return Response.json({});
+}
+
+export function installFakeApi(initial: Partial<Omit<FakeApiState, "requests">> = {}) {
+  const state: FakeApiState = { setupRequired: false, signedIn: true, requests: [], ...initial };
+  vi.stubGlobal("fetch", (url: string, init: RequestInit = {}) => {
+    const method = init.method ?? "GET";
+    const body = parseBody(init);
+    state.requests.push({ url, method, body });
+    return Promise.resolve(respond(state, url, method, body));
+  });
+  return state;
+}
+
+export function renderApp(path: string) {
+  clearSessionCache();
+  clearSetupStatusCache();
+  const router = createAppRouter(createMemoryHistory({ initialEntries: [path] }));
+  render(<RouterProvider router={router} />);
+  return router;
+}
+
+export const slow = { timeout: 3000 };

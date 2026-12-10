@@ -26,3 +26,7 @@ export async function completeSetup(input: SetupInput) {
     password: input.password,
   });
 }
+
+export function clearSetupStatusCache() {
+  setupDone = false;
+}
