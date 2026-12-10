@@ -1,12 +1,9 @@
-import { pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { pgTable, text } from "drizzle-orm/pg-core";
+import { id, timestamps } from "./columns.js";
 
 // One row per installation; created by the setup wizard.
 export const workspace = pgTable("workspace", {
-  id: uuid().primaryKey().defaultRandom(),
+  id: id(),
   name: text().notNull(),
-  createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
-  updatedAt: timestamp({ withTimezone: true })
-    .notNull()
-    .defaultNow()
-    .$onUpdate(() => new Date()),
+  ...timestamps(),
 });

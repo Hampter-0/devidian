@@ -11,7 +11,9 @@
   },
   "dependencies": {
     "@devidian/db": "workspace:*",
+    "@devidian/shared": "workspace:*",
     "@fastify/static": "^11.0.0",
+    "better-auth": "^1.7.30",
     "fastify": "^5.12.8",
     "zod": "^4.6.7"
   },

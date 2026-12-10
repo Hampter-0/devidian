@@ -44,11 +44,12 @@ pnpm build
 Devidian ships as one image: the API also serves the web app. Published images come with the first release; until then, build it from source:
 
 ```sh
-echo "POSTGRES_PASSWORD=change-me" > .env
+echo "POSTGRES_PASSWORD=$(openssl rand -hex 16)" > .env
+echo "AUTH_SECRET=$(openssl rand -base64 32)" >> .env
 docker compose -f docker-compose.prod.yml up -d --build   # http://localhost:3000
 ```
 
-Set `DEVIDIAN_PORT` in `.env` to use another port.
+Set `APP_URL` in `.env` to the address people use to reach Devidian (for example `https://devidian.example.com`), and `DEVIDIAN_PORT` to use another port.
 
 ## Contributing
 
