@@ -24,6 +24,12 @@ pnpm --filter @devidian/api dev   # http://localhost:3000
 pnpm --filter @devidian/web dev   # http://localhost:5173, proxies /api to the API
 ```
 
+The API runs pending database migrations when it starts. After changing a table in `packages/db/src/schema`, generate a migration and commit it:
+
+```sh
+pnpm db:generate --name add-due-dates
+```
+
 Checks:
 
 ```sh

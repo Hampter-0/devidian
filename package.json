@@ -14,7 +14,10 @@
     "format:check": "prettier --check .",
     "typecheck": "pnpm --recursive --if-present typecheck",
     "build": "pnpm --recursive --if-present build",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run --passWithNoTests",
+    "db:generate": "pnpm --filter @devidian/db db:generate",
+    "db:migrate": "pnpm --filter @devidian/db db:migrate",
+    "db:studio": "pnpm --filter @devidian/db db:studio"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
