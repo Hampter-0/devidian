@@ -1,13 +1,16 @@
-import { boolean, index, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, index, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { id, timestamps } from "./columns.js";
 
 // Field names follow Better Auth's core schema, which reads and writes these tables.
+export const userRole = pgEnum("user_role", ["owner", "admin", "member", "guest"]);
+
 export const user = pgTable("user", {
   id: id(),
   name: text().notNull(),
   email: text().notNull().unique(),
   emailVerified: boolean().notNull().default(false),
   image: text(),
+  role: userRole().notNull().default("member"),
   ...timestamps(),
 });
 

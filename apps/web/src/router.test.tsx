@@ -1,6 +1,6 @@
 import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createAppRouter } from "./router.js";
 
 function renderAt(path: string) {
@@ -8,9 +8,14 @@ function renderAt(path: string) {
   render(<RouterProvider router={router} />);
 }
 
+beforeEach(() => {
+  vi.stubGlobal("fetch", () => Promise.resolve(Response.json({ required: false })));
+});
+
 afterEach(() => {
   cleanup();
   localStorage.clear();
+  vi.unstubAllGlobals();
 });
 
 describe("router", () => {

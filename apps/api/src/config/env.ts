@@ -1,5 +1,12 @@
 import { z } from "zod";
 
+function emptyAsUndefined(value: unknown) {
+  if (value === "") {
+    return undefined;
+  }
+  return value;
+}
+
 const envSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   HOST: z.string().min(1).default("0.0.0.0"),
@@ -10,6 +17,11 @@ const envSchema = z.object({
   MIGRATIONS_DIR: z.string().min(1).optional(),
   APP_URL: z.url({ protocol: /^https?$/ }).default("http://localhost:3000"),
   AUTH_SECRET: z.string().min(32, "AUTH_SECRET must be at least 32 characters"),
+  // Compose passes unset variables as empty strings.
+  SETUP_TOKEN: z.preprocess(
+    emptyAsUndefined,
+    z.string().trim().min(12, "SETUP_TOKEN must be at least 12 characters").optional(),
+  ),
 });
 
 export type Env = z.infer<typeof envSchema>;

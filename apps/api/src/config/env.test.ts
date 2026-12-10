@@ -38,4 +38,9 @@ describe("parseEnv", () => {
   it("requires a long enough auth secret", () => {
     expect(() => parseEnv({ ...required, AUTH_SECRET: "too-short" })).toThrow(/AUTH_SECRET/);
   });
+
+  it("treats an empty setup token as unset", () => {
+    expect(parseEnv({ ...required, SETUP_TOKEN: "" }).SETUP_TOKEN).toBeUndefined();
+    expect(() => parseEnv({ ...required, SETUP_TOKEN: "short" })).toThrow(/SETUP_TOKEN/);
+  });
 });
