@@ -5,6 +5,7 @@ import { getSessionUser } from "../features/auth/session.api.js";
 import { isSetupRequired } from "../features/setup/setup.api.js";
 
 export const Route = createFileRoute("/login")({
+  staticData: { title: "Sign in" },
   validateSearch: z.object({ redirect: z.string().optional() }),
   beforeLoad: async () => {
     if (await isSetupRequired()) {
@@ -19,5 +20,6 @@ export const Route = createFileRoute("/login")({
 
 function LoginRoute() {
   const { redirect: target } = Route.useSearch();
-  return <LoginPage redirectTo={target} />;
+  const { workspace } = Route.useRouteContext();
+  return <LoginPage redirectTo={target} workspace={workspace} />;
 }

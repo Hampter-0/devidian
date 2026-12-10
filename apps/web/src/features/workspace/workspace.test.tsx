@@ -1,0 +1,69 @@
+import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { installFakeApi, renderApp, slow } from "../../testing/fake-api.js";
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+describe("workspace branding", () => {
+  it("shows the workspace name in the sidebar and the page title", async () => {
+    installFakeApi();
+    renderApp("/inbox");
+
+    expect((await screen.findAllByText("Company", {}, slow)).length).toBeGreaterThan(0);
+    await waitFor(() => {
+      expect(document.title).toBe("Inbox - Company");
+    });
+  });
+
+  it("renames the workspace from settings", async () => {
+    installFakeApi();
+    renderApp("/settings");
+
+    const field = await screen.findByLabelText("Workspace name", {}, slow);
+    fireEvent.change(field, { target: { value: "Hampter Inc" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    expect(await screen.findByText("Saved")).toBeDefined();
+    expect(screen.getAllByText("Hampter Inc").length).toBeGreaterThan(0);
+  });
+
+  it("uploads a logo and shows it in the sidebar", async () => {
+    const api = installFakeApi();
+    renderApp("/settings");
+
+    const input = await screen.findByLabelText("Logo", {}, slow);
+    const file = new File(["png"], "logo.png", { type: "image/png" });
+    fireEvent.change(input, { target: { files: [file] } });
+
+    await waitFor(() => {
+      const logos = document.querySelectorAll('img[src="/api/workspace/logo/new-logo.png"]');
+      expect(logos.length).toBeGreaterThan(0);
+    });
+    expect(api.requests.some((request) => request.method === "PUT")).toBe(true);
+  });
+
+  it("refuses files that are not images before uploading", async () => {
+    const api = installFakeApi();
+    renderApp("/settings");
+
+    const input = await screen.findByLabelText("Logo", {}, slow);
+    const file = new File(["hi"], "notes.txt", { type: "text/plain" });
+    fireEvent.change(input, { target: { files: [file] } });
+
+    expect((await screen.findByRole("alert")).textContent).toBe(
+      "Use a PNG, JPG, WebP or SVG image.",
+    );
+    expect(api.requests.some((request) => request.method === "PUT")).toBe(false);
+  });
+
+  it("hides workspace settings from members", async () => {
+    installFakeApi({ role: "member" });
+    renderApp("/settings");
+
+    expect(await screen.findByText("Coming soon", {}, slow)).toBeDefined();
+    expect(screen.queryByLabelText("Workspace name")).toBeNull();
+  });
+});

@@ -7,7 +7,7 @@ function fill(label: string, value: string) {
 }
 
 async function signInWith(password: string) {
-  await screen.findByRole("heading", { name: "Sign in to Devidian" }, slow);
+  await screen.findByRole("heading", { name: "Sign in to Company" }, slow);
   fill("Email", "jane@example.com");
   fill("Password", password);
   fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
@@ -63,7 +63,7 @@ describe("auth", () => {
     fireEvent.keyDown(menu, { key: "Enter" });
     fireEvent.click(await screen.findByRole("menuitem", { name: "Sign out" }));
 
-    expect(await screen.findByRole("heading", { name: "Sign in to Devidian" }, slow)).toBeDefined();
+    expect(await screen.findByRole("heading", { name: "Sign in to Company" }, slow)).toBeDefined();
     expect(api.signedIn).toBe(false);
   });
 });

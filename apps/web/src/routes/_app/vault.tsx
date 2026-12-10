@@ -4,6 +4,7 @@ import { EmptyState } from "../../components/ui/EmptyState.js";
 import { PageHeader } from "../../components/ui/PageHeader.js";
 
 export const Route = createFileRoute("/_app/vault")({
+  staticData: { title: "My vault" },
   component: VaultPage,
 });
 

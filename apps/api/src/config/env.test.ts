@@ -16,6 +16,7 @@ describe("parseEnv", () => {
       PORT: 3000,
       LOG_LEVEL: "info",
       APP_URL: "http://localhost:3000",
+      DATA_DIR: "data",
       ...required,
     });
   });

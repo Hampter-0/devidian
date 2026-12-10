@@ -19,10 +19,13 @@ export const Route = createFileRoute("/_app")({
 });
 
 function AppLayout() {
-  const { user } = Route.useRouteContext();
+  const { user, workspace } = Route.useRouteContext();
 
   return (
-    <AppShell userMenu={(collapsed) => <UserMenu user={user} collapsed={collapsed} />}>
+    <AppShell
+      workspace={workspace}
+      userMenu={(collapsed) => <UserMenu user={user} collapsed={collapsed} />}
+    >
       <Outlet />
     </AppShell>
   );

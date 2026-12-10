@@ -1,12 +1,14 @@
-import { APP_NAME } from "@devidian/shared";
+import type { Workspace } from "@devidian/shared";
 import type { ReactNode } from "react";
 import { CheckSquare, Home, Inbox, NotebookText, PanelLeft, Settings, X } from "lucide-react";
 import { Button } from "../../../components/ui/Button.js";
+import { WorkspaceLogo } from "../../../components/ui/WorkspaceLogo.js";
 import { cn } from "../../../lib/cn.js";
 import { SidebarLink } from "./SidebarLink.js";
 import { SidebarProjects } from "./SidebarProjects.js";
 
 interface SidebarProps {
+  workspace: Workspace;
   collapsed: boolean;
   onToggleCollapsed?: () => void;
   onNavigate?: () => void;
@@ -16,6 +18,7 @@ interface SidebarProps {
 }
 
 export function Sidebar({
+  workspace,
   collapsed,
   onToggleCollapsed,
   onNavigate,
@@ -34,8 +37,8 @@ export function Sidebar({
       )}
     >
       <div className={cn("flex h-8 items-center gap-2 px-2", collapsed && "justify-center px-0")}>
-        <img src="/favicon.svg" alt="" width={22} height={22} />
-        {!collapsed && <span className="font-semibold">{APP_NAME}</span>}
+        <WorkspaceLogo logoUrl={workspace.logoUrl} size={22} />
+        {!collapsed && <span className="truncate font-semibold">{workspace.name}</span>}
         {onClose && (
           <Button
             variant="ghost"
