@@ -1,4 +1,4 @@
-import { APP_NAME } from "@devidian/shared";
+import { APP_NAME, PASSWORD_MIN_LENGTH } from "@devidian/shared";
 import { account, session, user, verification, type Database } from "@devidian/db";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
@@ -25,7 +25,14 @@ export function createAuth(db: Database, env: Env) {
       schema: { user, session, account, verification },
     }),
     // Accounts are created by the setup wizard and by invites, never by open sign-up.
-    emailAndPassword: { enabled: true, disableSignUp: true, minPasswordLength: 10 },
+    user: {
+      additionalFields: { role: { type: "string", input: false, defaultValue: "member" } },
+    },
+    emailAndPassword: {
+      enabled: true,
+      disableSignUp: true,
+      minPasswordLength: PASSWORD_MIN_LENGTH,
+    },
     advanced: { database: { generateId: "uuid" } },
     telemetry: { enabled: false },
   });

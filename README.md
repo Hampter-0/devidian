@@ -51,6 +51,8 @@ docker compose -f docker-compose.prod.yml up -d --build   # http://localhost:300
 
 Set `APP_URL` in `.env` to the address people use to reach Devidian (for example `https://devidian.example.com`), and `DEVIDIAN_PORT` to use another port.
 
+On first start Devidian prints a one-time setup code in its logs (`docker compose -f docker-compose.prod.yml logs devidian`). Open `/setup`, enter the code, and create the workspace and the owner account. Set `SETUP_TOKEN` in `.env` to choose the code yourself. Once setup is done, the wizard is closed for good.
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the git workflow and [docs/CODE_STYLE.md](docs/CODE_STYLE.md) for code structure and style.

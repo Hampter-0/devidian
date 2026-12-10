@@ -58,6 +58,16 @@ export default tseslint.config(
     },
   },
   {
+    // TanStack Router redirects by throwing redirect(), which is not an Error.
+    files: ["apps/web/src/routes/**/*.tsx"],
+    rules: {
+      "@typescript-eslint/only-throw-error": [
+        "error",
+        { allow: [{ from: "package", package: "@tanstack/router-core", name: "Redirect" }] },
+      ],
+    },
+  },
+  {
     // config files are loaded by tools that require a default export
     files: ["**/*.config.{js,ts,mjs}"],
     rules: { "no-restricted-syntax": "off" },
