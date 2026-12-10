@@ -13,7 +13,19 @@ function trustedOrigins(env: Env) {
   return [env.APP_URL];
 }
 
-export function createAuth(db: Database, env: Env) {
+export const RESET_TOKEN_TTL_SECONDS = 60 * 60;
+
+export interface AuthEmails {
+  sendResetPassword: (user: AuthEmailUser, token: string) => Promise<void>;
+  sendPasswordChanged: (user: AuthEmailUser) => Promise<void>;
+}
+
+export interface AuthEmailUser {
+  name: string;
+  email: string;
+}
+
+export function createAuth(db: Database, env: Env, emails: AuthEmails) {
   return betterAuth({
     appName: APP_NAME,
     baseURL: env.APP_URL,
@@ -24,14 +36,18 @@ export function createAuth(db: Database, env: Env) {
       provider: "pg",
       schema: { user, session, account, verification },
     }),
-    // Accounts are created by the setup wizard and by invites, never by open sign-up.
     user: {
       additionalFields: { role: { type: "string", input: false, defaultValue: "member" } },
     },
     emailAndPassword: {
       enabled: true,
+      // Accounts are created by the setup wizard and by invites, never by open sign-up.
       disableSignUp: true,
       minPasswordLength: PASSWORD_MIN_LENGTH,
+      resetPasswordTokenExpiresIn: RESET_TOKEN_TTL_SECONDS,
+      revokeSessionsOnPasswordReset: true,
+      sendResetPassword: ({ user, token }) => emails.sendResetPassword(user, token),
+      onPasswordReset: ({ user }) => emails.sendPasswordChanged(user),
     },
     advanced: { database: { generateId: "uuid" } },
     telemetry: { enabled: false },

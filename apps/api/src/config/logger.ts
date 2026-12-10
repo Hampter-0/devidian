@@ -1,7 +1,8 @@
-import type { FastifyServerOptions } from "fastify";
+import type { FastifyBaseLogger } from "fastify";
+import { pino, type LoggerOptions } from "pino";
 import type { Env } from "./env.js";
 
-export function createLoggerOptions(env: Env): FastifyServerOptions["logger"] {
+function loggerOptions(env: Env): LoggerOptions {
   if (env.NODE_ENV === "development") {
     return {
       level: env.LOG_LEVEL,
@@ -11,6 +12,12 @@ export function createLoggerOptions(env: Env): FastifyServerOptions["logger"] {
       },
     };
   }
-
   return { level: env.LOG_LEVEL };
 }
+
+// Created before the server so services (like the mailer) can log too.
+export function createLogger(env: Env): FastifyBaseLogger {
+  return pino(loggerOptions(env));
+}
+
+export type Logger = FastifyBaseLogger;

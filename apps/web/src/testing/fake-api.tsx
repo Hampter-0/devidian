@@ -56,6 +56,16 @@ function workspaceResponse(state: FakeApiState, method: string, body: unknown) {
   return Response.json(state.workspace);
 }
 
+export const validResetToken = "valid-reset-token";
+
+function resetPassword(body: unknown) {
+  const { token } = body as { token?: string };
+  if (token !== validResetToken) {
+    return Response.json({ message: "Invalid token", code: "INVALID_TOKEN" }, { status: 400 });
+  }
+  return Response.json({ status: true });
+}
+
 function sessionResponse(state: FakeApiState) {
   if (!state.signedIn) {
     return Response.json(null);
@@ -86,6 +96,12 @@ function respond(state: FakeApiState, url: string, method: string, body: unknown
   }
   if (url.startsWith("/api/workspace")) {
     return workspaceResponse(state, method, body);
+  }
+  if (route === "POST /api/auth/request-password-reset") {
+    return Response.json({ status: true });
+  }
+  if (route === "POST /api/auth/reset-password") {
+    return resetPassword(body);
   }
   if (route === "POST /api/auth/sign-out") {
     state.signedIn = false;

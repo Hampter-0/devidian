@@ -1,13 +1,15 @@
 import { createDatabase, defaultMigrationsFolder } from "@devidian/db";
 import { parseEnv } from "./config/env.js";
+import { createLogger } from "./config/logger.js";
 import { announceSetup } from "./modules/setup/announce-setup.js";
 import { buildServer } from "./server.js";
 import { createServices } from "./services.js";
 
 const env = parseEnv(process.env);
 const database = createDatabase(env.DATABASE_URL);
-const services = createServices(database.db, env);
-const app = await buildServer(env, services);
+const logger = createLogger(env);
+const services = createServices(database.db, env, logger);
+const app = await buildServer(env, services, logger);
 
 app.addHook("onClose", async () => {
   await database.close();

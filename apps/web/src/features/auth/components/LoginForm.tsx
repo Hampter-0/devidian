@@ -1,4 +1,5 @@
 import { signInSchema } from "@devidian/shared";
+import { Link } from "@tanstack/react-router";
 import { useState, type SubmitEvent } from "react";
 import { Alert } from "../../../components/ui/Alert.js";
 import { Button } from "../../../components/ui/Button.js";
@@ -56,13 +57,21 @@ export function LoginForm({ onSignedIn }: LoginFormProps) {
         autoFocus
         error={errors.email}
       />
-      <FormField
-        label="Password"
-        name="password"
-        type="password"
-        autoComplete="current-password"
-        error={errors.password}
-      />
+      <div className="space-y-2">
+        <FormField
+          label="Password"
+          name="password"
+          type="password"
+          autoComplete="current-password"
+          error={errors.password}
+        />
+        <Link
+          to="/forgot-password"
+          className="block text-right text-sm text-obsidian-300 hover:text-obsidian-100"
+        >
+          Forgot password?
+        </Link>
+      </div>
       {failure && <Alert>{failure}</Alert>}
       <Button type="submit" size="lg" className="w-full" disabled={pending}>
         Sign in

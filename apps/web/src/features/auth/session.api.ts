@@ -30,3 +30,11 @@ export async function signOut() {
 export function clearSessionCache() {
   cachedUser = undefined;
 }
+
+export async function requestPasswordReset(email: string) {
+  await apiFetch("/api/auth/request-password-reset", "POST", { email });
+}
+
+export async function resetPassword(token: string, newPassword: string) {
+  await apiFetch("/api/auth/reset-password", "POST", { token, newPassword });
+}

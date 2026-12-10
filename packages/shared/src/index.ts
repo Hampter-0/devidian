@@ -1,4 +1,13 @@
-export { sessionUserSchema, signInSchema, type SessionUser, type SignInInput } from "./auth.js";
+export {
+  forgotPasswordSchema,
+  resetPasswordSchema,
+  sessionUserSchema,
+  signInSchema,
+  type ForgotPasswordInput,
+  type ResetPasswordInput,
+  type SessionUser,
+  type SignInInput,
+} from "./auth.js";
 export { APP_NAME } from "./constants.js";
 export {
   PASSWORD_MIN_LENGTH,
