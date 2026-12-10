@@ -21,11 +21,13 @@ WORKDIR /app
 ENV NODE_ENV=production \
     HOST=0.0.0.0 \
     PORT=3000 \
-    WEB_DIST_DIR=/app/web
+    WEB_DIST_DIR=/app/web \
+    MIGRATIONS_DIR=/app/migrations
 
 # The API is bundled into a single file, so the image needs no node_modules.
 COPY --from=build --chown=node:node /app/apps/api/dist ./
 COPY --from=build --chown=node:node /app/apps/web/dist ./web
+COPY --from=build --chown=node:node /app/packages/db/migrations ./migrations
 
 USER node
 EXPOSE 3000

@@ -1,4 +1,4 @@
-import { createDatabase } from "@devidian/db";
+import { createDatabase, defaultMigrationsFolder, runMigrations } from "@devidian/db";
 import { parseEnv } from "./config/env.js";
 import { buildServer } from "./server.js";
 import { createServices } from "./services.js";
@@ -22,5 +22,9 @@ for (const signal of ["SIGINT", "SIGTERM"] as const) {
     void shutdown(signal);
   });
 }
+
+const migrationsFolder = env.MIGRATIONS_DIR ?? defaultMigrationsFolder;
+app.log.info({ migrationsFolder }, "running database migrations");
+await runMigrations(database.db, migrationsFolder);
 
 await app.listen({ host: env.HOST, port: env.PORT });

@@ -1,9 +1,10 @@
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
+import * as schema from "./schema/index.js";
 
 export function createDatabase(url: string) {
   const client = postgres(url, { max: 10 });
-  const db = drizzle(client);
+  const db = drizzle(client, { schema, casing: "snake_case" });
 
   return {
     db,
