@@ -1,6 +1,6 @@
 # Production setup: Devidian and its database. Run with
 #   docker compose -f docker-compose.prod.yml up -d
-# after setting POSTGRES_PASSWORD in a .env file next to this one.
+# after setting POSTGRES_PASSWORD and AUTH_SECRET in a .env file next to this one.
 name: devidian
 
 services:
@@ -10,6 +10,8 @@ services:
     restart: unless-stopped
     environment:
       DATABASE_URL: postgres://devidian:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/devidian
+      APP_URL: ${APP_URL:-http://localhost:3000}
+      AUTH_SECRET: ${AUTH_SECRET:?set AUTH_SECRET in .env, e.g. openssl rand -base64 32}
       LOG_LEVEL: ${LOG_LEVEL:-info}
     ports:
       - "${DEVIDIAN_PORT:-3000}:3000"

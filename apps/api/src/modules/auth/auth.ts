@@ -1,0 +1,34 @@
+import { APP_NAME } from "@devidian/shared";
+import { account, session, user, verification, type Database } from "@devidian/db";
+import { betterAuth } from "better-auth";
+import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import type { Env } from "../../config/env.js";
+
+const VITE_DEV_ORIGIN = "http://localhost:5173";
+
+function trustedOrigins(env: Env) {
+  if (env.NODE_ENV === "development") {
+    return [env.APP_URL, VITE_DEV_ORIGIN];
+  }
+  return [env.APP_URL];
+}
+
+export function createAuth(db: Database, env: Env) {
+  return betterAuth({
+    appName: APP_NAME,
+    baseURL: env.APP_URL,
+    basePath: "/api/auth",
+    secret: env.AUTH_SECRET,
+    trustedOrigins: trustedOrigins(env),
+    database: drizzleAdapter(db, {
+      provider: "pg",
+      schema: { user, session, account, verification },
+    }),
+    // Accounts are created by the setup wizard and by invites, never by open sign-up.
+    emailAndPassword: { enabled: true, disableSignUp: true, minPasswordLength: 10 },
+    advanced: { database: { generateId: "uuid" } },
+    telemetry: { enabled: false },
+  });
+}
+
+export type Auth = ReturnType<typeof createAuth>;

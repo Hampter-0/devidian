@@ -1,11 +1,11 @@
-import { createDatabase, defaultMigrationsFolder, runMigrations } from "@devidian/db";
+import { createDatabase, defaultMigrationsFolder } from "@devidian/db";
 import { parseEnv } from "./config/env.js";
 import { buildServer } from "./server.js";
 import { createServices } from "./services.js";
 
 const env = parseEnv(process.env);
 const database = createDatabase(env.DATABASE_URL);
-const app = await buildServer(env, createServices(database.db));
+const app = await buildServer(env, createServices(database.db, env));
 
 app.addHook("onClose", async () => {
   await database.close();
@@ -25,6 +25,6 @@ for (const signal of ["SIGINT", "SIGTERM"] as const) {
 
 const migrationsFolder = env.MIGRATIONS_DIR ?? defaultMigrationsFolder;
 app.log.info({ migrationsFolder }, "running database migrations");
-await runMigrations(database.db, migrationsFolder);
+await database.migrate(migrationsFolder);
 
 await app.listen({ host: env.HOST, port: env.PORT });

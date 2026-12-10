@@ -2,22 +2,13 @@ import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { parseEnv } from "../config/env.js";
-import { buildServer } from "../server.js";
-import { createHealthService } from "../modules/health/health.service.js";
+import { createTestServer, testEnv } from "../testing/test-server.js";
 
 const webDir = mkdtempSync(join(tmpdir(), "devidian-web-"));
 
 async function buildTestServer() {
-  const env = parseEnv({
-    NODE_ENV: "test",
-    LOG_LEVEL: "silent",
-    DATABASE_URL: "postgres://localhost:5432/devidian",
-    WEB_DIST_DIR: webDir,
-  });
-  return buildServer(env, {
-    health: createHealthService({ pingDatabase: () => Promise.resolve() }),
-  });
+  const { app } = await createTestServer({}, { ...testEnv, WEB_DIST_DIR: webDir });
+  return app;
 }
 
 beforeAll(() => {
