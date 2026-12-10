@@ -53,7 +53,17 @@ Set `APP_URL` in `.env` to the address people use to reach Devidian (for example
 
 On first start Devidian prints a one-time setup code in its logs (`docker compose -f docker-compose.prod.yml logs devidian`). Open `/setup`, enter the code, and create the workspace and the owner account. Set `SETUP_TOKEN` in `.env` to choose the code yourself. Once setup is done, the wizard is closed for good.
 
-To send emails such as password resets, set `SMTP_URL` in `.env`, for example `smtps://user:password@smtp.example.com:465`, and optionally `MAIL_FROM`. Without SMTP, Devidian runs fine but can't send email.
+To send emails such as password resets, add your mail server to `.env`:
+
+```sh
+SMTP_HOST=mail.example.com
+SMTP_PORT=587
+SMTP_USER=noreply@example.com
+SMTP_PASSWORD=your-password
+MAIL_FROM="Devidian <noreply@example.com>"
+```
+
+Port 465 uses TLS from the start; other ports upgrade with STARTTLS when the server supports it. Set `SMTP_SECURE=true` or `false` to override. Without `SMTP_HOST`, Devidian runs fine but can't send email.
 
 ## Contributing
 

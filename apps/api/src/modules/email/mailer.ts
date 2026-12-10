@@ -12,8 +12,24 @@ export interface Mailer {
   send: (email: Email) => Promise<void>;
 }
 
-export function createSmtpMailer(smtpUrl: string, from: string): Mailer {
-  const transport = createTransport(smtpUrl);
+export interface SmtpSettings {
+  host: string;
+  port: number;
+  secure?: boolean;
+  user?: string;
+  password?: string;
+}
+
+export function smtpTransportOptions({ host, port, secure, user, password }: SmtpSettings) {
+  let auth: { user: string; pass: string } | undefined;
+  if (user) {
+    auth = { user, pass: password ?? "" };
+  }
+  return { host, port, secure: secure ?? port === 465, auth };
+}
+
+export function createSmtpMailer(settings: SmtpSettings, from: string): Mailer {
+  const transport = createTransport(smtpTransportOptions(settings));
   return {
     send: async (email) => {
       await transport.sendMail({ from, ...email });
@@ -29,7 +45,7 @@ export function createLogMailer(log: Logger, showContent: boolean): Mailer {
         log.info({ to: email.to }, `Email "${email.subject}" (SMTP not configured)\n${email.text}`);
         return Promise.resolve();
       }
-      log.warn({ to: email.to, subject: email.subject }, "SMTP_URL is not set; email not sent");
+      log.warn({ to: email.to, subject: email.subject }, "SMTP_HOST is not set; email not sent");
       return Promise.resolve();
     },
   };

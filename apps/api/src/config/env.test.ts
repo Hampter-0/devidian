@@ -17,6 +17,7 @@ describe("parseEnv", () => {
       LOG_LEVEL: "info",
       APP_URL: "http://localhost:3000",
       DATA_DIR: "data",
+      SMTP_PORT: 587,
       ...required,
     });
   });
@@ -43,5 +44,24 @@ describe("parseEnv", () => {
   it("treats an empty setup token as unset", () => {
     expect(parseEnv({ ...required, SETUP_TOKEN: "" }).SETUP_TOKEN).toBeUndefined();
     expect(() => parseEnv({ ...required, SETUP_TOKEN: "short" })).toThrow(/SETUP_TOKEN/);
+  });
+
+  it("reads SMTP settings", () => {
+    const env = parseEnv({
+      ...required,
+      SMTP_HOST: "mail.example.com",
+      SMTP_PORT: "465",
+      SMTP_USER: "noreply@example.com",
+      SMTP_PASSWORD: "p@ss:word/#1",
+      SMTP_SECURE: "true",
+    });
+
+    expect(env).toMatchObject({
+      SMTP_HOST: "mail.example.com",
+      SMTP_PORT: 465,
+      SMTP_PASSWORD: "p@ss:word/#1",
+      SMTP_SECURE: true,
+    });
+    expect(() => parseEnv({ ...required, SMTP_SECURE: "yes" })).toThrow(/SMTP_SECURE/);
   });
 });

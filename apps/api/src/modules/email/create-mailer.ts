@@ -8,8 +8,15 @@ function defaultFrom(appUrl: string) {
 }
 
 export function createMailer(env: Env, logger: Logger): Mailer {
-  if (!env.SMTP_URL) {
+  if (!env.SMTP_HOST) {
     return createLogMailer(logger, env.NODE_ENV !== "production");
   }
-  return createSmtpMailer(env.SMTP_URL, env.MAIL_FROM ?? defaultFrom(env.APP_URL));
+  const settings = {
+    host: env.SMTP_HOST,
+    port: env.SMTP_PORT,
+    secure: env.SMTP_SECURE,
+    user: env.SMTP_USER,
+    password: env.SMTP_PASSWORD,
+  };
+  return createSmtpMailer(settings, env.MAIL_FROM ?? defaultFrom(env.APP_URL));
 }
