@@ -16,6 +16,8 @@ services:
       LOG_LEVEL: ${LOG_LEVEL:-info}
     ports:
       - "${DEVIDIAN_PORT:-3000}:3000"
+    volumes:
+      - devidian-data:/app/data
     depends_on:
       postgres:
         condition: service_healthy
@@ -36,4 +38,5 @@ services:
       retries: 10
 
 volumes:
+  devidian-data:
   postgres-data:

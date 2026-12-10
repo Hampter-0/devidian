@@ -1,14 +1,10 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import type { Auth } from "./auth.js";
+import { toFetchHeaders } from "./fetch-headers.js";
 
 function toFetchRequest(request: FastifyRequest) {
   const url = new URL(request.url, `${request.protocol}://${request.host}`);
-  const headers = new Headers();
-  for (const [name, value] of Object.entries(request.headers)) {
-    if (value !== undefined) {
-      headers.set(name, String(value));
-    }
-  }
+  const headers = toFetchHeaders(request.headers);
 
   let body: string | undefined;
   if (request.body !== undefined) {

@@ -1,14 +1,16 @@
 import { Dialog as DialogPrimitive } from "radix-ui";
+import type { Workspace } from "@devidian/shared";
 import type { ReactNode } from "react";
 import { Sidebar } from "./Sidebar.js";
 
 interface MobileSidebarProps {
+  workspace: Workspace;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   userMenu?: ReactNode;
 }
 
-export function MobileSidebar({ open, onOpenChange, userMenu }: MobileSidebarProps) {
+export function MobileSidebar({ workspace, open, onOpenChange, userMenu }: MobileSidebarProps) {
   function close() {
     onOpenChange(false);
   }
@@ -23,6 +25,7 @@ export function MobileSidebar({ open, onOpenChange, userMenu }: MobileSidebarPro
         >
           <DialogPrimitive.Title className="sr-only">Navigation</DialogPrimitive.Title>
           <Sidebar
+            workspace={workspace}
             collapsed={false}
             onNavigate={close}
             onClose={close}

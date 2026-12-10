@@ -1,15 +1,21 @@
-import { APP_NAME } from "@devidian/shared";
+import type { Workspace } from "@devidian/shared";
 import { Menu } from "lucide-react";
 import { Button } from "../../../components/ui/Button.js";
+import { WorkspaceLogo } from "../../../components/ui/WorkspaceLogo.js";
 
-export function MobileTopBar({ onOpenMenu }: { onOpenMenu: () => void }) {
+interface MobileTopBarProps {
+  workspace: Workspace;
+  onOpenMenu: () => void;
+}
+
+export function MobileTopBar({ workspace, onOpenMenu }: MobileTopBarProps) {
   return (
     <div className="flex h-12 shrink-0 items-center gap-2 border-b border-border px-3 md:hidden">
       <Button variant="ghost" size="icon" aria-label="Open navigation" onClick={onOpenMenu}>
         <Menu />
       </Button>
-      <img src="/favicon.svg" alt="" width={20} height={20} />
-      <span className="font-semibold">{APP_NAME}</span>
+      <WorkspaceLogo logoUrl={workspace.logoUrl} size={20} />
+      <span className="truncate font-semibold">{workspace.name}</span>
     </div>
   );
 }

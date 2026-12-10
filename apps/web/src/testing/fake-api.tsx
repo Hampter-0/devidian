@@ -4,6 +4,7 @@ import { render } from "@testing-library/react";
 import { vi } from "vitest";
 import { clearSessionCache } from "../features/auth/session.api.js";
 import { clearSetupStatusCache } from "../features/setup/setup.api.js";
+import { clearWorkspaceCache } from "../features/workspace/workspace.api.js";
 import { createAppRouter } from "../router.js";
 
 export const testUser: SessionUser = {
@@ -18,10 +19,15 @@ export const testPassword = "correct-horse-battery";
 interface FakeApiState {
   setupRequired: boolean;
   signedIn: boolean;
+  role: SessionUser["role"];
+  workspace: { name: string; logoUrl: string | null };
   requests: { url: string; method: string; body: unknown }[];
 }
 
 function parseBody(init: RequestInit) {
+  if (init.body instanceof Blob) {
+    return init.body;
+  }
   if (typeof init.body !== "string") {
     return undefined;
   }
@@ -37,11 +43,27 @@ function signIn(state: FakeApiState, body: unknown) {
   return Response.json({});
 }
 
+function workspaceResponse(state: FakeApiState, method: string, body: unknown) {
+  if (method === "PATCH") {
+    state.workspace.name = (body as { name: string }).name;
+  }
+  if (method === "PUT") {
+    state.workspace.logoUrl = "/api/workspace/logo/new-logo.png";
+  }
+  if (method === "DELETE") {
+    state.workspace.logoUrl = null;
+  }
+  return Response.json(state.workspace);
+}
+
 function sessionResponse(state: FakeApiState) {
   if (!state.signedIn) {
     return Response.json(null);
   }
-  return Response.json({ session: { userId: testUser.id }, user: testUser });
+  return Response.json({
+    session: { userId: testUser.id },
+    user: { ...testUser, role: state.role },
+  });
 }
 
 function respond(state: FakeApiState, url: string, method: string, body: unknown) {
@@ -62,6 +84,9 @@ function respond(state: FakeApiState, url: string, method: string, body: unknown
   if (route === "POST /api/auth/sign-in/email") {
     return signIn(state, body);
   }
+  if (url.startsWith("/api/workspace")) {
+    return workspaceResponse(state, method, body);
+  }
   if (route === "POST /api/auth/sign-out") {
     state.signedIn = false;
   }
@@ -69,7 +94,14 @@ function respond(state: FakeApiState, url: string, method: string, body: unknown
 }
 
 export function installFakeApi(initial: Partial<Omit<FakeApiState, "requests">> = {}) {
-  const state: FakeApiState = { setupRequired: false, signedIn: true, requests: [], ...initial };
+  const state: FakeApiState = {
+    setupRequired: false,
+    signedIn: true,
+    role: "owner",
+    workspace: { name: "Company", logoUrl: null },
+    requests: [],
+    ...initial,
+  };
   vi.stubGlobal("fetch", (url: string, init: RequestInit = {}) => {
     const method = init.method ?? "GET";
     const body = parseBody(init);
@@ -82,6 +114,7 @@ export function installFakeApi(initial: Partial<Omit<FakeApiState, "requests">> 
 export function renderApp(path: string) {
   clearSessionCache();
   clearSetupStatusCache();
+  clearWorkspaceCache();
   const router = createAppRouter(createMemoryHistory({ initialEntries: [path] }));
   render(<RouterProvider router={router} />);
   return router;

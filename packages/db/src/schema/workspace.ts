@@ -5,5 +5,7 @@ import { id, timestamps } from "./columns.js";
 export const workspace = pgTable("workspace", {
   id: id(),
   name: text().notNull(),
+  // File name inside DATA_DIR/uploads; null means the Devidian logo is shown.
+  logo: text(),
   ...timestamps(),
 });

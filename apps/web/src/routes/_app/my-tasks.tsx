@@ -4,6 +4,7 @@ import { EmptyState } from "../../components/ui/EmptyState.js";
 import { PageHeader } from "../../components/ui/PageHeader.js";
 
 export const Route = createFileRoute("/_app/my-tasks")({
+  staticData: { title: "My tasks" },
   component: MyTasksPage,
 });
 
