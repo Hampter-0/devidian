@@ -2,6 +2,7 @@ import type { SessionUser } from "@devidian/shared";
 import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
 import { render } from "@testing-library/react";
 import { vi } from "vitest";
+import { clearAuthConfigCache } from "../features/auth/auth-config.api.js";
 import { clearSessionCache } from "../features/auth/session.api.js";
 import { clearSetupStatusCache } from "../features/setup/setup.api.js";
 import { clearWorkspaceCache } from "../features/workspace/workspace.api.js";
@@ -20,6 +21,8 @@ interface FakeApiState {
   setupRequired: boolean;
   signedIn: boolean;
   role: SessionUser["role"];
+  github: boolean;
+  accounts: { id: string; providerId: string }[];
   workspace: { name: string; logoUrl: string | null };
   requests: { url: string; method: string; body: unknown }[];
 }
@@ -97,6 +100,23 @@ function respond(state: FakeApiState, url: string, method: string, body: unknown
   if (url.startsWith("/api/workspace")) {
     return workspaceResponse(state, method, body);
   }
+  if (route === "GET /api/config") {
+    return Response.json({ github: state.github });
+  }
+  if (route === "POST /api/auth/sign-in/social" || route === "POST /api/auth/link-social") {
+    return Response.json({
+      url: "https://github.com/login/oauth/authorize?state=test",
+      redirect: true,
+    });
+  }
+  if (route === "GET /api/auth/list-accounts") {
+    return Response.json(state.accounts);
+  }
+  if (route === "POST /api/auth/unlink-account") {
+    const { accountId } = body as { accountId: string };
+    state.accounts = state.accounts.filter((account) => account.id !== accountId);
+    return Response.json({ status: true });
+  }
   if (route === "POST /api/auth/request-password-reset") {
     return Response.json({ status: true });
   }
@@ -114,6 +134,8 @@ export function installFakeApi(initial: Partial<Omit<FakeApiState, "requests">> 
     setupRequired: false,
     signedIn: true,
     role: "owner",
+    github: false,
+    accounts: [{ id: "credential-1", providerId: "credential" }],
     workspace: { name: "Company", logoUrl: null },
     requests: [],
     ...initial,
@@ -131,6 +153,7 @@ export function renderApp(path: string) {
   clearSessionCache();
   clearSetupStatusCache();
   clearWorkspaceCache();
+  clearAuthConfigCache();
   const router = createAppRouter(createMemoryHistory({ initialEntries: [path] }));
   render(<RouterProvider router={router} />);
   return router;
