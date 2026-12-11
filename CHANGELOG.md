@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.2.0](https://github.com/Hampter-0/devidian/compare/v0.1.0...v0.2.0) (2026-12-11)
+
+
+### Features
+
+* **auth:** add better auth with email and password sign-in ([#19](https://github.com/Hampter-0/devidian/issues/19)) ([aa2b3a3](https://github.com/Hampter-0/devidian/commit/aa2b3a3afa4722eec83406f9995805474ece7891))
+* **auth:** add github sign-in and account linking ([#25](https://github.com/Hampter-0/devidian/issues/25)) ([31211e7](https://github.com/Hampter-0/devidian/commit/31211e76737406c59a988861f4305527dfda4e14))
+* **auth:** add login page, protected routes and sign-out ([#21](https://github.com/Hampter-0/devidian/issues/21)) ([2513cfb](https://github.com/Hampter-0/devidian/commit/2513cfb156470d8013e459918d56adfdad034fd2))
+* **db:** add migrations and run them on startup ([#18](https://github.com/Hampter-0/devidian/issues/18)) ([b67b8fd](https://github.com/Hampter-0/devidian/commit/b67b8fdcd37c1ccc5339991acc93f620c7750b44))
+* **email:** add smtp emails and password reset ([#23](https://github.com/Hampter-0/devidian/issues/23)) ([e55db72](https://github.com/Hampter-0/devidian/commit/e55db7263ec297c5e8cd3b0bdf5fda0a7eb20585))
+* **setup:** add first-run setup wizard with setup code ([#20](https://github.com/Hampter-0/devidian/issues/20)) ([a01a9e3](https://github.com/Hampter-0/devidian/commit/a01a9e3730e0833d80c17511182961e38d3825b1))
+* **workspace:** add editable workspace name and logo ([#22](https://github.com/Hampter-0/devidian/issues/22)) ([9675411](https://github.com/Hampter-0/devidian/commit/96754117f40e2e6e7d824176576b1940c6c9725c))
+
+
+### Bug fixes
+
+* exclude generated changelog from prettier ([#15](https://github.com/Hampter-0/devidian/issues/15)) ([6ca1620](https://github.com/Hampter-0/devidian/commit/6ca16204a0cf0b78d281906576c1d8175f4a2bd2))
+
 ## 0.1.0 (2026-12-09)
 
 
