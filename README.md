@@ -65,6 +65,8 @@ MAIL_FROM="Devidian <noreply@example.com>"
 
 Port 465 uses TLS from the start; other ports upgrade with STARTTLS when the server supports it. Set `SMTP_SECURE=true` or `false` to override. Without `SMTP_HOST`, Devidian runs fine but can't send email.
 
+To let people sign in with GitHub, create an OAuth App at <https://github.com/settings/developers> with the callback URL `<APP_URL>/api/auth/callback/github`, then set `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` in `.env`. GitHub sign-in only works for people who already have an account: their verified GitHub email must match, or they link GitHub under Settings.
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the git workflow and [docs/CODE_STYLE.md](docs/CODE_STYLE.md) for code structure and style.

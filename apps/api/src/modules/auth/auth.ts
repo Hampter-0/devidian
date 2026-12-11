@@ -25,6 +25,20 @@ export interface AuthEmailUser {
   email: string;
 }
 
+function socialProviders(env: Env) {
+  if (!env.GITHUB_CLIENT_ID || !env.GITHUB_CLIENT_SECRET) {
+    return {};
+  }
+  return {
+    github: {
+      clientId: env.GITHUB_CLIENT_ID,
+      clientSecret: env.GITHUB_CLIENT_SECRET,
+      // New people join by invite, so GitHub sign-in only works for existing accounts.
+      disableImplicitSignUp: true,
+    },
+  };
+}
+
 export function createAuth(db: Database, env: Env, emails: AuthEmails) {
   return betterAuth({
     appName: APP_NAME,
@@ -48,6 +62,15 @@ export function createAuth(db: Database, env: Env, emails: AuthEmails) {
       revokeSessionsOnPasswordReset: true,
       sendResetPassword: ({ user, token }) => emails.sendResetPassword(user, token),
       onPasswordReset: ({ user }) => emails.sendPasswordChanged(user),
+    },
+    socialProviders: socialProviders(env),
+    account: {
+      accountLinking: {
+        enabled: true,
+        trustedProviders: ["github"],
+        // Lets people link a GitHub account with another email from Settings while signed in.
+        allowDifferentEmails: true,
+      },
     },
     advanced: { database: { generateId: "uuid" } },
     telemetry: { enabled: false },
