@@ -24,6 +24,7 @@ import { Route as JoinTokenRouteImport } from './routes/join.$token'
 import { Route as AppSettingsIndexRouteImport } from './routes/_app/settings/index'
 import { Route as AppSettingsAccountRouteImport } from './routes/_app/settings/account'
 import { Route as AppSettingsMembersRouteImport } from './routes/_app/settings/members'
+import { Route as AppSettingsTeamsRouteImport } from './routes/_app/settings/teams'
 import { Route as AppSettingsWorkspaceRouteImport } from './routes/_app/settings/workspace'
 
 const AppRoute = AppRouteImport.update({
@@ -100,6 +101,11 @@ const AppSettingsMembersRoute = AppSettingsMembersRouteImport.update({
   path: '/members',
   getParentRoute: () => AppSettingsRoute,
 } as any)
+const AppSettingsTeamsRoute = AppSettingsTeamsRouteImport.update({
+  id: '/teams',
+  path: '/teams',
+  getParentRoute: () => AppSettingsRoute,
+} as any)
 const AppSettingsWorkspaceRoute = AppSettingsWorkspaceRouteImport.update({
   id: '/workspace',
   path: '/workspace',
@@ -120,6 +126,7 @@ export interface FileRoutesByFullPath {
   '/join/$token': typeof JoinTokenRoute
   '/settings/account': typeof AppSettingsAccountRoute
   '/settings/members': typeof AppSettingsMembersRoute
+  '/settings/teams': typeof AppSettingsTeamsRoute
   '/settings/workspace': typeof AppSettingsWorkspaceRoute
   '/settings/': typeof AppSettingsIndexRoute
 }
@@ -136,6 +143,7 @@ export interface FileRoutesByTo {
   '/': typeof AppIndexRoute
   '/settings/account': typeof AppSettingsAccountRoute
   '/settings/members': typeof AppSettingsMembersRoute
+  '/settings/teams': typeof AppSettingsTeamsRoute
   '/settings/workspace': typeof AppSettingsWorkspaceRoute
   '/settings': typeof AppSettingsIndexRoute
 }
@@ -155,6 +163,7 @@ export interface FileRoutesById {
   '/_app/': typeof AppIndexRoute
   '/_app/settings/account': typeof AppSettingsAccountRoute
   '/_app/settings/members': typeof AppSettingsMembersRoute
+  '/_app/settings/teams': typeof AppSettingsTeamsRoute
   '/_app/settings/workspace': typeof AppSettingsWorkspaceRoute
   '/_app/settings/': typeof AppSettingsIndexRoute
 }
@@ -174,6 +183,7 @@ export interface FileRouteTypes {
     | '/join/$token'
     | '/settings/account'
     | '/settings/members'
+    | '/settings/teams'
     | '/settings/workspace'
     | '/settings/'
   fileRoutesByTo: FileRoutesByTo
@@ -190,6 +200,7 @@ export interface FileRouteTypes {
     | '/'
     | '/settings/account'
     | '/settings/members'
+    | '/settings/teams'
     | '/settings/workspace'
     | '/settings'
   id:
@@ -208,6 +219,7 @@ export interface FileRouteTypes {
     | '/_app/'
     | '/_app/settings/account'
     | '/_app/settings/members'
+    | '/_app/settings/teams'
     | '/_app/settings/workspace'
     | '/_app/settings/'
   fileRoutesById: FileRoutesById
@@ -329,6 +341,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsMembersRouteImport
       parentRoute: typeof AppSettingsRoute
     }
+    '/_app/settings/teams': {
+      id: '/_app/settings/teams'
+      path: '/teams'
+      fullPath: '/settings/teams'
+      preLoaderRoute: typeof AppSettingsTeamsRouteImport
+      parentRoute: typeof AppSettingsRoute
+    }
     '/_app/settings/workspace': {
       id: '/_app/settings/workspace'
       path: '/workspace'
@@ -342,6 +361,7 @@ declare module '@tanstack/react-router' {
 interface AppSettingsRouteChildren {
   AppSettingsAccountRoute: typeof AppSettingsAccountRoute
   AppSettingsMembersRoute: typeof AppSettingsMembersRoute
+  AppSettingsTeamsRoute: typeof AppSettingsTeamsRoute
   AppSettingsWorkspaceRoute: typeof AppSettingsWorkspaceRoute
   AppSettingsIndexRoute: typeof AppSettingsIndexRoute
 }
@@ -349,6 +369,7 @@ interface AppSettingsRouteChildren {
 const AppSettingsRouteChildren: AppSettingsRouteChildren = {
   AppSettingsAccountRoute: AppSettingsAccountRoute,
   AppSettingsMembersRoute: AppSettingsMembersRoute,
+  AppSettingsTeamsRoute: AppSettingsTeamsRoute,
   AppSettingsWorkspaceRoute: AppSettingsWorkspaceRoute,
   AppSettingsIndexRoute: AppSettingsIndexRoute,
 }

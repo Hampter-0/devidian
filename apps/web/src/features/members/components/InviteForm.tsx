@@ -1,4 +1,9 @@
-import { createInviteSchema, type CreatedInvite, type SessionUser } from "@devidian/shared";
+import {
+  createInviteSchema,
+  type CreatedInvite,
+  type SessionUser,
+  type Team,
+} from "@devidian/shared";
 import { useState, type SubmitEvent } from "react";
 import { Alert } from "../../../components/ui/Alert.js";
 import { Button } from "../../../components/ui/Button.js";
@@ -8,9 +13,11 @@ import { ApiError } from "../../../lib/api.js";
 import { fieldErrors, formValues, type FieldErrors } from "../../../lib/form.js";
 import { createInvite } from "../members.api.js";
 import { roleOptions } from "../role-options.js";
+import { TeamPicker } from "./TeamPicker.js";
 
 interface InviteFormProps {
   actor: SessionUser;
+  teams: Team[];
   onCreated: (invite: CreatedInvite) => void;
 }
 
@@ -21,14 +28,14 @@ function failureMessage(error: unknown) {
   return "Could not create the invite. Try again.";
 }
 
-export function InviteForm({ actor, onCreated }: InviteFormProps) {
+export function InviteForm({ actor, teams, onCreated }: InviteFormProps) {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [failure, setFailure] = useState<string>();
   const [pending, setPending] = useState(false);
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    const parsed = createInviteSchema.safeParse(formValues(event.currentTarget));
+    const parsed = createInviteSchema.safeParse(formValues(event.currentTarget, ["teamIds"]));
     if (!parsed.success) {
       setErrors(fieldErrors(parsed.error));
       return;
@@ -57,6 +64,7 @@ export function InviteForm({ actor, onCreated }: InviteFormProps) {
         autoFocus
       />
       <Select label="Role" name="role" options={roleOptions(actor)} defaultValue="member" />
+      <TeamPicker teams={teams} />
       {failure && <Alert>{failure}</Alert>}
       <Button type="submit" className="w-full" disabled={pending}>
         Create invite

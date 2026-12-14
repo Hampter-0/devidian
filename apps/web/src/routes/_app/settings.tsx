@@ -15,6 +15,7 @@ function SettingsLayout() {
     tabs.push({ to: "/settings/workspace", label: "Workspace" });
   }
   tabs.push({ to: "/settings/members", label: "Members" });
+  tabs.push({ to: "/settings/teams", label: "Teams" });
 
   return (
     <>

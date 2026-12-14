@@ -8,6 +8,7 @@ import {
 } from "@devidian/shared";
 import type { Auth } from "../auth/auth.js";
 import { createUserWithPassword } from "../auth/auth.service.js";
+import type { TeamsRepository } from "../teams/teams.repository.js";
 import type { MembersRepository } from "./members.repository.js";
 import { generateTemporaryPassword } from "./temporary-password.js";
 
@@ -21,7 +22,11 @@ export interface MembersService {
   remove: (actor: SessionUser, id: string) => Promise<MemberChange>;
 }
 
-export function createMembersService(repository: MembersRepository, auth: Auth): MembersService {
+export function createMembersService(
+  repository: MembersRepository,
+  teams: TeamsRepository,
+  auth: Auth,
+): MembersService {
   async function guarded(
     actor: SessionUser,
     id: string,
@@ -49,9 +54,11 @@ export function createMembersService(repository: MembersRepository, auth: Auth):
         return "email-taken";
       }
       const temporaryPassword = generateTemporaryPassword();
-      const user = await createUserWithPassword(auth, { ...input, password: temporaryPassword });
+      const { teamIds, ...account } = input;
+      const user = await createUserWithPassword(auth, { ...account, password: temporaryPassword });
       await repository.updateRole(user.id, input.role);
       await repository.setMustChangePassword(user.id, true);
+      await teams.addUserToTeams(user.id, await teams.existingIds(teamIds));
       const member = await repository.find(user.id);
       if (!member) {
         throw new Error("Added user was not found");

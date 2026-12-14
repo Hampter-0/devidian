@@ -1,4 +1,4 @@
-import type { AddedUser, SessionUser } from "@devidian/shared";
+import type { AddedUser, SessionUser, Team } from "@devidian/shared";
 import { useRouter } from "@tanstack/react-router";
 import { UserRoundPlus } from "lucide-react";
 import { useState } from "react";
@@ -22,7 +22,7 @@ function UserAdded({ added }: { added: AddedUser }) {
   );
 }
 
-export function AddUserDialog({ actor }: { actor: SessionUser }) {
+export function AddUserDialog({ actor, teams }: { actor: SessionUser; teams: Team[] }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [added, setAdded] = useState<AddedUser>();
@@ -53,7 +53,7 @@ export function AddUserDialog({ actor }: { actor: SessionUser }) {
       }
     >
       {added && <UserAdded added={added} />}
-      {!added && <AddUserForm actor={actor} onAdded={handleAdded} />}
+      {!added && <AddUserForm actor={actor} teams={teams} onAdded={handleAdded} />}
     </Dialog>
   );
 }

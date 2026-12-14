@@ -12,6 +12,7 @@ import { createUserWithPassword } from "../auth/auth.service.js";
 import type { WorkspaceService } from "../workspace/workspace.service.js";
 import { generateInviteToken, hashInviteToken } from "./invite-token.js";
 import type { InvitesRepository } from "./invites.repository.js";
+import type { TeamsRepository } from "../teams/teams.repository.js";
 import type { MembersRepository } from "./members.repository.js";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -36,6 +37,7 @@ export interface InvitesService {
 interface InvitesDependencies {
   invites: InvitesRepository;
   members: MembersRepository;
+  teams: TeamsRepository;
   workspace: WorkspaceService;
   auth: Auth;
   appUrl: string;
@@ -65,7 +67,7 @@ export function createInvitesService(deps: InvitesDependencies): InvitesService 
   return {
     listPending: () => invites.listPending(),
 
-    create: async (actor, { email, role }) => {
+    create: async (actor, { email, role, teamIds }) => {
       if (role === "admin" && actor.role !== "owner") {
         return "forbidden";
       }
@@ -82,6 +84,7 @@ export function createInvitesService(deps: InvitesDependencies): InvitesService 
         tokenHash: hashInviteToken(token),
         invitedById: actor.id,
         expiresAt: new Date(Date.now() + INVITE_TTL_DAYS * DAY_MS),
+        teamIds: await deps.teams.existingIds(teamIds),
       });
       const url = inviteUrl(deps.appUrl, token);
       if (email) {
@@ -116,6 +119,7 @@ export function createInvitesService(deps: InvitesDependencies): InvitesService 
         return "invalid";
       }
       await members.updateRole(userId, invite.role);
+      await deps.teams.addUserToTeams(userId, invite.teamIds);
       return "ok";
     },
   };

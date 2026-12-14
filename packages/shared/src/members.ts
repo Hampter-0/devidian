@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { PASSWORD_MIN_LENGTH } from "./setup.js";
+import { teamIdsSchema } from "./teams.js";
 
 export const INVITE_TTL_DAYS = 7;
 
@@ -29,6 +30,7 @@ export const addUserSchema = z.object({
   name: z.string().trim().min(1, "Enter a name").max(80),
   email: z.email("Enter a valid email address").trim().toLowerCase(),
   role: assignableRoleSchema,
+  teamIds: teamIdsSchema,
 });
 
 export const addedUserSchema = z.object({
@@ -42,6 +44,7 @@ export const createInviteSchema = z.object({
     z.email("Enter a valid email address").trim().toLowerCase().optional(),
   ),
   role: assignableRoleSchema,
+  teamIds: teamIdsSchema,
 });
 
 export const inviteSchema = z.object({
@@ -49,6 +52,7 @@ export const inviteSchema = z.object({
   email: z.string().nullable(),
   role: roleSchema,
   invitedBy: z.string().nullable(),
+  teamIds: z.array(z.string()),
   expiresAt: z.coerce.date(),
 });
 

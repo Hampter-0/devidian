@@ -80,6 +80,11 @@ export function createAuth(db: Database, env: Env, emails: AuthEmails, invites: 
             }
             return { data: { ...user, role } };
           },
+          after: async (user, context) => {
+            if (context) {
+              await invites.joinTeams(inviteToken(context), user.id);
+            }
+          },
         },
       },
     },

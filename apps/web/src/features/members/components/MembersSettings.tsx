@@ -1,4 +1,4 @@
-import type { Invite, Member, SessionUser } from "@devidian/shared";
+import type { Invite, Member, SessionUser, Team } from "@devidian/shared";
 import { isAdmin } from "../../auth/roles.js";
 import { AddUserDialog } from "./AddUserDialog.js";
 import { InviteDialog } from "./InviteDialog.js";
@@ -9,9 +9,10 @@ interface MembersSettingsProps {
   actor: SessionUser;
   members: Member[];
   invites: Invite[];
+  teams: Team[];
 }
 
-export function MembersSettings({ actor, members, invites }: MembersSettingsProps) {
+export function MembersSettings({ actor, members, invites, teams }: MembersSettingsProps) {
   return (
     <div className="mx-6 max-w-2xl space-y-8 md:mx-10">
       <section className="space-y-3">
@@ -22,14 +23,14 @@ export function MembersSettings({ actor, members, invites }: MembersSettingsProp
           </div>
           {isAdmin(actor) && (
             <div className="flex gap-2">
-              <AddUserDialog actor={actor} />
-              <InviteDialog actor={actor} />
+              <AddUserDialog actor={actor} teams={teams} />
+              <InviteDialog actor={actor} teams={teams} />
             </div>
           )}
         </div>
         <MembersList actor={actor} members={members} />
       </section>
-      <PendingInvites invites={invites} />
+      <PendingInvites invites={invites} teams={teams} />
     </div>
   );
 }

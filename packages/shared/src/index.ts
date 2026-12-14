@@ -52,3 +52,12 @@ export {
   type UpdateWorkspaceInput,
   type Workspace,
 } from "./workspace.js";
+export {
+  teamIdsSchema,
+  teamMembersSchema,
+  teamNameSchema,
+  teamSchema,
+  type Team,
+  type TeamMembersInput,
+  type TeamNameInput,
+} from "./teams.js";
