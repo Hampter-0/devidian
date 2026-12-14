@@ -4,6 +4,8 @@ import { createLogger, type Logger } from "./config/logger.js";
 import { registerAuthRoutes } from "./modules/auth/auth.routes.js";
 import { registerConfigRoutes } from "./modules/config/config.routes.js";
 import { registerHealthRoutes } from "./modules/health/health.routes.js";
+import { registerInvitesRoutes } from "./modules/members/invites.routes.js";
+import { registerMembersRoutes } from "./modules/members/members.routes.js";
 import { registerSetupRoutes } from "./modules/setup/setup.routes.js";
 import { registerWorkspaceRoutes } from "./modules/workspace/workspace.routes.js";
 import { registerWebApp } from "./plugins/web-app.js";
@@ -21,6 +23,8 @@ export async function buildServer(
   registerConfigRoutes(app, env);
   registerSetupRoutes(app, services.setup);
   registerWorkspaceRoutes(app, services.workspace, services.logoStorage, services.auth);
+  registerMembersRoutes(app, services.members, services.auth);
+  registerInvitesRoutes(app, services.invites, services.auth);
 
   if (env.WEB_DIST_DIR) {
     await registerWebApp(app, env.WEB_DIST_DIR);

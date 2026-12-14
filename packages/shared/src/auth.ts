@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { roleSchema } from "./members.js";
 import { PASSWORD_MIN_LENGTH } from "./setup.js";
 
 export const signInSchema = z.object({
@@ -28,7 +29,7 @@ export const sessionUserSchema = z.object({
   name: z.string(),
   email: z.string(),
   image: z.string().nullish(),
-  role: z.enum(["owner", "admin", "member", "guest"]),
+  role: roleSchema,
 });
 
 export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;

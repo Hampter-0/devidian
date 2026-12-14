@@ -29,6 +29,13 @@
       "when": 1796895800936,
       "tag": "0003_workspace_logo",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797240661903,
+      "tag": "0004_invitation",
+      "breakpoints": true
     }
   ]
 }

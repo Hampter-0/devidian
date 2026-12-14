@@ -62,7 +62,13 @@ export function Sidebar({
       {!collapsed && <SidebarProjects />}
 
       <div className="mt-auto flex flex-col gap-0.5">
-        <SidebarLink to="/settings" icon={<Settings />} label="Settings" {...linkProps} />
+        <SidebarLink
+          to="/settings"
+          icon={<Settings />}
+          label="Settings"
+          exact={false}
+          {...linkProps}
+        />
         {onToggleCollapsed && (
           <Button
             variant="ghost"

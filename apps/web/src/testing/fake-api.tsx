@@ -7,6 +7,7 @@ import { clearSessionCache } from "../features/auth/session.api.js";
 import { clearSetupStatusCache } from "../features/setup/setup.api.js";
 import { clearWorkspaceCache } from "../features/workspace/workspace.api.js";
 import { createAppRouter } from "../router.js";
+import { fakeMembersState, membersResponse, type FakeMembersState } from "./fake-members.js";
 
 export const testUser: SessionUser = {
   id: "00000000-0000-4000-8000-000000000001",
@@ -17,7 +18,7 @@ export const testUser: SessionUser = {
 };
 export const testPassword = "correct-horse-battery";
 
-interface FakeApiState {
+interface FakeApiState extends FakeMembersState {
   setupRequired: boolean;
   signedIn: boolean;
   role: SessionUser["role"];
@@ -81,6 +82,10 @@ function sessionResponse(state: FakeApiState) {
 
 function respond(state: FakeApiState, url: string, method: string, body: unknown) {
   const route = `${method} ${url}`;
+  const members = membersResponse(state, url, method, body);
+  if (members) {
+    return members;
+  }
   if (route === "GET /api/setup") {
     return Response.json({ required: state.setupRequired });
   }
@@ -138,6 +143,7 @@ export function installFakeApi(initial: Partial<Omit<FakeApiState, "requests">> 
     accounts: [{ id: "credential-1", providerId: "credential" }],
     workspace: { name: "Company", logoUrl: null },
     requests: [],
+    ...fakeMembersState(),
     ...initial,
   };
   vi.stubGlobal("fetch", (url: string, init: RequestInit = {}) => {
