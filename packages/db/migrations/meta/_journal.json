@@ -36,6 +36,13 @@
       "when": 1797240661903,
       "tag": "0004_invitation",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797242674807,
+      "tag": "0005_must_change_password",
+      "breakpoints": true
     }
   ]
 }

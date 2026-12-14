@@ -1,4 +1,4 @@
-import { updateMemberSchema } from "@devidian/shared";
+import { addUserSchema, updateMemberSchema } from "@devidian/shared";
 import type { FastifyInstance, FastifyReply } from "fastify";
 import { z } from "zod";
 import type { Auth } from "../auth/auth.js";
@@ -24,6 +24,21 @@ export function registerMembersRoutes(app: FastifyInstance, members: MembersServ
   const adminsOnly = { preHandler: requireRole(auth, ["owner", "admin"]) };
 
   app.get("/api/members", membersOnly, () => members.list());
+
+  app.post("/api/members", adminsOnly, async (request, reply) => {
+    const body = addUserSchema.safeParse(request.body);
+    if (!body.success) {
+      return reply.code(400).send({ message: z.prettifyError(body.error) });
+    }
+    const result = await members.add(signedInUser(request), body.data);
+    if (result === "forbidden") {
+      return reply.code(403).send({ message: "Only the owner can add admins" });
+    }
+    if (result === "email-taken") {
+      return reply.code(409).send({ message: "There is already an account with this email" });
+    }
+    return reply.code(201).send(result);
+  });
 
   app.patch<IdParams>("/api/members/:id", adminsOnly, async (request, reply) => {
     const body = updateMemberSchema.safeParse(request.body);

@@ -7,22 +7,41 @@ const accountsSchema = z.array(z.object({ id: z.string(), providerId: z.string()
 export type LinkedAccount = z.infer<typeof accountsSchema>[number];
 
 // Better Auth answers with GitHub's authorize URL; the browser has to go there itself.
-async function goToGitHub(path: string, callbackURL: string, errorCallbackURL: string) {
-  const response = await apiFetch(path, "POST", {
-    provider: "github",
-    callbackURL,
-    errorCallbackURL,
-  });
+interface GitHubRedirect {
+  callbackURL: string;
+  errorCallbackURL: string;
+  requestSignUp?: boolean;
+}
+
+async function goToGitHub(path: string, body: GitHubRedirect) {
+  const response = await apiFetch(path, "POST", { provider: "github", ...body });
   const { url } = redirectSchema.parse(await response.json());
   window.location.assign(url);
 }
 
 export function signInWithGitHub(returnTo: string) {
-  return goToGitHub("/api/auth/sign-in/social", returnTo, "/login");
+  return goToGitHub("/api/auth/sign-in/social", {
+    callbackURL: returnTo,
+    errorCallbackURL: "/login",
+  });
+}
+
+// GitHub may only create a new account when the invite cookie from this call is present.
+export async function joinWithGitHub(token: string) {
+  const joinPath = `/join/${encodeURIComponent(token)}`;
+  await apiFetch(`/api${joinPath}/github`, "POST");
+  await goToGitHub("/api/auth/sign-in/social", {
+    callbackURL: "/",
+    errorCallbackURL: joinPath,
+    requestSignUp: true,
+  });
 }
 
 export function linkGitHub() {
-  return goToGitHub("/api/auth/link-social", "/settings/account", "/settings/account");
+  return goToGitHub("/api/auth/link-social", {
+    callbackURL: "/settings/account",
+    errorCallbackURL: "/settings/account",
+  });
 }
 
 export async function listLinkedAccounts() {

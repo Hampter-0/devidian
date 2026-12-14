@@ -25,6 +25,17 @@ function emptyAsUndefined(value: unknown) {
   return value;
 }
 
+export const addUserSchema = z.object({
+  name: z.string().trim().min(1, "Enter a name").max(80),
+  email: z.email("Enter a valid email address").trim().toLowerCase(),
+  role: assignableRoleSchema,
+});
+
+export const addedUserSchema = z.object({
+  member: memberSchema,
+  temporaryPassword: z.string(),
+});
+
 export const createInviteSchema = z.object({
   email: z.preprocess(
     emptyAsUndefined,
@@ -88,6 +99,8 @@ export type Role = z.infer<typeof roleSchema>;
 export type AssignableRole = z.infer<typeof assignableRoleSchema>;
 export type Member = z.infer<typeof memberSchema>;
 export type UpdateMemberInput = z.infer<typeof updateMemberSchema>;
+export type AddUserInput = z.infer<typeof addUserSchema>;
+export type AddedUser = z.infer<typeof addedUserSchema>;
 export type CreateInviteInput = z.infer<typeof createInviteSchema>;
 export type Invite = z.infer<typeof inviteSchema>;
 export type CreatedInvite = z.infer<typeof createdInviteSchema>;

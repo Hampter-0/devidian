@@ -11,6 +11,9 @@ export const Route = createFileRoute("/_app")({
     if (!user) {
       throw redirect({ to: "/login", search: { redirect: location.href } });
     }
+    if (user.mustChangePassword) {
+      throw redirect({ to: "/choose-password" });
+    }
     return { user };
   },
   component: AppLayout,

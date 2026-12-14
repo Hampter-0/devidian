@@ -8,9 +8,10 @@ export default defineConfig({
           name: "node",
           include: ["apps/api/**/*.test.ts", "packages/**/*.test.ts"],
           environment: "node",
-          // API tests start an in-memory Postgres (PGlite), which takes a few seconds on first load.
-          testTimeout: 20_000,
-          hookTimeout: 20_000,
+          // API tests start an in-memory Postgres (PGlite) and hash passwords with scrypt, which is
+          // slow on purpose; with all test files running in parallel a test can take well over 20s.
+          testTimeout: 60_000,
+          hookTimeout: 60_000,
         },
       },
       "apps/web",

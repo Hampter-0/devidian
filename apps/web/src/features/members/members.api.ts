@@ -1,9 +1,11 @@
 import {
+  addedUserSchema,
   createdInviteSchema,
   invitePreviewSchema,
   inviteSchema,
   memberSchema,
   type AcceptInviteInput,
+  type AddUserInput,
   type AssignableRole,
   type CreateInviteInput,
 } from "@devidian/shared";
@@ -13,6 +15,11 @@ import { ApiError, apiFetch } from "../../lib/api.js";
 export async function listMembers() {
   const response = await apiFetch("/api/members");
   return z.array(memberSchema).parse(await response.json());
+}
+
+export async function addUser(input: AddUserInput) {
+  const response = await apiFetch("/api/members", "POST", input);
+  return addedUserSchema.parse(await response.json());
 }
 
 export async function changeRole(id: string, role: AssignableRole) {

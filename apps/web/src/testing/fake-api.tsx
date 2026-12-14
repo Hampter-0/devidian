@@ -15,6 +15,7 @@ export const testUser: SessionUser = {
   email: "jane@example.com",
   image: null,
   role: "owner",
+  mustChangePassword: false,
 };
 export const testPassword = "correct-horse-battery";
 
@@ -22,6 +23,7 @@ interface FakeApiState extends FakeMembersState {
   setupRequired: boolean;
   signedIn: boolean;
   role: SessionUser["role"];
+  mustChangePassword: boolean;
   github: boolean;
   accounts: { id: string; providerId: string }[];
   workspace: { name: string; logoUrl: string | null };
@@ -76,7 +78,7 @@ function sessionResponse(state: FakeApiState) {
   }
   return Response.json({
     session: { userId: testUser.id },
-    user: { ...testUser, role: state.role },
+    user: { ...testUser, role: state.role, mustChangePassword: state.mustChangePassword },
   });
 }
 
@@ -104,6 +106,10 @@ function respond(state: FakeApiState, url: string, method: string, body: unknown
   }
   if (url.startsWith("/api/workspace")) {
     return workspaceResponse(state, method, body);
+  }
+  if (route === "POST /api/account/first-password") {
+    state.mustChangePassword = false;
+    return new Response(null, { status: 204 });
   }
   if (route === "GET /api/config") {
     return Response.json({ github: state.github });
@@ -139,6 +145,7 @@ export function installFakeApi(initial: Partial<Omit<FakeApiState, "requests">> 
     setupRequired: false,
     signedIn: true,
     role: "owner",
+    mustChangePassword: false,
     github: false,
     accounts: [{ id: "credential-1", providerId: "credential" }],
     workspace: { name: "Company", logoUrl: null },

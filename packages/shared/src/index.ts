@@ -12,6 +12,8 @@ export { APP_NAME } from "./constants.js";
 export {
   INVITE_TTL_DAYS,
   acceptInviteSchema,
+  addUserSchema,
+  addedUserSchema,
   assignableRoleSchema,
   canManageMember,
   createInviteSchema,
@@ -22,6 +24,8 @@ export {
   roleSchema,
   updateMemberSchema,
   type AcceptInviteInput,
+  type AddUserInput,
+  type AddedUser,
   type AssignableRole,
   type CreateInviteInput,
   type CreatedInvite,

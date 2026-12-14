@@ -2,9 +2,11 @@ import type { Workspace } from "@devidian/shared";
 import { useRouter } from "@tanstack/react-router";
 import { Alert } from "../../../components/ui/Alert.js";
 import { CenteredPage } from "../../../components/ui/CenteredPage.js";
+import { OrDivider } from "../../../components/ui/OrDivider.js";
 import { gitHubErrorMessage } from "../github-errors.js";
+import { signInWithGitHub } from "../github.api.js";
 import { safeRedirectTarget } from "../redirect-target.js";
-import { GitHubButton } from "./GitHubButton.js";
+import { GitHubButton } from "../../../components/ui/GitHubButton.js";
 import { LoginForm } from "./LoginForm.js";
 
 interface LoginPageProps {
@@ -12,16 +14,6 @@ interface LoginPageProps {
   github: boolean;
   redirectTo?: string;
   error?: string;
-}
-
-function OrDivider() {
-  return (
-    <div className="flex items-center gap-3 text-xs text-text-muted">
-      <div className="h-px flex-1 bg-border" />
-      or
-      <div className="h-px flex-1 bg-border" />
-    </div>
-  );
 }
 
 export function LoginPage({ workspace, github, redirectTo, error }: LoginPageProps) {
@@ -43,7 +35,7 @@ export function LoginPage({ workspace, github, redirectTo, error }: LoginPagePro
         {githubError && <Alert>{githubError}</Alert>}
         {github && (
           <>
-            <GitHubButton returnTo={target} />
+            <GitHubButton start={() => signInWithGitHub(target)} />
             <OrDivider />
           </>
         )}

@@ -1,6 +1,7 @@
 import { fastify } from "fastify";
 import type { Env } from "./config/env.js";
 import { createLogger, type Logger } from "./config/logger.js";
+import { registerAccountRoutes } from "./modules/account/account.routes.js";
 import { registerAuthRoutes } from "./modules/auth/auth.routes.js";
 import { registerConfigRoutes } from "./modules/config/config.routes.js";
 import { registerHealthRoutes } from "./modules/health/health.routes.js";
@@ -24,7 +25,8 @@ export async function buildServer(
   registerSetupRoutes(app, services.setup);
   registerWorkspaceRoutes(app, services.workspace, services.logoStorage, services.auth);
   registerMembersRoutes(app, services.members, services.auth);
-  registerInvitesRoutes(app, services.invites, services.auth);
+  registerAccountRoutes(app, services.account, services.auth);
+  registerInvitesRoutes(app, services.invites, services.auth, env.APP_URL.startsWith("https:"));
 
   if (env.WEB_DIST_DIR) {
     await registerWebApp(app, env.WEB_DIST_DIR);
