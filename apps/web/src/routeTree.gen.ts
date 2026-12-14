@@ -21,11 +21,16 @@ import { Route as AppMyTasksRouteImport } from './routes/_app/my-tasks'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as AppVaultRouteImport } from './routes/_app/vault'
 import { Route as JoinTokenRouteImport } from './routes/join.$token'
+import { Route as AppProjectsKeyRouteImport } from './routes/_app/projects.$key'
+import { Route as AppProjectsArchivedRouteImport } from './routes/_app/projects.archived'
 import { Route as AppSettingsIndexRouteImport } from './routes/_app/settings/index'
 import { Route as AppSettingsAccountRouteImport } from './routes/_app/settings/account'
 import { Route as AppSettingsMembersRouteImport } from './routes/_app/settings/members'
 import { Route as AppSettingsTeamsRouteImport } from './routes/_app/settings/teams'
 import { Route as AppSettingsWorkspaceRouteImport } from './routes/_app/settings/workspace'
+import { Route as AppProjectsKeyIndexRouteImport } from './routes/_app/projects.$key.index'
+import { Route as AppProjectsKeyTabRouteImport } from './routes/_app/projects.$key.$tab'
+import { Route as AppProjectsKeySettingsRouteImport } from './routes/_app/projects.$key.settings'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -86,6 +91,16 @@ const JoinTokenRoute = JoinTokenRouteImport.update({
   path: '/join/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppProjectsKeyRoute = AppProjectsKeyRouteImport.update({
+  id: '/projects/$key',
+  path: '/projects/$key',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppProjectsArchivedRoute = AppProjectsArchivedRouteImport.update({
+  id: '/projects/archived',
+  path: '/projects/archived',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppSettingsIndexRoute = AppSettingsIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -111,6 +126,21 @@ const AppSettingsWorkspaceRoute = AppSettingsWorkspaceRouteImport.update({
   path: '/workspace',
   getParentRoute: () => AppSettingsRoute,
 } as any)
+const AppProjectsKeyIndexRoute = AppProjectsKeyIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppProjectsKeyRoute,
+} as any)
+const AppProjectsKeyTabRoute = AppProjectsKeyTabRouteImport.update({
+  id: '/$tab',
+  path: '/$tab',
+  getParentRoute: () => AppProjectsKeyRoute,
+} as any)
+const AppProjectsKeySettingsRoute = AppProjectsKeySettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AppProjectsKeyRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
@@ -124,11 +154,16 @@ export interface FileRoutesByFullPath {
   '/settings': typeof AppSettingsRouteWithChildren
   '/vault': typeof AppVaultRoute
   '/join/$token': typeof JoinTokenRoute
+  '/projects/$key': typeof AppProjectsKeyRouteWithChildren
+  '/projects/archived': typeof AppProjectsArchivedRoute
   '/settings/account': typeof AppSettingsAccountRoute
   '/settings/members': typeof AppSettingsMembersRoute
   '/settings/teams': typeof AppSettingsTeamsRoute
   '/settings/workspace': typeof AppSettingsWorkspaceRoute
   '/settings/': typeof AppSettingsIndexRoute
+  '/projects/$key/$tab': typeof AppProjectsKeyTabRoute
+  '/projects/$key/settings': typeof AppProjectsKeySettingsRoute
+  '/projects/$key/': typeof AppProjectsKeyIndexRoute
 }
 export interface FileRoutesByTo {
   '/choose-password': typeof ChoosePasswordRoute
@@ -141,11 +176,15 @@ export interface FileRoutesByTo {
   '/vault': typeof AppVaultRoute
   '/join/$token': typeof JoinTokenRoute
   '/': typeof AppIndexRoute
+  '/projects/archived': typeof AppProjectsArchivedRoute
   '/settings/account': typeof AppSettingsAccountRoute
   '/settings/members': typeof AppSettingsMembersRoute
   '/settings/teams': typeof AppSettingsTeamsRoute
   '/settings/workspace': typeof AppSettingsWorkspaceRoute
   '/settings': typeof AppSettingsIndexRoute
+  '/projects/$key/$tab': typeof AppProjectsKeyTabRoute
+  '/projects/$key/settings': typeof AppProjectsKeySettingsRoute
+  '/projects/$key': typeof AppProjectsKeyIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -161,11 +200,16 @@ export interface FileRoutesById {
   '/_app/vault': typeof AppVaultRoute
   '/join/$token': typeof JoinTokenRoute
   '/_app/': typeof AppIndexRoute
+  '/_app/projects/$key': typeof AppProjectsKeyRouteWithChildren
+  '/_app/projects/archived': typeof AppProjectsArchivedRoute
   '/_app/settings/account': typeof AppSettingsAccountRoute
   '/_app/settings/members': typeof AppSettingsMembersRoute
   '/_app/settings/teams': typeof AppSettingsTeamsRoute
   '/_app/settings/workspace': typeof AppSettingsWorkspaceRoute
   '/_app/settings/': typeof AppSettingsIndexRoute
+  '/_app/projects/$key/$tab': typeof AppProjectsKeyTabRoute
+  '/_app/projects/$key/settings': typeof AppProjectsKeySettingsRoute
+  '/_app/projects/$key/': typeof AppProjectsKeyIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -181,11 +225,16 @@ export interface FileRouteTypes {
     | '/settings'
     | '/vault'
     | '/join/$token'
+    | '/projects/$key'
+    | '/projects/archived'
     | '/settings/account'
     | '/settings/members'
     | '/settings/teams'
     | '/settings/workspace'
     | '/settings/'
+    | '/projects/$key/$tab'
+    | '/projects/$key/settings'
+    | '/projects/$key/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/choose-password'
@@ -198,11 +247,15 @@ export interface FileRouteTypes {
     | '/vault'
     | '/join/$token'
     | '/'
+    | '/projects/archived'
     | '/settings/account'
     | '/settings/members'
     | '/settings/teams'
     | '/settings/workspace'
     | '/settings'
+    | '/projects/$key/$tab'
+    | '/projects/$key/settings'
+    | '/projects/$key'
   id:
     | '__root__'
     | '/_app'
@@ -217,11 +270,16 @@ export interface FileRouteTypes {
     | '/_app/vault'
     | '/join/$token'
     | '/_app/'
+    | '/_app/projects/$key'
+    | '/_app/projects/archived'
     | '/_app/settings/account'
     | '/_app/settings/members'
     | '/_app/settings/teams'
     | '/_app/settings/workspace'
     | '/_app/settings/'
+    | '/_app/projects/$key/$tab'
+    | '/_app/projects/$key/settings'
+    | '/_app/projects/$key/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -320,6 +378,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof JoinTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_app/projects/$key': {
+      id: '/_app/projects/$key'
+      path: '/projects/$key'
+      fullPath: '/projects/$key'
+      preLoaderRoute: typeof AppProjectsKeyRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/projects/archived': {
+      id: '/_app/projects/archived'
+      path: '/projects/archived'
+      fullPath: '/projects/archived'
+      preLoaderRoute: typeof AppProjectsArchivedRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/settings/': {
       id: '/_app/settings/'
       path: '/'
@@ -355,6 +427,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsWorkspaceRouteImport
       parentRoute: typeof AppSettingsRoute
     }
+    '/_app/projects/$key/': {
+      id: '/_app/projects/$key/'
+      path: '/'
+      fullPath: '/projects/$key/'
+      preLoaderRoute: typeof AppProjectsKeyIndexRouteImport
+      parentRoute: typeof AppProjectsKeyRoute
+    }
+    '/_app/projects/$key/$tab': {
+      id: '/_app/projects/$key/$tab'
+      path: '/$tab'
+      fullPath: '/projects/$key/$tab'
+      preLoaderRoute: typeof AppProjectsKeyTabRouteImport
+      parentRoute: typeof AppProjectsKeyRoute
+    }
+    '/_app/projects/$key/settings': {
+      id: '/_app/projects/$key/settings'
+      path: '/settings'
+      fullPath: '/projects/$key/settings'
+      preLoaderRoute: typeof AppProjectsKeySettingsRouteImport
+      parentRoute: typeof AppProjectsKeyRoute
+    }
   }
 }
 
@@ -378,12 +471,30 @@ const AppSettingsRouteWithChildren = AppSettingsRoute._addFileChildren(
   AppSettingsRouteChildren,
 )
 
+interface AppProjectsKeyRouteChildren {
+  AppProjectsKeyTabRoute: typeof AppProjectsKeyTabRoute
+  AppProjectsKeySettingsRoute: typeof AppProjectsKeySettingsRoute
+  AppProjectsKeyIndexRoute: typeof AppProjectsKeyIndexRoute
+}
+
+const AppProjectsKeyRouteChildren: AppProjectsKeyRouteChildren = {
+  AppProjectsKeyTabRoute: AppProjectsKeyTabRoute,
+  AppProjectsKeySettingsRoute: AppProjectsKeySettingsRoute,
+  AppProjectsKeyIndexRoute: AppProjectsKeyIndexRoute,
+}
+
+const AppProjectsKeyRouteWithChildren = AppProjectsKeyRoute._addFileChildren(
+  AppProjectsKeyRouteChildren,
+)
+
 interface AppRouteChildren {
   AppInboxRoute: typeof AppInboxRoute
   AppMyTasksRoute: typeof AppMyTasksRoute
   AppSettingsRoute: typeof AppSettingsRouteWithChildren
   AppVaultRoute: typeof AppVaultRoute
   AppIndexRoute: typeof AppIndexRoute
+  AppProjectsKeyRoute: typeof AppProjectsKeyRouteWithChildren
+  AppProjectsArchivedRoute: typeof AppProjectsArchivedRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -392,6 +503,8 @@ const AppRouteChildren: AppRouteChildren = {
   AppSettingsRoute: AppSettingsRouteWithChildren,
   AppVaultRoute: AppVaultRoute,
   AppIndexRoute: AppIndexRoute,
+  AppProjectsKeyRoute: AppProjectsKeyRouteWithChildren,
+  AppProjectsArchivedRoute: AppProjectsArchivedRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

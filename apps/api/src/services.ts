@@ -18,6 +18,11 @@ import { createHealthService, type HealthService } from "./modules/health/health
 import { generateSetupCode } from "./modules/setup/setup-code.js";
 import { createSetupRepository } from "./modules/setup/setup.repository.js";
 import { createSetupService, type SetupService } from "./modules/setup/setup.service.js";
+import { createProjectsRepository } from "./modules/projects/projects.repository.js";
+import {
+  createProjectsService,
+  type ProjectsService,
+} from "./modules/projects/projects.service.js";
 import { createTeamsRepository } from "./modules/teams/teams.repository.js";
 import { createTeamsService, type TeamsService } from "./modules/teams/teams.service.js";
 import { createLogoStorage, type LogoStorage } from "./modules/workspace/logo-storage.js";
@@ -37,6 +42,7 @@ export interface Services {
   invites: InvitesService;
   account: AccountService;
   teams: TeamsService;
+  projects: ProjectsService;
 }
 
 export function createServices(
@@ -77,6 +83,7 @@ export function createServices(
     logoStorage,
     members: createMembersService(membersRepository, teamsRepository, auth),
     teams: createTeamsService(teamsRepository),
+    projects: createProjectsService(createProjectsRepository(db)),
     invites,
     account: createAccountService(auth, membersRepository),
   };

@@ -10,9 +10,10 @@ interface AppShellProps {
   children: ReactNode;
   // A render prop so the account menu can adapt to the collapsed sidebar.
   userMenu?: (collapsed: boolean) => ReactNode;
+  projects?: (onNavigate?: () => void) => ReactNode;
 }
 
-export function AppShell({ workspace, children, userMenu }: AppShellProps) {
+export function AppShell({ workspace, children, userMenu, projects }: AppShellProps) {
   const sidebar = useSidebarCollapsed();
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -27,6 +28,7 @@ export function AppShell({ workspace, children, userMenu }: AppShellProps) {
         collapsed={sidebar.collapsed}
         onToggleCollapsed={sidebar.toggle}
         userMenu={userMenu?.(sidebar.collapsed)}
+        projects={projects}
         className="hidden md:flex"
       />
       <MobileSidebar
@@ -34,6 +36,7 @@ export function AppShell({ workspace, children, userMenu }: AppShellProps) {
         open={mobileOpen}
         onOpenChange={setMobileOpen}
         userMenu={userMenu?.(false)}
+        projects={projects}
       />
       <div className="flex min-w-0 flex-1 flex-col">
         <MobileTopBar workspace={workspace} onOpenMenu={openMobileMenu} />
