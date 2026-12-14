@@ -40,7 +40,7 @@ describe("members settings", () => {
     const link = await within(dialog).findByLabelText<HTMLInputElement>("Invite link");
     expect(link.value).toBe(api.inviteUrl);
     expect(api.requests.find((r) => r.url === "/api/invites" && r.method === "POST")?.body).toEqual(
-      { role: "admin" },
+      { role: "admin", teamIds: [] },
     );
   });
 

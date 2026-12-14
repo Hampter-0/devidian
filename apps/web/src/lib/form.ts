@@ -10,6 +10,12 @@ export function fieldErrors(error: z.ZodError): FieldErrors {
   return errors;
 }
 
-export function formValues(form: HTMLFormElement) {
-  return Object.fromEntries(new FormData(form));
+// Fields listed in `lists` can have several values, such as a group of checkboxes.
+export function formValues(form: HTMLFormElement, lists: string[] = []) {
+  const data = new FormData(form);
+  const values: Record<string, unknown> = Object.fromEntries(data);
+  for (const name of lists) {
+    values[name] = data.getAll(name);
+  }
+  return values;
 }

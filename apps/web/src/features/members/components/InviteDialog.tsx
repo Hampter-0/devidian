@@ -1,4 +1,4 @@
-import { INVITE_TTL_DAYS, type CreatedInvite, type SessionUser } from "@devidian/shared";
+import { INVITE_TTL_DAYS, type CreatedInvite, type SessionUser, type Team } from "@devidian/shared";
 import { useRouter } from "@tanstack/react-router";
 import { UserPlus } from "lucide-react";
 import { useState } from "react";
@@ -23,7 +23,7 @@ function InviteCreated({ created }: { created: CreatedInvite }) {
   );
 }
 
-export function InviteDialog({ actor }: { actor: SessionUser }) {
+export function InviteDialog({ actor, teams }: { actor: SessionUser; teams: Team[] }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [created, setCreated] = useState<CreatedInvite>();
@@ -54,7 +54,7 @@ export function InviteDialog({ actor }: { actor: SessionUser }) {
       }
     >
       {created && <InviteCreated created={created} />}
-      {!created && <InviteForm actor={actor} onCreated={handleCreated} />}
+      {!created && <InviteForm actor={actor} teams={teams} onCreated={handleCreated} />}
     </Dialog>
   );
 }

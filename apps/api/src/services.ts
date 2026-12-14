@@ -18,6 +18,8 @@ import { createHealthService, type HealthService } from "./modules/health/health
 import { generateSetupCode } from "./modules/setup/setup-code.js";
 import { createSetupRepository } from "./modules/setup/setup.repository.js";
 import { createSetupService, type SetupService } from "./modules/setup/setup.service.js";
+import { createTeamsRepository } from "./modules/teams/teams.repository.js";
+import { createTeamsService, type TeamsService } from "./modules/teams/teams.service.js";
 import { createLogoStorage, type LogoStorage } from "./modules/workspace/logo-storage.js";
 import { createWorkspaceRepository } from "./modules/workspace/workspace.repository.js";
 import {
@@ -34,6 +36,7 @@ export interface Services {
   members: MembersService;
   invites: InvitesService;
   account: AccountService;
+  teams: TeamsService;
 }
 
 export function createServices(
@@ -46,16 +49,18 @@ export function createServices(
   const workspace = createWorkspaceService(createWorkspaceRepository(db), logoStorage);
 
   const invitesRepository = createInvitesRepository(db);
+  const teamsRepository = createTeamsRepository(db);
   const auth = createAuth(
     db,
     env,
     createAuthEmails(mailer, workspace, env),
-    createInviteSignUp(invitesRepository),
+    createInviteSignUp(invitesRepository, teamsRepository),
   );
   const membersRepository = createMembersRepository(db);
   const invites = createInvitesService({
     invites: invitesRepository,
     members: membersRepository,
+    teams: teamsRepository,
     workspace,
     auth,
     appUrl: env.APP_URL,
@@ -70,7 +75,8 @@ export function createServices(
     setup: createSetupService(createSetupRepository(db), env.SETUP_TOKEN ?? generateSetupCode()),
     workspace,
     logoStorage,
-    members: createMembersService(membersRepository, auth),
+    members: createMembersService(membersRepository, teamsRepository, auth),
+    teams: createTeamsService(teamsRepository),
     invites,
     account: createAccountService(auth, membersRepository),
   };

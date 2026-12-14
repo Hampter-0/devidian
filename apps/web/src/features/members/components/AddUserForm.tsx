@@ -1,4 +1,4 @@
-import { addUserSchema, type AddedUser, type SessionUser } from "@devidian/shared";
+import { addUserSchema, type AddedUser, type SessionUser, type Team } from "@devidian/shared";
 import { useState, type SubmitEvent } from "react";
 import { Alert } from "../../../components/ui/Alert.js";
 import { Button } from "../../../components/ui/Button.js";
@@ -8,9 +8,11 @@ import { ApiError } from "../../../lib/api.js";
 import { fieldErrors, formValues, type FieldErrors } from "../../../lib/form.js";
 import { addUser } from "../members.api.js";
 import { roleOptions } from "../role-options.js";
+import { TeamPicker } from "./TeamPicker.js";
 
 interface AddUserFormProps {
   actor: SessionUser;
+  teams: Team[];
   onAdded: (added: AddedUser) => void;
 }
 
@@ -21,14 +23,14 @@ function failureMessage(error: unknown) {
   return "Could not add the user. Try again.";
 }
 
-export function AddUserForm({ actor, onAdded }: AddUserFormProps) {
+export function AddUserForm({ actor, teams, onAdded }: AddUserFormProps) {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [failure, setFailure] = useState<string>();
   const [pending, setPending] = useState(false);
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    const parsed = addUserSchema.safeParse(formValues(event.currentTarget));
+    const parsed = addUserSchema.safeParse(formValues(event.currentTarget, ["teamIds"]));
     if (!parsed.success) {
       setErrors(fieldErrors(parsed.error));
       return;
@@ -57,6 +59,7 @@ export function AddUserForm({ actor, onAdded }: AddUserFormProps) {
         error={errors.email}
       />
       <Select label="Role" name="role" options={roleOptions(actor)} defaultValue="member" />
+      <TeamPicker teams={teams} />
       {failure && <Alert>{failure}</Alert>}
       <Button type="submit" className="w-full" disabled={pending}>
         Add user

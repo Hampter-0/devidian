@@ -1,4 +1,4 @@
-import type { Invite } from "@devidian/shared";
+import type { Invite, Team } from "@devidian/shared";
 import { useRouter } from "@tanstack/react-router";
 import { Link2, Mail, X } from "lucide-react";
 import { useState } from "react";
@@ -10,7 +10,26 @@ import { ROLE_LABELS } from "../role-labels.js";
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short" });
 
-function InviteRow({ invite, onError }: { invite: Invite; onError: () => void }) {
+interface InviteRowProps {
+  invite: Invite;
+  teams: Team[];
+  onError: () => void;
+}
+
+function inviteDetails(invite: Invite, teams: Team[]) {
+  const teamNames = teams.filter((team) => invite.teamIds.includes(team.id)).map((t) => t.name);
+  const parts = [ROLE_LABELS[invite.role]];
+  if (teamNames.length > 0) {
+    parts.push(teamNames.join(", "));
+  }
+  parts.push(`expires ${dateFormat.format(invite.expiresAt)}`);
+  if (invite.invitedBy) {
+    parts.push(`invited by ${invite.invitedBy}`);
+  }
+  return parts.join(" - ");
+}
+
+function InviteRow({ invite, teams, onError }: InviteRowProps) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
   let icon = <Mail />;
@@ -38,10 +57,7 @@ function InviteRow({ invite, onError }: { invite: Invite; onError: () => void })
       </div>
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium">{title}</p>
-        <p className="truncate text-sm text-text-muted">
-          {ROLE_LABELS[invite.role]} - expires {dateFormat.format(invite.expiresAt)}
-          {invite.invitedBy && ` - invited by ${invite.invitedBy}`}
-        </p>
+        <p className="truncate text-sm text-text-muted">{inviteDetails(invite, teams)}</p>
       </div>
       <Button
         variant="ghost"
@@ -56,7 +72,7 @@ function InviteRow({ invite, onError }: { invite: Invite; onError: () => void })
   );
 }
 
-export function PendingInvites({ invites }: { invites: Invite[] }) {
+export function PendingInvites({ invites, teams }: { invites: Invite[]; teams: Team[] }) {
   const [failed, setFailed] = useState(false);
 
   if (invites.length === 0) {
@@ -77,6 +93,7 @@ export function PendingInvites({ invites }: { invites: Invite[] }) {
             <InviteRow
               key={invite.id}
               invite={invite}
+              teams={teams}
               onError={() => {
                 setFailed(true);
               }}

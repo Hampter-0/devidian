@@ -1,4 +1,15 @@
-import { and, desc, eq, gt, invitation, isNull, user, type Database } from "@devidian/db";
+import {
+  and,
+  desc,
+  eq,
+  gt,
+  inArray,
+  invitation,
+  invitationTeam,
+  isNull,
+  user,
+  type Database,
+} from "@devidian/db";
 import type { Role } from "@devidian/shared";
 
 export interface InviteRow {
@@ -6,6 +17,7 @@ export interface InviteRow {
   email: string | null;
   role: Role;
   invitedBy: string | null;
+  teamIds: string[];
   expiresAt: Date;
 }
 
@@ -15,6 +27,7 @@ export interface NewInvite {
   tokenHash: string;
   invitedById: string;
   expiresAt: Date;
+  teamIds: string[];
 }
 
 export interface InvitesRepository {
@@ -25,6 +38,7 @@ export interface InvitesRepository {
   findPending: (tokenHash: string) => Promise<InviteRow | undefined>;
   claim: (id: string) => Promise<boolean>;
   release: (id: string) => Promise<void>;
+  teamIdsFor: (tokenHash: string) => Promise<string[]>;
 }
 
 const columns = {
@@ -44,11 +58,37 @@ export function createInvitesRepository(db: Database): InvitesRepository {
     return db.select(columns).from(invitation).leftJoin(user, eq(invitation.invitedById, user.id));
   }
 
+  async function withTeams(rows: Omit<InviteRow, "teamIds">[]): Promise<InviteRow[]> {
+    if (rows.length === 0) {
+      return [];
+    }
+    const links = await db
+      .select()
+      .from(invitationTeam)
+      .where(
+        inArray(
+          invitationTeam.invitationId,
+          rows.map((row) => row.id),
+        ),
+      );
+    return rows.map((row) => ({
+      ...row,
+      teamIds: links.filter((link) => link.invitationId === row.id).map((link) => link.teamId),
+    }));
+  }
+
   return {
-    listPending: () => select().where(pending()).orderBy(desc(invitation.createdAt)),
-    create: async (invite) => {
+    listPending: async () =>
+      withTeams(await select().where(pending()).orderBy(desc(invitation.createdAt))),
+    create: async ({ teamIds, ...invite }) => {
       const [row] = await db.insert(invitation).values(invite).returning({ id: invitation.id });
-      const [created] = await select().where(eq(invitation.id, row?.id ?? ""));
+      const id = row?.id ?? "";
+      if (teamIds.length > 0) {
+        await db
+          .insert(invitationTeam)
+          .values(teamIds.map((teamId) => ({ invitationId: id, teamId })));
+      }
+      const [created] = await withTeams(await select().where(eq(invitation.id, id)));
       if (!created) {
         throw new Error("Invite was not saved");
       }
@@ -65,8 +105,13 @@ export function createInvitesRepository(db: Database): InvitesRepository {
       return rows.length > 0;
     },
     findPending: async (tokenHash) => {
-      const [row] = await select().where(and(eq(invitation.tokenHash, tokenHash), pending()));
-      return row;
+      const rows = await select().where(and(eq(invitation.tokenHash, tokenHash), pending()));
+      return (await withTeams(rows))[0];
+    },
+    // Also for accepted invites: GitHub sign-up adds the teams right after it used the invite.
+    teamIdsFor: async (tokenHash) => {
+      const [row] = await withTeams(await select().where(eq(invitation.tokenHash, tokenHash)));
+      return row?.teamIds ?? [];
     },
     // Marks the invite used before the account exists, so two people can't accept one link.
     claim: async (id) => {

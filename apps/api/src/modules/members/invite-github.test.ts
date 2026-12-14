@@ -61,7 +61,7 @@ afterEach(async () => {
 describe("joining with GitHub", () => {
   it("creates the account with the invited role and uses up the invite", async () => {
     fakeGitHub(hampter);
-    const token = await createInvite({ role: "admin" });
+    const token = await createInvite({ role: "admin", teamIds: [] });
 
     const callback = await joinWithGitHub(token);
 
@@ -72,7 +72,7 @@ describe("joining with GitHub", () => {
 
   it("accepts an email invite when the GitHub email matches", async () => {
     fakeGitHub(hampter);
-    const token = await createInvite({ email: hampter.email, role: "member" });
+    const token = await createInvite({ email: hampter.email, role: "member", teamIds: [] });
 
     await joinWithGitHub(token);
 
@@ -81,7 +81,7 @@ describe("joining with GitHub", () => {
 
   it("refuses an email invite for another address", async () => {
     fakeGitHub({ ...hampter, email: "someone.else@example.com" });
-    const token = await createInvite({ email: hampter.email, role: "member" });
+    const token = await createInvite({ email: hampter.email, role: "member", teamIds: [] });
 
     const callback = await joinWithGitHub(token);
 
