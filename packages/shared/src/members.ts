@@ -1,0 +1,95 @@
+import { z } from "zod";
+import { PASSWORD_MIN_LENGTH } from "./setup.js";
+
+export const INVITE_TTL_DAYS = 7;
+
+export const roleSchema = z.enum(["owner", "admin", "member", "guest"]);
+// The owner role comes from the setup wizard only; guests arrive with projects later.
+export const assignableRoleSchema = z.enum(["admin", "member"]);
+
+export const memberSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  email: z.string(),
+  image: z.string().nullable(),
+  role: roleSchema,
+  createdAt: z.coerce.date(),
+});
+
+export const updateMemberSchema = z.object({ role: assignableRoleSchema });
+
+function emptyAsUndefined(value: unknown) {
+  if (value === "") {
+    return undefined;
+  }
+  return value;
+}
+
+export const createInviteSchema = z.object({
+  email: z.preprocess(
+    emptyAsUndefined,
+    z.email("Enter a valid email address").trim().toLowerCase().optional(),
+  ),
+  role: assignableRoleSchema,
+});
+
+export const inviteSchema = z.object({
+  id: z.string(),
+  email: z.string().nullable(),
+  role: roleSchema,
+  invitedBy: z.string().nullable(),
+  expiresAt: z.coerce.date(),
+});
+
+export const createdInviteSchema = z.object({
+  invite: inviteSchema,
+  url: z.string(),
+  emailSent: z.boolean(),
+});
+
+export const invitePreviewSchema = z.object({
+  workspaceName: z.string(),
+  email: z.string().nullable(),
+  role: roleSchema,
+});
+
+export const acceptInviteSchema = z
+  .object({
+    name: z.string().trim().min(1, "Enter your name").max(80),
+    email: z.email("Enter a valid email address").trim().toLowerCase(),
+    password: z
+      .string()
+      .min(PASSWORD_MIN_LENGTH, `Use at least ${String(PASSWORD_MIN_LENGTH)} characters`)
+      .max(128),
+    confirmPassword: z.string(),
+  })
+  .refine((input) => input.password === input.confirmPassword, {
+    error: "Passwords don't match",
+    path: ["confirmPassword"],
+  });
+
+interface RoleHolder {
+  id: string;
+  role: Role;
+}
+
+// Admins manage members; only the owner manages admins. Nobody changes the owner or themselves.
+export function canManageMember(actor: RoleHolder, target: RoleHolder, newRole?: AssignableRole) {
+  if (target.id === actor.id || target.role === "owner") {
+    return false;
+  }
+  if (actor.role === "owner") {
+    return true;
+  }
+  return actor.role === "admin" && target.role !== "admin" && newRole !== "admin";
+}
+
+export type Role = z.infer<typeof roleSchema>;
+export type AssignableRole = z.infer<typeof assignableRoleSchema>;
+export type Member = z.infer<typeof memberSchema>;
+export type UpdateMemberInput = z.infer<typeof updateMemberSchema>;
+export type CreateInviteInput = z.infer<typeof createInviteSchema>;
+export type Invite = z.infer<typeof inviteSchema>;
+export type CreatedInvite = z.infer<typeof createdInviteSchema>;
+export type InvitePreview = z.infer<typeof invitePreviewSchema>;
+export type AcceptInviteInput = z.infer<typeof acceptInviteSchema>;

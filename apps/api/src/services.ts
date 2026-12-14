@@ -5,6 +5,12 @@ import { createAuth, type Auth } from "./modules/auth/auth.js";
 import { createAuthEmails } from "./modules/email/auth-emails.js";
 import { createMailer } from "./modules/email/create-mailer.js";
 import type { Mailer } from "./modules/email/mailer.js";
+import { emailBrand } from "./modules/email/email-brand.js";
+import { inviteEmail } from "./modules/email/templates/invite.js";
+import { createInvitesRepository } from "./modules/members/invites.repository.js";
+import { createInvitesService, type InvitesService } from "./modules/members/invites.service.js";
+import { createMembersRepository } from "./modules/members/members.repository.js";
+import { createMembersService, type MembersService } from "./modules/members/members.service.js";
 import { createHealthRepository } from "./modules/health/health.repository.js";
 import { createHealthService, type HealthService } from "./modules/health/health.service.js";
 import { generateSetupCode } from "./modules/setup/setup-code.js";
@@ -23,6 +29,8 @@ export interface Services {
   setup: SetupService;
   workspace: WorkspaceService;
   logoStorage: LogoStorage;
+  members: MembersService;
+  invites: InvitesService;
 }
 
 export function createServices(
@@ -34,11 +42,26 @@ export function createServices(
   const logoStorage = createLogoStorage(env.DATA_DIR);
   const workspace = createWorkspaceService(createWorkspaceRepository(db), logoStorage);
 
+  const auth = createAuth(db, env, createAuthEmails(mailer, workspace, env));
+  const membersRepository = createMembersRepository(db);
+  const invites = createInvitesService({
+    invites: createInvitesRepository(db),
+    members: membersRepository,
+    workspace,
+    auth,
+    appUrl: env.APP_URL,
+    sendInvite: async (email) => {
+      await mailer.send(inviteEmail({ ...email, brand: await emailBrand(workspace, env) }));
+    },
+  });
+
   return {
-    auth: createAuth(db, env, createAuthEmails(mailer, workspace, env)),
+    auth,
     health: createHealthService(createHealthRepository(db)),
     setup: createSetupService(createSetupRepository(db), env.SETUP_TOKEN ?? generateSetupCode()),
     workspace,
     logoStorage,
+    members: createMembersService(membersRepository),
+    invites,
   };
 }

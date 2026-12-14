@@ -20,7 +20,7 @@ describe("workspace branding", () => {
 
   it("renames the workspace from settings", async () => {
     installFakeApi();
-    renderApp("/settings");
+    renderApp("/settings/workspace");
 
     const field = await screen.findByLabelText("Workspace name", {}, slow);
     fireEvent.change(field, { target: { value: "Hampter Inc" } });
@@ -32,7 +32,7 @@ describe("workspace branding", () => {
 
   it("uploads a logo and shows it in the sidebar", async () => {
     const api = installFakeApi();
-    renderApp("/settings");
+    renderApp("/settings/workspace");
 
     const input = await screen.findByLabelText("Logo", {}, slow);
     const file = new File(["png"], "logo.png", { type: "image/png" });
@@ -47,7 +47,7 @@ describe("workspace branding", () => {
 
   it("refuses files that are not images before uploading", async () => {
     const api = installFakeApi();
-    renderApp("/settings");
+    renderApp("/settings/workspace");
 
     const input = await screen.findByLabelText("Logo", {}, slow);
     const file = new File(["hi"], "notes.txt", { type: "text/plain" });
@@ -61,9 +61,10 @@ describe("workspace branding", () => {
 
   it("hides workspace settings from members", async () => {
     installFakeApi({ role: "member" });
-    renderApp("/settings");
+    renderApp("/settings/workspace");
 
-    expect(await screen.findByText("Coming soon", {}, slow)).toBeDefined();
+    expect(await screen.findByRole("link", { name: "Account" }, slow)).toBeDefined();
+    expect(screen.queryByRole("link", { name: "Workspace" })).toBeNull();
     expect(screen.queryByLabelText("Workspace name")).toBeNull();
   });
 });

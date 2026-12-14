@@ -1,6 +1,6 @@
 import type { SessionUser } from "@devidian/shared";
 import { useRouter } from "@tanstack/react-router";
-import { LogOut } from "lucide-react";
+import { LogOut, Settings } from "lucide-react";
 import { Avatar } from "../../../components/ui/Avatar.js";
 import { DropdownMenu } from "../../../components/ui/DropdownMenu.js";
 import { cn } from "../../../lib/cn.js";
@@ -30,7 +30,14 @@ export function UserMenu({ user, collapsed }: UserMenuProps) {
     <DropdownMenu
       side="top"
       header={header}
-      items={[{ label: "Sign out", icon: <LogOut />, onSelect: () => void handleSignOut() }]}
+      items={[
+        {
+          label: "Settings",
+          icon: <Settings />,
+          onSelect: () => void router.navigate({ to: "/settings/account" }),
+        },
+        { label: "Sign out", icon: <LogOut />, onSelect: () => void handleSignOut() },
+      ]}
       trigger={
         <button
           type="button"

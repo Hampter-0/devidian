@@ -22,7 +22,7 @@ export function signInWithGitHub(returnTo: string) {
 }
 
 export function linkGitHub() {
-  return goToGitHub("/api/auth/link-social", "/settings", "/settings");
+  return goToGitHub("/api/auth/link-social", "/settings/account", "/settings/account");
 }
 
 export async function listLinkedAccounts() {
