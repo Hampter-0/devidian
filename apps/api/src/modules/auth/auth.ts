@@ -3,6 +3,8 @@ import { account, session, user, verification, type Database } from "@devidian/d
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import type { Env } from "../../config/env.js";
+import { readInviteCookie } from "../members/invite-cookie.js";
+import type { InviteSignUp } from "../members/invite-sign-up.js";
 
 const VITE_DEV_ORIGIN = "http://localhost:5173";
 
@@ -39,7 +41,15 @@ function socialProviders(env: Env) {
   };
 }
 
-export function createAuth(db: Database, env: Env, emails: AuthEmails) {
+interface CookieContext {
+  headers?: Headers;
+}
+
+function inviteToken(context: CookieContext | null | undefined) {
+  return readInviteCookie(context?.headers?.get("cookie"));
+}
+
+export function createAuth(db: Database, env: Env, emails: AuthEmails, invites: InviteSignUp) {
   return betterAuth({
     appName: APP_NAME,
     baseURL: env.APP_URL,
@@ -51,7 +61,27 @@ export function createAuth(db: Database, env: Env, emails: AuthEmails) {
       schema: { user, session, account, verification },
     }),
     user: {
-      additionalFields: { role: { type: "string", input: false, defaultValue: "member" } },
+      additionalFields: {
+        role: { type: "string", input: false, defaultValue: "member" },
+        mustChangePassword: { type: "boolean", input: false, defaultValue: false },
+      },
+    },
+    databaseHooks: {
+      user: {
+        create: {
+          // Only sign-ups through Better Auth (GitHub) have a context; Devidian's own skip this.
+          before: async (user, context) => {
+            if (!context) {
+              return undefined;
+            }
+            const role = await invites.claim(inviteToken(context), user.email);
+            if (!role) {
+              return false;
+            }
+            return { data: { ...user, role } };
+          },
+        },
+      },
     },
     emailAndPassword: {
       enabled: true,

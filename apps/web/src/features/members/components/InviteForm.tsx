@@ -7,18 +7,11 @@ import { Select } from "../../../components/ui/Select.js";
 import { ApiError } from "../../../lib/api.js";
 import { fieldErrors, formValues, type FieldErrors } from "../../../lib/form.js";
 import { createInvite } from "../members.api.js";
+import { roleOptions } from "../role-options.js";
 
 interface InviteFormProps {
   actor: SessionUser;
   onCreated: (invite: CreatedInvite) => void;
-}
-
-function roleOptions(actor: SessionUser) {
-  const options = [{ value: "member", label: "Member" }];
-  if (actor.role === "owner") {
-    options.push({ value: "admin", label: "Admin" });
-  }
-  return options;
 }
 
 function failureMessage(error: unknown) {

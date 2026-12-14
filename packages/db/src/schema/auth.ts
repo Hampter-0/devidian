@@ -11,6 +11,8 @@ export const user = pgTable("user", {
   emailVerified: boolean().notNull().default(false),
   image: text(),
   role: userRole().notNull().default("member"),
+  // Set when an admin creates the account with a temporary password.
+  mustChangePassword: boolean().notNull().default(false),
   ...timestamps(),
 });
 

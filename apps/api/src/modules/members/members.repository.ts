@@ -6,6 +6,8 @@ export interface MembersRepository {
   find: (id: string) => Promise<Member | undefined>;
   findByEmail: (email: string) => Promise<Member | undefined>;
   updateRole: (id: string, role: Role) => Promise<void>;
+  setMustChangePassword: (id: string, value: boolean) => Promise<void>;
+  mustChangePassword: (id: string) => Promise<boolean>;
   remove: (id: string) => Promise<void>;
 }
 
@@ -30,6 +32,16 @@ export function createMembersRepository(db: Database): MembersRepository {
     findByEmail: (email) => findWhere(eq(user.email, email.toLowerCase())),
     updateRole: async (id, role) => {
       await db.update(user).set({ role }).where(eq(user.id, id));
+    },
+    setMustChangePassword: async (id, value) => {
+      await db.update(user).set({ mustChangePassword: value }).where(eq(user.id, id));
+    },
+    mustChangePassword: async (id) => {
+      const [row] = await db
+        .select({ value: user.mustChangePassword })
+        .from(user)
+        .where(eq(user.id, id));
+      return row?.value ?? false;
     },
     // Sessions and linked accounts go with the user through ON DELETE CASCADE.
     remove: async (id) => {

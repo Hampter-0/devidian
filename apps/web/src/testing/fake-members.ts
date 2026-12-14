@@ -41,9 +41,29 @@ function createInvite(state: FakeMembersState, body: unknown) {
   );
 }
 
+export const temporaryPassword = "abcd-efgh-jkmn-pqrs";
+
+function addUser(state: FakeMembersState, body: unknown) {
+  const { name, email, role } = body as { name: string; email: string; role: Member["role"] };
+  const member: Member = {
+    id: `id-${email}`,
+    name,
+    email,
+    image: null,
+    role,
+    createdAt: new Date(),
+  };
+  state.members.push(member);
+  return Response.json({ member, temporaryPassword }, { status: 201 });
+}
+
 function joinResponse(state: FakeMembersState, url: string, method: string) {
-  if (!url.endsWith(`/${validInviteToken}`) || !state.invitePreview) {
+  const path = url.replace(/\/github$/, "");
+  if (!path.endsWith(`/${validInviteToken}`) || !state.invitePreview) {
     return Response.json({ message: "This invite is no longer valid." }, { status: 404 });
+  }
+  if (url.endsWith("/github")) {
+    return new Response(null, { status: 204 });
   }
   if (method === "POST") {
     return Response.json({ ok: true }, { status: 201 });
@@ -71,6 +91,9 @@ export function membersResponse(
 ) {
   if (url.startsWith("/api/join/")) {
     return joinResponse(state, url, method);
+  }
+  if (url === "/api/members" && method === "POST") {
+    return addUser(state, body);
   }
   if (url === "/api/members") {
     return Response.json(state.members);

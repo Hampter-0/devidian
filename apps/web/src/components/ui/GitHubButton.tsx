@@ -1,14 +1,13 @@
 import { useState } from "react";
-import { Button } from "../../../components/ui/Button.js";
-import { GitHubIcon } from "../../../components/ui/GitHubIcon.js";
-import { signInWithGitHub } from "../github.api.js";
+import { Button } from "./Button.js";
+import { GitHubIcon } from "./GitHubIcon.js";
 
-export function GitHubButton({ returnTo }: { returnTo: string }) {
+export function GitHubButton({ start }: { start: () => Promise<void> }) {
   const [pending, setPending] = useState(false);
 
   function handleClick() {
     setPending(true);
-    signInWithGitHub(returnTo).catch(() => {
+    start().catch(() => {
       setPending(false);
     });
   }

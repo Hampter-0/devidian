@@ -30,6 +30,7 @@ export const sessionUserSchema = z.object({
   email: z.string(),
   image: z.string().nullish(),
   role: roleSchema,
+  mustChangePassword: z.boolean().default(false),
 });
 
 export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;

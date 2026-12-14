@@ -1,5 +1,6 @@
 import type { Invite, Member, SessionUser } from "@devidian/shared";
 import { isAdmin } from "../../auth/roles.js";
+import { AddUserDialog } from "./AddUserDialog.js";
 import { InviteDialog } from "./InviteDialog.js";
 import { MembersList } from "./MembersList.js";
 import { PendingInvites } from "./PendingInvites.js";
@@ -19,7 +20,12 @@ export function MembersSettings({ actor, members, invites }: MembersSettingsProp
             <h2 className="font-medium">Members</h2>
             <p className="text-sm text-text-muted">Everyone who can sign in to this workspace.</p>
           </div>
-          {isAdmin(actor) && <InviteDialog actor={actor} />}
+          {isAdmin(actor) && (
+            <div className="flex gap-2">
+              <AddUserDialog actor={actor} />
+              <InviteDialog actor={actor} />
+            </div>
+          )}
         </div>
         <MembersList actor={actor} members={members} />
       </section>

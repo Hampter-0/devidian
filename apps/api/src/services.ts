@@ -1,12 +1,14 @@
 import type { Database } from "@devidian/db";
 import type { Env } from "./config/env.js";
 import { createLogger, type Logger } from "./config/logger.js";
+import { createAccountService, type AccountService } from "./modules/account/account.service.js";
 import { createAuth, type Auth } from "./modules/auth/auth.js";
 import { createAuthEmails } from "./modules/email/auth-emails.js";
 import { createMailer } from "./modules/email/create-mailer.js";
 import type { Mailer } from "./modules/email/mailer.js";
 import { emailBrand } from "./modules/email/email-brand.js";
 import { inviteEmail } from "./modules/email/templates/invite.js";
+import { createInviteSignUp } from "./modules/members/invite-sign-up.js";
 import { createInvitesRepository } from "./modules/members/invites.repository.js";
 import { createInvitesService, type InvitesService } from "./modules/members/invites.service.js";
 import { createMembersRepository } from "./modules/members/members.repository.js";
@@ -31,6 +33,7 @@ export interface Services {
   logoStorage: LogoStorage;
   members: MembersService;
   invites: InvitesService;
+  account: AccountService;
 }
 
 export function createServices(
@@ -42,10 +45,16 @@ export function createServices(
   const logoStorage = createLogoStorage(env.DATA_DIR);
   const workspace = createWorkspaceService(createWorkspaceRepository(db), logoStorage);
 
-  const auth = createAuth(db, env, createAuthEmails(mailer, workspace, env));
+  const invitesRepository = createInvitesRepository(db);
+  const auth = createAuth(
+    db,
+    env,
+    createAuthEmails(mailer, workspace, env),
+    createInviteSignUp(invitesRepository),
+  );
   const membersRepository = createMembersRepository(db);
   const invites = createInvitesService({
-    invites: createInvitesRepository(db),
+    invites: invitesRepository,
     members: membersRepository,
     workspace,
     auth,
@@ -61,7 +70,8 @@ export function createServices(
     setup: createSetupService(createSetupRepository(db), env.SETUP_TOKEN ?? generateSetupCode()),
     workspace,
     logoStorage,
-    members: createMembersService(membersRepository),
+    members: createMembersService(membersRepository, auth),
     invites,
+    account: createAccountService(auth, membersRepository),
   };
 }

@@ -1,4 +1,9 @@
-import { sessionUserSchema, type SessionUser, type SignInInput } from "@devidian/shared";
+import {
+  sessionUserSchema,
+  type ResetPasswordInput,
+  type SessionUser,
+  type SignInInput,
+} from "@devidian/shared";
 import { z } from "zod";
 import { apiFetch } from "../../lib/api.js";
 
@@ -37,4 +42,10 @@ export async function requestPasswordReset(email: string) {
 
 export async function resetPassword(token: string, newPassword: string) {
   await apiFetch("/api/auth/reset-password", "POST", { token, newPassword });
+}
+
+// Replaces the temporary password an admin gave out.
+export async function chooseFirstPassword(input: ResetPasswordInput) {
+  await apiFetch("/api/account/first-password", "POST", input);
+  cachedUser = undefined;
 }
