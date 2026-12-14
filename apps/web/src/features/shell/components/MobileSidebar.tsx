@@ -8,9 +8,16 @@ interface MobileSidebarProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   userMenu?: ReactNode;
+  projects?: (onNavigate?: () => void) => ReactNode;
 }
 
-export function MobileSidebar({ workspace, open, onOpenChange, userMenu }: MobileSidebarProps) {
+export function MobileSidebar({
+  workspace,
+  open,
+  onOpenChange,
+  userMenu,
+  projects,
+}: MobileSidebarProps) {
   function close() {
     onOpenChange(false);
   }
@@ -30,6 +37,7 @@ export function MobileSidebar({ workspace, open, onOpenChange, userMenu }: Mobil
             onNavigate={close}
             onClose={close}
             userMenu={userMenu}
+            projects={projects}
             className="w-72"
           />
         </DialogPrimitive.Content>

@@ -61,3 +61,17 @@ export {
   type TeamMembersInput,
   type TeamNameInput,
 } from "./teams.js";
+export {
+  PROJECT_COLORS,
+  createProjectSchema,
+  projectAccessSchema,
+  projectColorSchema,
+  projectKeySchema,
+  projectSchema,
+  suggestProjectKey,
+  updateProjectSchema,
+  type CreateProjectInput,
+  type Project,
+  type ProjectAccessInput,
+  type UpdateProjectInput,
+} from "./projects.js";

@@ -12,7 +12,7 @@ export const validInviteToken = "valid-invite-token";
 export function fakeMember(name: string, role: Member["role"]): Member {
   const slug = name.toLowerCase().replace(/\s+/g, ".");
   return {
-    id: `id-${slug}`,
+    id: crypto.randomUUID(),
     name,
     email: `${slug}@example.com`,
     image: null,

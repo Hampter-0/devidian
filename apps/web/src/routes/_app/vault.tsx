@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { NotebookText } from "lucide-react";
+import { Vault } from "lucide-react";
 import { EmptyState } from "../../components/ui/EmptyState.js";
 import { PageHeader } from "../../components/ui/PageHeader.js";
 
@@ -13,7 +13,7 @@ function VaultPage() {
     <>
       <PageHeader title="My vault" />
       <EmptyState
-        icon={<NotebookText />}
+        icon={<Vault />}
         title="Coming soon"
         description="Private notes only you can see."
       />

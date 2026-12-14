@@ -1,11 +1,10 @@
 import type { Workspace } from "@devidian/shared";
 import type { ReactNode } from "react";
-import { CheckSquare, Home, Inbox, NotebookText, PanelLeft, Settings, X } from "lucide-react";
+import { CheckSquare, Home, Inbox, Vault, PanelLeft, Settings, X } from "lucide-react";
 import { Button } from "../../../components/ui/Button.js";
 import { WorkspaceLogo } from "../../../components/ui/WorkspaceLogo.js";
 import { cn } from "../../../lib/cn.js";
 import { SidebarLink } from "./SidebarLink.js";
-import { SidebarProjects } from "./SidebarProjects.js";
 
 interface SidebarProps {
   workspace: Workspace;
@@ -14,6 +13,8 @@ interface SidebarProps {
   onNavigate?: () => void;
   onClose?: () => void;
   userMenu?: ReactNode;
+  // Rendered below the main links; receives onNavigate so the mobile menu can close.
+  projects?: (onNavigate?: () => void) => ReactNode;
   className?: string;
 }
 
@@ -24,6 +25,7 @@ export function Sidebar({
   onNavigate,
   onClose,
   userMenu,
+  projects,
   className,
 }: SidebarProps) {
   const linkProps = { collapsed, onNavigate };
@@ -56,10 +58,10 @@ export function Sidebar({
         <SidebarLink to="/" icon={<Home />} label="Home" {...linkProps} />
         <SidebarLink to="/inbox" icon={<Inbox />} label="Inbox" {...linkProps} />
         <SidebarLink to="/my-tasks" icon={<CheckSquare />} label="My tasks" {...linkProps} />
-        <SidebarLink to="/vault" icon={<NotebookText />} label="My vault" {...linkProps} />
+        <SidebarLink to="/vault" icon={<Vault />} label="My vault" {...linkProps} />
       </nav>
 
-      {!collapsed && <SidebarProjects />}
+      {!collapsed && projects?.(onNavigate)}
 
       <div className="mt-auto flex flex-col gap-0.5">
         <SidebarLink

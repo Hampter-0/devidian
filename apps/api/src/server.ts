@@ -8,6 +8,7 @@ import { registerHealthRoutes } from "./modules/health/health.routes.js";
 import { registerInvitesRoutes } from "./modules/members/invites.routes.js";
 import { registerMembersRoutes } from "./modules/members/members.routes.js";
 import { registerSetupRoutes } from "./modules/setup/setup.routes.js";
+import { registerProjectsRoutes } from "./modules/projects/projects.routes.js";
 import { registerTeamsRoutes } from "./modules/teams/teams.routes.js";
 import { registerWorkspaceRoutes } from "./modules/workspace/workspace.routes.js";
 import { registerWebApp } from "./plugins/web-app.js";
@@ -28,6 +29,7 @@ export async function buildServer(
   registerMembersRoutes(app, services.members, services.auth);
   registerAccountRoutes(app, services.account, services.auth);
   registerTeamsRoutes(app, services.teams, services.auth);
+  registerProjectsRoutes(app, services.projects, services.auth);
   registerInvitesRoutes(app, services.invites, services.auth, env.APP_URL.startsWith("https:"));
 
   if (env.WEB_DIST_DIR) {

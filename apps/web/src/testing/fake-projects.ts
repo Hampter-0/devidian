@@ -1,0 +1,94 @@
+import type { Project } from "@devidian/shared";
+
+export interface FakeProjectsState {
+  projects: Project[];
+}
+
+interface ProjectBody {
+  name?: string;
+  key?: string;
+  color?: string;
+  archived?: boolean;
+  memberIds?: string[];
+  teamIds?: string[];
+}
+
+export function fakeProject(name: string, key: string, changes: Partial<Project> = {}): Project {
+  return {
+    id: crypto.randomUUID(),
+    key,
+    name,
+    color: "#7c5cff",
+    memberIds: [],
+    teamIds: [],
+    isPrivate: false,
+    pinned: false,
+    archived: false,
+    createdById: null,
+    ...changes,
+  };
+}
+
+function create(state: FakeProjectsState, userId: string, body: ProjectBody) {
+  const key = body.key ?? "";
+  if (state.projects.some((p) => p.key === key)) {
+    return Response.json({ message: "Key taken" }, { status: 409 });
+  }
+  const memberIds = [userId, ...(body.memberIds ?? [])];
+  const teamIds = body.teamIds ?? [];
+  const project = fakeProject(body.name ?? "", key, {
+    color: body.color,
+    memberIds,
+    teamIds,
+    isPrivate: memberIds.length === 1 && teamIds.length === 0,
+    createdById: userId,
+  });
+  state.projects.push(project);
+  return Response.json(project, { status: 201 });
+}
+
+function change(project: Project, action: string | undefined, method: string, body: ProjectBody) {
+  if (action === "pin") {
+    project.pinned = method === "PUT";
+    return Response.json(project);
+  }
+  if (action === "access") {
+    Object.assign(project, { memberIds: body.memberIds, teamIds: body.teamIds });
+    return Response.json(project);
+  }
+  Object.assign(project, body);
+  return Response.json(project);
+}
+
+export function projectsResponse(
+  state: FakeProjectsState,
+  userId: string,
+  url: string,
+  method: string,
+  body: unknown,
+) {
+  if (!url.startsWith("/api/projects")) {
+    return undefined;
+  }
+  const [path = "", query = ""] = url.split("?");
+  if (path === "/api/projects" && method === "POST") {
+    return create(state, userId, body as ProjectBody);
+  }
+  if (path === "/api/projects") {
+    const archived = query.includes("archived=true");
+    return Response.json(state.projects.filter((p) => p.archived === archived));
+  }
+  const [, , , key, action] = path.split("/");
+  const project = state.projects.find((p) => p.key === key);
+  if (!project) {
+    return Response.json({ message: "Project not found" }, { status: 404 });
+  }
+  if (method === "DELETE" && action === undefined) {
+    state.projects = state.projects.filter((p) => p !== project);
+    return new Response(null, { status: 204 });
+  }
+  if (method === "GET") {
+    return Response.json(project);
+  }
+  return change(project, action, method, body as ProjectBody);
+}

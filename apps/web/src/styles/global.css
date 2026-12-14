@@ -42,3 +42,21 @@
     @apply outline-2 outline-offset-2 outline-obsidian-500;
   }
 }
+
+.hue-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border: 2px solid #fff;
+  border-radius: 9999px;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.4);
+}
+
+.hue-slider::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  border: 2px solid #fff;
+  border-radius: 9999px;
+  background: transparent;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.4);
+}

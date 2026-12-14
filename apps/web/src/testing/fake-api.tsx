@@ -8,6 +8,7 @@ import { clearSetupStatusCache } from "../features/setup/setup.api.js";
 import { clearWorkspaceCache } from "../features/workspace/workspace.api.js";
 import { createAppRouter } from "../router.js";
 import { fakeMembersState, membersResponse, type FakeMembersState } from "./fake-members.js";
+import { projectsResponse, type FakeProjectsState } from "./fake-projects.js";
 import { teamsResponse, type FakeTeamsState } from "./fake-teams.js";
 
 export const testUser: SessionUser = {
@@ -20,7 +21,7 @@ export const testUser: SessionUser = {
 };
 export const testPassword = "correct-horse-battery";
 
-interface FakeApiState extends FakeMembersState, FakeTeamsState {
+interface FakeApiState extends FakeMembersState, FakeTeamsState, FakeProjectsState {
   setupRequired: boolean;
   signedIn: boolean;
   role: SessionUser["role"];
@@ -86,7 +87,9 @@ function sessionResponse(state: FakeApiState) {
 function respond(state: FakeApiState, url: string, method: string, body: unknown) {
   const route = `${method} ${url}`;
   const members =
-    membersResponse(state, url, method, body) ?? teamsResponse(state, url, method, body);
+    membersResponse(state, url, method, body) ??
+    teamsResponse(state, url, method, body) ??
+    projectsResponse(state, testUser.id, url, method, body);
   if (members) {
     return members;
   }
@@ -154,6 +157,7 @@ export function installFakeApi(initial: Partial<Omit<FakeApiState, "requests">> 
     requests: [],
     ...fakeMembersState(),
     teams: [],
+    projects: [],
     ...initial,
   };
   vi.stubGlobal("fetch", (url: string, init: RequestInit = {}) => {
