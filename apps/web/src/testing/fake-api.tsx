@@ -29,6 +29,7 @@ interface FakeApiState extends FakeMembersState, FakeTeamsState, FakeProjectsSta
   github: boolean;
   accounts: { id: string; providerId: string }[];
   workspace: { name: string; logoUrl: string | null };
+  profile: Pick<SessionUser, "name" | "image" | "timezone">;
   requests: { url: string; method: string; body: unknown }[];
 }
 
@@ -80,7 +81,12 @@ function sessionResponse(state: FakeApiState) {
   }
   return Response.json({
     session: { userId: testUser.id },
-    user: { ...testUser, role: state.role, mustChangePassword: state.mustChangePassword },
+    user: {
+      ...testUser,
+      ...state.profile,
+      role: state.role,
+      mustChangePassword: state.mustChangePassword,
+    },
   });
 }
 
@@ -111,6 +117,18 @@ function respond(state: FakeApiState, url: string, method: string, body: unknown
   }
   if (url.startsWith("/api/workspace")) {
     return workspaceResponse(state, method, body);
+  }
+  if (route === "PATCH /api/account/profile") {
+    Object.assign(state.profile, body);
+    return new Response(null, { status: 204 });
+  }
+  if (route === "PUT /api/account/avatar") {
+    state.profile.image = "/api/avatars/new-avatar.png";
+    return new Response(null, { status: 204 });
+  }
+  if (route === "DELETE /api/account/avatar") {
+    state.profile.image = null;
+    return new Response(null, { status: 204 });
   }
   if (route === "POST /api/account/first-password") {
     state.mustChangePassword = false;
@@ -154,6 +172,7 @@ export function installFakeApi(initial: Partial<Omit<FakeApiState, "requests">> 
     github: false,
     accounts: [{ id: "credential-1", providerId: "credential" }],
     workspace: { name: "Company", logoUrl: null },
+    profile: { name: testUser.name, image: null, timezone: null },
     requests: [],
     ...fakeMembersState(),
     teams: [],
