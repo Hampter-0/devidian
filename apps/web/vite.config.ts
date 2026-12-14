@@ -19,5 +19,6 @@ export default defineConfig({
   test: {
     name: "web",
     environment: "jsdom",
+    maxWorkers: "50%",
   },
 });

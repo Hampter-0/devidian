@@ -64,6 +64,7 @@ export function createAuth(db: Database, env: Env, emails: AuthEmails, invites: 
       additionalFields: {
         role: { type: "string", input: false, defaultValue: "member" },
         mustChangePassword: { type: "boolean", input: false, defaultValue: false },
+        timezone: { type: "string", input: false, required: false },
       },
     },
     databaseHooks: {

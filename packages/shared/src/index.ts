@@ -75,3 +75,9 @@ export {
   type ProjectAccessInput,
   type UpdateProjectInput,
 } from "./projects.js";
+export {
+  AVATAR_MAX_BYTES,
+  AVATAR_TYPES,
+  updateProfileSchema,
+  type UpdateProfileInput,
+} from "./profile.js";

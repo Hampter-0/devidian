@@ -1,7 +1,9 @@
 import type { Database } from "@devidian/db";
 import type { Env } from "./config/env.js";
 import { createLogger, type Logger } from "./config/logger.js";
+import { createAccountRepository } from "./modules/account/account.repository.js";
 import { createAccountService, type AccountService } from "./modules/account/account.service.js";
+import { createAvatars } from "./modules/account/avatar.js";
 import { createAuth, type Auth } from "./modules/auth/auth.js";
 import { createAuthEmails } from "./modules/email/auth-emails.js";
 import { createMailer } from "./modules/email/create-mailer.js";
@@ -25,7 +27,7 @@ import {
 } from "./modules/projects/projects.service.js";
 import { createTeamsRepository } from "./modules/teams/teams.repository.js";
 import { createTeamsService, type TeamsService } from "./modules/teams/teams.service.js";
-import { createLogoStorage, type LogoStorage } from "./modules/workspace/logo-storage.js";
+import { createImageStorage, type ImageStorage } from "./uploads/image-storage.js";
 import { createWorkspaceRepository } from "./modules/workspace/workspace.repository.js";
 import {
   createWorkspaceService,
@@ -37,7 +39,7 @@ export interface Services {
   health: HealthService;
   setup: SetupService;
   workspace: WorkspaceService;
-  logoStorage: LogoStorage;
+  imageStorage: ImageStorage;
   members: MembersService;
   invites: InvitesService;
   account: AccountService;
@@ -51,8 +53,9 @@ export function createServices(
   logger: Logger = createLogger(env),
   mailer: Mailer = createMailer(env, logger),
 ): Services {
-  const logoStorage = createLogoStorage(env.DATA_DIR);
-  const workspace = createWorkspaceService(createWorkspaceRepository(db), logoStorage);
+  const imageStorage = createImageStorage(env.DATA_DIR);
+  const accountRepository = createAccountRepository(db);
+  const workspace = createWorkspaceService(createWorkspaceRepository(db), imageStorage);
 
   const invitesRepository = createInvitesRepository(db);
   const teamsRepository = createTeamsRepository(db);
@@ -80,11 +83,16 @@ export function createServices(
     health: createHealthService(createHealthRepository(db)),
     setup: createSetupService(createSetupRepository(db), env.SETUP_TOKEN ?? generateSetupCode()),
     workspace,
-    logoStorage,
+    imageStorage,
     members: createMembersService(membersRepository, teamsRepository, auth),
     teams: createTeamsService(teamsRepository),
     projects: createProjectsService(createProjectsRepository(db)),
     invites,
-    account: createAccountService(auth, membersRepository),
+    account: createAccountService({
+      auth,
+      members: membersRepository,
+      repository: accountRepository,
+      avatars: createAvatars(accountRepository, imageStorage),
+    }),
   };
 }

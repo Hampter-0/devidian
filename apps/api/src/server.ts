@@ -13,6 +13,7 @@ import { registerTeamsRoutes } from "./modules/teams/teams.routes.js";
 import { registerWorkspaceRoutes } from "./modules/workspace/workspace.routes.js";
 import { registerWebApp } from "./plugins/web-app.js";
 import type { Services } from "./services.js";
+import { registerImageParser } from "./uploads/image-parser.js";
 
 export async function buildServer(
   env: Env,
@@ -21,13 +22,14 @@ export async function buildServer(
 ) {
   const app = fastify({ loggerInstance: logger });
 
+  registerImageParser(app);
   registerHealthRoutes(app, services.health);
   registerAuthRoutes(app, services.auth);
   registerConfigRoutes(app, env);
   registerSetupRoutes(app, services.setup);
-  registerWorkspaceRoutes(app, services.workspace, services.logoStorage, services.auth);
+  registerWorkspaceRoutes(app, services.workspace, services.imageStorage, services.auth);
   registerMembersRoutes(app, services.members, services.auth);
-  registerAccountRoutes(app, services.account, services.auth);
+  registerAccountRoutes(app, services.account, services.imageStorage, services.auth);
   registerTeamsRoutes(app, services.teams, services.auth);
   registerProjectsRoutes(app, services.projects, services.auth);
   registerInvitesRoutes(app, services.invites, services.auth, env.APP_URL.startsWith("https:"));

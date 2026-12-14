@@ -13,6 +13,8 @@ export const user = pgTable("user", {
   role: userRole().notNull().default("member"),
   // Set when an admin creates the account with a temporary password.
   mustChangePassword: boolean().notNull().default(false),
+  // IANA name such as Europe/Amsterdam; null means follow the browser.
+  timezone: text(),
   ...timestamps(),
 });
 

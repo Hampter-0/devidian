@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { UserRound } from "lucide-react";
 import { z } from "zod";
-import { EmptyState } from "../../../components/ui/EmptyState.js";
+import { ProfileSettings } from "../../../features/account/components/ProfileSettings.js";
 import { getAuthConfig } from "../../../features/auth/auth-config.api.js";
 import { ConnectedAccounts } from "../../../features/auth/components/ConnectedAccounts.js";
 import { listLinkedAccounts } from "../../../features/auth/github.api.js";
@@ -20,17 +19,14 @@ export const Route = createFileRoute("/_app/settings/account")({
 });
 
 function AccountSettings() {
+  const { user } = Route.useRouteContext();
   const { accounts } = Route.useLoaderData();
   const { error } = Route.useSearch();
 
-  if (!accounts) {
-    return (
-      <EmptyState
-        icon={<UserRound />}
-        title="Coming soon"
-        description="Your profile, password and notification settings."
-      />
-    );
-  }
-  return <ConnectedAccounts accounts={accounts} error={error} />;
+  return (
+    <div className="space-y-10">
+      <ProfileSettings user={user} />
+      {accounts && <ConnectedAccounts accounts={accounts} error={error} />}
+    </div>
+  );
 }

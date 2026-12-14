@@ -1,6 +1,6 @@
 import { APP_NAME, type Workspace } from "@devidian/shared";
-import { detectImageType } from "./image-type.js";
-import type { LogoStorage } from "./logo-storage.js";
+import { detectImageType } from "../../uploads/image-type.js";
+import type { ImageStorage } from "../../uploads/image-storage.js";
 import type { WorkspaceRepository, WorkspaceRow } from "./workspace.repository.js";
 
 export const LOGO_ROUTE = "/api/workspace/logo";
@@ -24,7 +24,7 @@ function toWorkspace(row: WorkspaceRow): Workspace {
 
 export function createWorkspaceService(
   repository: WorkspaceRepository,
-  storage: LogoStorage,
+  storage: ImageStorage,
 ): WorkspaceService {
   async function replaceLogo(row: WorkspaceRow, logo: string | null) {
     await repository.update(row.id, { logo });
