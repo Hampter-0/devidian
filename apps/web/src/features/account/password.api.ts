@@ -1,4 +1,4 @@
-import type { ChangePasswordInput, ResetPasswordInput } from "@devidian/shared";
+import type { ChangeEmailInput, ChangePasswordInput, ResetPasswordInput } from "@devidian/shared";
 import { apiFetch } from "../../lib/api.js";
 
 export async function changePassword(input: ChangePasswordInput) {
@@ -12,4 +12,8 @@ export async function changePassword(input: ChangePasswordInput) {
 // For accounts that only sign in with GitHub so far.
 export async function setPassword(input: ResetPasswordInput) {
   await apiFetch("/api/account/password", "POST", input);
+}
+
+export async function requestEmailChange(input: ChangeEmailInput) {
+  await apiFetch("/api/account/email", "POST", input);
 }

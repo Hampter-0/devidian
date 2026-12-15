@@ -1,4 +1,4 @@
-import { resetPasswordSchema, updateProfileSchema } from "@devidian/shared";
+import { changeEmailSchema, resetPasswordSchema, updateProfileSchema } from "@devidian/shared";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import type { Auth } from "../auth/auth.js";
@@ -74,5 +74,20 @@ export function registerAccountRoutes(
       return reply.code(403).send({ message: "Sign in again to set a password" });
     }
     return reply.code(204).send();
+  });
+
+  app.post("/api/account/email", signedIn, async (request, reply) => {
+    const body = changeEmailSchema.safeParse(request.body);
+    if (!body.success) {
+      return reply.code(400).send({ message: z.prettifyError(body.error) });
+    }
+    const result = await account.changeEmail(toFetchHeaders(request.headers), body.data);
+    if (result === "wrong-password") {
+      return reply.code(403).send({ message: "That's not your password" });
+    }
+    if (result === "same-email") {
+      return reply.code(400).send({ message: "That's already your email" });
+    }
+    return reply.code(202).send();
   });
 }

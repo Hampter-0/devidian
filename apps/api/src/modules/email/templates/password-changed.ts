@@ -10,7 +10,7 @@ interface PasswordChangedEmail {
 export function passwordChangedEmail({ brand, to, name }: PasswordChangedEmail): Email {
   const subject = `Your ${brand.name} password was changed`;
   const warning =
-    "If this wasn't you, contact your workspace admin right away. You have been signed out on all devices.";
+    "If this wasn't you, reset your password from the sign-in page and tell your workspace admin right away.";
   const body = [
     heading(`Hi ${name},`),
     paragraph("The password for your account was just changed."),
