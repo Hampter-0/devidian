@@ -13,7 +13,7 @@ let server: Server;
 async function createInvite(input: CreateInviteInput) {
   const owner = await addUser(server, "Jane Doe", "owner");
   const created = (await server.services.invites.create(
-    { ...owner, role: "owner", image: null, mustChangePassword: false },
+    { ...owner, role: "owner", image: null, mustChangePassword: false, twoFactorEnabled: false },
     input,
   )) as CreatedInvite;
   return created.url.split("/join/")[1] ?? "";

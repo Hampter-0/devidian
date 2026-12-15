@@ -11,7 +11,11 @@ export function requireRole(auth: Auth, roles: readonly Role[]) {
     if (!session) {
       return reply.code(401).send({ message: "Sign in first" });
     }
-    const user = { ...session.user, role: session.user.role as Role };
+    const user = {
+      ...session.user,
+      role: session.user.role as Role,
+      twoFactorEnabled: session.user.twoFactorEnabled === true,
+    };
     if (!roles.includes(user.role)) {
       return reply.code(403).send({ message: "You don't have permission to do this" });
     }

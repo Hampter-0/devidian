@@ -1,4 +1,4 @@
-export { account, session, user, userRole, verification } from "./auth.js";
+export { account, session, twoFactor, user, userRole, verification } from "./auth.js";
 export { invitation } from "./invitation.js";
 export { project, projectMember, projectPin, projectTeam } from "./project.js";
 export { invitationTeam, team, teamMember } from "./team.js";

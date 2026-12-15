@@ -1,8 +1,9 @@
 import type { SessionUser } from "@devidian/shared";
+import { twoFactorResponse, type FakeTwoFactorState } from "./fake-two-factor.js";
 
 export const testPassword = "correct-horse-battery";
 
-export interface FakeAccountState {
+export interface FakeAccountState extends FakeTwoFactorState {
   mustChangePassword: boolean;
   accounts: { id: string; providerId: string }[];
   profile: Pick<SessionUser, "name" | "image" | "timezone">;
@@ -56,5 +57,5 @@ export function accountResponse(state: FakeAccountState, route: string, body: un
     state.mustChangePassword = false;
     return noContent();
   }
-  return undefined;
+  return twoFactorResponse(state, route, body);
 }

@@ -76,6 +76,10 @@ export function registerAccountRoutes(
     return reply.code(204).send();
   });
 
+  app.get("/api/account/two-factor", signedIn, async (request) => ({
+    authenticator: await account.hasAuthenticator(signedInUser(request).id),
+  }));
+
   app.post("/api/account/email", signedIn, async (request, reply) => {
     const body = changeEmailSchema.safeParse(request.body);
     if (!body.success) {

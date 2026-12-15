@@ -17,6 +17,7 @@ export interface AccountService {
   removeAvatar: (userId: string) => Promise<void>;
   setPassword: (headers: Headers, password: string) => Promise<SetPasswordResult>;
   changeEmail: (headers: Headers, input: ChangeEmailInput) => Promise<ChangeEmailResult>;
+  hasAuthenticator: (userId: string) => Promise<boolean>;
 }
 
 interface AccountDeps {
@@ -58,6 +59,7 @@ export function createAccountService({
     updateProfile: (userId, profile) => repository.updateProfile(userId, profile),
     setAvatar: (userId, file) => avatars.set(userId, file),
     removeAvatar: (userId) => avatars.remove(userId),
+    hasAuthenticator: (userId) => repository.hasAuthenticator(userId),
     changeEmail: (headers, input) => changeEmail(auth, emails, headers, input),
     // For people who only sign in with GitHub so far.
     setPassword: async (headers, password) => {

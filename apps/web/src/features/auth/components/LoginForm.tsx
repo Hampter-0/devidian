@@ -10,6 +10,7 @@ import { signIn } from "../session.api.js";
 
 interface LoginFormProps {
   onSignedIn: () => void;
+  onTwoFactor: (methods: ("totp" | "otp")[]) => Promise<void>;
 }
 
 function errorText(error: unknown) {
@@ -22,7 +23,7 @@ function errorText(error: unknown) {
   return "Could not sign in. Try again.";
 }
 
-export function LoginForm({ onSignedIn }: LoginFormProps) {
+export function LoginForm({ onSignedIn, onTwoFactor }: LoginFormProps) {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [failure, setFailure] = useState<string>();
   const [pending, setPending] = useState(false);
@@ -39,7 +40,11 @@ export function LoginForm({ onSignedIn }: LoginFormProps) {
     setFailure(undefined);
     setPending(true);
     try {
-      await signIn(parsed.data);
+      const twoFactorMethods = await signIn(parsed.data);
+      if (twoFactorMethods) {
+        await onTwoFactor(twoFactorMethods);
+        return;
+      }
       onSignedIn();
     } catch (caught) {
       setFailure(errorText(caught));

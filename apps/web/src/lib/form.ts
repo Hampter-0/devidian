@@ -19,3 +19,12 @@ export function formValues(form: HTMLFormElement, lists: string[] = []) {
   }
   return values;
 }
+
+// A text field's value, without spaces; codes are often pasted as "123 456".
+export function codeValue(form: HTMLFormElement, name: string) {
+  const value = new FormData(form).get(name);
+  if (typeof value !== "string") {
+    return "";
+  }
+  return value.replace(/\s/g, "");
+}

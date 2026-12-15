@@ -43,6 +43,7 @@ export const sessionUserSchema = z.object({
   role: roleSchema,
   mustChangePassword: z.boolean().default(false),
   timezone: z.string().nullish(),
+  twoFactorEnabled: z.boolean().default(false),
 });
 
 export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
