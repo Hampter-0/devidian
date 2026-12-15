@@ -38,6 +38,9 @@ async function isSignedIn(cookie: string) {
   return response.json<unknown>() !== null;
 }
 
+// Signing in again from the test client also sends a "new sign-in" email.
+const passwordEmails = () => server.emails.filter((email) => email.subject.includes("password"));
+
 beforeEach(async () => {
   server = await createTestServer();
   jane = await addUser(server, "Jane Doe", "member");
@@ -66,7 +69,7 @@ describe("changing your password", () => {
 
     expect(response.statusCode).toBe(200);
     expect(await signIn(server.app, jane.email, NEW_PASSWORD)).not.toBe("");
-    expect(server.emails.map((email) => email.to)).toEqual([jane.email]);
+    expect(passwordEmails().map((email) => email.to)).toEqual([jane.email]);
   });
 
   it("can sign out your other devices", async () => {
@@ -93,7 +96,7 @@ describe("setting a password for a GitHub-only account", () => {
     expect((await setPassword(jane.cookie, NEW_PASSWORD)).statusCode).toBe(204);
 
     expect(await signIn(server.app, jane.email, NEW_PASSWORD)).not.toBe("");
-    expect(server.emails).toHaveLength(1);
+    expect(passwordEmails()).toHaveLength(1);
   });
 
   it("refuses when you already have a password", async () => {

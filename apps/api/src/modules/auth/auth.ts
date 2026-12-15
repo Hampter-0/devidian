@@ -2,9 +2,12 @@ import { APP_NAME, PASSWORD_MIN_LENGTH } from "@devidian/shared";
 import { account, session, twoFactor, user, verification, type Database } from "@devidian/db";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { createAuthMiddleware } from "better-auth/api";
 import type { Env } from "../../config/env.js";
 import { readInviteCookie } from "../members/invite-cookie.js";
 import type { InviteSignUp } from "../members/invite-sign-up.js";
+import type { KnownDevices } from "../sessions/sessions.repository.js";
+import { newDeviceNotice } from "./new-device.js";
 import { securityNotices } from "./security-notices.js";
 import { twoFactorPlugin } from "./two-factor.js";
 
@@ -27,11 +30,19 @@ export interface AuthEmails {
   sendEmailChangeRequested: (user: AuthEmailUser, newEmail: string) => Promise<void>;
   sendTwoFactorCode: (user: AuthEmailUser, code: string) => Promise<void>;
   sendTwoFactorDisabled: (user: AuthEmailUser) => Promise<void>;
+  sendNewSignIn: (user: AuthEmailUser, session: SignInDetails) => Promise<void>;
 }
 
 export interface AuthEmailUser {
   name: string;
   email: string;
+  timezone?: string | null;
+}
+
+export interface SignInDetails {
+  userAgent?: string | null;
+  ipAddress?: string | null;
+  createdAt: Date;
 }
 
 function socialProviders(env: Env) {
@@ -56,7 +67,22 @@ function inviteToken(context: CookieContext | null | undefined) {
   return readInviteCookie(context?.headers?.get("cookie"));
 }
 
-export function createAuth(db: Database, env: Env, emails: AuthEmails, invites: InviteSignUp) {
+function afterHooks(emails: AuthEmails, devices: KnownDevices) {
+  const notices = securityNotices(emails);
+  const newDevice = newDeviceNotice(devices, emails);
+  return createAuthMiddleware(async (ctx) => {
+    await notices(ctx);
+    await newDevice(ctx);
+  });
+}
+
+export function createAuth(
+  db: Database,
+  env: Env,
+  emails: AuthEmails,
+  invites: InviteSignUp,
+  devices: KnownDevices,
+) {
   return betterAuth({
     appName: APP_NAME,
     baseURL: env.APP_URL,
@@ -113,7 +139,7 @@ export function createAuth(db: Database, env: Env, emails: AuthEmails, invites: 
       sendResetPassword: ({ user, token }) => emails.sendResetPassword(user, token),
       onPasswordReset: ({ user }) => emails.sendPasswordChanged(user),
     },
-    hooks: { after: securityNotices(emails) },
+    hooks: { after: afterHooks(emails, devices) },
     plugins: [twoFactorPlugin(emails)],
     socialProviders: socialProviders(env),
     account: {

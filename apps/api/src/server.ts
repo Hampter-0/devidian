@@ -7,6 +7,7 @@ import { registerConfigRoutes } from "./modules/config/config.routes.js";
 import { registerHealthRoutes } from "./modules/health/health.routes.js";
 import { registerInvitesRoutes } from "./modules/members/invites.routes.js";
 import { registerMembersRoutes } from "./modules/members/members.routes.js";
+import { registerSessionsRoutes } from "./modules/sessions/sessions.routes.js";
 import { registerSetupRoutes } from "./modules/setup/setup.routes.js";
 import { registerProjectsRoutes } from "./modules/projects/projects.routes.js";
 import { registerTeamsRoutes } from "./modules/teams/teams.routes.js";
@@ -31,6 +32,7 @@ export async function buildServer(
   registerMembersRoutes(app, services.members, services.auth);
   registerAccountRoutes(app, services.account, services.imageStorage, services.auth);
   registerTeamsRoutes(app, services.teams, services.auth);
+  registerSessionsRoutes(app, services.sessions, services.auth);
   registerProjectsRoutes(app, services.projects, services.auth);
   registerInvitesRoutes(app, services.invites, services.auth, env.APP_URL.startsWith("https:"));
 

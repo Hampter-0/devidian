@@ -94,3 +94,16 @@ export const twoFactor = pgTable(
   },
   (table) => [index().on(table.userId)],
 );
+
+// Browsers someone signed in from before, so only a new one triggers the "new sign-in" email.
+export const knownDevice = pgTable(
+  "known_device",
+  {
+    id: id(),
+    userId: uuid()
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    ...timestamps(),
+  },
+  (table) => [index().on(table.userId)],
+);

@@ -25,6 +25,14 @@ import {
   createProjectsService,
   type ProjectsService,
 } from "./modules/projects/projects.service.js";
+import {
+  createKnownDevices,
+  createSessionsRepository,
+} from "./modules/sessions/sessions.repository.js";
+import {
+  createSessionsService,
+  type SessionsService,
+} from "./modules/sessions/sessions.service.js";
 import { createTeamsRepository } from "./modules/teams/teams.repository.js";
 import { createTeamsService, type TeamsService } from "./modules/teams/teams.service.js";
 import { createImageStorage, type ImageStorage } from "./uploads/image-storage.js";
@@ -45,6 +53,7 @@ export interface Services {
   account: AccountService;
   teams: TeamsService;
   projects: ProjectsService;
+  sessions: SessionsService;
 }
 
 export function createServices(
@@ -65,6 +74,7 @@ export function createServices(
     env,
     authEmails,
     createInviteSignUp(invitesRepository, teamsRepository),
+    createKnownDevices(db),
   );
   const membersRepository = createMembersRepository(db);
   const invites = createInvitesService({
@@ -88,6 +98,7 @@ export function createServices(
     members: createMembersService(membersRepository, teamsRepository, auth),
     teams: createTeamsService(teamsRepository),
     projects: createProjectsService(createProjectsRepository(db)),
+    sessions: createSessionsService(auth, createSessionsRepository(db)),
     invites,
     account: createAccountService({
       auth,

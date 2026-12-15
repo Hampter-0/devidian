@@ -10,10 +10,24 @@ import { emailBrand } from "./email-brand.js";
 import type { Mailer } from "./mailer.js";
 import { confirmNewEmail } from "./templates/confirm-new-email.js";
 import { emailChangeRequested } from "./templates/email-change-requested.js";
+import { newSignInEmail } from "./templates/new-sign-in.js";
 import { passwordChangedEmail } from "./templates/password-changed.js";
+import { describeDevice } from "../sessions/device-label.js";
 import { resetPasswordEmail } from "./templates/reset-password.js";
 import { twoFactorCodeEmail } from "./templates/two-factor-code.js";
 import { twoFactorDisabledEmail } from "./templates/two-factor-disabled.js";
+
+function formatTime(date: Date, timeZone: string | null | undefined) {
+  return new Intl.DateTimeFormat("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZoneName: "short",
+    timeZone: timeZone ?? "UTC",
+  }).format(date);
+}
 
 export function createAuthEmails(
   mailer: Mailer,
@@ -70,6 +84,18 @@ export function createAuthEmails(
     sendTwoFactorDisabled: async (user) => {
       await mailer.send(
         twoFactorDisabledEmail({ brand: await brand(), to: user.email, name: user.name }),
+      );
+    },
+    sendNewSignIn: async (user, session) => {
+      await mailer.send(
+        newSignInEmail({
+          brand: await brand(),
+          to: user.email,
+          name: user.name,
+          device: describeDevice(session.userAgent).label,
+          ipAddress: session.ipAddress ?? null,
+          when: formatTime(session.createdAt, user.timezone),
+        }),
       );
     },
   };
