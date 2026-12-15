@@ -19,3 +19,10 @@ export const updateProfileSchema = z.object({
 });
 
 export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
+
+export const changeEmailSchema = z.object({
+  newEmail: z.email("Enter a valid email address").trim().toLowerCase(),
+  password: z.string().min(1, "Enter your password"),
+});
+
+export type ChangeEmailInput = z.infer<typeof changeEmailSchema>;

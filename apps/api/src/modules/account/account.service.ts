@@ -1,9 +1,10 @@
-import type { UpdateProfileInput } from "@devidian/shared";
+import type { ChangeEmailInput, UpdateProfileInput } from "@devidian/shared";
 import { isAPIError } from "better-auth/api";
 import type { Auth, AuthEmails } from "../auth/auth.js";
 import type { MembersRepository } from "../members/members.repository.js";
 import type { AccountRepository } from "./account.repository.js";
 import type { AvatarResult, Avatars } from "./avatar.js";
+import { changeEmail, type ChangeEmailResult } from "./change-email.js";
 
 export type ChoosePasswordResult = "ok" | "not-needed";
 // "sign-in-again": Better Auth only allows this shortly after signing in.
@@ -15,6 +16,7 @@ export interface AccountService {
   setAvatar: (userId: string, file: Buffer) => Promise<AvatarResult>;
   removeAvatar: (userId: string) => Promise<void>;
   setPassword: (headers: Headers, password: string) => Promise<SetPasswordResult>;
+  changeEmail: (headers: Headers, input: ChangeEmailInput) => Promise<ChangeEmailResult>;
 }
 
 interface AccountDeps {
@@ -22,7 +24,7 @@ interface AccountDeps {
   members: MembersRepository;
   repository: AccountRepository;
   avatars: Avatars;
-  emails: Pick<AuthEmails, "sendPasswordChanged">;
+  emails: Pick<AuthEmails, "sendPasswordChanged" | "sendEmailChangeRequested">;
 }
 
 function setPasswordFailure(error: unknown): SetPasswordResult {
@@ -56,6 +58,7 @@ export function createAccountService({
     updateProfile: (userId, profile) => repository.updateProfile(userId, profile),
     setAvatar: (userId, file) => avatars.set(userId, file),
     removeAvatar: (userId) => avatars.remove(userId),
+    changeEmail: (headers, input) => changeEmail(auth, emails, headers, input),
     // For people who only sign in with GitHub so far.
     setPassword: async (headers, password) => {
       try {

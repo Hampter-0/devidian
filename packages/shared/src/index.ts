@@ -80,6 +80,8 @@ export {
 export {
   AVATAR_MAX_BYTES,
   AVATAR_TYPES,
+  changeEmailSchema,
   updateProfileSchema,
+  type ChangeEmailInput,
   type UpdateProfileInput,
 } from "./profile.js";

@@ -17,10 +17,13 @@ function trustedOrigins(env: Env) {
 }
 
 export const RESET_TOKEN_TTL_SECONDS = 60 * 60;
+export const EMAIL_CHANGE_TTL_SECONDS = 60 * 60;
 
 export interface AuthEmails {
   sendResetPassword: (user: AuthEmailUser, token: string) => Promise<void>;
   sendPasswordChanged: (user: AuthEmailUser) => Promise<void>;
+  sendConfirmNewEmail: (user: AuthEmailUser, url: string) => Promise<void>;
+  sendEmailChangeRequested: (user: AuthEmailUser, newEmail: string) => Promise<void>;
 }
 
 export interface AuthEmailUser {
@@ -72,7 +75,14 @@ export function createAuth(db: Database, env: Env, emails: AuthEmails, invites: 
       provider: "pg",
       schema: { user, session, account, verification },
     }),
+    // Changing email goes through POST /api/account/email, which checks your password first.
+    disabledPaths: ["/change-email"],
+    emailVerification: {
+      expiresIn: EMAIL_CHANGE_TTL_SECONDS,
+      sendVerificationEmail: ({ user, url }) => emails.sendConfirmNewEmail(user, url),
+    },
     user: {
+      changeEmail: { enabled: true },
       additionalFields: {
         role: { type: "string", input: false, defaultValue: "member" },
         mustChangePassword: { type: "boolean", input: false, defaultValue: false },

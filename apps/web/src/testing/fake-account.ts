@@ -21,6 +21,14 @@ function changePassword(body: unknown) {
   return Response.json({ token: null });
 }
 
+function requestEmailChange(body: unknown) {
+  const { password } = body as { password?: string };
+  if (password !== testPassword) {
+    return Response.json({ message: "That's not your password" }, { status: 403 });
+  }
+  return new Response(null, { status: 202 });
+}
+
 export function accountResponse(state: FakeAccountState, route: string, body: unknown) {
   if (route === "PATCH /api/account/profile") {
     Object.assign(state.profile, body);
@@ -36,6 +44,9 @@ export function accountResponse(state: FakeAccountState, route: string, body: un
   }
   if (route === "POST /api/auth/change-password") {
     return changePassword(body);
+  }
+  if (route === "POST /api/account/email") {
+    return requestEmailChange(body);
   }
   if (route === "POST /api/account/password") {
     state.accounts.push({ id: "credential-2", providerId: "credential" });
