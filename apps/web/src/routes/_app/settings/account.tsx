@@ -3,6 +3,8 @@ import { z } from "zod";
 import { EmailSettings } from "../../../features/account/components/EmailSettings.js";
 import { PasswordSettings } from "../../../features/account/components/PasswordSettings.js";
 import { ProfileSettings } from "../../../features/account/components/ProfileSettings.js";
+import { TwoFactorSettings } from "../../../features/account/components/TwoFactorSettings.js";
+import { getTwoFactorStatus } from "../../../features/account/two-factor.api.js";
 import { getAuthConfig } from "../../../features/auth/auth-config.api.js";
 import { ConnectedAccounts } from "../../../features/auth/components/ConnectedAccounts.js";
 import { listLinkedAccounts } from "../../../features/auth/github.api.js";
@@ -14,8 +16,12 @@ export const Route = createFileRoute("/_app/settings/account")({
     emailChange: z.literal("done").optional(),
   }),
   loader: async () => {
-    const [authConfig, accounts] = await Promise.all([getAuthConfig(), listLinkedAccounts()]);
-    return { github: authConfig.github, accounts };
+    const [authConfig, accounts, twoFactor] = await Promise.all([
+      getAuthConfig(),
+      listLinkedAccounts(),
+      getTwoFactorStatus(),
+    ]);
+    return { github: authConfig.github, accounts, twoFactor };
   },
   component: AccountSettings,
 });
@@ -32,8 +38,8 @@ function splitErrors(search: { error?: string; emailChange?: "done" }) {
 }
 
 function AccountSettings() {
-  const { user } = Route.useRouteContext();
-  const { github, accounts } = Route.useLoaderData();
+  const { user, workspace } = Route.useRouteContext();
+  const { github, accounts, twoFactor } = Route.useLoaderData();
   const { githubError, confirmation } = splitErrors(Route.useSearch());
   const hasPassword = accounts.some((account) => account.providerId === "credential");
 
@@ -42,6 +48,12 @@ function AccountSettings() {
       <ProfileSettings user={user} />
       <EmailSettings email={user.email} hasPassword={hasPassword} confirmation={confirmation} />
       <PasswordSettings hasPassword={hasPassword} />
+      <TwoFactorSettings
+        enabled={user.twoFactorEnabled}
+        authenticator={twoFactor.authenticator}
+        hasPassword={hasPassword}
+        workspaceName={workspace.name}
+      />
       {github && <ConnectedAccounts accounts={accounts} error={githubError} />}
     </div>
   );

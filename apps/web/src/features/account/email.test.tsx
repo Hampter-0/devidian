@@ -56,7 +56,7 @@ describe("email settings", () => {
     installFakeApi({ github: true, accounts: [{ id: "github-1", providerId: "github" }] });
     renderApp("/settings/account");
 
-    expect(await screen.findByText(/Set a password first/, {}, slow)).toBeDefined();
+    expect(await screen.findByText(/then you can change your email/, {}, slow)).toBeDefined();
     expect(screen.queryByLabelText("New email")).toBeNull();
   });
 });

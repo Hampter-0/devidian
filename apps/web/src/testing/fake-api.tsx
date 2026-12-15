@@ -10,6 +10,7 @@ import { createAppRouter } from "../router.js";
 
 export { testPassword } from "./fake-account.js";
 import { accountResponse, testPassword, type FakeAccountState } from "./fake-account.js";
+import { fakeTwoFactorState, twoFactorChallenge } from "./fake-two-factor.js";
 import { fakeMembersState, membersResponse, type FakeMembersState } from "./fake-members.js";
 import { projectsResponse, type FakeProjectsState } from "./fake-projects.js";
 import { teamsResponse, type FakeTeamsState } from "./fake-teams.js";
@@ -21,6 +22,7 @@ export const testUser: SessionUser = {
   image: null,
   role: "owner",
   mustChangePassword: false,
+  twoFactorEnabled: false,
 };
 
 interface FakeApiState
@@ -47,6 +49,9 @@ function signIn(state: FakeApiState, body: unknown) {
   const { password } = body as { password?: string };
   if (password !== testPassword) {
     return Response.json({ message: "Invalid email or password" }, { status: 401 });
+  }
+  if (state.twoFactorEnabled) {
+    return twoFactorChallenge(state);
   }
   state.signedIn = true;
   return Response.json({});
@@ -86,6 +91,7 @@ function sessionResponse(state: FakeApiState) {
       ...state.profile,
       role: state.role,
       mustChangePassword: state.mustChangePassword,
+      twoFactorEnabled: state.twoFactorEnabled,
     },
   });
 }
@@ -160,6 +166,7 @@ export function installFakeApi(initial: Partial<Omit<FakeApiState, "requests">> 
     profile: { name: testUser.name, image: null, timezone: null },
     requests: [],
     ...fakeMembersState(),
+    ...fakeTwoFactorState(),
     teams: [],
     projects: [],
     ...initial,

@@ -1,11 +1,12 @@
 import { APP_NAME, PASSWORD_MIN_LENGTH } from "@devidian/shared";
-import { account, session, user, verification, type Database } from "@devidian/db";
+import { account, session, twoFactor, user, verification, type Database } from "@devidian/db";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { createAuthMiddleware, isAPIError } from "better-auth/api";
 import type { Env } from "../../config/env.js";
 import { readInviteCookie } from "../members/invite-cookie.js";
 import type { InviteSignUp } from "../members/invite-sign-up.js";
+import { securityNotices } from "./security-notices.js";
+import { twoFactorPlugin } from "./two-factor.js";
 
 const VITE_DEV_ORIGIN = "http://localhost:5173";
 
@@ -24,22 +25,13 @@ export interface AuthEmails {
   sendPasswordChanged: (user: AuthEmailUser) => Promise<void>;
   sendConfirmNewEmail: (user: AuthEmailUser, url: string) => Promise<void>;
   sendEmailChangeRequested: (user: AuthEmailUser, newEmail: string) => Promise<void>;
+  sendTwoFactorCode: (user: AuthEmailUser, code: string) => Promise<void>;
+  sendTwoFactorDisabled: (user: AuthEmailUser) => Promise<void>;
 }
 
 export interface AuthEmailUser {
   name: string;
   email: string;
-}
-
-// Better Auth has no callback for a changed password, only for a reset one.
-function notifyPasswordChange(emails: AuthEmails) {
-  return createAuthMiddleware(async (ctx) => {
-    const user = ctx.context.session?.user;
-    if (ctx.path !== "/change-password" || !user || isAPIError(ctx.context.returned)) {
-      return;
-    }
-    await emails.sendPasswordChanged(user);
-  });
 }
 
 function socialProviders(env: Env) {
@@ -73,7 +65,7 @@ export function createAuth(db: Database, env: Env, emails: AuthEmails, invites: 
     trustedOrigins: trustedOrigins(env),
     database: drizzleAdapter(db, {
       provider: "pg",
-      schema: { user, session, account, verification },
+      schema: { user, session, account, verification, twoFactor },
     }),
     // Changing email goes through POST /api/account/email, which checks your password first.
     disabledPaths: ["/change-email"],
@@ -121,7 +113,8 @@ export function createAuth(db: Database, env: Env, emails: AuthEmails, invites: 
       sendResetPassword: ({ user, token }) => emails.sendResetPassword(user, token),
       onPasswordReset: ({ user }) => emails.sendPasswordChanged(user),
     },
-    hooks: { after: notifyPasswordChange(emails) },
+    hooks: { after: securityNotices(emails) },
+    plugins: [twoFactorPlugin(emails)],
     socialProviders: socialProviders(env),
     account: {
       accountLinking: {

@@ -8,6 +8,9 @@ import { z } from "zod";
 import { apiFetch } from "../../lib/api.js";
 
 const sessionResponseSchema = z.object({ user: sessionUserSchema }).nullable();
+const signInResponseSchema = z.object({
+  twoFactorMethods: z.array(z.enum(["totp", "otp"])).optional(),
+});
 
 // Only a signed-in user is cached; "signed out" is always rechecked so a fresh sign-in is seen.
 let cachedUser: SessionUser | undefined;
@@ -22,9 +25,11 @@ export async function getSessionUser() {
   return cachedUser;
 }
 
+// Returns the ways to finish signing in when two-step verification is on.
 export async function signIn(input: SignInInput) {
   cachedUser = undefined;
-  await apiFetch("/api/auth/sign-in/email", "POST", input);
+  const response = await apiFetch("/api/auth/sign-in/email", "POST", input);
+  return signInResponseSchema.parse(await response.json()).twoFactorMethods;
 }
 
 export async function signOut() {

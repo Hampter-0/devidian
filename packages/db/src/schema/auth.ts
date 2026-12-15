@@ -1,4 +1,13 @@
-import { boolean, index, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import {
+  boolean,
+  index,
+  integer,
+  pgEnum,
+  pgTable,
+  text,
+  timestamp,
+  uuid,
+} from "drizzle-orm/pg-core";
 import { id, timestamps } from "./columns.js";
 
 // Field names follow Better Auth's core schema, which reads and writes these tables.
@@ -15,6 +24,7 @@ export const user = pgTable("user", {
   mustChangePassword: boolean().notNull().default(false),
   // IANA name such as Europe/Amsterdam; null means follow the browser.
   timezone: text(),
+  twoFactorEnabled: boolean().notNull().default(false),
   ...timestamps(),
 });
 
@@ -65,4 +75,22 @@ export const verification = pgTable(
     ...timestamps(),
   },
   (table) => [index().on(table.identifier)],
+);
+
+// One row per user who set up an authenticator app; email codes alone need no row.
+export const twoFactor = pgTable(
+  "two_factor",
+  {
+    id: id(),
+    userId: uuid()
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    // Encrypted by Better Auth, like the backup codes.
+    secret: text().notNull(),
+    backupCodes: text().notNull(),
+    verified: boolean().notNull().default(true),
+    failedVerificationCount: integer().notNull().default(0),
+    lockedUntil: timestamp({ withTimezone: true }),
+  },
+  (table) => [index().on(table.userId)],
 );
