@@ -3,6 +3,7 @@ import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import type { Auth } from "../auth/auth.js";
 import { requireRole, signedInUser } from "../auth/require-role.js";
+import { toFetchHeaders } from "../auth/fetch-headers.js";
 import type { ImageStorage } from "../../uploads/image-storage.js";
 import { sendImage } from "../../uploads/send-image.js";
 import type { AccountService } from "./account.service.js";
@@ -58,4 +59,20 @@ export function registerAccountRoutes(
   app.get<{ Params: { file: string } }>(`${AVATAR_ROUTE}/:file`, signedIn, (request, reply) =>
     sendImage(reply, storage, request.params.file),
   );
+
+  app.post("/api/account/password", signedIn, async (request, reply) => {
+    const body = resetPasswordSchema.safeParse(request.body);
+    if (!body.success) {
+      return reply.code(400).send({ message: z.prettifyError(body.error) });
+    }
+    const headers = toFetchHeaders(request.headers);
+    const result = await account.setPassword(headers, body.data.password);
+    if (result === "already-set") {
+      return reply.code(409).send({ message: "You already have a password" });
+    }
+    if (result === "sign-in-again") {
+      return reply.code(403).send({ message: "Sign in again to set a password" });
+    }
+    return reply.code(204).send();
+  });
 }

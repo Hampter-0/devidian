@@ -7,6 +7,9 @@ import { clearSessionCache } from "../features/auth/session.api.js";
 import { clearSetupStatusCache } from "../features/setup/setup.api.js";
 import { clearWorkspaceCache } from "../features/workspace/workspace.api.js";
 import { createAppRouter } from "../router.js";
+
+export { testPassword } from "./fake-account.js";
+import { accountResponse, testPassword, type FakeAccountState } from "./fake-account.js";
 import { fakeMembersState, membersResponse, type FakeMembersState } from "./fake-members.js";
 import { projectsResponse, type FakeProjectsState } from "./fake-projects.js";
 import { teamsResponse, type FakeTeamsState } from "./fake-teams.js";
@@ -19,17 +22,14 @@ export const testUser: SessionUser = {
   role: "owner",
   mustChangePassword: false,
 };
-export const testPassword = "correct-horse-battery";
 
-interface FakeApiState extends FakeMembersState, FakeTeamsState, FakeProjectsState {
+interface FakeApiState
+  extends FakeAccountState, FakeMembersState, FakeTeamsState, FakeProjectsState {
   setupRequired: boolean;
   signedIn: boolean;
   role: SessionUser["role"];
-  mustChangePassword: boolean;
   github: boolean;
-  accounts: { id: string; providerId: string }[];
   workspace: { name: string; logoUrl: string | null };
-  profile: Pick<SessionUser, "name" | "image" | "timezone">;
   requests: { url: string; method: string; body: unknown }[];
 }
 
@@ -93,6 +93,7 @@ function sessionResponse(state: FakeApiState) {
 function respond(state: FakeApiState, url: string, method: string, body: unknown) {
   const route = `${method} ${url}`;
   const members =
+    accountResponse(state, route, body) ??
     membersResponse(state, url, method, body) ??
     teamsResponse(state, url, method, body) ??
     projectsResponse(state, testUser.id, url, method, body);
@@ -117,22 +118,6 @@ function respond(state: FakeApiState, url: string, method: string, body: unknown
   }
   if (url.startsWith("/api/workspace")) {
     return workspaceResponse(state, method, body);
-  }
-  if (route === "PATCH /api/account/profile") {
-    Object.assign(state.profile, body);
-    return new Response(null, { status: 204 });
-  }
-  if (route === "PUT /api/account/avatar") {
-    state.profile.image = "/api/avatars/new-avatar.png";
-    return new Response(null, { status: 204 });
-  }
-  if (route === "DELETE /api/account/avatar") {
-    state.profile.image = null;
-    return new Response(null, { status: 204 });
-  }
-  if (route === "POST /api/account/first-password") {
-    state.mustChangePassword = false;
-    return new Response(null, { status: 204 });
   }
   if (route === "GET /api/config") {
     return Response.json({ github: state.github });

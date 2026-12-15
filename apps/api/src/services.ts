@@ -59,10 +59,11 @@ export function createServices(
 
   const invitesRepository = createInvitesRepository(db);
   const teamsRepository = createTeamsRepository(db);
+  const authEmails = createAuthEmails(mailer, workspace, env);
   const auth = createAuth(
     db,
     env,
-    createAuthEmails(mailer, workspace, env),
+    authEmails,
     createInviteSignUp(invitesRepository, teamsRepository),
   );
   const membersRepository = createMembersRepository(db);
@@ -93,6 +94,7 @@ export function createServices(
       members: membersRepository,
       repository: accountRepository,
       avatars: createAvatars(accountRepository, imageStorage),
+      emails: authEmails,
     }),
   };
 }

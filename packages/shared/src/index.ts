@@ -1,9 +1,11 @@
 export {
   forgotPasswordSchema,
+  changePasswordSchema,
   resetPasswordSchema,
   sessionUserSchema,
   signInSchema,
   type ForgotPasswordInput,
+  type ChangePasswordInput,
   type ResetPasswordInput,
   type SessionUser,
   type SignInInput,
