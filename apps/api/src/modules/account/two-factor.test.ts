@@ -157,7 +157,8 @@ describe("two-step verification", () => {
 
     expect(wrong.statusCode).toBe(400);
     expect(disabled.statusCode).toBe(200);
-    expect(server.emails.map((email) => email.subject)).toEqual([
+    const notices = server.emails.filter((email) => !email.subject.startsWith("New sign-in"));
+    expect(notices.map((email) => email.subject)).toEqual([
       "Two-step verification is off for your Devidian account",
     ]);
     expect((await startSignIn()).body.twoFactorRedirect).toBeUndefined();

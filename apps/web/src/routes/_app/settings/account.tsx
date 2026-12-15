@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { EmailSettings } from "../../../features/account/components/EmailSettings.js";
 import { PasswordSettings } from "../../../features/account/components/PasswordSettings.js";
+import { SessionsSettings } from "../../../features/account/components/SessionsSettings.js";
+import { listSessions } from "../../../features/account/sessions.api.js";
 import { ProfileSettings } from "../../../features/account/components/ProfileSettings.js";
 import { TwoFactorSettings } from "../../../features/account/components/TwoFactorSettings.js";
 import { getTwoFactorStatus } from "../../../features/account/two-factor.api.js";
@@ -16,12 +18,13 @@ export const Route = createFileRoute("/_app/settings/account")({
     emailChange: z.literal("done").optional(),
   }),
   loader: async () => {
-    const [authConfig, accounts, twoFactor] = await Promise.all([
+    const [authConfig, accounts, twoFactor, sessions] = await Promise.all([
       getAuthConfig(),
       listLinkedAccounts(),
       getTwoFactorStatus(),
+      listSessions(),
     ]);
-    return { github: authConfig.github, accounts, twoFactor };
+    return { github: authConfig.github, accounts, twoFactor, sessions };
   },
   component: AccountSettings,
 });
@@ -39,7 +42,7 @@ function splitErrors(search: { error?: string; emailChange?: "done" }) {
 
 function AccountSettings() {
   const { user, workspace } = Route.useRouteContext();
-  const { github, accounts, twoFactor } = Route.useLoaderData();
+  const { github, accounts, twoFactor, sessions } = Route.useLoaderData();
   const { githubError, confirmation } = splitErrors(Route.useSearch());
   const hasPassword = accounts.some((account) => account.providerId === "credential");
 
@@ -54,6 +57,7 @@ function AccountSettings() {
         hasPassword={hasPassword}
         workspaceName={workspace.name}
       />
+      <SessionsSettings sessions={sessions} />
       {github && <ConnectedAccounts accounts={accounts} error={githubError} />}
     </div>
   );

@@ -10,6 +10,7 @@ import { createAppRouter } from "../router.js";
 
 export { testPassword } from "./fake-account.js";
 import { accountResponse, testPassword, type FakeAccountState } from "./fake-account.js";
+import { fakeSessionsState } from "./fake-sessions.js";
 import { fakeTwoFactorState, twoFactorChallenge } from "./fake-two-factor.js";
 import { fakeMembersState, membersResponse, type FakeMembersState } from "./fake-members.js";
 import { projectsResponse, type FakeProjectsState } from "./fake-projects.js";
@@ -167,6 +168,7 @@ export function installFakeApi(initial: Partial<Omit<FakeApiState, "requests">> 
     requests: [],
     ...fakeMembersState(),
     ...fakeTwoFactorState(),
+    ...fakeSessionsState(),
     teams: [],
     projects: [],
     ...initial,

@@ -85,3 +85,4 @@ export {
   type ChangeEmailInput,
   type UpdateProfileInput,
 } from "./profile.js";
+export { activeSessionSchema, type ActiveSession } from "./sessions.js";
