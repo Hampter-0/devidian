@@ -42,7 +42,7 @@ export function BoardColumnHeader({ section, count, onAddTask }: BoardColumnHead
         }
       }}
       onDragEnd={drag.end}
-      className="group/column flex h-12 items-center gap-1 pr-1.5 pl-1.5"
+      className="group/column flex h-11 items-center gap-1 pr-1.5 pl-1.5"
     >
       <SectionName section={section} />
       <span className="text-sm text-text-muted tabular-nums">{count}</span>

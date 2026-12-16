@@ -86,6 +86,37 @@ describe("board", () => {
     });
   });
 
+  it("shows a reordered card in the same place after switching back to the list", async () => {
+    setUp();
+    renderApp("/projects/DEV/list");
+    await screen.findAllByLabelText("Task name", {}, slow);
+    fireEvent.click(screen.getByRole("link", { name: "Board" }));
+    await screen.findByRole("button", { name: "Open DEV-1" }, slow);
+
+    const [first, second] = (await column("To do")).getAllByRole("listitem");
+    if (!first || !second) {
+      throw new Error("Cards not found");
+    }
+    fireEvent.dragStart(second, { dataTransfer });
+    fireEvent.dragOver(first, { dataTransfer, clientY: 0 });
+    fireEvent.drop(first, { dataTransfer });
+    await waitFor(async () => {
+      const titles = (await column("To do")).getAllByRole("button", { name: /^Open/ });
+      expect(titles.map((title) => title.textContent)).toEqual([
+        "Add a logo",
+        "Write the setup guide",
+      ]);
+    });
+
+    fireEvent.click(screen.getByRole("link", { name: "List" }));
+    await screen.findAllByLabelText("Task name", {}, slow);
+    const list = await column("To do");
+    await waitFor(() => {
+      const names = list.getAllByLabelText<HTMLInputElement>("Task name");
+      expect(names.map((name) => name.value)).toEqual(["Add a logo", "Write the setup guide"]);
+    });
+  });
+
   it("adds a section as a new column", async () => {
     const { api } = setUp();
     renderApp("/projects/DEV/board");

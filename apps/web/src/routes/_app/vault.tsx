@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Vault } from "lucide-react";
 import { EmptyState } from "../../components/ui/EmptyState.js";
 import { PageHeader } from "../../components/ui/PageHeader.js";
+import { VaultIcon } from "../../components/ui/VaultIcon.js";
 
 export const Route = createFileRoute("/_app/vault")({
   staticData: { title: "My vault" },
@@ -13,7 +13,7 @@ function VaultPage() {
     <>
       <PageHeader title="My vault" />
       <EmptyState
-        icon={<Vault />}
+        icon={<VaultIcon />}
         title="Coming soon"
         description="Private notes only you can see."
       />

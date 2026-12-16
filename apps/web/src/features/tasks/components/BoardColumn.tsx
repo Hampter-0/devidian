@@ -17,7 +17,7 @@ interface BoardColumnProps {
 }
 
 function CardDropLine() {
-  return <li aria-hidden className="-my-1 h-0.5 rounded-full bg-obsidian-500" />;
+  return <li aria-hidden className="relative z-10 -my-1 h-0.5 rounded-full bg-obsidian-500" />;
 }
 
 export function BoardColumn(props: BoardColumnProps) {
@@ -54,7 +54,10 @@ export function BoardColumn(props: BoardColumnProps) {
         count={group.tasks.length}
         onAddTask={onAddStart}
       />
-      <ul aria-label={`${name} tasks`} className="flex flex-col gap-2 overflow-y-auto px-2 pb-2">
+      <ul
+        aria-label={`${name} tasks`}
+        className="flex flex-col gap-2 overflow-y-auto px-2 pt-1 pb-2"
+      >
         {group.tasks.map((task, index) => (
           <Fragment key={task.id}>
             {lineAt(index)}
