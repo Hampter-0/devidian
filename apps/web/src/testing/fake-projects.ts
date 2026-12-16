@@ -1,8 +1,15 @@
-import type { Project } from "@devidian/shared";
+import type { Member, Person, Project } from "@devidian/shared";
 import { tasksResponse, type FakeTasksState } from "./fake-tasks.js";
 
 export interface FakeProjectsState extends FakeTasksState {
   projects: Project[];
+  members: Member[];
+}
+
+function assignees(state: FakeProjectsState, project: Project): Person[] {
+  return state.members
+    .filter((member) => project.memberIds.includes(member.id))
+    .map(({ id, name, image }) => ({ id, name, image }));
 }
 
 interface ProjectBody {
@@ -88,8 +95,12 @@ export function projectsResponse(
     state.projects = state.projects.filter((p) => p !== project);
     return new Response(null, { status: 204 });
   }
+  const people = assignees(state, project);
+  if (action === "assignees") {
+    return Response.json(people);
+  }
   if (action === "tasks") {
-    return tasksResponse(state, project.key, number, query, method, body);
+    return tasksResponse(state, { projectKey: project.key, number, query, method, body, people });
   }
   if (method === "GET") {
     return Response.json(project);

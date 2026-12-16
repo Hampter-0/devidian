@@ -24,11 +24,14 @@ async function taskList() {
 }
 
 describe("project task list", () => {
-  it("adds tasks one after another with Enter", async () => {
+  it("adds a new line with the button and the next one after Enter", async () => {
     const api = installFakeApi({ projects: [project] });
     renderApp("/projects/DEV/list");
 
-    const input = await screen.findByLabelText("Add task", {}, slow);
+    expect(screen.queryByLabelText("New task name")).toBeNull();
+    fireEvent.click(await screen.findByRole("button", { name: "Add task" }, slow));
+    const input = screen.getByLabelText("New task name");
+    expect(document.activeElement).toBe(input);
     fireEvent.change(input, { target: { value: "Write the setup guide" } });
     fireEvent.keyDown(input, { key: "Enter" });
     expect(await screen.findByText("DEV-1")).toBeDefined();
@@ -38,6 +41,8 @@ describe("project task list", () => {
     expect(await screen.findByText("DEV-2")).toBeDefined();
     expect(api.tasks.map((task) => task.title)).toEqual(["Write the setup guide", "Add a logo"]);
     expect((input as HTMLInputElement).value).toBe("");
+    fireEvent.keyDown(input, { key: "Escape" });
+    expect(screen.queryByLabelText("New task name")).toBeNull();
   });
 
   it("keeps a completed task in view until you reload, like Asana", async () => {
@@ -73,7 +78,7 @@ describe("project task list", () => {
     await chooseFilter("Incomplete tasks", "Completed tasks");
     expect(await screen.findByDisplayValue("Finished task")).toBeDefined();
     expect(screen.queryByDisplayValue("Open task")).toBeNull();
-    expect(screen.queryByLabelText("Add task")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Add task" })).toBeNull();
     expect(router.state.location.search).toEqual({ show: "completed" });
   });
 
@@ -91,10 +96,7 @@ describe("project task list", () => {
       expect(api.tasks[0]?.title).toBe("Fix the name");
     });
 
-    fireEvent.pointerDown(screen.getByRole("button", { name: "Actions for DEV-1" }), {
-      button: 0,
-      ctrlKey: false,
-    });
+    fireEvent.contextMenu(screen.getByRole("listitem"));
     fireEvent.click(await screen.findByRole("menuitem", { name: "Delete task" }));
 
     await waitFor(() => {

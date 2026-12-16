@@ -5,10 +5,11 @@ interface TaskTitleInputProps {
   title: string;
   completed: boolean;
   onRename: (title: string) => void;
+  className?: string;
 }
 
 // Saves on Enter or when you click away; an empty name puts the old one back.
-export function TaskTitleInput({ title, completed, onRename }: TaskTitleInputProps) {
+export function TaskTitleInput({ title, completed, onRename, className }: TaskTitleInputProps) {
   const [draft, setDraft] = useState(title);
 
   function save() {
@@ -33,6 +34,7 @@ export function TaskTitleInput({ title, completed, onRename }: TaskTitleInputPro
   return (
     <input
       aria-label="Task name"
+      size={Math.max(draft.length, 1)}
       value={draft}
       onChange={(event) => {
         setDraft(event.target.value);
@@ -40,8 +42,9 @@ export function TaskTitleInput({ title, completed, onRename }: TaskTitleInputPro
       onBlur={save}
       onKeyDown={handleKeyDown}
       className={cn(
-        "min-w-0 flex-1 rounded-md border border-transparent bg-transparent px-1.5 py-1 text-sm outline-none hover:border-border focus:border-obsidian-500",
+        "field-sizing-content max-w-full min-w-8 rounded border border-transparent bg-transparent px-1.5 py-0.5 text-sm outline-none hover:border-border focus:border-obsidian-500",
         completed && "text-text-muted line-through",
+        className,
       )}
     />
   );
