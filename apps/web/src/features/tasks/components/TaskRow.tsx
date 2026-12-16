@@ -9,6 +9,7 @@ import { inLowerHalf } from "../use-drag-and-drop.js";
 import { AssigneePicker } from "./AssigneePicker.js";
 import { CompleteButton } from "./CompleteButton.js";
 import { DueDateField } from "./DueDateField.js";
+import { PriorityPicker } from "./PriorityPicker.js";
 import { TaskTitleInput } from "./TaskTitleInput.js";
 import { taskColumns } from "./task-columns.js";
 import { taskMenu } from "./task-menu.js";
@@ -146,6 +147,15 @@ export function TaskRow({ task, index }: TaskRowProps) {
             completed={task.completed}
             taskRef={ref}
             onChange={(dueDate) => void actions.update(task, { dueDate })}
+          />
+        </div>
+        <div className="hidden p-0.5 xl:flex">
+          <PriorityPicker
+            className="w-full"
+            priority={task.priority}
+            taskRef={ref}
+            showName
+            onChange={(priority) => void actions.update(task, { priority })}
           />
         </div>
         <div aria-hidden className="hidden md:block" />

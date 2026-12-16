@@ -6,7 +6,9 @@ import type { TaskActions } from "../use-task-list.js";
 import { AssigneePicker } from "./AssigneePicker.js";
 import { DescriptionField } from "./DescriptionField.js";
 import { DueDateField } from "./DueDateField.js";
+import { EstimatePicker } from "./EstimatePicker.js";
 import { MarkCompleteButton } from "./MarkCompleteButton.js";
+import { PriorityPicker } from "./PriorityPicker.js";
 import { SectionField } from "./SectionField.js";
 import { taskUrl } from "./task-menu.js";
 import { TaskTitleInput } from "./TaskTitleInput.js";
@@ -106,6 +108,24 @@ export function TaskDetails({ task, projectKey, people, actions, onClose }: Task
                 <X />
               </Button>
             )}
+          </Field>
+          <Field label="Priority">
+            <PriorityPicker
+              className="h-8"
+              priority={task.priority}
+              taskRef={ref}
+              showName
+              onChange={(priority) => void actions.update(task, { priority })}
+            />
+          </Field>
+          <Field label="Estimate">
+            <EstimatePicker
+              className="h-8"
+              estimate={task.estimate}
+              taskRef={ref}
+              placeholder="No estimate"
+              onChange={(estimate) => void actions.update(task, { estimate })}
+            />
           </Field>
           <SectionField task={task} />
         </div>

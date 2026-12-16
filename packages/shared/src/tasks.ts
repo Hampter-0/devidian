@@ -6,6 +6,15 @@ export const TASK_DESCRIPTION_MAX = 50_000;
 
 export const taskFilterSchema = z.enum(["incomplete", "completed", "all"]);
 
+// Matches the task_priority enum in the database, from lowest to highest.
+export const TASK_PRIORITIES = ["none", "low", "medium", "high", "urgent"] as const;
+export const taskPrioritySchema = z.enum(TASK_PRIORITIES);
+
+// The usual sprint points; the API accepts any whole number up to the maximum.
+export const ESTIMATE_POINTS = [1, 2, 3, 5, 8, 13, 21] as const;
+export const ESTIMATE_MAX = 100;
+const estimate = z.number().int().min(0).max(ESTIMATE_MAX).nullable();
+
 const title = z
   .string()
   .trim()
@@ -22,6 +31,8 @@ export const taskSchema = z.object({
   completed: z.boolean(),
   assignees: z.array(personSchema),
   dueDate: z.iso.date().nullable(),
+  priority: taskPrioritySchema,
+  estimate,
   createdAt: z.iso.datetime(),
 });
 
@@ -34,6 +45,8 @@ export const updateTaskSchema = z
     completed: z.boolean(),
     assigneeIds: z.array(z.uuid()).max(50),
     dueDate: z.iso.date().nullable(),
+    priority: taskPrioritySchema,
+    estimate,
     sectionId: z.uuid().nullable(),
     position: z.number(),
   })
@@ -41,6 +54,7 @@ export const updateTaskSchema = z
 
 export type Task = z.infer<typeof taskSchema>;
 export type TaskFilter = z.infer<typeof taskFilterSchema>;
+export type TaskPriority = z.infer<typeof taskPrioritySchema>;
 export type CreateTaskInput = z.infer<typeof createTaskSchema>;
 export type UpdateTaskInput = z.infer<typeof updateTaskSchema>;
 

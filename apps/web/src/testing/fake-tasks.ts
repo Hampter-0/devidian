@@ -30,6 +30,8 @@ export function fakeTask(
     completed,
     assignees: [],
     dueDate: null,
+    priority: "none",
+    estimate: null,
     createdAt: new Date().toISOString(),
   };
 }
