@@ -1,0 +1,58 @@
+import type { Section, Task } from "@devidian/shared";
+
+export interface TaskGroup {
+  section: Section | null;
+  tasks: Task[];
+}
+
+interface Positioned {
+  position: number;
+}
+
+function byPosition(a: Positioned, b: Positioned) {
+  return a.position - b.position;
+}
+
+// Tasks without a section come first, then every section in order, even empty ones.
+export function groupTasks(tasks: Task[], sections: Section[]): TaskGroup[] {
+  const sorted = [...tasks].sort(byPosition);
+  const loose = { section: null, tasks: sorted.filter((task) => task.sectionId === null) };
+  const grouped = [...sections].sort(byPosition).map((section) => ({
+    section,
+    tasks: sorted.filter((task) => task.sectionId === section.id),
+  }));
+  return [loose, ...grouped];
+}
+
+// Positions for `count` items spread evenly between two neighbours, so nothing else has to move.
+function positionsBetween(
+  before: Positioned | undefined,
+  after: Positioned | undefined,
+  count: number,
+) {
+  const steps = Array.from({ length: count }, (_, step) => step + 1);
+  if (before && after) {
+    const gap = (after.position - before.position) / (count + 1);
+    return steps.map((step) => before.position + gap * step);
+  }
+  if (before) {
+    return steps.map((step) => before.position + step);
+  }
+  if (after) {
+    return steps.map((step) => after.position - count - 1 + step);
+  }
+  return steps;
+}
+
+// Where items land when they are dropped before the item at `index` in `items`, in their order.
+export function positionsAt<T extends Positioned & { id: string }>(
+  items: T[],
+  moving: T[],
+  index: number,
+) {
+  const ids = new Set(moving.map((item) => item.id));
+  const others = items.filter((item) => !ids.has(item.id));
+  const movedAbove = items.slice(0, index).filter((item) => ids.has(item.id)).length;
+  const at = index - movedAbove;
+  return positionsBetween(others[at - 1], others[at], moving.length);
+}

@@ -45,21 +45,29 @@ describe("task details", () => {
     expect((await call(hampter, "GET", "/api/projects/DEV/assignees")).statusCode).toBe(404);
   });
 
-  it("assigns a task and unassigns it again", async () => {
-    const assigned = await change({ assigneeId: john.id });
+  it("assigns several people, keeps their order and unassigns them", async () => {
+    const both = await change({ assigneeIds: [john.id, jane.id, john.id] });
+    const onlyJane = await change({ assigneeIds: [jane.id] });
     const listed = await call(jane, "GET", "/api/projects/DEV/tasks");
-    const unassigned = await change({ assigneeId: null });
+    const nobody = await change({ assigneeIds: [] });
 
-    expect(assigned.json<Task>().assignee).toEqual({ id: john.id, name: "John Doe", image: null });
-    expect(listed.json<Task[]>()[0]?.assignee?.name).toBe("John Doe");
-    expect(unassigned.json<Task>().assignee).toBeNull();
+    expect(both.json<Task>().assignees.map((person) => person.name)).toEqual([
+      "John Doe",
+      "Jane Doe",
+    ]);
+    expect(onlyJane.json<Task>().assignees).toEqual([
+      { id: jane.id, name: "Jane Doe", image: null },
+    ]);
+    expect(listed.json<Task[]>()[0]?.assignees).toHaveLength(1);
+    expect(nobody.json<Task>().assignees).toEqual([]);
   });
 
   it("refuses an assignee who can't see the project", async () => {
-    const response = await change({ assigneeId: hampter.id });
+    const response = await change({ assigneeIds: [john.id, hampter.id] });
 
     expect(response.statusCode).toBe(400);
     expect(response.json<{ message: string }>().message).toBe("That person can't see this project");
+    expect((await change({ title: "Still here" })).json<Task>().assignees).toEqual([]);
   });
 
   it("sets, keeps and clears the due date and description", async () => {

@@ -7,17 +7,20 @@ import type {
   UpdateTaskInput,
 } from "@devidian/shared";
 import type { ProjectsRepository } from "../projects/projects.repository.js";
+import type { SectionsRepository } from "../sections/sections.repository.js";
 import type { AssigneesRepository } from "./assignees.repository.js";
 import type { TasksRepository } from "./tasks.repository.js";
 
 type Projects = Pick<ProjectsRepository, "findVisible">;
+type Sections = Pick<SectionsRepository, "belongsTo">;
 
-export type UpdateTaskResult = Task | "not-found" | "invalid-assignee";
+export type TaskResult = Task | "not-found" | "invalid-section";
+export type UpdateTaskResult = TaskResult | "invalid-assignee";
 
 export interface TasksService {
   assignees: (actor: SessionUser, key: string) => Promise<Person[] | undefined>;
   list: (actor: SessionUser, key: string, filter: TaskFilter) => Promise<Task[] | undefined>;
-  create: (actor: SessionUser, key: string, input: CreateTaskInput) => Promise<Task | undefined>;
+  create: (actor: SessionUser, key: string, input: CreateTaskInput) => Promise<TaskResult>;
   update: (
     actor: SessionUser,
     key: string,
@@ -32,18 +35,27 @@ export function createTasksService(
   projects: Projects,
   tasks: TasksRepository,
   assignees: AssigneesRepository,
+  sections: Sections,
 ): TasksService {
   async function projectId(userId: string, key: string) {
     const found = await projects.findVisible(userId, key.toUpperCase());
     return found?.id;
   }
 
-  // Unassigning is always fine; a new assignee has to be able to see the project.
-  async function canBeAssigned(assigneeId: string | null | undefined, key: string) {
-    if (!assigneeId) {
+  // Everyone assigned has to be able to see the project.
+  async function canBeAssigned(assigneeIds: string[] | undefined, key: string) {
+    const visible = await Promise.all(
+      (assigneeIds ?? []).map(async (id) => (await projectId(id, key)) !== undefined),
+    );
+    return visible.every(Boolean);
+  }
+
+  // No section is always fine; otherwise it has to be one of this project's.
+  async function inSection(projectIdValue: string, sectionId: string | null | undefined) {
+    if (!sectionId) {
       return true;
     }
-    return (await projectId(assigneeId, key)) !== undefined;
+    return sections.belongsTo(projectIdValue, sectionId);
   }
 
   return {
@@ -64,19 +76,26 @@ export function createTasksService(
     create: async (actor, key, input) => {
       const id = await projectId(actor.id, key);
       if (!id) {
-        return undefined;
+        return "not-found";
       }
-      return tasks.create(id, input.title, actor.id);
+      if (!(await inSection(id, input.sectionId))) {
+        return "invalid-section";
+      }
+      return tasks.create(id, input, actor.id);
     },
     update: async (actor, key, number, input) => {
       const id = await projectId(actor.id, key);
       if (!id) {
         return "not-found";
       }
-      if (!(await canBeAssigned(input.assigneeId, key))) {
+      if (!(await inSection(id, input.sectionId))) {
+        return "invalid-section";
+      }
+      if (!(await canBeAssigned(input.assigneeIds, key))) {
         return "invalid-assignee";
       }
-      return (await tasks.update(id, number, input)) ?? "not-found";
+      const assigneeIds = input.assigneeIds && Array.from(new Set(input.assigneeIds));
+      return (await tasks.update(id, number, { ...input, assigneeIds })) ?? "not-found";
     },
     remove: async (actor, key, number) => {
       const id = await projectId(actor.id, key);

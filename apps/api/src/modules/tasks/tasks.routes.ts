@@ -18,14 +18,17 @@ const taskNumber = z.coerce.number().int().positive();
 
 const NOT_FOUND = { message: "Task not found" };
 
-function sendUpdated(reply: FastifyReply, result: UpdateTaskResult) {
+function sendUpdated(reply: FastifyReply, result: UpdateTaskResult, successCode = 200) {
   if (result === "not-found") {
     return reply.code(404).send(NOT_FOUND);
+  }
+  if (result === "invalid-section") {
+    return reply.code(400).send({ message: "That section isn't in this project" });
   }
   if (result === "invalid-assignee") {
     return reply.code(400).send({ message: "That person can't see this project" });
   }
-  return reply.send(result);
+  return reply.code(successCode).send(result);
 }
 
 export function registerTasksRoutes(app: FastifyInstance, tasks: TasksService, auth: Auth) {
@@ -57,10 +60,10 @@ export function registerTasksRoutes(app: FastifyInstance, tasks: TasksService, a
       return reply.code(400).send({ message: z.prettifyError(body.error) });
     }
     const created = await tasks.create(signedInUser(request), request.params.key, body.data);
-    if (!created) {
+    if (created === "not-found") {
       return reply.code(404).send({ message: "Project not found" });
     }
-    return reply.code(201).send(created);
+    return sendUpdated(reply, created, 201);
   });
 
   app.patch<TaskParams>("/api/projects/:key/tasks/:number", membersOnly, async (request, reply) => {

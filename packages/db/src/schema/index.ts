@@ -3,4 +3,5 @@ export { invitation } from "./invitation.js";
 export { project, projectMember, projectPin, projectTeam } from "./project.js";
 export { invitationTeam, team, teamMember } from "./team.js";
 export { workspace } from "./workspace.js";
-export { task } from "./task.js";
+export { section } from "./section.js";
+export { task, taskAssignee } from "./task.js";

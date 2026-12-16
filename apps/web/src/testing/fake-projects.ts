@@ -1,4 +1,5 @@
 import type { Member, Person, Project } from "@devidian/shared";
+import { sectionsResponse } from "./fake-sections.js";
 import { tasksResponse, type FakeTasksState } from "./fake-tasks.js";
 
 export interface FakeProjectsState extends FakeTasksState {
@@ -98,6 +99,9 @@ export function projectsResponse(
   const people = assignees(state, project);
   if (action === "assignees") {
     return Response.json(people);
+  }
+  if (action === "sections") {
+    return sectionsResponse(state, project.key, number, method, body);
   }
   if (action === "tasks") {
     return tasksResponse(state, { projectKey: project.key, number, query, method, body, people });

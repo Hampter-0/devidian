@@ -1,5 +1,5 @@
 import { taskRef, type Person, type Task } from "@devidian/shared";
-import { X } from "lucide-react";
+import { Link, X } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
 import { Button } from "../../../components/ui/Button.js";
 import type { TaskActions } from "../use-task-list.js";
@@ -7,6 +7,8 @@ import { AssigneePicker } from "./AssigneePicker.js";
 import { DescriptionField } from "./DescriptionField.js";
 import { DueDateField } from "./DueDateField.js";
 import { MarkCompleteButton } from "./MarkCompleteButton.js";
+import { SectionField } from "./SectionField.js";
+import { taskUrl } from "./task-menu.js";
 import { TaskTitleInput } from "./TaskTitleInput.js";
 
 interface TaskDetailsProps {
@@ -54,6 +56,14 @@ export function TaskDetails({ task, projectKey, people, actions, onClose }: Task
       <div className="flex items-center gap-2 border-b border-border px-5 py-3">
         <MarkCompleteButton completed={task.completed} onToggle={() => void actions.toggle(task)} />
         <span className="ml-auto text-xs text-text-muted tabular-nums">{ref}</span>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label="Copy task link"
+          onClick={() => void navigator.clipboard.writeText(taskUrl(projectKey, task.number))}
+        >
+          <Link />
+        </Button>
         <Button variant="ghost" size="icon" aria-label="Close details" onClick={onClose}>
           <X />
         </Button>
@@ -67,13 +77,13 @@ export function TaskDetails({ task, projectKey, people, actions, onClose }: Task
           className="text-xl font-semibold"
         />
         <div className="space-y-3">
-          <Field label="Assignee">
+          <Field label="Assignees">
             <AssigneePicker
-              assignee={task.assignee}
+              assignees={task.assignees}
               people={people}
               taskRef={ref}
               showName
-              onChange={(assigneeId) => void actions.update(task, { assigneeId })}
+              onChange={(assigneeIds) => void actions.update(task, { assigneeIds })}
             />
           </Field>
           <Field label="Due date">
@@ -97,6 +107,7 @@ export function TaskDetails({ task, projectKey, people, actions, onClose }: Task
               </Button>
             )}
           </Field>
+          <SectionField task={task} />
         </div>
         <div className="space-y-2">
           <h3 className="text-sm font-medium">Description</h3>

@@ -100,3 +100,12 @@ export {
   type UpdateTaskInput,
 } from "./tasks.js";
 export { personSchema, type Person } from "./people.js";
+export {
+  SECTION_NAME_MAX,
+  createSectionSchema,
+  sectionSchema,
+  updateSectionSchema,
+  type CreateSectionInput,
+  type Section,
+  type UpdateSectionInput,
+} from "./sections.js";

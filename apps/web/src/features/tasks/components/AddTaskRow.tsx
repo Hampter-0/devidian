@@ -7,7 +7,7 @@ interface AddTaskRowProps {
   onDone: () => void;
 }
 
-// Like Asana: Enter saves the task and starts the next line; an empty line goes away.
+// Enter saves the task and starts the next line; an empty line goes away.
 export function AddTaskRow({ onAdd, onDone }: AddTaskRowProps) {
   const [title, setTitle] = useState("");
 
@@ -32,7 +32,7 @@ export function AddTaskRow({ onAdd, onDone }: AddTaskRowProps) {
 
   return (
     <li className={cn("h-9", taskColumns)}>
-      <div className="flex min-w-0 items-center gap-2 pr-1 pl-4">
+      <div className="flex min-w-0 items-center gap-2 pr-1 pl-14">
         <svg viewBox="0 0 20 20" className="size-5 shrink-0 text-text-muted/70" aria-hidden>
           <circle cx="10" cy="10" r="9.25" strokeWidth="1.5" stroke="currentColor" fill="none" />
         </svg>
@@ -52,6 +52,7 @@ export function AddTaskRow({ onAdd, onDone }: AddTaskRowProps) {
       </div>
       <span className="hidden md:block" />
       <span />
+      <span className="hidden md:block" />
     </li>
   );
 }
