@@ -1,4 +1,4 @@
-import { index, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { index, integer, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { user } from "./auth.js";
 import { id, timestamps } from "./columns.js";
 import { team } from "./team.js";
@@ -11,6 +11,8 @@ export const project = pgTable("project", {
   color: text().notNull(),
   createdById: uuid().references(() => user.id, { onDelete: "set null" }),
   archivedAt: timestamp({ withTimezone: true }),
+  // Highest task number handed out so far; numbers are never reused.
+  taskCounter: integer().notNull().default(0),
   ...timestamps(),
 });
 

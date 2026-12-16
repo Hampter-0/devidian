@@ -1,6 +1,7 @@
 import type { Project } from "@devidian/shared";
+import { tasksResponse, type FakeTasksState } from "./fake-tasks.js";
 
-export interface FakeProjectsState {
+export interface FakeProjectsState extends FakeTasksState {
   projects: Project[];
 }
 
@@ -78,7 +79,7 @@ export function projectsResponse(
     const archived = query.includes("archived=true");
     return Response.json(state.projects.filter((p) => p.archived === archived));
   }
-  const [, , , key, action] = path.split("/");
+  const [, , , key, action, number] = path.split("/");
   const project = state.projects.find((p) => p.key === key);
   if (!project) {
     return Response.json({ message: "Project not found" }, { status: 404 });
@@ -86,6 +87,9 @@ export function projectsResponse(
   if (method === "DELETE" && action === undefined) {
     state.projects = state.projects.filter((p) => p !== project);
     return new Response(null, { status: 204 });
+  }
+  if (action === "tasks") {
+    return tasksResponse(state, project.key, number, query, method, body);
   }
   if (method === "GET") {
     return Response.json(project);

@@ -1,0 +1,41 @@
+import { z } from "zod";
+
+export const TASK_TITLE_MAX = 500;
+export const TASK_DESCRIPTION_MAX = 50_000;
+
+export const taskFilterSchema = z.enum(["incomplete", "completed", "all"]);
+
+const title = z
+  .string()
+  .trim()
+  .min(1, "Give the task a name")
+  .max(TASK_TITLE_MAX, `Keep it under ${String(TASK_TITLE_MAX)} characters`);
+
+export const taskSchema = z.object({
+  id: z.string(),
+  number: z.number().int(),
+  title: z.string(),
+  description: z.string(),
+  completed: z.boolean(),
+  createdAt: z.iso.datetime(),
+});
+
+export const createTaskSchema = z.object({ title });
+
+export const updateTaskSchema = z
+  .object({
+    title,
+    description: z.string().max(TASK_DESCRIPTION_MAX),
+    completed: z.boolean(),
+  })
+  .partial();
+
+export type Task = z.infer<typeof taskSchema>;
+export type TaskFilter = z.infer<typeof taskFilterSchema>;
+export type CreateTaskInput = z.infer<typeof createTaskSchema>;
+export type UpdateTaskInput = z.infer<typeof updateTaskSchema>;
+
+// e.g. taskRef("DEV", 42) is "DEV-42".
+export function taskRef(projectKey: string, number: number) {
+  return `${projectKey}-${String(number)}`;
+}

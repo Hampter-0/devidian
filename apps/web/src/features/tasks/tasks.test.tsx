@@ -1,0 +1,105 @@
+import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { installFakeApi, renderApp, slow, testUser } from "../../testing/fake-api.js";
+import { fakeProject } from "../../testing/fake-projects.js";
+import { fakeTask } from "../../testing/fake-tasks.js";
+
+const project = fakeProject("Devidian", "DEV", { memberIds: [testUser.id] });
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+async function chooseFilter(current: string, next: string) {
+  fireEvent.pointerDown(screen.getByRole("button", { name: new RegExp(current) }), {
+    button: 0,
+    ctrlKey: false,
+  });
+  fireEvent.click(await screen.findByRole("menuitem", { name: next }));
+}
+
+async function taskList() {
+  return screen.findByRole("list", { name: "Tasks" }, slow);
+}
+
+describe("project task list", () => {
+  it("adds tasks one after another with Enter", async () => {
+    const api = installFakeApi({ projects: [project] });
+    renderApp("/projects/DEV/list");
+
+    const input = await screen.findByLabelText("Add task", {}, slow);
+    fireEvent.change(input, { target: { value: "Write the setup guide" } });
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(await screen.findByText("DEV-1")).toBeDefined();
+    fireEvent.change(input, { target: { value: "Add a logo" } });
+    fireEvent.keyDown(input, { key: "Enter" });
+
+    expect(await screen.findByText("DEV-2")).toBeDefined();
+    expect(api.tasks.map((task) => task.title)).toEqual(["Write the setup guide", "Add a logo"]);
+    expect((input as HTMLInputElement).value).toBe("");
+  });
+
+  it("keeps a completed task in view until you reload, like Asana", async () => {
+    const api = installFakeApi({
+      projects: [project],
+      tasks: [fakeTask("DEV", 1, "Ship it")],
+    });
+    renderApp("/projects/DEV/list");
+
+    fireEvent.click(await screen.findByRole("button", { name: "Mark DEV-1 complete" }, slow));
+
+    expect(await screen.findByRole("button", { name: "Mark DEV-1 incomplete" })).toBeDefined();
+    expect(api.tasks[0]?.completed).toBe(true);
+  });
+
+  it("shows all tasks by default and filters through the menu", async () => {
+    installFakeApi({
+      projects: [project],
+      tasks: [fakeTask("DEV", 1, "Open task"), fakeTask("DEV", 2, "Finished task", true)],
+    });
+    const router = renderApp("/projects/DEV/list");
+
+    const list = await taskList();
+    expect(within(list).getByDisplayValue("Open task")).toBeDefined();
+    expect(within(list).getByDisplayValue("Finished task")).toBeDefined();
+
+    await chooseFilter("All tasks", "Incomplete tasks");
+    expect(await screen.findByDisplayValue("Open task")).toBeDefined();
+    await waitFor(() => {
+      expect(screen.queryByDisplayValue("Finished task")).toBeNull();
+    });
+
+    await chooseFilter("Incomplete tasks", "Completed tasks");
+    expect(await screen.findByDisplayValue("Finished task")).toBeDefined();
+    expect(screen.queryByDisplayValue("Open task")).toBeNull();
+    expect(screen.queryByLabelText("Add task")).toBeNull();
+    expect(router.state.location.search).toEqual({ show: "completed" });
+  });
+
+  it("renames a task inline and deletes it from the menu", async () => {
+    const api = installFakeApi({
+      projects: [project],
+      tasks: [fakeTask("DEV", 1, "Typo in nmae")],
+    });
+    renderApp("/projects/DEV/list");
+
+    const title = await screen.findByDisplayValue("Typo in nmae", {}, slow);
+    fireEvent.change(title, { target: { value: "Fix the name" } });
+    fireEvent.blur(title);
+    await waitFor(() => {
+      expect(api.tasks[0]?.title).toBe("Fix the name");
+    });
+
+    fireEvent.pointerDown(screen.getByRole("button", { name: "Actions for DEV-1" }), {
+      button: 0,
+      ctrlKey: false,
+    });
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Delete task" }));
+
+    await waitFor(() => {
+      expect(screen.queryByDisplayValue("Fix the name")).toBeNull();
+    });
+    expect(api.tasks).toHaveLength(0);
+  });
+});

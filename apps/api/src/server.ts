@@ -10,6 +10,7 @@ import { registerMembersRoutes } from "./modules/members/members.routes.js";
 import { registerSessionsRoutes } from "./modules/sessions/sessions.routes.js";
 import { registerSetupRoutes } from "./modules/setup/setup.routes.js";
 import { registerProjectsRoutes } from "./modules/projects/projects.routes.js";
+import { registerTasksRoutes } from "./modules/tasks/tasks.routes.js";
 import { registerTeamsRoutes } from "./modules/teams/teams.routes.js";
 import { registerWorkspaceRoutes } from "./modules/workspace/workspace.routes.js";
 import { registerWebApp } from "./plugins/web-app.js";
@@ -33,6 +34,7 @@ export async function buildServer(
   registerAccountRoutes(app, services.account, services.imageStorage, services.auth);
   registerTeamsRoutes(app, services.teams, services.auth);
   registerSessionsRoutes(app, services.sessions, services.auth);
+  registerTasksRoutes(app, services.tasks, services.auth);
   registerProjectsRoutes(app, services.projects, services.auth);
   registerInvitesRoutes(app, services.invites, services.auth, env.APP_URL.startsWith("https:"));
 

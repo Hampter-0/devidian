@@ -171,6 +171,7 @@ export function installFakeApi(initial: Partial<Omit<FakeApiState, "requests">> 
     ...fakeSessionsState(),
     teams: [],
     projects: [],
+    tasks: [],
     ...initial,
   };
   vi.stubGlobal("fetch", (url: string, init: RequestInit = {}) => {

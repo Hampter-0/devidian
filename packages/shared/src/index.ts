@@ -86,3 +86,16 @@ export {
   type UpdateProfileInput,
 } from "./profile.js";
 export { activeSessionSchema, type ActiveSession } from "./sessions.js";
+export {
+  createTaskSchema,
+  TASK_DESCRIPTION_MAX,
+  TASK_TITLE_MAX,
+  taskFilterSchema,
+  taskRef,
+  taskSchema,
+  updateTaskSchema,
+  type CreateTaskInput,
+  type Task,
+  type TaskFilter,
+  type UpdateTaskInput,
+} from "./tasks.js";
