@@ -1,7 +1,8 @@
 import { APP_NAME } from "@devidian/shared";
-import { CheckSquare, Vault, Shapes } from "lucide-react";
+import { CheckSquare, Shapes } from "lucide-react";
 import { PageHeader } from "../../../components/ui/PageHeader.js";
 import { HomeCard } from "./HomeCard.js";
+import { VaultIcon } from "../../../components/ui/VaultIcon.js";
 
 export function HomePage() {
   return (
@@ -16,7 +17,11 @@ export function HomePage() {
           title="Tasks"
           text="Boards, lists and sprints for every project."
         />
-        <HomeCard icon={<Vault />} title="Vault" text="Linked markdown notes for the whole team." />
+        <HomeCard
+          icon={<VaultIcon />}
+          title="Vault"
+          text="Linked markdown notes for the whole team."
+        />
         <HomeCard
           icon={<Shapes />}
           title="Canvas"

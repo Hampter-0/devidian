@@ -7,6 +7,8 @@ export const Route = createFileRoute("/_app/projects/$key/list")({
   validateSearch: taskViewSearch,
   search: { middlewares: [stripSearchParams({ show: "all" })] },
   loaderDeps: ({ search }) => ({ show: search.show }),
+  // The view keeps its own copy of the tasks, so switching between list and board loads them fresh.
+  gcTime: 0,
   loader: ({ params, deps }) => loadTaskView(params.key, deps.show),
   component: ProjectList,
 });

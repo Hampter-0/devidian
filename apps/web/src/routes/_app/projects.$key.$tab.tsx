@@ -1,7 +1,8 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { CalendarClock, Vault } from "lucide-react";
+import { CalendarClock } from "lucide-react";
 import type { ReactNode } from "react";
 import { EmptyState } from "../../components/ui/EmptyState.js";
+import { VaultIcon } from "../../components/ui/VaultIcon.js";
 
 interface Placeholder {
   icon: ReactNode;
@@ -9,7 +10,7 @@ interface Placeholder {
 }
 
 const PLACEHOLDERS: Record<string, Placeholder | undefined> = {
-  vault: { icon: <Vault />, description: "Linked markdown notes for this project." },
+  vault: { icon: <VaultIcon />, description: "Linked markdown notes for this project." },
   planning: { icon: <CalendarClock />, description: "Recurring meetings such as daily standups." },
 };
 
