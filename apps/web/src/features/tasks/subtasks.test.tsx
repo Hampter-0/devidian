@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { installFakeApi, renderApp, slow, testUser } from "../../testing/fake-api.js";
+import { dragOverAt } from "../../testing/drag.js";
 import { fakeProject } from "../../testing/fake-projects.js";
 import { fakeTask } from "../../testing/fake-tasks.js";
 
@@ -10,6 +11,24 @@ afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
 });
+
+const dataTransfer = { setData: vi.fn(), setDragImage: vi.fn(), effectAllowed: "" };
+
+function rowOf(title: string) {
+  const row = screen.getByDisplayValue(title).closest("li");
+  if (!row) {
+    throw new Error(`No row for ${title}`);
+  }
+  return row;
+}
+
+function grip(row: HTMLElement) {
+  const handle = row.querySelector<HTMLElement>("[draggable=true]");
+  if (!handle) {
+    throw new Error("No drag handle");
+  }
+  return handle;
+}
 
 function setUp() {
   const parent = fakeTask("DEV", 1, "Ship the board");
@@ -73,5 +92,57 @@ describe("subtasks", () => {
     await waitFor(() => {
       expect(screen.getByRole("complementary", { name: "DEV-1 details" })).toBeDefined();
     });
+  });
+
+  it("makes a task a subtask by dropping it onto another task", async () => {
+    const api = setUp();
+    api.tasks.push(fakeTask("DEV", 3, "Add a logo"));
+    renderApp("/projects/DEV/list");
+    await screen.findByDisplayValue("Add a logo", {}, slow);
+
+    fireEvent.dragStart(grip(rowOf("Add a logo")), { dataTransfer });
+    dragOverAt(rowOf("Ship the board"), dataTransfer, "middle");
+    fireEvent.drop(rowOf("Ship the board"), { dataTransfer });
+
+    await waitFor(() => {
+      expect(api.tasks[2]?.parentId).toBe(api.tasks[0]?.id);
+    });
+    expect(screen.getByLabelText("1 of 2 subtasks done")).toBeDefined();
+  });
+
+  it("makes a subtask a task of its own by dropping it between tasks", async () => {
+    const api = setUp();
+    renderApp("/projects/DEV/list");
+
+    fireEvent.click(await screen.findByRole("button", { name: "Subtasks of DEV-1" }, slow));
+    fireEvent.dragStart(grip(rowOf("Draw the columns")), { dataTransfer });
+    dragOverAt(rowOf("Ship the board"), dataTransfer, "top");
+    fireEvent.drop(rowOf("Ship the board"), { dataTransfer });
+
+    await waitFor(() => {
+      expect(api.tasks[1]?.parentId).toBeNull();
+    });
+    expect(screen.queryByRole("button", { name: "Subtasks of DEV-1" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Add subtask" })).toBeNull();
+  });
+
+  it("moves a subtask above another one", async () => {
+    const api = setUp();
+    const parentId = api.tasks[0]?.id ?? null;
+    api.tasks.push({ ...fakeTask("DEV", 3, "Pick the colours"), parentId });
+    renderApp("/projects/DEV/list");
+
+    fireEvent.click(await screen.findByRole("button", { name: "Subtasks of DEV-1" }, slow));
+    fireEvent.dragStart(grip(rowOf("Pick the colours")), { dataTransfer });
+    dragOverAt(rowOf("Draw the columns"), dataTransfer, "top");
+    fireEvent.drop(rowOf("Draw the columns"), { dataTransfer });
+
+    await waitFor(() => {
+      const names = screen
+        .getAllByLabelText("Subtask name")
+        .map((input) => (input as HTMLInputElement).value);
+      expect(names).toEqual(["Pick the colours", "Draw the columns"]);
+    });
+    expect(api.tasks[2]?.parentId).toBe(parentId);
   });
 });

@@ -1,7 +1,8 @@
-import { taskRef, type Person, type Task } from "@devidian/shared";
+import { taskRef, type Task } from "@devidian/shared";
 import { Link, X } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
 import { Button } from "../../../components/ui/Button.js";
+import { useTaskListContext } from "../task-list-context.js";
 import type { TaskActions } from "../use-task-list.js";
 import { AssigneePicker } from "./AssigneePicker.js";
 import { DescriptionField } from "./DescriptionField.js";
@@ -13,13 +14,10 @@ import { LabelPicker } from "./LabelPicker.js";
 import { ParentLink } from "./ParentLink.js";
 import { SectionField } from "./SectionField.js";
 import { SubtaskList } from "./SubtaskList.js";
-import { taskUrl } from "./task-menu.js";
 import { TaskTitleInput } from "./TaskTitleInput.js";
 
 interface TaskDetailsProps {
   task: Task;
-  projectKey: string;
-  people: Person[];
   actions: TaskActions;
   onClose: () => void;
 }
@@ -49,8 +47,9 @@ function useCloseOnEscape(onClose: () => void) {
   }, [onClose]);
 }
 
-export function TaskDetails({ task, projectKey, people, actions, onClose }: TaskDetailsProps) {
-  const ref = taskRef(projectKey, task.number);
+export function TaskDetails({ task, actions, onClose }: TaskDetailsProps) {
+  const { peopleFor, urlOf } = useTaskListContext();
+  const ref = taskRef(task.projectKey, task.number);
   useCloseOnEscape(onClose);
 
   return (
@@ -65,7 +64,7 @@ export function TaskDetails({ task, projectKey, people, actions, onClose }: Task
           variant="ghost"
           size="icon"
           aria-label="Copy task link"
-          onClick={() => void navigator.clipboard.writeText(taskUrl(projectKey, task.number))}
+          onClick={() => void navigator.clipboard.writeText(urlOf(task))}
         >
           <Link />
         </Button>
@@ -74,19 +73,21 @@ export function TaskDetails({ task, projectKey, people, actions, onClose }: Task
         </Button>
       </div>
       <div className="space-y-6 px-5 py-5">
-        <ParentLink task={task} projectKey={projectKey} />
-        <TaskTitleInput
-          key={task.title}
-          title={task.title}
-          completed={task.completed}
-          onRename={(title) => void actions.update(task, { title })}
-          className="text-xl font-semibold"
-        />
+        <div className="space-y-2">
+          <ParentLink task={task} />
+          <TaskTitleInput
+            key={task.title}
+            title={task.title}
+            completed={task.completed}
+            onRename={(title) => void actions.update(task, { title })}
+            className="text-xl font-semibold"
+          />
+        </div>
         <div className="space-y-3">
           <Field label="Assignees">
             <AssigneePicker
               assignees={task.assignees}
-              people={people}
+              people={peopleFor(task.projectKey)}
               taskRef={ref}
               showName
               onChange={(assigneeIds) => void actions.update(task, { assigneeIds })}
@@ -115,6 +116,7 @@ export function TaskDetails({ task, projectKey, people, actions, onClose }: Task
           </Field>
           <Field label="Labels">
             <LabelPicker
+              projectKey={task.projectKey}
               className="min-h-8 flex-wrap py-1 text-left"
               wrap
               picked={task.labels}

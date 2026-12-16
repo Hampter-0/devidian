@@ -29,14 +29,14 @@ function ProjectBoard() {
       initialLabels={labels}
       labelFilter={labelFilter}
       people={people}
-      openNumber={task}
+      isOpen={(item) => item.number === task}
       onFilterChange={(filter) =>
         void navigate({ search: (prev) => ({ show: filter, labels: prev.labels }) })
       }
       onLabelFilterChange={(ids) =>
         void navigate({ search: (prev) => ({ ...prev, labels: labelSearch(ids) }) })
       }
-      onOpen={(number) => void navigate({ search: (prev) => ({ ...prev, task: number }) })}
+      onOpen={(item) => void navigate({ search: (prev) => ({ ...prev, task: item?.number }) })}
     />
   );
 }

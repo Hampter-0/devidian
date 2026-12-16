@@ -71,4 +71,35 @@ describe("subtasks", () => {
     await call("DELETE", "/api/projects/DEV/tasks/1");
     expect(await list()).toEqual([]);
   });
+
+  it("makes a task a subtask of another and back", async () => {
+    await call("POST", "/api/projects/DEV/tasks", { title: "Draw the columns" });
+    const nested = await call("PATCH", "/api/projects/DEV/tasks/2", { parentId: parent.id });
+    expect(nested.json<Task>()).toMatchObject({ parentId: parent.id, sectionId: null });
+
+    const back = await call("PATCH", "/api/projects/DEV/tasks/2", { parentId: null });
+    expect(back.json<Task>().parentId).toBeNull();
+  });
+
+  it("refuses to nest a task under itself, under a subtask or when it has subtasks", async () => {
+    const child = (
+      await call("POST", "/api/projects/DEV/tasks", {
+        title: "Draw the columns",
+        parentId: parent.id,
+      })
+    ).json<Task>();
+    const other = (
+      await call("POST", "/api/projects/DEV/tasks", { title: "Add a logo" })
+    ).json<Task>();
+
+    expect(
+      (await call("PATCH", "/api/projects/DEV/tasks/1", { parentId: parent.id })).statusCode,
+    ).toBe(400);
+    expect(
+      (await call("PATCH", "/api/projects/DEV/tasks/3", { parentId: child.id })).statusCode,
+    ).toBe(400);
+    expect(
+      (await call("PATCH", "/api/projects/DEV/tasks/1", { parentId: other.id })).statusCode,
+    ).toBe(400);
+  });
 });

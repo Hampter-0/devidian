@@ -2,6 +2,7 @@ import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/re
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { installFakeApi, renderApp, slow, testUser } from "../../testing/fake-api.js";
 import { fakeMember } from "../../testing/fake-members.js";
+import { dragOverAt } from "../../testing/drag.js";
 import { fakeProject } from "../../testing/fake-projects.js";
 import { fakeSection } from "../../testing/fake-sections.js";
 import { fakeTask } from "../../testing/fake-tasks.js";
@@ -125,7 +126,7 @@ describe("selecting tasks", () => {
       throw new Error("No drag handle");
     }
     fireEvent.dragStart(grip, { dataTransfer });
-    fireEvent.dragOver(target, { dataTransfer, clientY: 0 });
+    dragOverAt(target, dataTransfer, "top");
     fireEvent.drop(target, { dataTransfer });
 
     await waitFor(() => {

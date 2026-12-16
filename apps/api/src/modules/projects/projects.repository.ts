@@ -141,9 +141,10 @@ export function createProjectsRepository(db: Database): ProjectsRepository {
   }
 
   return {
+    // Personal projects only show as My tasks.
     listVisible: async (userId, archived) => {
       const rows = await select()
-        .where(and(visibleTo(userId), archivedFilter(archived)))
+        .where(and(visibleTo(userId), archivedFilter(archived), isNull(project.ownerId)))
         .orderBy(asc(project.name));
       return withAccess(userId, rows);
     },

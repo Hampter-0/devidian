@@ -1,12 +1,18 @@
 import { taskRef, type Task } from "@devidian/shared";
 import { ContextMenu } from "../../../components/ui/ContextMenu.js";
 import { cn } from "../../../lib/cn.js";
-import { draggedTasks, useTaskListContext, withModifier } from "../task-list-context.js";
-import { inLowerHalf } from "../use-drag-and-drop.js";
+import {
+  draggedTasks,
+  isNestTarget,
+  taskDropSpot,
+  useTaskListContext,
+  withModifier,
+} from "../task-list-context.js";
 import { AssigneePicker } from "./AssigneePicker.js";
 import { CompleteButton } from "./CompleteButton.js";
 import { DueDateField } from "./DueDateField.js";
 import { LabelChips } from "./LabelChips.js";
+import { ProjectChip } from "./ProjectChip.js";
 import { PriorityIcon } from "./PriorityIcon.js";
 import { SubtaskCount } from "./SubtaskCount.js";
 import { taskMenu } from "./task-menu.js";
@@ -18,14 +24,17 @@ interface TaskCardProps {
 
 export function TaskCard({ task, index }: TaskCardProps) {
   const context = useTaskListContext();
-  const { projectKey, people, actions, sections, drag, selection, openNumber, onOpen } = context;
-  const ref = taskRef(projectKey, task.number);
+  const { peopleFor, urlOf, actions, sections, drag, selection, isOpen, onOpen } = context;
+  const ref = taskRef(task.projectKey, task.number);
+  const project = context.projectOf(task);
   const dragged =
     drag.dragging?.kind === "task" && drag.dragging.tasks.some(({ id }) => id === task.id);
-  const highlighted = task.number === openNumber || selection.has(task.id);
+  const highlighted = isOpen(task) || selection.has(task.id);
 
   return (
-    <ContextMenu groups={taskMenu({ task, projectKey, actions, sections: sections.list, onOpen })}>
+    <ContextMenu
+      groups={taskMenu({ task, url: urlOf(task), actions, sections: sections.list, onOpen })}
+    >
       <li
         draggable
         onDragStart={(event) => {
@@ -37,8 +46,7 @@ export function TaskCard({ task, index }: TaskCardProps) {
         }}
         onDragEnd={drag.end}
         onDragOver={(event) => {
-          const at = index + Number(inLowerHalf(event));
-          drag.over(event, { kind: "task", sectionId: task.sectionId, index: at });
+          drag.over(event, taskDropSpot(event, task, index, context));
         }}
         onDrop={drag.drop}
         onMouseDownCapture={(event) => {
@@ -60,6 +68,7 @@ export function TaskCard({ task, index }: TaskCardProps) {
           "relative cursor-pointer rounded-lg border border-border bg-panel-raised p-3 shadow-sm shadow-black/30 hover:border-text-muted/40",
           highlighted && "border-obsidian-500/70 bg-obsidian-500/15 hover:border-obsidian-500/70",
           dragged && "opacity-40",
+          isNestTarget(context, task) && "border-obsidian-500 bg-obsidian-500/15",
         )}
       >
         <div className="flex items-start gap-2">
@@ -85,15 +94,16 @@ export function TaskCard({ task, index }: TaskCardProps) {
             {task.title}
           </button>
         </div>
-        {task.labels.length > 0 && (
-          <div className="mt-2.5 flex flex-wrap gap-1">
+        {(project !== undefined || task.labels.length > 0) && (
+          <div className="relative z-10 mt-2.5 flex flex-wrap gap-1">
+            {project && <ProjectChip project={project} />}
             <LabelChips labels={task.labels} max={6} wrap />
           </div>
         )}
         <div className="relative z-10 mt-3 flex items-center gap-1 text-xs">
           <AssigneePicker
             assignees={task.assignees}
-            people={people}
+            people={peopleFor(task.projectKey)}
             taskRef={ref}
             onChange={(assigneeIds) => void actions.update(task, { assigneeIds })}
           />
@@ -112,7 +122,7 @@ export function TaskCard({ task, index }: TaskCardProps) {
           )}
           <span className="ml-auto flex items-center gap-1.5 text-text-muted tabular-nums">
             {task.priority !== "none" && <PriorityIcon priority={task.priority} />}
-            {ref}
+            {context.shownRef(task)}
           </span>
         </div>
       </li>

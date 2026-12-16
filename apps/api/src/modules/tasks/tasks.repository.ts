@@ -2,12 +2,14 @@ import {
   and,
   asc,
   eq,
+  inArray,
   isNotNull,
   isNull,
   or,
   project,
   sql,
   task,
+  taskAssignee,
   type Database,
 } from "@devidian/db";
 import type { CreateTaskInput, Task, TaskFilter, UpdateTaskInput } from "@devidian/shared";
@@ -17,6 +19,8 @@ import { taskColumns, toTask, type TaskRow } from "./task-row.js";
 
 export interface TasksRepository {
   list: (projectId: string, filter: TaskFilter) => Promise<Task[]>;
+  // Tasks and subtasks assigned to the user in these projects, soonest due date first.
+  assignedTo: (userId: string, projectIds: string[], filter: TaskFilter) => Promise<Task[]>;
   create: (projectId: string, input: CreateTaskInput, createdById: string) => Promise<Task>;
   update: (
     projectId: string,
@@ -26,6 +30,8 @@ export interface TasksRepository {
   remove: (projectId: string, number: number) => Promise<boolean>;
   // Whether a task of this project can get subtasks: it isn't one itself.
   parentFor: (projectId: string, id: string) => Promise<boolean>;
+  // Whether the task can go under that parent: not itself, and it has no subtasks of its own.
+  canNest: (projectId: string, number: number, parentId: string) => Promise<boolean>;
 }
 
 // Subtasks always come along, so a task's panel shows all of them whatever the list shows.
@@ -35,6 +41,16 @@ function filterCondition(filter: TaskFilter) {
   }
   if (filter === "completed") {
     return or(isNotNull(task.parentId), isNotNull(task.completedAt));
+  }
+  return undefined;
+}
+
+function completionCondition(filter: TaskFilter) {
+  if (filter === "incomplete") {
+    return isNull(task.completedAt);
+  }
+  if (filter === "completed") {
+    return isNotNull(task.completedAt);
   }
   return undefined;
 }
@@ -63,6 +79,7 @@ export function createTasksRepository(db: Database): TasksRepository {
     const rows = await db
       .select(taskColumns)
       .from(task)
+      .innerJoin(project, eq(project.id, task.projectId))
       .where(and(eq(task.projectId, projectId), eq(task.number, number)));
     const [found] = await withAssignees(rows);
     return found;
@@ -73,8 +90,32 @@ export function createTasksRepository(db: Database): TasksRepository {
       const rows = await db
         .select(taskColumns)
         .from(task)
+        .innerJoin(project, eq(project.id, task.projectId))
         .where(and(eq(task.projectId, projectId), filterCondition(filter)))
         .orderBy(asc(task.position));
+      return withAssignees(rows);
+    },
+    assignedTo: async (userId, projectIds, filter) => {
+      if (projectIds.length === 0) {
+        return [];
+      }
+      const assigned = db
+        .select({ id: taskAssignee.taskId })
+        .from(taskAssignee)
+        .where(eq(taskAssignee.userId, userId));
+      // The subtasks of assigned tasks come along, so their panel shows all of them.
+      const rows = await db
+        .select(taskColumns)
+        .from(task)
+        .innerJoin(project, eq(project.id, task.projectId))
+        .where(
+          and(
+            inArray(task.projectId, projectIds),
+            or(inArray(task.id, assigned), inArray(task.parentId, assigned)),
+            completionCondition(filter),
+          ),
+        )
+        .orderBy(sql`${task.dueDate} asc nulls last`, asc(task.position));
       return withAssignees(rows);
     },
     create: async (projectId, { title, sectionId, parentId }, createdById) => {
@@ -139,6 +180,21 @@ export function createTasksRepository(db: Database): TasksRepository {
         .from(task)
         .where(and(eq(task.projectId, projectId), eq(task.id, id), isNull(task.parentId)));
       return row !== undefined;
+    },
+    canNest: async (projectId, number, parentId) => {
+      const [moving] = await db
+        .select({ id: task.id })
+        .from(task)
+        .where(and(eq(task.projectId, projectId), eq(task.number, number)));
+      if (!moving || moving.id === parentId) {
+        return false;
+      }
+      const children = await db
+        .select({ id: task.id })
+        .from(task)
+        .where(eq(task.parentId, moving.id))
+        .limit(1);
+      return children.length === 0;
     },
   };
 }

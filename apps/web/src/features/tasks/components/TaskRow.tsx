@@ -4,17 +4,23 @@ import { Button } from "../../../components/ui/Button.js";
 import { ContextMenu } from "../../../components/ui/ContextMenu.js";
 import { DropdownMenu } from "../../../components/ui/DropdownMenu.js";
 import { cn } from "../../../lib/cn.js";
-import { draggedTasks, useTaskListContext, withModifier } from "../task-list-context.js";
-import { inLowerHalf } from "../use-drag-and-drop.js";
+import {
+  draggedTasks,
+  isNestTarget,
+  taskDropSpot,
+  useTaskListContext,
+  withModifier,
+} from "../task-list-context.js";
 import { AssigneePicker } from "./AssigneePicker.js";
 import { CompleteButton } from "./CompleteButton.js";
 import { DueDateField } from "./DueDateField.js";
 import { LabelPicker } from "./LabelPicker.js";
+import { MyTaskCells } from "./MyTaskCells.js";
 import { PriorityPicker } from "./PriorityPicker.js";
 import { SubtaskCount } from "./SubtaskCount.js";
 import { SubtaskToggle } from "./SubtaskToggle.js";
 import { TaskTitleInput } from "./TaskTitleInput.js";
-import { taskColumns } from "./task-columns.js";
+import { columnsFor } from "./task-columns.js";
 import { taskMenu } from "./task-menu.js";
 
 // The highlight also fills the margin on the left, behind the drag grip.
@@ -22,6 +28,9 @@ const HOVER =
   "hover:bg-panel-raised/60 hover:shadow-[-1.5rem_0_0_0_color-mix(in_oklab,var(--color-panel-raised)_60%,transparent)]";
 const SELECTED =
   "bg-obsidian-500/15 shadow-[-1.5rem_0_0_0_color-mix(in_oklab,var(--color-obsidian-500)_15%,transparent)] hover:bg-obsidian-500/15 hover:shadow-[-1.5rem_0_0_0_color-mix(in_oklab,var(--color-obsidian-500)_15%,transparent)]";
+
+// Something dropped here becomes this task's subtask.
+const NEST = "bg-obsidian-500/15 outline outline-1 -outline-offset-1 outline-obsidian-500";
 
 interface TaskRowProps {
   task: Task;
@@ -31,11 +40,11 @@ interface TaskRowProps {
 
 export function TaskRow({ task, index }: TaskRowProps) {
   const context = useTaskListContext();
-  const { projectKey, people, actions, sections, drag, selection, openNumber, onOpen } = context;
-  const ref = taskRef(projectKey, task.number);
+  const { peopleFor, urlOf, actions, sections, drag, selection, isOpen, onOpen } = context;
+  const ref = taskRef(task.projectKey, task.number);
   const menu = taskMenu({
     task,
-    projectKey,
+    url: urlOf(task),
     actions,
     sections: sections.list,
     onOpen,
@@ -45,14 +54,13 @@ export function TaskRow({ task, index }: TaskRowProps) {
   });
   const dragged =
     drag.dragging?.kind === "task" && drag.dragging.tasks.some(({ id }) => id === task.id);
-  const highlighted = task.number === openNumber || selection.has(task.id);
+  const highlighted = isOpen(task) || selection.has(task.id);
 
   return (
     <ContextMenu groups={menu}>
       <li
         onDragOver={(event) => {
-          const at = index + Number(inLowerHalf(event));
-          drag.over(event, { kind: "task", sectionId: task.sectionId, index: at });
+          drag.over(event, taskDropSpot(event, task, index, context));
         }}
         onDrop={drag.drop}
         onMouseDownCapture={(event) => {
@@ -73,9 +81,10 @@ export function TaskRow({ task, index }: TaskRowProps) {
         className={cn(
           "group h-9",
           HOVER,
-          taskColumns,
+          columnsFor(context),
           highlighted && SELECTED,
           dragged && "opacity-40",
+          isNestTarget(context, task) && NEST,
         )}
       >
         {/* Clicking the empty part of the name cell opens the task. */}
@@ -109,7 +118,7 @@ export function TaskRow({ task, index }: TaskRowProps) {
             onToggle={() => void actions.toggle(task)}
           />
           <span className="hidden w-12 shrink-0 text-xs sm:block text-text-muted tabular-nums">
-            {ref}
+            {context.shownRef(task)}
           </span>
           <TaskTitleInput
             title={task.title}
@@ -118,6 +127,7 @@ export function TaskRow({ task, index }: TaskRowProps) {
           />
           <SubtaskCount taskId={task.id} />
           <LabelPicker
+            projectKey={task.projectKey}
             className={cn(
               "h-7 max-w-[45%] min-w-0",
               task.labels.length === 0 &&
@@ -160,7 +170,7 @@ export function TaskRow({ task, index }: TaskRowProps) {
           <AssigneePicker
             className="w-full px-1.5"
             assignees={task.assignees}
-            people={people}
+            people={peopleFor(task.projectKey)}
             taskRef={ref}
             onChange={(assigneeIds) => void actions.update(task, { assigneeIds })}
           />
@@ -183,6 +193,7 @@ export function TaskRow({ task, index }: TaskRowProps) {
             onChange={(priority) => void actions.update(task, { priority })}
           />
         </div>
+        <MyTaskCells task={task} />
         <div aria-hidden className="hidden md:block" />
       </li>
     </ContextMenu>

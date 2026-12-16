@@ -1,4 +1,4 @@
-import { TASK_PRIORITIES, type Task } from "@devidian/shared";
+import { TASK_PRIORITIES, type Person, type Task } from "@devidian/shared";
 import {
   CalendarDays,
   CircleCheck,
@@ -21,7 +21,6 @@ import { PRIORITY_LABELS } from "../priority-labels.js";
 import { BulkAssignButton } from "./BulkAssignButton.js";
 import { BulkDueDateButton } from "./BulkDueDateButton.js";
 import { PriorityIcon } from "./PriorityIcon.js";
-import { taskUrl } from "./task-menu.js";
 
 interface IconButtonProps extends Omit<ComponentProps<"button">, "content"> {
   label: string;
@@ -39,6 +38,13 @@ function IconButton({ label, children, ...props }: IconButtonProps) {
 
 const PRIORITY_ORDER = [...TASK_PRIORITIES].reverse();
 
+// Only people who can be assigned to every picked task, which may come from several projects.
+function commonPeople(tasks: Task[], peopleFor: (projectKey: string) => Person[]) {
+  const lists = [...new Set(tasks.map((task) => task.projectKey))].map(peopleFor);
+  const [first = [], ...rest] = lists;
+  return first.filter((person) => rest.every((list) => list.some(({ id }) => id === person.id)));
+}
+
 function completeLabel(allDone: boolean) {
   if (allDone) {
     return "Mark incomplete";
@@ -55,7 +61,7 @@ function countLabel(count: number) {
 
 // Floats at the bottom while tasks are picked, with actions for all of them.
 export function SelectionBar() {
-  const { projectKey, actions, sections, people, selection, ordered } = useTaskListContext();
+  const { actions, sections, peopleFor, urlOf, selection, ordered } = useTaskListContext();
   const picked = ordered.filter((task) => selection.has(task.id));
   if (picked.length === 0) {
     return null;
@@ -116,7 +122,7 @@ export function SelectionBar() {
       </IconButton>
       <BulkAssignButton
         tasks={picked}
-        people={people}
+        people={commonPeople(picked, peopleFor)}
         onChange={(task, assigneeIds) => void actions.update(task, { assigneeIds })}
         trigger={
           <IconButton label="Assign">
@@ -164,7 +170,7 @@ export function SelectionBar() {
             label: "Copy task links",
             icon: <Link />,
             onSelect: () => {
-              const links = picked.map((task) => taskUrl(projectKey, task.number));
+              const links = picked.map(urlOf);
               void navigator.clipboard.writeText(links.join("\n"));
             },
           },

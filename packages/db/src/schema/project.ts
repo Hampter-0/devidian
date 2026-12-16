@@ -11,6 +11,10 @@ export const project = pgTable("project", {
   color: text().notNull(),
   createdById: uuid().references(() => user.id, { onDelete: "set null" }),
   archivedAt: timestamp({ withTimezone: true }),
+  // Set on someone's personal project, whose tasks show in their My tasks and nowhere else.
+  ownerId: uuid()
+    .unique()
+    .references(() => user.id, { onDelete: "cascade" }),
   // Highest task number handed out so far; numbers are never reused.
   taskCounter: integer().notNull().default(0),
   ...timestamps(),

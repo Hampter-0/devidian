@@ -43,6 +43,8 @@ import {
 import { createAssigneesRepository } from "./modules/tasks/assignees.repository.js";
 import { createTasksRepository } from "./modules/tasks/tasks.repository.js";
 import { createTasksService, type TasksService } from "./modules/tasks/tasks.service.js";
+import { createMyTasksRepository } from "./modules/my-tasks/my-tasks.repository.js";
+import { createMyTasksService, type MyTasksService } from "./modules/my-tasks/my-tasks.service.js";
 import { createTeamsRepository } from "./modules/teams/teams.repository.js";
 import { createTeamsService, type TeamsService } from "./modules/teams/teams.service.js";
 import { createImageStorage, type ImageStorage } from "./uploads/image-storage.js";
@@ -67,6 +69,7 @@ export interface Services {
   sections: SectionsService;
   labels: LabelsService;
   tasks: TasksService;
+  myTasks: MyTasksService;
 }
 
 export function createServices(
@@ -92,6 +95,7 @@ export function createServices(
   const membersRepository = createMembersRepository(db);
   const projectsRepository = createProjectsRepository(db);
   const sectionsRepository = createSectionsRepository(db);
+  const tasksRepository = createTasksRepository(db);
   const labelsRepository = createLabelsRepository(db);
   const invites = createInvitesService({
     invites: invitesRepository,
@@ -118,10 +122,16 @@ export function createServices(
     labels: createLabelsService(projectsRepository, labelsRepository),
     tasks: createTasksService(
       projectsRepository,
-      createTasksRepository(db),
+      tasksRepository,
       createAssigneesRepository(db),
       sectionsRepository,
       labelsRepository,
+    ),
+    myTasks: createMyTasksService(
+      projectsRepository,
+      tasksRepository,
+      sectionsRepository,
+      createMyTasksRepository(db),
     ),
     sessions: createSessionsService(auth, createSessionsRepository(db)),
     invites,

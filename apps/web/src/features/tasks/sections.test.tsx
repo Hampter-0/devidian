@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { installFakeApi, renderApp, slow, testUser } from "../../testing/fake-api.js";
+import { dragOverAt } from "../../testing/drag.js";
 import { fakeProject } from "../../testing/fake-projects.js";
 import { fakeSection } from "../../testing/fake-sections.js";
 import { fakeTask } from "../../testing/fake-tasks.js";
@@ -125,7 +126,7 @@ describe("sections", () => {
     const grip = present(row.querySelector("[draggable=true]"));
     const target = present((await list("To do tasks")).getAllByRole("listitem")[0]);
     fireEvent.dragStart(grip, { dataTransfer });
-    fireEvent.dragOver(target, { dataTransfer, clientY: 0 });
+    dragOverAt(target, dataTransfer, "top");
     fireEvent.drop(target, { dataTransfer });
 
     const moved = await (await list("To do tasks")).findByDisplayValue("Loose idea");

@@ -11,6 +11,7 @@ export function useSubtaskRows() {
 
   return {
     isExpanded: (id: string) => expanded.includes(id),
+    open,
     adding,
     toggle: (id: string) => {
       if (expanded.includes(id)) {

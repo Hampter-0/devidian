@@ -14,7 +14,7 @@ import type { TaskActions } from "../use-task-list.js";
 
 interface TaskMenuInput {
   task: Task;
-  projectKey: string;
+  url: string;
   actions: TaskActions;
   sections: Section[];
   onOpen: (task: Task) => void;
@@ -48,8 +48,7 @@ export function sectionItems(
 
 // The right-click menu of a task row, in groups split by a line.
 export function taskMenu(input: TaskMenuInput): ContextMenuGroups {
-  const { task, projectKey, actions, sections, onOpen, onAddSubtask } = input;
-  const url = taskUrl(projectKey, task.number);
+  const { task, url, actions, sections, onOpen, onAddSubtask } = input;
   const first: DropdownMenuItem[] = [
     {
       label: completeLabel(task),
