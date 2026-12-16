@@ -14,17 +14,17 @@
     "@devidian/shared": "workspace:*",
     "@fastify/static": "^11.0.0",
     "better-auth": "^1.7.30",
-    "fastify": "^5.12.8",
-    "nodemailer": "^10.6.5",
+    "fastify": "^5.12.9",
+    "nodemailer": "^10.6.6",
     "pino": "^10.4.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@types/node": "^24.19.4",
+    "@types/node": "^24.19.5",
     "@types/nodemailer": "^8.0.2",
     "esbuild": "^0.28.2",
     "pino-pretty": "^13.2.0",
-    "tsx": "^4.23.15",
+    "tsx": "^4.23.16",
     "typescript": "~6.0.3"
   }
 }
