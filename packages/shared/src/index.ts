@@ -99,3 +99,4 @@ export {
   type TaskFilter,
   type UpdateTaskInput,
 } from "./tasks.js";
+export { personSchema, type Person } from "./people.js";

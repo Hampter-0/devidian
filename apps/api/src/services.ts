@@ -33,6 +33,7 @@ import {
   createSessionsService,
   type SessionsService,
 } from "./modules/sessions/sessions.service.js";
+import { createAssigneesRepository } from "./modules/tasks/assignees.repository.js";
 import { createTasksRepository } from "./modules/tasks/tasks.repository.js";
 import { createTasksService, type TasksService } from "./modules/tasks/tasks.service.js";
 import { createTeamsRepository } from "./modules/teams/teams.repository.js";
@@ -102,7 +103,11 @@ export function createServices(
     members: createMembersService(membersRepository, teamsRepository, auth),
     teams: createTeamsService(teamsRepository),
     projects: createProjectsService(projectsRepository),
-    tasks: createTasksService(projectsRepository, createTasksRepository(db)),
+    tasks: createTasksService(
+      projectsRepository,
+      createTasksRepository(db),
+      createAssigneesRepository(db),
+    ),
     sessions: createSessionsService(auth, createSessionsRepository(db)),
     invites,
     account: createAccountService({

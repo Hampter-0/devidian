@@ -1,4 +1,10 @@
-import { taskSchema, type Task, type TaskFilter, type UpdateTaskInput } from "@devidian/shared";
+import {
+  personSchema,
+  taskSchema,
+  type Task,
+  type TaskFilter,
+  type UpdateTaskInput,
+} from "@devidian/shared";
 import { z } from "zod";
 import { apiFetch } from "../../lib/api.js";
 
@@ -23,4 +29,9 @@ export async function updateTask(projectKey: string, number: number, changes: Up
 
 export async function deleteTask(projectKey: string, number: number) {
   await apiFetch(`${tasksPath(projectKey)}/${String(number)}`, "DELETE");
+}
+
+export async function listAssignees(projectKey: string) {
+  const response = await apiFetch(`/api/projects/${encodeURIComponent(projectKey)}/assignees`);
+  return z.array(personSchema).parse(await response.json());
 }

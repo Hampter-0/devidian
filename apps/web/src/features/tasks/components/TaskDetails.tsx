@@ -1,0 +1,112 @@
+import { taskRef, type Person, type Task } from "@devidian/shared";
+import { X } from "lucide-react";
+import { useEffect, type ReactNode } from "react";
+import { Button } from "../../../components/ui/Button.js";
+import type { TaskActions } from "../use-task-list.js";
+import { AssigneePicker } from "./AssigneePicker.js";
+import { DescriptionField } from "./DescriptionField.js";
+import { DueDateField } from "./DueDateField.js";
+import { MarkCompleteButton } from "./MarkCompleteButton.js";
+import { TaskTitleInput } from "./TaskTitleInput.js";
+
+interface TaskDetailsProps {
+  task: Task;
+  projectKey: string;
+  people: Person[];
+  actions: TaskActions;
+  onClose: () => void;
+}
+
+function Field({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex items-center gap-4">
+      <span className="w-28 shrink-0 text-sm text-text-muted">{label}</span>
+      <div className="flex min-w-0 items-center gap-1">{children}</div>
+    </div>
+  );
+}
+
+// Escape closes the panel, unless it is cancelling an edit or closing a menu.
+function useCloseOnEscape(onClose: () => void) {
+  useEffect(() => {
+    function handleKeyDown(event: globalThis.KeyboardEvent) {
+      const target = event.target as Element;
+      if (event.key === "Escape" && !target.closest("input, textarea, [role=menu]")) {
+        onClose();
+      }
+    }
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [onClose]);
+}
+
+export function TaskDetails({ task, projectKey, people, actions, onClose }: TaskDetailsProps) {
+  const ref = taskRef(projectKey, task.number);
+  useCloseOnEscape(onClose);
+
+  return (
+    <aside
+      aria-label={`${ref} details`}
+      className="fixed inset-y-0 right-0 z-40 flex w-full max-w-lg flex-col overflow-y-auto border-l border-border bg-panel shadow-2xl shadow-black/40"
+    >
+      <div className="flex items-center gap-2 border-b border-border px-5 py-3">
+        <MarkCompleteButton completed={task.completed} onToggle={() => void actions.toggle(task)} />
+        <span className="ml-auto text-xs text-text-muted tabular-nums">{ref}</span>
+        <Button variant="ghost" size="icon" aria-label="Close details" onClick={onClose}>
+          <X />
+        </Button>
+      </div>
+      <div className="space-y-6 px-5 py-5">
+        <TaskTitleInput
+          key={task.title}
+          title={task.title}
+          completed={task.completed}
+          onRename={(title) => void actions.update(task, { title })}
+          className="text-xl font-semibold"
+        />
+        <div className="space-y-3">
+          <Field label="Assignee">
+            <AssigneePicker
+              assignee={task.assignee}
+              people={people}
+              taskRef={ref}
+              showName
+              onChange={(assigneeId) => void actions.update(task, { assigneeId })}
+            />
+          </Field>
+          <Field label="Due date">
+            <DueDateField
+              className="h-8"
+              dueDate={task.dueDate}
+              completed={task.completed}
+              taskRef={ref}
+              placeholder="No due date"
+              onChange={(dueDate) => void actions.update(task, { dueDate })}
+            />
+            {task.dueDate && (
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="Clear due date"
+                className="size-7"
+                onClick={() => void actions.update(task, { dueDate: null })}
+              >
+                <X />
+              </Button>
+            )}
+          </Field>
+        </div>
+        <div className="space-y-2">
+          <h3 className="text-sm font-medium">Description</h3>
+          <DescriptionField
+            key={task.id}
+            description={task.description}
+            onSave={(description) => void actions.update(task, { description })}
+          />
+        </div>
+      </div>
+    </aside>
+  );
+}

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { personSchema } from "./people.js";
 
 export const TASK_TITLE_MAX = 500;
 export const TASK_DESCRIPTION_MAX = 50_000;
@@ -17,6 +18,8 @@ export const taskSchema = z.object({
   title: z.string(),
   description: z.string(),
   completed: z.boolean(),
+  assignee: personSchema.nullable(),
+  dueDate: z.iso.date().nullable(),
   createdAt: z.iso.datetime(),
 });
 
@@ -27,6 +30,8 @@ export const updateTaskSchema = z
     title,
     description: z.string().max(TASK_DESCRIPTION_MAX),
     completed: z.boolean(),
+    assigneeId: z.uuid().nullable(),
+    dueDate: z.iso.date().nullable(),
   })
   .partial();
 

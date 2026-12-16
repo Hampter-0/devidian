@@ -1,4 +1,5 @@
 import {
+  date,
   doublePrecision,
   integer,
   pgTable,
@@ -25,6 +26,9 @@ export const task = pgTable(
     // A fraction, so a task can move between two others without renumbering the rest.
     position: doublePrecision().notNull(),
     completedAt: timestamp({ withTimezone: true }),
+    assigneeId: uuid().references(() => user.id, { onDelete: "set null" }),
+    // A day without a time, like Asana: due on 17 December wherever you are.
+    dueDate: date({ mode: "string" }),
     createdById: uuid().references(() => user.id, { onDelete: "set null" }),
     ...timestamps(),
   },

@@ -2,21 +2,30 @@ import { taskFilterSchema } from "@devidian/shared";
 import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
 import { z } from "zod";
 import { TaskList } from "../../features/tasks/components/TaskList.js";
-import { listTasks } from "../../features/tasks/tasks.api.js";
+import { listAssignees, listTasks } from "../../features/tasks/tasks.api.js";
 
 export const Route = createFileRoute("/_app/projects/$key/list")({
   staticData: { title: "List" },
-  validateSearch: z.object({ show: taskFilterSchema.default("all") }),
+  validateSearch: z.object({
+    show: taskFilterSchema.default("all"),
+    task: z.coerce.number().int().positive().optional().catch(undefined),
+  }),
   search: { middlewares: [stripSearchParams({ show: "all" })] },
   loaderDeps: ({ search }) => ({ show: search.show }),
-  loader: async ({ params, deps }) => ({ tasks: await listTasks(params.key, deps.show) }),
+  loader: async ({ params, deps }) => {
+    const [tasks, people] = await Promise.all([
+      listTasks(params.key, deps.show),
+      listAssignees(params.key),
+    ]);
+    return { tasks, people };
+  },
   component: ProjectList,
 });
 
 function ProjectList() {
   const { key } = Route.useParams();
-  const { show } = Route.useSearch();
-  const { tasks } = Route.useLoaderData();
+  const { show, task } = Route.useSearch();
+  const { tasks, people } = Route.useLoaderData();
   const navigate = Route.useNavigate();
 
   return (
@@ -25,7 +34,10 @@ function ProjectList() {
       projectKey={key.toUpperCase()}
       filter={show}
       initialTasks={tasks}
+      people={people}
+      openNumber={task}
       onFilterChange={(filter) => void navigate({ search: { show: filter } })}
+      onOpen={(number) => void navigate({ search: (prev) => ({ ...prev, task: number }) })}
     />
   );
 }

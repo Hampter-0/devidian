@@ -1,5 +1,17 @@
-import { and, asc, eq, isNotNull, isNull, project, sql, task, type Database } from "@devidian/db";
+import {
+  and,
+  asc,
+  eq,
+  isNotNull,
+  isNull,
+  project,
+  sql,
+  task,
+  user,
+  type Database,
+} from "@devidian/db";
 import type { Task, TaskFilter, UpdateTaskInput } from "@devidian/shared";
+import { taskColumns, toTask } from "./task-row.js";
 
 export interface TasksRepository {
   list: (projectId: string, filter: TaskFilter) => Promise<Task[]>;
@@ -10,28 +22,6 @@ export interface TasksRepository {
     changes: UpdateTaskInput,
   ) => Promise<Task | undefined>;
   remove: (projectId: string, number: number) => Promise<boolean>;
-}
-
-const columns = {
-  id: task.id,
-  number: task.number,
-  title: task.title,
-  description: task.description,
-  completedAt: task.completedAt,
-  createdAt: task.createdAt,
-};
-
-interface TaskRow {
-  id: string;
-  number: number;
-  title: string;
-  description: string;
-  completedAt: Date | null;
-  createdAt: Date;
-}
-
-function toTask({ completedAt, createdAt, ...row }: TaskRow): Task {
-  return { ...row, completed: completedAt !== null, createdAt: createdAt.toISOString() };
 }
 
 function filterCondition(filter: TaskFilter) {
@@ -55,17 +45,27 @@ function completedAt(completed: boolean | undefined) {
 }
 
 export function createTasksRepository(db: Database): TasksRepository {
+  function select() {
+    return db.select(taskColumns).from(task).leftJoin(user, eq(user.id, task.assigneeId));
+  }
+
+  async function find(projectId: string, number: number) {
+    const [row] = await select().where(and(eq(task.projectId, projectId), eq(task.number, number)));
+    if (!row) {
+      return undefined;
+    }
+    return toTask(row);
+  }
+
   return {
     list: async (projectId, filter) => {
-      const rows = await db
-        .select(columns)
-        .from(task)
+      const rows = await select()
         .where(and(eq(task.projectId, projectId), filterCondition(filter)))
         .orderBy(asc(task.position));
       return rows.map(toTask);
     },
-    create: (projectId, title, createdById) =>
-      db.transaction(async (tx) => {
+    create: async (projectId, title, createdById) => {
+      const number = await db.transaction(async (tx) => {
         const [counter] = await tx
           .update(project)
           .set({ taskCounter: sql`${project.taskCounter} + 1` })
@@ -84,22 +84,24 @@ export function createTasksRepository(db: Database): TasksRepository {
             number: counter?.number ?? 1,
             position: (last?.position ?? 0) + 1,
           })
-          .returning(columns);
+          .returning({ number: task.number });
         if (!row) {
           throw new Error("Could not create the task");
         }
-        return toTask(row);
-      }),
+        return row.number;
+      });
+      const created = await find(projectId, number);
+      if (!created) {
+        throw new Error("Could not read the new task");
+      }
+      return created;
+    },
     update: async (projectId, number, { completed, ...changes }) => {
-      const [row] = await db
+      await db
         .update(task)
         .set({ ...changes, completedAt: completedAt(completed) })
-        .where(and(eq(task.projectId, projectId), eq(task.number, number)))
-        .returning(columns);
-      if (!row) {
-        return undefined;
-      }
-      return toTask(row);
+        .where(and(eq(task.projectId, projectId), eq(task.number, number)));
+      return find(projectId, number);
     },
     remove: async (projectId, number) => {
       const removed = await db
