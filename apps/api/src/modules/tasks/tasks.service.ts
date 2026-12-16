@@ -69,6 +69,14 @@ export function createTasksService(
     return tasks.create(id, { ...input, sectionId: null }, actor.id);
   }
 
+  async function canMoveUnder(id: string, number: number, parentId: string) {
+    const [parent, nestable] = await Promise.all([
+      tasks.parentFor(id, parentId),
+      tasks.canNest(id, number, parentId),
+    ]);
+    return parent && nestable;
+  }
+
   return {
     assignees: async (actor, key) => {
       const id = await projectId(actor.id, key);
@@ -111,8 +119,16 @@ export function createTasksService(
       if (!(await labels.allBelongTo(id, input.labelIds ?? []))) {
         return "invalid-label";
       }
+      if (input.parentId && !(await canMoveUnder(id, number, input.parentId))) {
+        return "invalid-parent";
+      }
       const assigneeIds = input.assigneeIds && Array.from(new Set(input.assigneeIds));
-      return (await tasks.update(id, number, { ...input, assigneeIds })) ?? "not-found";
+      const changes = { ...input, assigneeIds };
+      // A subtask lives in its parent's panel, not in a section.
+      if (input.parentId) {
+        changes.sectionId = null;
+      }
+      return (await tasks.update(id, number, changes)) ?? "not-found";
     },
     remove: async (actor, key, number) => {
       const id = await projectId(actor.id, key);

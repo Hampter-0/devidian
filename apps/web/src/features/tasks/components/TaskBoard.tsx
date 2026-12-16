@@ -7,7 +7,7 @@ import { BoardColumn } from "./BoardColumn.js";
 import { TaskToolbar } from "./TaskToolbar.js";
 import { TaskViewFrame } from "./TaskViewFrame.js";
 
-// The line that shows where a dragged section will land.
+// The line that shows where a dragged section will land, as tall as the tallest column.
 const DROP_BEFORE =
   "before:absolute before:inset-y-0 before:-left-2 before:w-0.5 before:rounded-full before:bg-obsidian-500";
 
@@ -28,7 +28,7 @@ export function TaskBoard(props: TaskViewProps) {
         canAdd={canAdd}
         failed={view.failed}
         filter={props.filter}
-        labels={context.labels.list}
+        labels={context.filterLabels}
         labelFilter={props.labelFilter}
         onFilterChange={props.onFilterChange}
         onLabelFilterChange={props.onLabelFilterChange}
@@ -36,42 +36,47 @@ export function TaskBoard(props: TaskViewProps) {
           setAdding({ sectionId: firstAddTarget(groups) });
         }}
       />
-      <div className="flex min-h-0 flex-1 items-start gap-3 overflow-x-auto px-6 pb-6 md:px-10">
-        {groups.map((group, index) => {
-          const id = group.section?.id ?? null;
-          return (
-            isShown(group, sorted.length, adding?.sectionId === null) && (
-              <div
-                key={id ?? "loose"}
-                className={cn("relative flex max-h-full", lineBefore(index - 1) && DROP_BEFORE)}
-              >
-                <BoardColumn
-                  group={group}
-                  sectionIndex={index - 1}
-                  canAdd={canAdd}
-                  adding={canAdd && adding?.sectionId === id}
-                  onAddStart={() => {
-                    setAdding({ sectionId: id });
-                  }}
-                  onAddDone={() => {
-                    setAdding(null);
-                  }}
-                />
-              </div>
-            )
-          );
-        })}
-        <button
-          type="button"
-          onClick={() => void sections.add()}
-          className={cn(
-            "relative flex h-12 w-72 shrink-0 cursor-pointer items-center gap-2 rounded-xl px-3 text-sm text-text-muted hover:bg-panel-raised/40 hover:text-text",
-            lineBefore(sorted.length) && DROP_BEFORE,
-          )}
-        >
-          <Plus className="size-4" />
-          Add section
-        </button>
+      <div className="flex min-h-0 flex-1 items-start overflow-x-auto px-6 pb-6 md:px-10">
+        {/* As tall as the tallest column, so the drop line matches it rather than the page. */}
+        <div className="flex max-h-full gap-3">
+          {groups.map((group, index) => {
+            const id = group.section?.id ?? null;
+            return (
+              isShown(group, sorted.length, adding?.sectionId === null) && (
+                <div
+                  key={id ?? "loose"}
+                  className={cn(
+                    "relative flex max-h-full items-start self-stretch",
+                    lineBefore(index - 1) && DROP_BEFORE,
+                  )}
+                >
+                  <BoardColumn
+                    group={group}
+                    sectionIndex={index - 1}
+                    canAdd={canAdd}
+                    adding={canAdd && adding?.sectionId === id}
+                    onAddStart={() => {
+                      setAdding({ sectionId: id });
+                    }}
+                    onAddDone={() => {
+                      setAdding(null);
+                    }}
+                  />
+                </div>
+              )
+            );
+          })}
+          <div className={cn("relative self-stretch", lineBefore(sorted.length) && DROP_BEFORE)}>
+            <button
+              type="button"
+              onClick={() => void sections.add()}
+              className="flex h-12 w-72 shrink-0 cursor-pointer items-center gap-2 rounded-xl px-3 text-sm text-text-muted hover:bg-panel-raised/40 hover:text-text"
+            >
+              <Plus className="size-4" />
+              Add section
+            </button>
+          </div>
+        </div>
       </div>
     </TaskViewFrame>
   );

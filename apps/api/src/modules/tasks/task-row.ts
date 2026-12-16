@@ -1,8 +1,9 @@
-import { task } from "@devidian/db";
+import { project, task } from "@devidian/db";
 import type { Label, Person, Task, TaskPriority } from "@devidian/shared";
 
 export const taskColumns = {
   id: task.id,
+  projectKey: project.key,
   number: task.number,
   sectionId: task.sectionId,
   parentId: task.parentId,
@@ -18,6 +19,7 @@ export const taskColumns = {
 
 export interface TaskRow {
   id: string;
+  projectKey: string;
   number: number;
   sectionId: string | null;
   parentId: string | null;
@@ -34,6 +36,7 @@ export interface TaskRow {
 export function toTask(row: TaskRow, assignees: Person[], labels: Label[]): Task {
   return {
     id: row.id,
+    projectKey: row.projectKey,
     number: row.number,
     sectionId: row.sectionId,
     parentId: row.parentId,

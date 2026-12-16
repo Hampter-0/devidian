@@ -18,15 +18,7 @@ export function TaskViewFrame({ view, className, children }: TaskViewFrameProps)
       {/* On wide screens the view makes room for the panel instead of hiding under it. */}
       <div className={cn(className, open && "lg:pr-[32rem]")}>{children}</div>
       <SelectionBar />
-      {open && (
-        <TaskDetails
-          task={open}
-          projectKey={context.projectKey}
-          people={context.people}
-          actions={context.actions}
-          onClose={view.close}
-        />
-      )}
+      {open && <TaskDetails task={open} actions={context.actions} onClose={view.close} />}
     </TaskListContext.Provider>
   );
 }

@@ -9,10 +9,12 @@ import { taskMenu } from "./task-menu.js";
 import { TaskTitleInput } from "./TaskTitleInput.js";
 
 export function SubtaskRow({ subtask }: { subtask: Task }) {
-  const { projectKey, people, actions, onOpen } = useTaskListContext();
-  const ref = taskRef(projectKey, subtask.number);
+  const { peopleFor, urlOf, actions, onOpen } = useTaskListContext();
+  const ref = taskRef(subtask.projectKey, subtask.number);
   return (
-    <ContextMenu groups={taskMenu({ task: subtask, projectKey, actions, sections: [], onOpen })}>
+    <ContextMenu
+      groups={taskMenu({ task: subtask, url: urlOf(subtask), actions, sections: [], onOpen })}
+    >
       <li className="group flex h-9 items-center gap-2 border-b border-border px-1 hover:bg-panel-raised/60">
         <CompleteButton
           completed={subtask.completed}
@@ -29,7 +31,7 @@ export function SubtaskRow({ subtask }: { subtask: Task }) {
         <span className="ml-auto" />
         <AssigneePicker
           assignees={subtask.assignees}
-          people={people}
+          people={peopleFor(subtask.projectKey)}
           taskRef={ref}
           onChange={(assigneeIds) => void actions.update(subtask, { assigneeIds })}
         />

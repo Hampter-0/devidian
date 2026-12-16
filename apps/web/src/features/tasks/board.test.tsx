@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { installFakeApi, renderApp, slow, testUser } from "../../testing/fake-api.js";
+import { dragOverAt } from "../../testing/drag.js";
 import { fakeProject } from "../../testing/fake-projects.js";
 import { fakeSection } from "../../testing/fake-sections.js";
 import { fakeTask } from "../../testing/fake-tasks.js";
@@ -77,7 +78,7 @@ describe("board", () => {
       throw new Error("Cards not found");
     }
     fireEvent.dragStart(card, { dataTransfer });
-    fireEvent.dragOver(target, { dataTransfer, clientY: 0 });
+    dragOverAt(target, dataTransfer, "top");
     fireEvent.drop(target, { dataTransfer });
 
     expect(await (await column("Done")).findByText("Write the setup guide")).toBeDefined();
@@ -98,7 +99,7 @@ describe("board", () => {
       throw new Error("Cards not found");
     }
     fireEvent.dragStart(second, { dataTransfer });
-    fireEvent.dragOver(first, { dataTransfer, clientY: 0 });
+    dragOverAt(first, dataTransfer, "top");
     fireEvent.drop(first, { dataTransfer });
     await waitFor(async () => {
       const titles = (await column("To do")).getAllByRole("button", { name: /^Open/ });

@@ -4,11 +4,38 @@ import { useState, type DragEvent } from "react";
 export type Dragging = { kind: "task"; tasks: Task[] } | { kind: "section"; section: Section };
 
 export type DropSpot =
-  { kind: "task"; sectionId: string | null; index: number } | { kind: "section"; index: number };
+  | { kind: "task"; sectionId: string | null; index: number }
+  | { kind: "section"; index: number }
+  // Onto a task, to become its subtask.
+  | { kind: "nest"; parentId: string }
+  // Between a task's subtasks.
+  | { kind: "subtask"; parentId: string; index: number };
 
 interface DropHandlers {
   task: (tasks: Task[], sectionId: string | null, index: number) => void;
   section: (section: Section, index: number) => void;
+  nest: (tasks: Task[], parentId: string) => void;
+  subtask: (tasks: Task[], parentId: string, index: number) => void;
+}
+
+// The top and bottom quarter of a task drop before or after it; the middle drops onto it.
+export function dropZone(event: DragEvent<HTMLElement>) {
+  const box = event.currentTarget.getBoundingClientRect();
+  const at = (event.clientY - box.top) / box.height;
+  if (at < 0.25) {
+    return "before";
+  }
+  if (at > 0.75) {
+    return "after";
+  }
+  return "onto";
+}
+
+function draggedKind(spot: DropSpot) {
+  if (spot.kind === "section") {
+    return "section";
+  }
+  return "task";
 }
 
 // True when the pointer is in the lower half of the element, so the drop goes after it.
@@ -48,7 +75,7 @@ export function useDragAndDrop(onDrop: DropHandlers) {
       setDragging(item);
     },
     over: (event: DragEvent<HTMLElement>, next: DropSpot) => {
-      if (dragging?.kind !== next.kind) {
+      if (dragging?.kind !== draggedKind(next)) {
         return;
       }
       event.preventDefault();
@@ -61,6 +88,12 @@ export function useDragAndDrop(onDrop: DropHandlers) {
       event.preventDefault();
       if (dragging?.kind === "task" && spot?.kind === "task") {
         onDrop.task(dragging.tasks, spot.sectionId, spot.index);
+      }
+      if (dragging?.kind === "task" && spot?.kind === "subtask") {
+        onDrop.subtask(dragging.tasks, spot.parentId, spot.index);
+      }
+      if (dragging?.kind === "task" && spot?.kind === "nest") {
+        onDrop.nest(dragging.tasks, spot.parentId);
       }
       if (dragging?.kind === "section" && spot?.kind === "section") {
         onDrop.section(dragging.section, spot.index);

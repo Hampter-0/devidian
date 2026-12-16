@@ -1,18 +1,33 @@
-import type { Person, Task } from "@devidian/shared";
-import { createContext, useContext, type MouseEvent } from "react";
-import type { DragAndDrop } from "./use-drag-and-drop.js";
+import type { Label, Person, Task } from "@devidian/shared";
+import { createContext, useContext, type DragEvent, type MouseEvent } from "react";
+import { dropZone, inLowerHalf, type DragAndDrop, type DropSpot } from "./use-drag-and-drop.js";
 import type { LabelActions } from "./use-labels.js";
 import type { SectionActions } from "./use-sections.js";
 import type { Selection } from "./use-selection.js";
 import type { SubtaskRows } from "./use-subtask-rows.js";
 import type { TaskActions } from "./use-task-list.js";
 
+export interface ProjectInfo {
+  key: string;
+  name: string;
+  color: string;
+}
+
 export interface TaskListContextValue {
-  projectKey: string;
-  people: Person[];
+  // Who can be assigned and which labels fit depend on the task's project.
+  peopleFor: (projectKey: string) => Person[];
+  labelsFor: (projectKey: string) => LabelActions;
+  // Labels to filter on; the same name in several projects shows once.
+  filterLabels: Label[];
+  // Set when the task comes from a project other than the view's own.
+  projectOf: (task: Task) => ProjectInfo | undefined;
+  urlOf: (task: Task) => string;
+  // Set in My tasks, which shows extra columns.
+  myTasks: { workspaceName: string } | undefined;
+  // The id a row shows; My tasks leaves out the key of its own tasks.
+  shownRef: (task: Task) => string;
   actions: TaskActions;
   sections: SectionActions;
-  labels: LabelActions;
   // Every task's subtasks, by the parent's id.
   subtasks: Map<string, Task[]>;
   findTask: (id: string) => Task | undefined;
@@ -21,7 +36,7 @@ export interface TaskListContextValue {
   selection: Selection;
   // Every shown task in list order.
   ordered: Task[];
-  openNumber: number | undefined;
+  isOpen: (task: Task) => boolean;
   onOpen: (task: Task) => void;
 }
 
@@ -47,4 +62,32 @@ export function draggedTasks(task: Task, { selection, ordered }: TaskListContext
     return [task];
   }
   return ordered.filter(({ id }) => selection.has(id));
+}
+
+// Subtasks stay in their parent's project.
+function canNestUnder(task: Task, { drag }: TaskListContextValue) {
+  if (drag.dragging?.kind !== "task") {
+    return false;
+  }
+  return drag.dragging.tasks.every((moving) => moving.projectKey === task.projectKey);
+}
+
+// Where a task dragged over this one lands: before or after it, or onto it as a subtask.
+export function taskDropSpot(
+  event: DragEvent<HTMLElement>,
+  task: Task,
+  index: number,
+  context: TaskListContextValue,
+): DropSpot {
+  const zone = dropZone(event);
+  if (zone === "onto" && canNestUnder(task, context)) {
+    return { kind: "nest", parentId: task.id };
+  }
+  const after = zone === "after" || (zone === "onto" && inLowerHalf(event));
+  return { kind: "task", sectionId: task.sectionId, index: index + Number(after) };
+}
+
+// The outline on a task that something is being dropped onto.
+export function isNestTarget({ drag }: TaskListContextValue, task: Task) {
+  return drag.spot?.kind === "nest" && drag.spot.parentId === task.id;
 }

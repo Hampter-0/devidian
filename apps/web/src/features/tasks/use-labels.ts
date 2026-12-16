@@ -22,14 +22,16 @@ function nextColor(labels: Label[]) {
   return PROJECT_COLORS[labels.length % PROJECT_COLORS.length] ?? "#7c5cff";
 }
 
-export function useLabels(
-  projectKey: string,
-  initialLabels: Label[],
-  attempt: Attempt,
-  onChanged: (label: Label | null, id: string) => void,
-) {
-  const [list, setList] = useState(byName(initialLabels));
+type ListUpdate = (update: (current: Label[]) => Label[]) => void;
+type OnChanged = (label: Label | null, id: string) => void;
 
+function labelActions(
+  projectKey: string,
+  list: Label[],
+  setList: ListUpdate,
+  attempt: Attempt,
+  onChanged: OnChanged,
+) {
   function replace(updated: Label) {
     setList((current) => byName(withLabel(current, updated)));
     onChanged(updated, updated.id);
@@ -58,6 +60,34 @@ export function useLabels(
         setList((current) => current.filter((item) => item.id !== label.id));
         onChanged(null, label.id);
       }),
+  };
+}
+
+export function useLabels(
+  projectKey: string,
+  initialLabels: Label[],
+  attempt: Attempt,
+  onChanged: OnChanged,
+) {
+  const [list, setList] = useState(byName(initialLabels));
+  return labelActions(projectKey, list, setList, attempt, onChanged);
+}
+
+// The labels of every other project a view shows tasks from, by project key.
+export function useOtherLabels(
+  initial: Record<string, Label[]>,
+  attempt: Attempt,
+  onChanged: OnChanged,
+) {
+  const [lists, setLists] = useState(initial);
+  return (projectKey: string) => {
+    const setList: ListUpdate = (update) => {
+      setLists((current) => ({
+        ...current,
+        [projectKey]: byName(update(current[projectKey] ?? [])),
+      }));
+    };
+    return labelActions(projectKey, lists[projectKey] ?? [], setList, attempt, onChanged);
   };
 }
 

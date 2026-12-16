@@ -24,6 +24,8 @@ const title = z
 
 export const taskSchema = z.object({
   id: z.string(),
+  // Which project the task is in; My tasks shows tasks from several.
+  projectKey: z.string(),
   number: z.number().int(),
   sectionId: z.string().nullable(),
   parentId: z.string().nullable(),
@@ -37,6 +39,25 @@ export const taskSchema = z.object({
   priority: taskPrioritySchema,
   estimate,
   createdAt: z.iso.datetime(),
+});
+
+// A task in My tasks, with the project it belongs to.
+// Null for your own tasks, which belong to no project you can see.
+export const myTaskSchema = taskSchema.extend({
+  project: z.object({ key: z.string(), name: z.string(), color: z.string() }).nullable(),
+});
+
+// Where a task from another project goes in your My tasks.
+export const placeTaskSchema = z.object({
+  sectionId: z.uuid().nullable(),
+  position: z.number(),
+});
+export type PlaceTaskInput = z.infer<typeof placeTaskSchema>;
+
+// Your own tasks (in your personal project) and the ones assigned to you elsewhere.
+export const myTasksSchema = z.object({
+  personalKey: z.string(),
+  tasks: z.array(myTaskSchema),
 });
 
 export const createTaskSchema = z.object({
@@ -56,11 +77,15 @@ export const updateTaskSchema = z
     priority: taskPrioritySchema,
     estimate,
     sectionId: z.uuid().nullable(),
+    // Null makes a subtask a task of its own again.
+    parentId: z.uuid().nullable(),
     position: z.number(),
   })
   .partial();
 
 export type Task = z.infer<typeof taskSchema>;
+export type MyTask = z.infer<typeof myTaskSchema>;
+export type MyTasks = z.infer<typeof myTasksSchema>;
 export type TaskFilter = z.infer<typeof taskFilterSchema>;
 export type TaskPriority = z.infer<typeof taskPrioritySchema>;
 export type CreateTaskInput = z.infer<typeof createTaskSchema>;

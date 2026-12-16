@@ -14,6 +14,7 @@ const EMPTY = "px-1.5 text-text-muted hover:bg-panel-raised hover:text-text";
 interface LabelPickerProps {
   picked: Label[];
   taskRef: string;
+  projectKey: string;
   // Shows this many chips on the button.
   max?: number;
   placeholder?: ReactNode;
@@ -56,7 +57,7 @@ function pickerLabel(taskRef: string, picked: Label[]) {
 
 export function LabelPicker(props: LabelPickerProps) {
   const { picked, taskRef, max, placeholder, showAdd, wrap, className, onChange } = props;
-  const { labels } = useTaskListContext();
+  const labels = useTaskListContext().labelsFor(props.projectKey);
   return (
     <Popover.Root>
       <Popover.Trigger asChild>
