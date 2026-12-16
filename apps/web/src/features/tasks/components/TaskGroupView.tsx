@@ -4,6 +4,7 @@ import type { TaskGroup } from "../task-order.js";
 import { AddTaskRow } from "./AddTaskRow.js";
 import { DropLine } from "./DropLine.js";
 import { SectionHeader } from "./SectionHeader.js";
+import { SubtaskRows } from "./SubtaskRows.js";
 import { TaskRow } from "./TaskRow.js";
 
 interface TaskGroupViewProps {
@@ -67,6 +68,7 @@ export function TaskGroupView({
             <Fragment key={task.id}>
               {lineAt(index)}
               <TaskRow task={task} index={index} />
+              <SubtaskRows parent={task} />
             </Fragment>
           ))}
           {lineAt(group.tasks.length)}

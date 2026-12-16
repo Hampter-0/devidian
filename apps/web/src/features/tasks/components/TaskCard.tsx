@@ -6,7 +6,9 @@ import { inLowerHalf } from "../use-drag-and-drop.js";
 import { AssigneePicker } from "./AssigneePicker.js";
 import { CompleteButton } from "./CompleteButton.js";
 import { DueDateField } from "./DueDateField.js";
+import { LabelChips } from "./LabelChips.js";
 import { PriorityIcon } from "./PriorityIcon.js";
+import { SubtaskCount } from "./SubtaskCount.js";
 import { taskMenu } from "./task-menu.js";
 
 interface TaskCardProps {
@@ -83,6 +85,11 @@ export function TaskCard({ task, index }: TaskCardProps) {
             {task.title}
           </button>
         </div>
+        {task.labels.length > 0 && (
+          <div className="mt-2.5 flex flex-wrap gap-1">
+            <LabelChips labels={task.labels} max={6} wrap />
+          </div>
+        )}
         <div className="relative z-10 mt-3 flex items-center gap-1 text-xs">
           <AssigneePicker
             assignees={task.assignees}
@@ -97,6 +104,7 @@ export function TaskCard({ task, index }: TaskCardProps) {
             taskRef={ref}
             onChange={(dueDate) => void actions.update(task, { dueDate })}
           />
+          <SubtaskCount taskId={task.id} />
           {task.estimate !== null && (
             <span className="rounded bg-border px-1.5 text-text-muted tabular-nums">
               {task.estimate}

@@ -6,6 +6,7 @@ import type {
   TaskFilter,
   UpdateTaskInput,
 } from "@devidian/shared";
+import type { LabelsRepository } from "../labels/labels.repository.js";
 import type { ProjectsRepository } from "../projects/projects.repository.js";
 import type { SectionsRepository } from "../sections/sections.repository.js";
 import type { AssigneesRepository } from "./assignees.repository.js";
@@ -13,9 +14,10 @@ import type { TasksRepository } from "./tasks.repository.js";
 
 type Projects = Pick<ProjectsRepository, "findVisible">;
 type Sections = Pick<SectionsRepository, "belongsTo">;
+type Labels = Pick<LabelsRepository, "allBelongTo">;
 
-export type TaskResult = Task | "not-found" | "invalid-section";
-export type UpdateTaskResult = TaskResult | "invalid-assignee";
+export type TaskResult = Task | "not-found" | "invalid-section" | "invalid-parent";
+export type UpdateTaskResult = TaskResult | "invalid-assignee" | "invalid-label";
 
 export interface TasksService {
   assignees: (actor: SessionUser, key: string) => Promise<Person[] | undefined>;
@@ -36,6 +38,7 @@ export function createTasksService(
   tasks: TasksRepository,
   assignees: AssigneesRepository,
   sections: Sections,
+  labels: Labels,
 ): TasksService {
   async function projectId(userId: string, key: string) {
     const found = await projects.findVisible(userId, key.toUpperCase());
@@ -58,6 +61,14 @@ export function createTasksService(
     return sections.belongsTo(projectIdValue, sectionId);
   }
 
+  // A subtask lives in its parent's panel, not in a section.
+  async function createSubtask(id: string, input: CreateTaskInput, actor: SessionUser) {
+    if (!input.parentId || !(await tasks.parentFor(id, input.parentId))) {
+      return "invalid-parent";
+    }
+    return tasks.create(id, { ...input, sectionId: null }, actor.id);
+  }
+
   return {
     assignees: async (actor, key) => {
       const id = await projectId(actor.id, key);
@@ -78,6 +89,9 @@ export function createTasksService(
       if (!id) {
         return "not-found";
       }
+      if (input.parentId) {
+        return createSubtask(id, input, actor);
+      }
       if (!(await inSection(id, input.sectionId))) {
         return "invalid-section";
       }
@@ -93,6 +107,9 @@ export function createTasksService(
       }
       if (!(await canBeAssigned(input.assigneeIds, key))) {
         return "invalid-assignee";
+      }
+      if (!(await labels.allBelongTo(id, input.labelIds ?? []))) {
+        return "invalid-label";
       }
       const assigneeIds = input.assigneeIds && Array.from(new Set(input.assigneeIds));
       return (await tasks.update(id, number, { ...input, assigneeIds })) ?? "not-found";

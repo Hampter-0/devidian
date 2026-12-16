@@ -1,4 +1,4 @@
-import type { Person, Section, Task } from "@devidian/shared";
+import type { Label, Person, Section, Task } from "@devidian/shared";
 
 export interface FakeTask extends Task {
   projectKey: string;
@@ -8,9 +8,14 @@ export interface FakeSection extends Section {
   projectKey: string;
 }
 
+export interface FakeLabel extends Label {
+  projectKey: string;
+}
+
 export interface FakeTasksState {
   tasks: FakeTask[];
   sections: FakeSection[];
+  labels: FakeLabel[];
 }
 
 export function fakeTask(
@@ -24,11 +29,13 @@ export function fakeTask(
     projectKey,
     number,
     sectionId: null,
+    parentId: null,
     position: number,
     title,
     description: "",
     completed,
     assignees: [],
+    labels: [],
     dueDate: null,
     priority: "none",
     estimate: null,
@@ -37,6 +44,9 @@ export function fakeTask(
 }
 
 function matchesFilter(task: Task, query: string) {
+  if (task.parentId) {
+    return true;
+  }
   if (query.includes("filter=completed")) {
     return task.completed;
   }
@@ -48,19 +58,26 @@ function matchesFilter(task: Task, query: string) {
 
 function create(state: FakeTasksState, projectKey: string, body: unknown) {
   const numbers = state.tasks.filter((t) => t.projectKey === projectKey).map((t) => t.number);
-  const { title, sectionId = null } = body as { title: string; sectionId?: string | null };
-  const task = { ...fakeTask(projectKey, Math.max(0, ...numbers) + 1, title), sectionId };
+  const { title, sectionId = null, parentId = null } = body as Partial<Task> & { title: string };
+  const task = { ...fakeTask(projectKey, Math.max(0, ...numbers) + 1, title), sectionId, parentId };
   state.tasks.push(task);
   return Response.json(task, { status: 201 });
 }
 
 interface TaskChanges {
   assigneeIds?: string[];
+  labelIds?: string[];
 }
 
-function applyChanges(task: FakeTask, body: unknown, people: Person[]) {
-  const { assigneeIds, ...changes } = body as TaskChanges;
+function applyChanges(task: FakeTask, body: unknown, people: Person[], labels: FakeLabel[]) {
+  const { assigneeIds, labelIds, ...changes } = body as TaskChanges;
   Object.assign(task, changes);
+  if (labelIds) {
+    task.labels = labels
+      .filter((label) => labelIds.includes(label.id))
+      .map(({ id, name, color }) => ({ id, name, color }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }
   if (assigneeIds) {
     task.assignees = people
       .filter((person) => assigneeIds.includes(person.id))
@@ -95,8 +112,8 @@ export function tasksResponse(
     return Response.json({ message: "Task not found" }, { status: 404 });
   }
   if (method === "DELETE") {
-    state.tasks = state.tasks.filter((t) => t !== task);
+    state.tasks = state.tasks.filter((t) => t !== task && t.parentId !== task.id);
     return new Response(null, { status: 204 });
   }
-  return applyChanges(task, body, people);
+  return applyChanges(task, body, people, state.labels);
 }

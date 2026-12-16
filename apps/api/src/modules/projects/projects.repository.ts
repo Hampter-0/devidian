@@ -1,5 +1,6 @@
 import {
   and,
+  label,
   asc,
   eq,
   exists,
@@ -14,6 +15,7 @@ import {
   teamMember,
   type Database,
 } from "@devidian/db";
+import { DEFAULT_LABELS } from "@devidian/shared";
 import { existingIds, type AccessIds, type DatabaseWriter } from "./existing-ids.js";
 
 export interface ProjectRow {
@@ -157,7 +159,9 @@ export function createProjectsRepository(db: Database): ProjectsRepository {
     create: async ({ memberIds, teamIds, ...fields }) => {
       await db.transaction(async (tx) => {
         const [row] = await tx.insert(project).values(fields).returning({ id: project.id });
-        await writeAccess(tx, row?.id ?? "", { memberIds, teamIds });
+        const projectId = row?.id ?? "";
+        await writeAccess(tx, projectId, { memberIds, teamIds });
+        await tx.insert(label).values(DEFAULT_LABELS.map((preset) => ({ projectId, ...preset })));
       });
     },
     update: async (id, { archived, ...changes }) => {

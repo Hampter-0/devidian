@@ -1,4 +1,5 @@
 import {
+  type AnyPgColumn,
   date,
   doublePrecision,
   index,
@@ -30,6 +31,8 @@ export const task = pgTable(
     number: integer().notNull(),
     // Tasks without a section are shown above the first one; deleting a section moves its tasks there.
     sectionId: uuid().references(() => section.id, { onDelete: "set null" }),
+    // A subtask; only one level deep, and it goes when its parent goes.
+    parentId: uuid().references((): AnyPgColumn => task.id, { onDelete: "cascade" }),
     title: text().notNull(),
     description: text().notNull().default(""),
     // A fraction, so a task can move between two others without renumbering the rest.
@@ -44,7 +47,7 @@ export const task = pgTable(
     ...timestamps(),
   },
   // Also serves as the index for listing a project's tasks.
-  (table) => [unique().on(table.projectId, table.number)],
+  (table) => [unique().on(table.projectId, table.number), index().on(table.parentId)],
 );
 
 export const taskAssignee = pgTable(

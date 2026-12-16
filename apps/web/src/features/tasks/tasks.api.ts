@@ -1,6 +1,7 @@
 import {
   personSchema,
   taskSchema,
+  type CreateTaskInput,
   type Task,
   type TaskFilter,
   type UpdateTaskInput,
@@ -20,9 +21,9 @@ export async function listTasks(projectKey: string, filter: TaskFilter) {
 export async function createTask(
   projectKey: string,
   title: string,
-  sectionId: string | null = null,
+  place: Omit<CreateTaskInput, "title"> = {},
 ): Promise<Task> {
-  const response = await apiFetch(tasksPath(projectKey), "POST", { title, sectionId });
+  const response = await apiFetch(tasksPath(projectKey), "POST", { title, ...place });
   return taskSchema.parse(await response.json());
 }
 
