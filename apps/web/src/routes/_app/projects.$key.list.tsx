@@ -1,6 +1,6 @@
 import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
 import { TaskList } from "../../features/tasks/components/TaskList.js";
-import { loadTaskView, taskViewSearch } from "../../features/tasks/task-route.js";
+import { labelSearch, loadTaskView, taskViewSearch } from "../../features/tasks/task-route.js";
 
 export const Route = createFileRoute("/_app/projects/$key/list")({
   staticData: { title: "List" },
@@ -15,8 +15,8 @@ export const Route = createFileRoute("/_app/projects/$key/list")({
 
 function ProjectList() {
   const { key } = Route.useParams();
-  const { show, task } = Route.useSearch();
-  const { tasks, sections, people } = Route.useLoaderData();
+  const { show, task, labels: labelFilter = [] } = Route.useSearch();
+  const { tasks, sections, labels, people } = Route.useLoaderData();
   const navigate = Route.useNavigate();
 
   return (
@@ -26,9 +26,16 @@ function ProjectList() {
       filter={show}
       initialTasks={tasks}
       initialSections={sections}
+      initialLabels={labels}
+      labelFilter={labelFilter}
       people={people}
       openNumber={task}
-      onFilterChange={(filter) => void navigate({ search: { show: filter } })}
+      onFilterChange={(filter) =>
+        void navigate({ search: (prev) => ({ show: filter, labels: prev.labels }) })
+      }
+      onLabelFilterChange={(ids) =>
+        void navigate({ search: (prev) => ({ ...prev, labels: labelSearch(ids) }) })
+      }
       onOpen={(number) => void navigate({ search: (prev) => ({ ...prev, task: number }) })}
     />
   );

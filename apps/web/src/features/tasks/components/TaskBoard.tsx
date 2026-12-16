@@ -28,7 +28,10 @@ export function TaskBoard(props: TaskViewProps) {
         canAdd={canAdd}
         failed={view.failed}
         filter={props.filter}
+        labels={context.labels.list}
+        labelFilter={props.labelFilter}
         onFilterChange={props.onFilterChange}
+        onLabelFilterChange={props.onLabelFilterChange}
         onAdd={() => {
           setAdding({ sectionId: firstAddTarget(groups) });
         }}

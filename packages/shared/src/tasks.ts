@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { labelSchema } from "./labels.js";
 import { personSchema } from "./people.js";
 
 export const TASK_TITLE_MAX = 500;
@@ -25,18 +26,24 @@ export const taskSchema = z.object({
   id: z.string(),
   number: z.number().int(),
   sectionId: z.string().nullable(),
+  parentId: z.string().nullable(),
   position: z.number(),
   title: z.string(),
   description: z.string(),
   completed: z.boolean(),
   assignees: z.array(personSchema),
+  labels: z.array(labelSchema),
   dueDate: z.iso.date().nullable(),
   priority: taskPrioritySchema,
   estimate,
   createdAt: z.iso.datetime(),
 });
 
-export const createTaskSchema = z.object({ title, sectionId: z.uuid().nullable().optional() });
+export const createTaskSchema = z.object({
+  title,
+  sectionId: z.uuid().nullable().optional(),
+  parentId: z.uuid().optional(),
+});
 
 export const updateTaskSchema = z
   .object({
@@ -44,6 +51,7 @@ export const updateTaskSchema = z
     description: z.string().max(TASK_DESCRIPTION_MAX),
     completed: z.boolean(),
     assigneeIds: z.array(z.uuid()).max(50),
+    labelIds: z.array(z.uuid()).max(50),
     dueDate: z.iso.date().nullable(),
     priority: taskPrioritySchema,
     estimate,

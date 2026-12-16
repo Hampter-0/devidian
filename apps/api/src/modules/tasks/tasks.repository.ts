@@ -1,6 +1,18 @@
-import { and, asc, eq, isNotNull, isNull, project, sql, task, type Database } from "@devidian/db";
+import {
+  and,
+  asc,
+  eq,
+  isNotNull,
+  isNull,
+  or,
+  project,
+  sql,
+  task,
+  type Database,
+} from "@devidian/db";
 import type { CreateTaskInput, Task, TaskFilter, UpdateTaskInput } from "@devidian/shared";
 import { assigneesByTask, setAssignees } from "./task-assignees.js";
+import { labelsByTask, setLabels } from "./task-labels.js";
 import { taskColumns, toTask, type TaskRow } from "./task-row.js";
 
 export interface TasksRepository {
@@ -12,14 +24,17 @@ export interface TasksRepository {
     changes: UpdateTaskInput,
   ) => Promise<Task | undefined>;
   remove: (projectId: string, number: number) => Promise<boolean>;
+  // Whether a task of this project can get subtasks: it isn't one itself.
+  parentFor: (projectId: string, id: string) => Promise<boolean>;
 }
 
+// Subtasks always come along, so a task's panel shows all of them whatever the list shows.
 function filterCondition(filter: TaskFilter) {
   if (filter === "incomplete") {
-    return isNull(task.completedAt);
+    return or(isNotNull(task.parentId), isNull(task.completedAt));
   }
   if (filter === "completed") {
-    return isNotNull(task.completedAt);
+    return or(isNotNull(task.parentId), isNotNull(task.completedAt));
   }
   return undefined;
 }
@@ -36,11 +51,12 @@ function completedAt(completed: boolean | undefined) {
 
 export function createTasksRepository(db: Database): TasksRepository {
   async function withAssignees(rows: TaskRow[]) {
-    const assignees = await assigneesByTask(
-      db,
-      rows.map((row) => row.id),
-    );
-    return rows.map((row) => toTask(row, assignees.get(row.id) ?? []));
+    const ids = rows.map((row) => row.id);
+    const [assignees, labels] = await Promise.all([
+      assigneesByTask(db, ids),
+      labelsByTask(db, ids),
+    ]);
+    return rows.map((row) => toTask(row, assignees.get(row.id) ?? [], labels.get(row.id) ?? []));
   }
 
   async function find(projectId: string, number: number) {
@@ -61,7 +77,7 @@ export function createTasksRepository(db: Database): TasksRepository {
         .orderBy(asc(task.position));
       return withAssignees(rows);
     },
-    create: async (projectId, { title, sectionId }, createdById) => {
+    create: async (projectId, { title, sectionId, parentId }, createdById) => {
       const number = await db.transaction(async (tx) => {
         const [counter] = await tx
           .update(project)
@@ -78,6 +94,7 @@ export function createTasksRepository(db: Database): TasksRepository {
             projectId,
             title,
             sectionId,
+            parentId,
             createdById,
             number: counter?.number ?? 1,
             position: (last?.position ?? 0) + 1,
@@ -94,7 +111,7 @@ export function createTasksRepository(db: Database): TasksRepository {
       }
       return created;
     },
-    update: async (projectId, number, { completed, assigneeIds, ...changes }) => {
+    update: async (projectId, number, { completed, assigneeIds, labelIds, ...changes }) => {
       const where = and(eq(task.projectId, projectId), eq(task.number, number));
       // Touching updatedAt also covers a change that only swaps the assignees.
       const values = { ...changes, completedAt: completedAt(completed), updatedAt: new Date() };
@@ -102,6 +119,9 @@ export function createTasksRepository(db: Database): TasksRepository {
         const [row] = await tx.update(task).set(values).where(where).returning({ id: task.id });
         if (row && assigneeIds) {
           await setAssignees(tx, row.id, assigneeIds);
+        }
+        if (row && labelIds) {
+          await setLabels(tx, row.id, labelIds);
         }
       });
       return find(projectId, number);
@@ -112,6 +132,13 @@ export function createTasksRepository(db: Database): TasksRepository {
         .where(and(eq(task.projectId, projectId), eq(task.number, number)))
         .returning({ id: task.id });
       return removed.length > 0;
+    },
+    parentFor: async (projectId, id) => {
+      const [row] = await db
+        .select({ id: task.id })
+        .from(task)
+        .where(and(eq(task.projectId, projectId), eq(task.id, id), isNull(task.parentId)));
+      return row !== undefined;
     },
   };
 }

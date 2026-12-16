@@ -1,5 +1,13 @@
 import type { Section, Task } from "@devidian/shared";
-import { CircleCheck, Eye, FolderInput, Link, SquareArrowOutUpRight, Trash2 } from "lucide-react";
+import {
+  CircleCheck,
+  Eye,
+  FolderInput,
+  Link,
+  ListTree,
+  SquareArrowOutUpRight,
+  Trash2,
+} from "lucide-react";
 import type { ContextMenuGroups } from "../../../components/ui/ContextMenu.js";
 import type { DropdownMenuItem } from "../../../components/ui/DropdownMenu.js";
 import type { TaskActions } from "../use-task-list.js";
@@ -10,6 +18,7 @@ interface TaskMenuInput {
   actions: TaskActions;
   sections: Section[];
   onOpen: (task: Task) => void;
+  onAddSubtask?: () => void;
 }
 
 export function taskUrl(projectKey: string, number: number) {
@@ -39,7 +48,7 @@ export function sectionItems(
 
 // The right-click menu of a task row, in groups split by a line.
 export function taskMenu(input: TaskMenuInput): ContextMenuGroups {
-  const { task, projectKey, actions, sections, onOpen } = input;
+  const { task, projectKey, actions, sections, onOpen, onAddSubtask } = input;
   const url = taskUrl(projectKey, task.number);
   const first: DropdownMenuItem[] = [
     {
@@ -48,6 +57,9 @@ export function taskMenu(input: TaskMenuInput): ContextMenuGroups {
       onSelect: () => void actions.toggle(task),
     },
   ];
+  if (onAddSubtask) {
+    first.push({ label: "Add subtask", icon: <ListTree />, onSelect: onAddSubtask });
+  }
   if (sections.length > 0) {
     const items = sectionItems(task, sections, actions);
     first.push({ label: "Move to section", icon: <FolderInput />, items });

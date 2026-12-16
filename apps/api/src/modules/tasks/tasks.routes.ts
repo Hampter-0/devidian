@@ -25,6 +25,12 @@ function sendUpdated(reply: FastifyReply, result: UpdateTaskResult, successCode 
   if (result === "invalid-section") {
     return reply.code(400).send({ message: "That section isn't in this project" });
   }
+  if (result === "invalid-parent") {
+    return reply.code(400).send({ message: "That task can't have subtasks" });
+  }
+  if (result === "invalid-label") {
+    return reply.code(400).send({ message: "That label isn't in this project" });
+  }
   if (result === "invalid-assignee") {
     return reply.code(400).send({ message: "That person can't see this project" });
   }

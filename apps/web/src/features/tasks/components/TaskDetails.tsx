@@ -9,7 +9,10 @@ import { DueDateField } from "./DueDateField.js";
 import { EstimatePicker } from "./EstimatePicker.js";
 import { MarkCompleteButton } from "./MarkCompleteButton.js";
 import { PriorityPicker } from "./PriorityPicker.js";
+import { LabelPicker } from "./LabelPicker.js";
+import { ParentLink } from "./ParentLink.js";
 import { SectionField } from "./SectionField.js";
+import { SubtaskList } from "./SubtaskList.js";
 import { taskUrl } from "./task-menu.js";
 import { TaskTitleInput } from "./TaskTitleInput.js";
 
@@ -25,7 +28,7 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex items-center gap-4">
       <span className="w-28 shrink-0 text-sm text-text-muted">{label}</span>
-      <div className="flex min-w-0 items-center gap-1">{children}</div>
+      <div className="flex min-w-0 flex-1 items-center gap-1">{children}</div>
     </div>
   );
 }
@@ -71,6 +74,7 @@ export function TaskDetails({ task, projectKey, people, actions, onClose }: Task
         </Button>
       </div>
       <div className="space-y-6 px-5 py-5">
+        <ParentLink task={task} projectKey={projectKey} />
         <TaskTitleInput
           key={task.title}
           title={task.title}
@@ -109,6 +113,17 @@ export function TaskDetails({ task, projectKey, people, actions, onClose }: Task
               </Button>
             )}
           </Field>
+          <Field label="Labels">
+            <LabelPicker
+              className="min-h-8 flex-wrap py-1 text-left"
+              wrap
+              picked={task.labels}
+              taskRef={ref}
+              placeholder={<span>No labels</span>}
+              showAdd
+              onChange={(labelIds) => void actions.update(task, { labelIds })}
+            />
+          </Field>
           <Field label="Priority">
             <PriorityPicker
               className="h-8"
@@ -127,7 +142,7 @@ export function TaskDetails({ task, projectKey, people, actions, onClose }: Task
               onChange={(estimate) => void actions.update(task, { estimate })}
             />
           </Field>
-          <SectionField task={task} />
+          {!task.parentId && <SectionField task={task} />}
         </div>
         <div className="space-y-2">
           <h3 className="text-sm font-medium">Description</h3>
@@ -137,6 +152,7 @@ export function TaskDetails({ task, projectKey, people, actions, onClose }: Task
             onSave={(description) => void actions.update(task, { description })}
           />
         </div>
+        {!task.parentId && <SubtaskList parent={task} />}
       </div>
     </aside>
   );

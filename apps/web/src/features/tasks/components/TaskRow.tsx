@@ -9,7 +9,10 @@ import { inLowerHalf } from "../use-drag-and-drop.js";
 import { AssigneePicker } from "./AssigneePicker.js";
 import { CompleteButton } from "./CompleteButton.js";
 import { DueDateField } from "./DueDateField.js";
+import { LabelPicker } from "./LabelPicker.js";
 import { PriorityPicker } from "./PriorityPicker.js";
+import { SubtaskCount } from "./SubtaskCount.js";
+import { SubtaskToggle } from "./SubtaskToggle.js";
 import { TaskTitleInput } from "./TaskTitleInput.js";
 import { taskColumns } from "./task-columns.js";
 import { taskMenu } from "./task-menu.js";
@@ -30,7 +33,16 @@ export function TaskRow({ task, index }: TaskRowProps) {
   const context = useTaskListContext();
   const { projectKey, people, actions, sections, drag, selection, openNumber, onOpen } = context;
   const ref = taskRef(projectKey, task.number);
-  const menu = taskMenu({ task, projectKey, actions, sections: sections.list, onOpen });
+  const menu = taskMenu({
+    task,
+    projectKey,
+    actions,
+    sections: sections.list,
+    onOpen,
+    onAddSubtask: () => {
+      context.subtaskRows.startAdding(task.id);
+    },
+  });
   const dragged =
     drag.dragging?.kind === "task" && drag.dragging.tasks.some(({ id }) => id === task.id);
   const highlighted = task.number === openNumber || selection.has(task.id);
@@ -90,6 +102,7 @@ export function TaskRow({ task, index }: TaskRowProps) {
           >
             <GripVertical className="size-4" />
           </span>
+          <SubtaskToggle task={task} taskRef={ref} />
           <CompleteButton
             completed={task.completed}
             taskRef={ref}
@@ -102,6 +115,18 @@ export function TaskRow({ task, index }: TaskRowProps) {
             title={task.title}
             completed={task.completed}
             onRename={(title) => void actions.update(task, { title })}
+          />
+          <SubtaskCount taskId={task.id} />
+          <LabelPicker
+            className={cn(
+              "h-7 max-w-[45%] min-w-0",
+              task.labels.length === 0 &&
+                "opacity-0 group-hover:opacity-100 focus-visible:opacity-100",
+            )}
+            picked={task.labels}
+            taskRef={ref}
+            max={2}
+            onChange={(labelIds) => void actions.update(task, { labelIds })}
           />
           <Button
             variant="ghost"

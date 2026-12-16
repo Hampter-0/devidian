@@ -1,8 +1,10 @@
 import type { Person, Task } from "@devidian/shared";
 import { createContext, useContext, type MouseEvent } from "react";
 import type { DragAndDrop } from "./use-drag-and-drop.js";
+import type { LabelActions } from "./use-labels.js";
 import type { SectionActions } from "./use-sections.js";
 import type { Selection } from "./use-selection.js";
+import type { SubtaskRows } from "./use-subtask-rows.js";
 import type { TaskActions } from "./use-task-list.js";
 
 export interface TaskListContextValue {
@@ -10,6 +12,11 @@ export interface TaskListContextValue {
   people: Person[];
   actions: TaskActions;
   sections: SectionActions;
+  labels: LabelActions;
+  // Every task's subtasks, by the parent's id.
+  subtasks: Map<string, Task[]>;
+  findTask: (id: string) => Task | undefined;
+  subtaskRows: SubtaskRows;
   drag: DragAndDrop;
   selection: Selection;
   // Every shown task in list order.

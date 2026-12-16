@@ -85,6 +85,16 @@ export {
   type ChangeEmailInput,
   type UpdateProfileInput,
 } from "./profile.js";
+export {
+  createLabelSchema,
+  DEFAULT_LABELS,
+  LABEL_NAME_MAX,
+  labelSchema,
+  updateLabelSchema,
+  type CreateLabelInput,
+  type Label,
+  type UpdateLabelInput,
+} from "./labels.js";
 export { activeSessionSchema, type ActiveSession } from "./sessions.js";
 export {
   createTaskSchema,

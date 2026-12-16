@@ -1,4 +1,5 @@
 import type { Member, Person, Project } from "@devidian/shared";
+import { labelsResponse } from "./fake-labels.js";
 import { sectionsResponse } from "./fake-sections.js";
 import { tasksResponse, type FakeTasksState } from "./fake-tasks.js";
 
@@ -102,6 +103,9 @@ export function projectsResponse(
   }
   if (action === "sections") {
     return sectionsResponse(state, project.key, number, method, body);
+  }
+  if (action === "labels") {
+    return labelsResponse(state, project.key, number, method, body);
   }
   if (action === "tasks") {
     return tasksResponse(state, { projectKey: project.key, number, query, method, body, people });
