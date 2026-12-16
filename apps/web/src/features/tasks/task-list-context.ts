@@ -1,5 +1,5 @@
 import type { Person, Task } from "@devidian/shared";
-import { createContext, useContext } from "react";
+import { createContext, useContext, type MouseEvent } from "react";
 import type { DragAndDrop } from "./use-drag-and-drop.js";
 import type { SectionActions } from "./use-sections.js";
 import type { Selection } from "./use-selection.js";
@@ -27,4 +27,17 @@ export function useTaskListContext() {
     throw new Error("useTaskListContext needs a TaskListContext provider");
   }
   return value;
+}
+
+// Ctrl-click, or Cmd-click on a Mac, picks tasks instead of opening or editing them.
+export function withModifier(event: MouseEvent) {
+  return event.ctrlKey || event.metaKey;
+}
+
+// Dragging a picked task takes all picked tasks along, in list order.
+export function draggedTasks(task: Task, { selection, ordered }: TaskListContextValue) {
+  if (!selection.has(task.id)) {
+    return [task];
+  }
+  return ordered.filter(({ id }) => selection.has(id));
 }

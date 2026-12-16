@@ -1,5 +1,5 @@
-import { useState, type KeyboardEvent } from "react";
 import { cn } from "../../../lib/cn.js";
+import { useNewTaskInput } from "../use-new-task-input.js";
 import { taskColumns } from "./task-columns.js";
 
 interface AddTaskRowProps {
@@ -7,28 +7,8 @@ interface AddTaskRowProps {
   onDone: () => void;
 }
 
-// Enter saves the task and starts the next line; an empty line goes away.
 export function AddTaskRow({ onAdd, onDone }: AddTaskRowProps) {
-  const [title, setTitle] = useState("");
-
-  async function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
-    if (event.key === "Escape") {
-      onDone();
-      return;
-    }
-    if (event.key !== "Enter" || !title.trim()) {
-      return;
-    }
-    setTitle("");
-    await onAdd(title.trim());
-  }
-
-  async function handleBlur() {
-    onDone();
-    if (title.trim()) {
-      await onAdd(title.trim());
-    }
-  }
+  const input = useNewTaskInput(onAdd, onDone);
 
   return (
     <li className={cn("h-9", taskColumns)}>
@@ -38,15 +18,7 @@ export function AddTaskRow({ onAdd, onDone }: AddTaskRowProps) {
         </svg>
         <span className="hidden w-12 shrink-0 sm:block" />
         <input
-          autoFocus
-          aria-label="New task name"
-          placeholder="Write a task name"
-          value={title}
-          onChange={(event) => {
-            setTitle(event.target.value);
-          }}
-          onKeyDown={(event) => void handleKeyDown(event)}
-          onBlur={() => void handleBlur()}
+          {...input}
           className="min-w-0 flex-1 rounded border border-obsidian-500 bg-transparent px-1.5 py-0.5 text-sm outline-none placeholder:text-text-muted"
         />
       </div>

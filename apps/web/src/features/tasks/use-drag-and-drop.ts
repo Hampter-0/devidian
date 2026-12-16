@@ -17,6 +17,12 @@ export function inLowerHalf(event: DragEvent<HTMLElement>) {
   return event.clientY > box.top + box.height / 2;
 }
 
+// True when the pointer is in the right half, for columns that sit side by side.
+export function inRightHalf(event: DragEvent<HTMLElement>) {
+  const box = event.currentTarget.getBoundingClientRect();
+  return event.clientX > box.left + box.width / 2;
+}
+
 function sameSpot(a: DropSpot | null, b: DropSpot) {
   return JSON.stringify(a) === JSON.stringify(b);
 }

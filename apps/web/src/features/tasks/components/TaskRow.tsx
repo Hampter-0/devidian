@@ -1,11 +1,10 @@
 import { taskRef, type Task } from "@devidian/shared";
 import { ChevronRight, GripVertical, MoreHorizontal } from "lucide-react";
-import type { MouseEvent } from "react";
 import { Button } from "../../../components/ui/Button.js";
 import { ContextMenu } from "../../../components/ui/ContextMenu.js";
 import { DropdownMenu } from "../../../components/ui/DropdownMenu.js";
 import { cn } from "../../../lib/cn.js";
-import { useTaskListContext, type TaskListContextValue } from "../task-list-context.js";
+import { draggedTasks, useTaskListContext, withModifier } from "../task-list-context.js";
 import { inLowerHalf } from "../use-drag-and-drop.js";
 import { AssigneePicker } from "./AssigneePicker.js";
 import { CompleteButton } from "./CompleteButton.js";
@@ -19,19 +18,6 @@ const HOVER =
   "hover:bg-panel-raised/60 hover:shadow-[-1.5rem_0_0_0_color-mix(in_oklab,var(--color-panel-raised)_60%,transparent)]";
 const SELECTED =
   "bg-obsidian-500/15 shadow-[-1.5rem_0_0_0_color-mix(in_oklab,var(--color-obsidian-500)_15%,transparent)] hover:bg-obsidian-500/15 hover:shadow-[-1.5rem_0_0_0_color-mix(in_oklab,var(--color-obsidian-500)_15%,transparent)]";
-
-// Ctrl-click, or Cmd-click on a Mac, picks tasks instead of opening or editing them.
-function withModifier(event: MouseEvent) {
-  return event.ctrlKey || event.metaKey;
-}
-
-// Dragging a picked task takes all picked tasks along, in list order.
-function draggedTasks(task: Task, { selection, ordered }: TaskListContextValue) {
-  if (!selection.has(task.id)) {
-    return [task];
-  }
-  return ordered.filter(({ id }) => selection.has(id));
-}
 
 interface TaskRowProps {
   task: Task;
