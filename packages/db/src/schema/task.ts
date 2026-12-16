@@ -1,8 +1,10 @@
 import {
   date,
   doublePrecision,
+  index,
   integer,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   unique,
@@ -11,6 +13,7 @@ import {
 import { user } from "./auth.js";
 import { id, timestamps } from "./columns.js";
 import { project } from "./project.js";
+import { section } from "./section.js";
 
 export const task = pgTable(
   "task",
@@ -21,17 +24,33 @@ export const task = pgTable(
       .references(() => project.id, { onDelete: "cascade" }),
     // Shown with the project key, e.g. DEV-42.
     number: integer().notNull(),
+    // Tasks without a section are shown above the first one; deleting a section moves its tasks there.
+    sectionId: uuid().references(() => section.id, { onDelete: "set null" }),
     title: text().notNull(),
     description: text().notNull().default(""),
     // A fraction, so a task can move between two others without renumbering the rest.
     position: doublePrecision().notNull(),
     completedAt: timestamp({ withTimezone: true }),
-    assigneeId: uuid().references(() => user.id, { onDelete: "set null" }),
-    // A day without a time, like Asana: due on 17 December wherever you are.
+    // A day without a time: due on 17 December wherever you are.
     dueDate: date({ mode: "string" }),
     createdById: uuid().references(() => user.id, { onDelete: "set null" }),
     ...timestamps(),
   },
   // Also serves as the index for listing a project's tasks.
   (table) => [unique().on(table.projectId, table.number)],
+);
+
+export const taskAssignee = pgTable(
+  "task_assignee",
+  {
+    taskId: uuid()
+      .notNull()
+      .references(() => task.id, { onDelete: "cascade" }),
+    userId: uuid()
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    // Keeps people in the order they were added.
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.taskId, table.userId] }), index().on(table.userId)],
 );

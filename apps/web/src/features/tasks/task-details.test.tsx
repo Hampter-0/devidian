@@ -27,11 +27,6 @@ async function inRow() {
   return within(await screen.findByRole("list", { name: "Tasks" }, slow));
 }
 
-async function openMenu(name: string) {
-  const trigger = (await inRow()).getByRole("button", { name });
-  fireEvent.pointerDown(trigger, { button: 0, ctrlKey: false });
-}
-
 describe("task details", () => {
   it("opens the panel from a row and closes it again", async () => {
     setUp();
@@ -55,21 +50,36 @@ describe("task details", () => {
     });
   });
 
-  it("assigns a task from the list and shows it in the panel", async () => {
+  it("copies a link to the task", async () => {
+    setUp();
+    const writeText = vi.fn(() => Promise.resolve());
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+    renderApp("/projects/DEV/list?task=1");
+
+    const panel = await screen.findByRole("complementary", { name: "DEV-1 details" }, slow);
+    fireEvent.click(within(panel).getByRole("button", { name: "Copy task link" }));
+
+    expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/projects/DEV/list?task=1`);
+  });
+
+  it("assigns several people from the list and shows them in the panel", async () => {
     const { task } = setUp();
     renderApp("/projects/DEV/list?task=1");
 
-    await openMenu("Assign DEV-1");
-    fireEvent.click(await screen.findByRole("menuitem", { name: "John Doe" }));
+    fireEvent.click((await inRow()).getByRole("button", { name: "Assign DEV-1" }));
+    const picker = await screen.findByRole("dialog", { name: "Assignees for DEV-1" });
+    fireEvent.click(within(picker).getByRole("button", { name: "John Doe" }));
+    await waitFor(() => {
+      expect(task.assignees.map((person) => person.name)).toEqual(["John Doe"]);
+    });
+    fireEvent.click(within(picker).getByRole("button", { name: "Jane Doe" }));
 
     const panel = await screen.findByRole("complementary", { name: "DEV-1 details" });
-    expect(await within(panel).findByText("John Doe")).toBeDefined();
-    expect(task.assignee?.id).toBe(john.id);
+    expect(await within(panel).findByText("John Doe, Jane Doe")).toBeDefined();
 
-    await openMenu("DEV-1 is assigned to John Doe");
-    fireEvent.click(await screen.findByRole("menuitem", { name: "Unassign" }));
+    fireEvent.click(within(picker).getByRole("button", { name: "John Doe" }));
     await waitFor(() => {
-      expect(task.assignee).toBeNull();
+      expect(task.assignees.map((person) => person.name)).toEqual(["Jane Doe"]);
     });
   });
 

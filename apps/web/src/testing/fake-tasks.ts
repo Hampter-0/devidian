@@ -1,11 +1,16 @@
-import type { Person, Task } from "@devidian/shared";
+import type { Person, Section, Task } from "@devidian/shared";
 
 export interface FakeTask extends Task {
   projectKey: string;
 }
 
+export interface FakeSection extends Section {
+  projectKey: string;
+}
+
 export interface FakeTasksState {
   tasks: FakeTask[];
+  sections: FakeSection[];
 }
 
 export function fakeTask(
@@ -18,10 +23,12 @@ export function fakeTask(
     id: crypto.randomUUID(),
     projectKey,
     number,
+    sectionId: null,
+    position: number,
     title,
     description: "",
     completed,
-    assignee: null,
+    assignees: [],
     dueDate: null,
     createdAt: new Date().toISOString(),
   };
@@ -39,20 +46,23 @@ function matchesFilter(task: Task, query: string) {
 
 function create(state: FakeTasksState, projectKey: string, body: unknown) {
   const numbers = state.tasks.filter((t) => t.projectKey === projectKey).map((t) => t.number);
-  const task = fakeTask(projectKey, Math.max(0, ...numbers) + 1, (body as { title: string }).title);
+  const { title, sectionId = null } = body as { title: string; sectionId?: string | null };
+  const task = { ...fakeTask(projectKey, Math.max(0, ...numbers) + 1, title), sectionId };
   state.tasks.push(task);
   return Response.json(task, { status: 201 });
 }
 
 interface TaskChanges {
-  assigneeId?: string | null;
+  assigneeIds?: string[];
 }
 
 function applyChanges(task: FakeTask, body: unknown, people: Person[]) {
-  const { assigneeId, ...changes } = body as TaskChanges;
+  const { assigneeIds, ...changes } = body as TaskChanges;
   Object.assign(task, changes);
-  if (assigneeId !== undefined) {
-    task.assignee = people.find((person) => person.id === assigneeId) ?? null;
+  if (assigneeIds) {
+    task.assignees = people
+      .filter((person) => assigneeIds.includes(person.id))
+      .sort((a, b) => assigneeIds.indexOf(a.id) - assigneeIds.indexOf(b.id));
   }
   return Response.json(task);
 }

@@ -8,13 +8,12 @@ import { textColorFor } from "../project-colors.js";
 const SWATCH = "size-7 rounded-full ring-offset-2 ring-offset-panel transition";
 const SELECTED = "ring-2 ring-text";
 
-const RAINBOW = "conic-gradient(#f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00)";
-
+// Before you pick your own colour the button is a plain outlined circle with a pipette.
 function customStyle(color: string, custom: boolean) {
   if (custom) {
     return { backgroundColor: color, color: textColorFor(color) };
   }
-  return { backgroundImage: RAINBOW, color: "#ffffff" };
+  return undefined;
 }
 
 export function ColorPicker({ defaultValue = PROJECT_COLORS[0] }: { defaultValue?: string }) {
@@ -46,7 +45,13 @@ export function ColorPicker({ defaultValue = PROJECT_COLORS[0] }: { defaultValue
             <button
               type="button"
               aria-label="Custom colour"
-              className={cn(SWATCH, "flex items-center justify-center", custom && SELECTED)}
+              className={cn(
+                SWATCH,
+                "flex items-center justify-center",
+                !custom &&
+                  "border border-dashed border-text-muted/60 bg-panel-raised text-text-muted hover:border-text hover:text-text",
+                custom && SELECTED,
+              )}
               style={customStyle(color, custom)}
             >
               <Pipette className="size-3.5" aria-hidden="true" />

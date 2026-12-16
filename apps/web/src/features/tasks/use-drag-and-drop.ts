@@ -1,0 +1,68 @@
+import type { Section, Task } from "@devidian/shared";
+import { useState, type DragEvent } from "react";
+
+export type Dragging = { kind: "task"; tasks: Task[] } | { kind: "section"; section: Section };
+
+export type DropSpot =
+  { kind: "task"; sectionId: string | null; index: number } | { kind: "section"; index: number };
+
+interface DropHandlers {
+  task: (tasks: Task[], sectionId: string | null, index: number) => void;
+  section: (section: Section, index: number) => void;
+}
+
+// True when the pointer is in the lower half of the element, so the drop goes after it.
+export function inLowerHalf(event: DragEvent<HTMLElement>) {
+  const box = event.currentTarget.getBoundingClientRect();
+  return event.clientY > box.top + box.height / 2;
+}
+
+function sameSpot(a: DropSpot | null, b: DropSpot) {
+  return JSON.stringify(a) === JSON.stringify(b);
+}
+
+export function useDragAndDrop(onDrop: DropHandlers) {
+  const [dragging, setDragging] = useState<Dragging | null>(null);
+  const [spot, setSpot] = useState<DropSpot | null>(null);
+
+  function end() {
+    setDragging(null);
+    setSpot(null);
+  }
+
+  return {
+    dragging,
+    spot,
+    start: (event: DragEvent<HTMLElement>, item: Dragging, image: Element | null) => {
+      event.dataTransfer.effectAllowed = "move";
+      event.dataTransfer.setData("text/plain", "");
+      if (image) {
+        event.dataTransfer.setDragImage(image, 24, 16);
+      }
+      setDragging(item);
+    },
+    over: (event: DragEvent<HTMLElement>, next: DropSpot) => {
+      if (dragging?.kind !== next.kind) {
+        return;
+      }
+      event.preventDefault();
+      event.stopPropagation();
+      if (!sameSpot(spot, next)) {
+        setSpot(next);
+      }
+    },
+    drop: (event: DragEvent<HTMLElement>) => {
+      event.preventDefault();
+      if (dragging?.kind === "task" && spot?.kind === "task") {
+        onDrop.task(dragging.tasks, spot.sectionId, spot.index);
+      }
+      if (dragging?.kind === "section" && spot?.kind === "section") {
+        onDrop.section(dragging.section, spot.index);
+      }
+      end();
+    },
+    end,
+  };
+}
+
+export type DragAndDrop = ReturnType<typeof useDragAndDrop>;

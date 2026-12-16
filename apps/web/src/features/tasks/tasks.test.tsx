@@ -45,7 +45,7 @@ describe("project task list", () => {
     expect(screen.queryByLabelText("New task name")).toBeNull();
   });
 
-  it("keeps a completed task in view until you reload, like Asana", async () => {
+  it("keeps a completed task in view until you reload", async () => {
     const api = installFakeApi({
       projects: [project],
       tasks: [fakeTask("DEV", 1, "Ship it")],

@@ -92,6 +92,20 @@
       "when": 1797418982243,
       "tag": "0012_task_details",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797429792276,
+      "tag": "0013_task_assignees",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797430138454,
+      "tag": "0014_sections",
+      "breakpoints": true
     }
   ]
 }

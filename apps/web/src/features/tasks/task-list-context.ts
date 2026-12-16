@@ -1,0 +1,30 @@
+import type { Person, Task } from "@devidian/shared";
+import { createContext, useContext } from "react";
+import type { DragAndDrop } from "./use-drag-and-drop.js";
+import type { SectionActions } from "./use-sections.js";
+import type { Selection } from "./use-selection.js";
+import type { TaskActions } from "./use-task-list.js";
+
+export interface TaskListContextValue {
+  projectKey: string;
+  people: Person[];
+  actions: TaskActions;
+  sections: SectionActions;
+  drag: DragAndDrop;
+  selection: Selection;
+  // Every shown task in list order.
+  ordered: Task[];
+  openNumber: number | undefined;
+  onOpen: (task: Task) => void;
+}
+
+export const TaskListContext = createContext<TaskListContextValue | null>(null);
+
+// Everything a row or section in the list needs, so it doesn't travel through every prop.
+export function useTaskListContext() {
+  const value = useContext(TaskListContext);
+  if (!value) {
+    throw new Error("useTaskListContext needs a TaskListContext provider");
+  }
+  return value;
+}

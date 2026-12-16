@@ -17,8 +17,12 @@ export async function listTasks(projectKey: string, filter: TaskFilter) {
   return z.array(taskSchema).parse(await response.json());
 }
 
-export async function createTask(projectKey: string, title: string): Promise<Task> {
-  const response = await apiFetch(tasksPath(projectKey), "POST", { title });
+export async function createTask(
+  projectKey: string,
+  title: string,
+  sectionId: string | null = null,
+): Promise<Task> {
+  const response = await apiFetch(tasksPath(projectKey), "POST", { title, sectionId });
   return taskSchema.parse(await response.json());
 }
 

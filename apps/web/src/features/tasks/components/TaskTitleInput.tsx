@@ -6,10 +6,19 @@ interface TaskTitleInputProps {
   completed: boolean;
   onRename: (title: string) => void;
   className?: string;
+  label?: string;
+  autoFocus?: boolean;
 }
 
 // Saves on Enter or when you click away; an empty name puts the old one back.
-export function TaskTitleInput({ title, completed, onRename, className }: TaskTitleInputProps) {
+export function TaskTitleInput({
+  title,
+  completed,
+  onRename,
+  className,
+  label = "Task name",
+  autoFocus = false,
+}: TaskTitleInputProps) {
   const [draft, setDraft] = useState(title);
 
   function save() {
@@ -33,7 +42,13 @@ export function TaskTitleInput({ title, completed, onRename, className }: TaskTi
 
   return (
     <input
-      aria-label="Task name"
+      aria-label={label}
+      autoFocus={autoFocus}
+      onFocus={(event) => {
+        if (autoFocus) {
+          event.currentTarget.select();
+        }
+      }}
       size={Math.max(draft.length, 1)}
       value={draft}
       onChange={(event) => {

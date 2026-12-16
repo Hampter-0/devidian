@@ -1,47 +1,40 @@
-import { task, user } from "@devidian/db";
+import { task } from "@devidian/db";
 import type { Person, Task } from "@devidian/shared";
 
 export const taskColumns = {
   id: task.id,
   number: task.number,
+  sectionId: task.sectionId,
+  position: task.position,
   title: task.title,
   description: task.description,
   completedAt: task.completedAt,
   dueDate: task.dueDate,
   createdAt: task.createdAt,
-  assigneeId: user.id,
-  assigneeName: user.name,
-  assigneeImage: user.image,
 };
 
 export interface TaskRow {
   id: string;
   number: number;
+  sectionId: string | null;
+  position: number;
   title: string;
   description: string;
   completedAt: Date | null;
   dueDate: string | null;
   createdAt: Date;
-  assigneeId: string | null;
-  assigneeName: string | null;
-  assigneeImage: string | null;
 }
 
-function toAssignee(row: TaskRow): Person | null {
-  if (row.assigneeId === null) {
-    return null;
-  }
-  return { id: row.assigneeId, name: row.assigneeName ?? "", image: row.assigneeImage };
-}
-
-export function toTask(row: TaskRow): Task {
+export function toTask(row: TaskRow, assignees: Person[]): Task {
   return {
     id: row.id,
     number: row.number,
+    sectionId: row.sectionId,
+    position: row.position,
     title: row.title,
     description: row.description,
     completed: row.completedAt !== null,
-    assignee: toAssignee(row),
+    assignees,
     dueDate: row.dueDate,
     createdAt: row.createdAt.toISOString(),
   };

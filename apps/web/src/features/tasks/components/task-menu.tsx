@@ -1,16 +1,18 @@
-import type { Task } from "@devidian/shared";
-import { CircleCheck, Eye, Link, SquareArrowOutUpRight, Trash2 } from "lucide-react";
+import type { Section, Task } from "@devidian/shared";
+import { CircleCheck, Eye, FolderInput, Link, SquareArrowOutUpRight, Trash2 } from "lucide-react";
 import type { ContextMenuGroups } from "../../../components/ui/ContextMenu.js";
+import type { DropdownMenuItem } from "../../../components/ui/DropdownMenu.js";
 import type { TaskActions } from "../use-task-list.js";
 
 interface TaskMenuInput {
   task: Task;
   projectKey: string;
   actions: TaskActions;
+  sections: Section[];
   onOpen: (task: Task) => void;
 }
 
-function taskUrl(projectKey: string, number: number) {
+export function taskUrl(projectKey: string, number: number) {
   return `${window.location.origin}/projects/${projectKey}/list?task=${String(number)}`;
 }
 
@@ -21,17 +23,37 @@ function completeLabel(task: Task) {
   return "Mark complete";
 }
 
-// The right-click menu of a task row, grouped like Asana's.
-export function taskMenu({ task, projectKey, actions, onOpen }: TaskMenuInput): ContextMenuGroups {
+// "No section" and every section, with the task's own one ticked.
+export function sectionItems(
+  task: Task,
+  sections: Section[],
+  actions: TaskActions,
+): DropdownMenuItem[] {
+  const targets = [{ id: null, name: "No section" }, ...sections];
+  return targets.map((section) => ({
+    label: section.name,
+    checked: task.sectionId === section.id,
+    onSelect: () => void actions.moveToSection(task, section.id),
+  }));
+}
+
+// The right-click menu of a task row, in groups split by a line.
+export function taskMenu(input: TaskMenuInput): ContextMenuGroups {
+  const { task, projectKey, actions, sections, onOpen } = input;
   const url = taskUrl(projectKey, task.number);
+  const first: DropdownMenuItem[] = [
+    {
+      label: completeLabel(task),
+      icon: <CircleCheck />,
+      onSelect: () => void actions.toggle(task),
+    },
+  ];
+  if (sections.length > 0) {
+    const items = sectionItems(task, sections, actions);
+    first.push({ label: "Move to section", icon: <FolderInput />, items });
+  }
   return [
-    [
-      {
-        label: completeLabel(task),
-        icon: <CircleCheck />,
-        onSelect: () => void actions.toggle(task),
-      },
-    ],
+    first,
     [
       {
         label: "Open task details",

@@ -15,23 +15,27 @@ const title = z
 export const taskSchema = z.object({
   id: z.string(),
   number: z.number().int(),
+  sectionId: z.string().nullable(),
+  position: z.number(),
   title: z.string(),
   description: z.string(),
   completed: z.boolean(),
-  assignee: personSchema.nullable(),
+  assignees: z.array(personSchema),
   dueDate: z.iso.date().nullable(),
   createdAt: z.iso.datetime(),
 });
 
-export const createTaskSchema = z.object({ title });
+export const createTaskSchema = z.object({ title, sectionId: z.uuid().nullable().optional() });
 
 export const updateTaskSchema = z
   .object({
     title,
     description: z.string().max(TASK_DESCRIPTION_MAX),
     completed: z.boolean(),
-    assigneeId: z.uuid().nullable(),
+    assigneeIds: z.array(z.uuid()).max(50),
     dueDate: z.iso.date().nullable(),
+    sectionId: z.uuid().nullable(),
+    position: z.number(),
   })
   .partial();
 
