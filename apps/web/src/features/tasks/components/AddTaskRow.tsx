@@ -24,6 +24,7 @@ export function AddTaskRow({ onAdd, onDone }: AddTaskRowProps) {
       </div>
       <span className="hidden md:block" />
       <span />
+      <span className="hidden xl:block" />
       <span className="hidden md:block" />
     </li>
   );

@@ -70,6 +70,19 @@ describe("task details", () => {
     expect((await change({ title: "Still here" })).json<Task>().assignees).toEqual([]);
   });
 
+  it("sets and clears the priority and estimate", async () => {
+    const [created] = (await call(jane, "GET", "/api/projects/DEV/tasks")).json<Task[]>();
+    expect(created).toMatchObject({ priority: "none", estimate: null });
+
+    const set = await change({ priority: "high", estimate: 5 });
+    expect(set.json<Task>()).toMatchObject({ priority: "high", estimate: 5 });
+
+    const cleared = await change({ priority: "none", estimate: null });
+    expect(cleared.json<Task>()).toMatchObject({ priority: "none", estimate: null });
+    expect((await change({ priority: "extreme" })).statusCode).toBe(400);
+    expect((await change({ estimate: 1.5 })).statusCode).toBe(400);
+  });
+
   it("sets, keeps and clears the due date and description", async () => {
     const due = await change({ dueDate: "2026-12-24", description: "Cover Docker and Caddy." });
     const renamed = await change({ title: "Write the deploy guide" });

@@ -6,6 +6,7 @@ import { inLowerHalf } from "../use-drag-and-drop.js";
 import { AssigneePicker } from "./AssigneePicker.js";
 import { CompleteButton } from "./CompleteButton.js";
 import { DueDateField } from "./DueDateField.js";
+import { PriorityIcon } from "./PriorityIcon.js";
 import { taskMenu } from "./task-menu.js";
 
 interface TaskCardProps {
@@ -96,7 +97,15 @@ export function TaskCard({ task, index }: TaskCardProps) {
             taskRef={ref}
             onChange={(dueDate) => void actions.update(task, { dueDate })}
           />
-          <span className="ml-auto text-text-muted tabular-nums">{ref}</span>
+          {task.estimate !== null && (
+            <span className="rounded bg-border px-1.5 text-text-muted tabular-nums">
+              {task.estimate}
+            </span>
+          )}
+          <span className="ml-auto flex items-center gap-1.5 text-text-muted tabular-nums">
+            {task.priority !== "none" && <PriorityIcon priority={task.priority} />}
+            {ref}
+          </span>
         </div>
       </li>
     </ContextMenu>

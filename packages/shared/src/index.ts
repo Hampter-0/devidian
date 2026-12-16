@@ -88,15 +88,20 @@ export {
 export { activeSessionSchema, type ActiveSession } from "./sessions.js";
 export {
   createTaskSchema,
+  ESTIMATE_MAX,
+  ESTIMATE_POINTS,
   TASK_DESCRIPTION_MAX,
+  TASK_PRIORITIES,
   TASK_TITLE_MAX,
   taskFilterSchema,
+  taskPrioritySchema,
   taskRef,
   taskSchema,
   updateTaskSchema,
   type CreateTaskInput,
   type Task,
   type TaskFilter,
+  type TaskPriority,
   type UpdateTaskInput,
 } from "./tasks.js";
 export { personSchema, type Person } from "./people.js";

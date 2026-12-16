@@ -3,6 +3,7 @@ import {
   doublePrecision,
   index,
   integer,
+  pgEnum,
   pgTable,
   primaryKey,
   text,
@@ -14,6 +15,9 @@ import { user } from "./auth.js";
 import { id, timestamps } from "./columns.js";
 import { project } from "./project.js";
 import { section } from "./section.js";
+
+// Matches taskPrioritySchema in @devidian/shared.
+export const taskPriority = pgEnum("task_priority", ["none", "low", "medium", "high", "urgent"]);
 
 export const task = pgTable(
   "task",
@@ -33,6 +37,9 @@ export const task = pgTable(
     completedAt: timestamp({ withTimezone: true }),
     // A day without a time: due on 17 December wherever you are.
     dueDate: date({ mode: "string" }),
+    priority: taskPriority().notNull().default("none"),
+    // In points, for planning sprints.
+    estimate: integer(),
     createdById: uuid().references(() => user.id, { onDelete: "set null" }),
     ...timestamps(),
   },

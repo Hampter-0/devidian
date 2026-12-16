@@ -7,6 +7,7 @@ export function TaskListHeader() {
       <span className="py-2 pl-14">Name</span>
       <span className="hidden px-3 py-2 md:block">Assignees</span>
       <span className="px-3 py-2">Due date</span>
+      <span className="hidden px-3 py-2 xl:block">Priority</span>
       <span className="hidden md:block" />
     </div>
   );

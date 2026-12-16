@@ -1,4 +1,4 @@
-import type { Task } from "@devidian/shared";
+import { TASK_PRIORITIES, type Task } from "@devidian/shared";
 import {
   CalendarDays,
   CircleCheck,
@@ -6,6 +6,7 @@ import {
   FolderInput,
   Link,
   MoreHorizontal,
+  SignalHigh,
   Trash2,
   UserRound,
   X,
@@ -16,8 +17,10 @@ import { DropdownMenu, type DropdownMenuItem } from "../../../components/ui/Drop
 import { Tooltip } from "../../../components/ui/Tooltip.js";
 import { cn } from "../../../lib/cn.js";
 import { useTaskListContext } from "../task-list-context.js";
+import { PRIORITY_LABELS } from "../priority-labels.js";
 import { BulkAssignButton } from "./BulkAssignButton.js";
 import { BulkDueDateButton } from "./BulkDueDateButton.js";
+import { PriorityIcon } from "./PriorityIcon.js";
 import { taskUrl } from "./task-menu.js";
 
 interface IconButtonProps extends Omit<ComponentProps<"button">, "content"> {
@@ -33,6 +36,8 @@ function IconButton({ label, children, ...props }: IconButtonProps) {
     </Tooltip>
   );
 }
+
+const PRIORITY_ORDER = [...TASK_PRIORITIES].reverse();
 
 function completeLabel(allDone: boolean) {
   if (allDone) {
@@ -126,6 +131,20 @@ export function SelectionBar() {
         trigger={
           <IconButton label="Set due date">
             <CalendarDays />
+          </IconButton>
+        }
+      />
+      <DropdownMenu
+        items={PRIORITY_ORDER.map((priority) => ({
+          label: PRIORITY_LABELS[priority],
+          icon: <PriorityIcon priority={priority} />,
+          onSelect: () => {
+            forAll((task) => actions.update(task, { priority }));
+          },
+        }))}
+        trigger={
+          <IconButton label="Set priority">
+            <SignalHigh />
           </IconButton>
         }
       />
