@@ -1,26 +1,13 @@
-import { taskFilterSchema } from "@devidian/shared";
 import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
-import { z } from "zod";
 import { TaskList } from "../../features/tasks/components/TaskList.js";
-import { listSections } from "../../features/tasks/sections.api.js";
-import { listAssignees, listTasks } from "../../features/tasks/tasks.api.js";
+import { loadTaskView, taskViewSearch } from "../../features/tasks/task-route.js";
 
 export const Route = createFileRoute("/_app/projects/$key/list")({
   staticData: { title: "List" },
-  validateSearch: z.object({
-    show: taskFilterSchema.default("all"),
-    task: z.coerce.number().int().positive().optional().catch(undefined),
-  }),
+  validateSearch: taskViewSearch,
   search: { middlewares: [stripSearchParams({ show: "all" })] },
   loaderDeps: ({ search }) => ({ show: search.show }),
-  loader: async ({ params, deps }) => {
-    const [tasks, sections, people] = await Promise.all([
-      listTasks(params.key, deps.show),
-      listSections(params.key),
-      listAssignees(params.key),
-    ]);
-    return { tasks, sections, people };
-  },
+  loader: ({ params, deps }) => loadTaskView(params.key, deps.show),
   component: ProjectList,
 });
 

@@ -56,3 +56,21 @@ export function positionsAt<T extends Positioned & { id: string }>(
   const at = index - movedAbove;
   return positionsBetween(others[at - 1], others[at], moving.length);
 }
+
+// Where Add task in the toolbar puts the new task: with the loose tasks when there are any,
+// else in the first section.
+export function firstAddTarget(groups: TaskGroup[]) {
+  const [loose, first] = groups;
+  if (loose?.tasks.length || !first) {
+    return null;
+  }
+  return first.section?.id ?? null;
+}
+
+// Sections always show; the loose tasks only when there are some, there are no sections, or one is being added.
+export function isShown(group: TaskGroup, sectionCount: number, addingLoose: boolean) {
+  if (group.section) {
+    return true;
+  }
+  return group.tasks.length > 0 || sectionCount === 0 || addingLoose;
+}

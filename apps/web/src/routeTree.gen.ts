@@ -30,6 +30,7 @@ import { Route as AppSettingsTeamsRouteImport } from './routes/_app/settings/tea
 import { Route as AppSettingsWorkspaceRouteImport } from './routes/_app/settings/workspace'
 import { Route as AppProjectsKeyIndexRouteImport } from './routes/_app/projects.$key.index'
 import { Route as AppProjectsKeyTabRouteImport } from './routes/_app/projects.$key.$tab'
+import { Route as AppProjectsKeyBoardRouteImport } from './routes/_app/projects.$key.board'
 import { Route as AppProjectsKeyListRouteImport } from './routes/_app/projects.$key.list'
 import { Route as AppProjectsKeySettingsRouteImport } from './routes/_app/projects.$key.settings'
 
@@ -137,6 +138,11 @@ const AppProjectsKeyTabRoute = AppProjectsKeyTabRouteImport.update({
   path: '/$tab',
   getParentRoute: () => AppProjectsKeyRoute,
 } as any)
+const AppProjectsKeyBoardRoute = AppProjectsKeyBoardRouteImport.update({
+  id: '/board',
+  path: '/board',
+  getParentRoute: () => AppProjectsKeyRoute,
+} as any)
 const AppProjectsKeyListRoute = AppProjectsKeyListRouteImport.update({
   id: '/list',
   path: '/list',
@@ -168,6 +174,7 @@ export interface FileRoutesByFullPath {
   '/settings/workspace': typeof AppSettingsWorkspaceRoute
   '/settings/': typeof AppSettingsIndexRoute
   '/projects/$key/$tab': typeof AppProjectsKeyTabRoute
+  '/projects/$key/board': typeof AppProjectsKeyBoardRoute
   '/projects/$key/list': typeof AppProjectsKeyListRoute
   '/projects/$key/settings': typeof AppProjectsKeySettingsRoute
   '/projects/$key/': typeof AppProjectsKeyIndexRoute
@@ -190,6 +197,7 @@ export interface FileRoutesByTo {
   '/settings/workspace': typeof AppSettingsWorkspaceRoute
   '/settings': typeof AppSettingsIndexRoute
   '/projects/$key/$tab': typeof AppProjectsKeyTabRoute
+  '/projects/$key/board': typeof AppProjectsKeyBoardRoute
   '/projects/$key/list': typeof AppProjectsKeyListRoute
   '/projects/$key/settings': typeof AppProjectsKeySettingsRoute
   '/projects/$key': typeof AppProjectsKeyIndexRoute
@@ -216,6 +224,7 @@ export interface FileRoutesById {
   '/_app/settings/workspace': typeof AppSettingsWorkspaceRoute
   '/_app/settings/': typeof AppSettingsIndexRoute
   '/_app/projects/$key/$tab': typeof AppProjectsKeyTabRoute
+  '/_app/projects/$key/board': typeof AppProjectsKeyBoardRoute
   '/_app/projects/$key/list': typeof AppProjectsKeyListRoute
   '/_app/projects/$key/settings': typeof AppProjectsKeySettingsRoute
   '/_app/projects/$key/': typeof AppProjectsKeyIndexRoute
@@ -242,6 +251,7 @@ export interface FileRouteTypes {
     | '/settings/workspace'
     | '/settings/'
     | '/projects/$key/$tab'
+    | '/projects/$key/board'
     | '/projects/$key/list'
     | '/projects/$key/settings'
     | '/projects/$key/'
@@ -264,6 +274,7 @@ export interface FileRouteTypes {
     | '/settings/workspace'
     | '/settings'
     | '/projects/$key/$tab'
+    | '/projects/$key/board'
     | '/projects/$key/list'
     | '/projects/$key/settings'
     | '/projects/$key'
@@ -289,6 +300,7 @@ export interface FileRouteTypes {
     | '/_app/settings/workspace'
     | '/_app/settings/'
     | '/_app/projects/$key/$tab'
+    | '/_app/projects/$key/board'
     | '/_app/projects/$key/list'
     | '/_app/projects/$key/settings'
     | '/_app/projects/$key/'
@@ -453,6 +465,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppProjectsKeyTabRouteImport
       parentRoute: typeof AppProjectsKeyRoute
     }
+    '/_app/projects/$key/board': {
+      id: '/_app/projects/$key/board'
+      path: '/board'
+      fullPath: '/projects/$key/board'
+      preLoaderRoute: typeof AppProjectsKeyBoardRouteImport
+      parentRoute: typeof AppProjectsKeyRoute
+    }
     '/_app/projects/$key/list': {
       id: '/_app/projects/$key/list'
       path: '/list'
@@ -492,6 +511,7 @@ const AppSettingsRouteWithChildren = AppSettingsRoute._addFileChildren(
 
 interface AppProjectsKeyRouteChildren {
   AppProjectsKeyTabRoute: typeof AppProjectsKeyTabRoute
+  AppProjectsKeyBoardRoute: typeof AppProjectsKeyBoardRoute
   AppProjectsKeyListRoute: typeof AppProjectsKeyListRoute
   AppProjectsKeySettingsRoute: typeof AppProjectsKeySettingsRoute
   AppProjectsKeyIndexRoute: typeof AppProjectsKeyIndexRoute
@@ -499,6 +519,7 @@ interface AppProjectsKeyRouteChildren {
 
 const AppProjectsKeyRouteChildren: AppProjectsKeyRouteChildren = {
   AppProjectsKeyTabRoute: AppProjectsKeyTabRoute,
+  AppProjectsKeyBoardRoute: AppProjectsKeyBoardRoute,
   AppProjectsKeyListRoute: AppProjectsKeyListRoute,
   AppProjectsKeySettingsRoute: AppProjectsKeySettingsRoute,
   AppProjectsKeyIndexRoute: AppProjectsKeyIndexRoute,
