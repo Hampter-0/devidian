@@ -1,25 +1,64 @@
+import { Plus } from "lucide-react";
 import { cn } from "../../../lib/cn.js";
+import { FieldHeader } from "../fields/FieldHeader.js";
 import { useTaskListContext } from "../task-list-context.js";
-import { columnsFor } from "./task-columns.js";
+import { fieldIdOf, type ListColumn, type ListOptionsState } from "../use-list-options.js";
+import { cellShown, gridOf } from "./task-columns.js";
 
-export function TaskListHeader() {
-  const context = useTaskListContext();
+const TITLES: Record<ListColumn, string> = {
+  assignees: "Assignees",
+  due: "Due date",
+  priority: "Priority",
+  projects: "Projects",
+  visibility: "Task visibility",
+};
+
+interface TaskListHeaderProps {
+  projectKey: string;
+  options: ListOptionsState;
+}
+
+export function TaskListHeader({ projectKey, options }: TaskListHeaderProps) {
+  const { columns, viewFields, fieldDialog } = useTaskListContext();
+  const grid = gridOf(columns);
   return (
     <div
-      aria-hidden
-      className={cn("mx-6 mb-4 border-t text-xs text-text-muted", columnsFor(context))}
+      style={grid.style}
+      className={cn("mx-6 mb-4 border-t text-xs text-text-muted", grid.className)}
     >
       <span className="py-2 pl-14">Name</span>
-      <span className="hidden px-3 py-2 md:block">Assignees</span>
-      <span className="px-3 py-2">Due date</span>
-      <span className="hidden px-3 py-2 xl:block">Priority</span>
-      {context.myTasks && (
-        <>
-          <span className="hidden px-3 py-2 md:block">Projects</span>
-          <span className="hidden px-3 py-2 xl:block">Task visibility</span>
-        </>
-      )}
-      <span className="hidden md:block" />
+      {columns.map((column) => {
+        const field = viewFields.find(({ id }) => id === fieldIdOf(column));
+        if (field) {
+          return (
+            <FieldHeader
+              key={column}
+              field={field}
+              projectKey={projectKey}
+              options={options}
+              className={cellShown(column)}
+            />
+          );
+        }
+        return (
+          <span key={column} className={cn("px-3 py-2", cellShown(column))}>
+            {TITLES[column as ListColumn]}
+          </span>
+        );
+      })}
+      <span className="hidden items-center md:flex">
+        <button
+          type="button"
+          aria-label="Add field"
+          title="Add field"
+          onClick={() => {
+            fieldDialog.open({ projectKey });
+          }}
+          className="ml-1 flex size-7 cursor-pointer items-center justify-center rounded-md hover:bg-panel-raised hover:text-text"
+        >
+          <Plus className="size-4" />
+        </button>
+      </span>
     </div>
   );
 }

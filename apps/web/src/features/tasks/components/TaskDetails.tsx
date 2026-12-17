@@ -11,7 +11,9 @@ import { EstimatePicker } from "./EstimatePicker.js";
 import { MarkCompleteButton } from "./MarkCompleteButton.js";
 import { PriorityPicker } from "./PriorityPicker.js";
 import { LabelPicker } from "./LabelPicker.js";
+import { PanelFields } from "../fields/PanelFields.js";
 import { ParentLink } from "./ParentLink.js";
+import { ProjectField } from "./ProjectField.js";
 import { SectionField } from "./SectionField.js";
 import { SubtaskList } from "./SubtaskList.js";
 import { TaskTitleInput } from "./TaskTitleInput.js";
@@ -145,6 +147,8 @@ export function TaskDetails({ task, actions, onClose }: TaskDetailsProps) {
             />
           </Field>
           {!task.parentId && <SectionField task={task} />}
+          <ProjectField task={task} />
+          <PanelFields task={task} />
         </div>
         <div className="space-y-2">
           <h3 className="text-sm font-medium">Description</h3>

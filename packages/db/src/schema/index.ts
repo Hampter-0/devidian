@@ -7,3 +7,4 @@ export { section } from "./section.js";
 export { task, taskAssignee, taskPriority } from "./task.js";
 export { label, taskLabel } from "./label.js";
 export { myTaskPlace } from "./my-task.js";
+export { customField, customFieldOption, projectField, taskFieldValue } from "./field.js";

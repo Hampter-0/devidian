@@ -61,7 +61,8 @@ function countLabel(count: number) {
 
 // Floats at the bottom while tasks are picked, with actions for all of them.
 export function SelectionBar() {
-  const { actions, sections, peopleFor, urlOf, selection, ordered } = useTaskListContext();
+  const { actions, sections, peopleFor, urlOf, selection, ordered, looseName } =
+    useTaskListContext();
   const picked = ordered.filter((task) => selection.has(task.id));
   if (picked.length === 0) {
     return null;
@@ -89,7 +90,7 @@ export function SelectionBar() {
     });
   }
 
-  const targets = [{ id: null, name: "No section" }, ...sections.list];
+  const targets = [{ id: null, name: looseName }, ...sections.list];
   return (
     <div
       role="toolbar"

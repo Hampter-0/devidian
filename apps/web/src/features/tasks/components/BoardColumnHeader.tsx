@@ -12,9 +12,9 @@ interface BoardColumnHeaderProps {
 }
 
 function SectionName({ section }: { section: Section | null }) {
-  const { sections } = useTaskListContext();
+  const { sections, looseName } = useTaskListContext();
   if (!section) {
-    return <h2 className="px-1.5 text-sm font-semibold">No section</h2>;
+    return <h2 className="px-1.5 text-sm font-semibold">{looseName}</h2>;
   }
   return (
     <TaskTitleInput
@@ -30,8 +30,8 @@ function SectionName({ section }: { section: Section | null }) {
 }
 
 export function BoardColumnHeader({ section, count, onAddTask }: BoardColumnHeaderProps) {
-  const { sections, drag } = useTaskListContext();
-  const name = section?.name ?? "No section";
+  const { sections, drag, looseName } = useTaskListContext();
+  const name = section?.name ?? looseName;
 
   return (
     <div

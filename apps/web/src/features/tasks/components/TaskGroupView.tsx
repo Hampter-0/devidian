@@ -3,6 +3,7 @@ import { useTaskListContext } from "../task-list-context.js";
 import type { TaskGroup } from "../task-order.js";
 import { AddTaskRow } from "./AddTaskRow.js";
 import { DropLine } from "./DropLine.js";
+import { GroupHeading } from "./GroupHeading.js";
 import { SectionHeader } from "./SectionHeader.js";
 import { SubtaskRows } from "./SubtaskRows.js";
 import { TaskRow } from "./TaskRow.js";
@@ -18,11 +19,22 @@ interface TaskGroupViewProps {
   onAddDone: () => void;
 }
 
-function listLabel(group: TaskGroup) {
-  if (!group.section) {
-    return "Tasks";
+// Projects show no heading above the tasks without a section; My tasks calls them "Recently assigned".
+function listLabel(group: TaskGroup, looseHeading: string | undefined) {
+  if (group.section) {
+    return `${group.section.name} tasks`;
   }
-  return `${group.section.name} tasks`;
+  if (looseHeading) {
+    return `${looseHeading} tasks`;
+  }
+  return "Tasks";
+}
+
+function looseHeading(myTasks: unknown, looseName: string) {
+  if (myTasks) {
+    return looseName;
+  }
+  return undefined;
 }
 
 export function TaskGroupView({
@@ -35,7 +47,7 @@ export function TaskGroupView({
   onAddStart,
   onAddDone,
 }: TaskGroupViewProps) {
-  const { actions, drag } = useTaskListContext();
+  const { actions, drag, myTasks, looseName } = useTaskListContext();
   const sectionId = group.section?.id ?? null;
   const draggingTask = drag.dragging?.kind === "task";
 
@@ -62,8 +74,14 @@ export function TaskGroupView({
           onAddTask={onAddStart}
         />
       )}
+      {!group.section && myTasks && (
+        <GroupHeading title={looseName} collapsed={collapsed} onToggle={onToggle} />
+      )}
       {!collapsed && (
-        <ul aria-label={listLabel(group)} className="mx-6 border-t border-border">
+        <ul
+          aria-label={listLabel(group, looseHeading(myTasks, looseName))}
+          className="mx-6 border-t border-border"
+        >
           {group.tasks.map((task, index) => (
             <Fragment key={task.id}>
               {lineAt(index)}

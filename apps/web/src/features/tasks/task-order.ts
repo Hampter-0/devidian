@@ -13,13 +13,21 @@ function byPosition(a: Positioned, b: Positioned) {
   return a.position - b.position;
 }
 
+function inOrder(tasks: Task[], sorted: boolean) {
+  if (sorted) {
+    return tasks;
+  }
+  return [...tasks].sort(byPosition);
+}
+
 // Tasks without a section come first, then every section in order, even empty ones.
-export function groupTasks(tasks: Task[], sections: Section[]): TaskGroup[] {
-  const sorted = [...tasks].sort(byPosition);
-  const loose = { section: null, tasks: sorted.filter((task) => task.sectionId === null) };
+// Tasks keep the order they come in when the view is sorted, else the order they were dragged into.
+export function groupTasks(tasks: Task[], sections: Section[], sorted = false): TaskGroup[] {
+  const ordered = inOrder(tasks, sorted);
+  const loose = { section: null, tasks: ordered.filter((task) => task.sectionId === null) };
   const grouped = [...sections].sort(byPosition).map((section) => ({
     section,
-    tasks: sorted.filter((task) => task.sectionId === section.id),
+    tasks: ordered.filter((task) => task.sectionId === section.id),
   }));
   return [loose, ...grouped];
 }

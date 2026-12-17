@@ -11,16 +11,13 @@ import {
   useTaskListContext,
   withModifier,
 } from "../task-list-context.js";
-import { AssigneePicker } from "./AssigneePicker.js";
 import { CompleteButton } from "./CompleteButton.js";
-import { DueDateField } from "./DueDateField.js";
 import { LabelPicker } from "./LabelPicker.js";
-import { MyTaskCells } from "./MyTaskCells.js";
-import { PriorityPicker } from "./PriorityPicker.js";
 import { SubtaskCount } from "./SubtaskCount.js";
 import { SubtaskToggle } from "./SubtaskToggle.js";
 import { TaskTitleInput } from "./TaskTitleInput.js";
-import { columnsFor } from "./task-columns.js";
+import { TaskCells } from "./TaskCells.js";
+import { gridOf } from "./task-columns.js";
 import { taskMenu } from "./task-menu.js";
 
 // The highlight also fills the margin on the left, behind the drag grip.
@@ -40,13 +37,14 @@ interface TaskRowProps {
 
 export function TaskRow({ task, index }: TaskRowProps) {
   const context = useTaskListContext();
-  const { peopleFor, urlOf, actions, sections, drag, selection, isOpen, onOpen } = context;
+  const { urlOf, actions, sections, drag, selection, isOpen, onOpen } = context;
   const ref = taskRef(task.projectKey, task.number);
   const menu = taskMenu({
     task,
     url: urlOf(task),
     actions,
     sections: sections.list,
+    looseName: context.looseName,
     onOpen,
     onAddSubtask: () => {
       context.subtaskRows.startAdding(task.id);
@@ -56,9 +54,11 @@ export function TaskRow({ task, index }: TaskRowProps) {
     drag.dragging?.kind === "task" && drag.dragging.tasks.some(({ id }) => id === task.id);
   const highlighted = isOpen(task) || selection.has(task.id);
 
+  const grid = gridOf(context.columns);
   return (
     <ContextMenu groups={menu}>
       <li
+        style={grid.style}
         onDragOver={(event) => {
           drag.over(event, taskDropSpot(event, task, index, context));
         }}
@@ -81,7 +81,7 @@ export function TaskRow({ task, index }: TaskRowProps) {
         className={cn(
           "group h-9",
           HOVER,
-          columnsFor(context),
+          grid.className,
           highlighted && SELECTED,
           dragged && "opacity-40",
           isNestTarget(context, task) && NEST,
@@ -96,21 +96,23 @@ export function TaskRow({ task, index }: TaskRowProps) {
             }
           }}
         >
-          <span
-            draggable
-            aria-hidden
-            onDragStart={(event) => {
-              drag.start(
-                event,
-                { kind: "task", tasks: draggedTasks(task, context) },
-                event.currentTarget.closest("li"),
-              );
-            }}
-            onDragEnd={drag.end}
-            className="absolute -top-px bottom-0 -left-6 hidden w-6 cursor-grab border-y border-border items-center justify-center text-text-muted opacity-0 md:flex group-hover:opacity-100"
-          >
-            <GripVertical className="size-4" />
-          </span>
+          {context.canReorder && (
+            <span
+              draggable
+              aria-hidden
+              onDragStart={(event) => {
+                drag.start(
+                  event,
+                  { kind: "task", tasks: draggedTasks(task, context) },
+                  event.currentTarget.closest("li"),
+                );
+              }}
+              onDragEnd={drag.end}
+              className="absolute -top-px bottom-0 -left-6 hidden w-6 cursor-grab border-y border-border items-center justify-center text-text-muted opacity-0 md:flex group-hover:opacity-100"
+            >
+              <GripVertical className="size-4" />
+            </span>
+          )}
           <SubtaskToggle task={task} taskRef={ref} />
           <CompleteButton
             completed={task.completed}
@@ -142,7 +144,7 @@ export function TaskRow({ task, index }: TaskRowProps) {
             variant="ghost"
             size="sm"
             aria-label={`Open ${ref}`}
-            className="ml-auto hidden h-7 px-2 text-xs opacity-0 md:inline-flex group-focus-within:opacity-100 group-hover:opacity-100"
+            className="absolute right-1 hidden h-7 bg-panel-raised px-2 text-xs opacity-0 md:inline-flex group-focus-within:opacity-100 group-hover:opacity-100"
             onClick={() => {
               onOpen(task);
             }}
@@ -166,35 +168,7 @@ export function TaskRow({ task, index }: TaskRowProps) {
             }
           />
         </div>
-        <div className="hidden p-0.5 md:flex">
-          <AssigneePicker
-            className="w-full px-1.5"
-            assignees={task.assignees}
-            people={peopleFor(task.projectKey)}
-            taskRef={ref}
-            onChange={(assigneeIds) => void actions.update(task, { assigneeIds })}
-          />
-        </div>
-        <div className="flex p-0.5">
-          <DueDateField
-            className="w-full"
-            dueDate={task.dueDate}
-            completed={task.completed}
-            taskRef={ref}
-            onChange={(dueDate) => void actions.update(task, { dueDate })}
-          />
-        </div>
-        <div className="hidden p-0.5 xl:flex">
-          <PriorityPicker
-            className="w-full"
-            priority={task.priority}
-            taskRef={ref}
-            showName
-            onChange={(priority) => void actions.update(task, { priority })}
-          />
-        </div>
-        <MyTaskCells task={task} />
-        <div aria-hidden className="hidden md:block" />
+        <TaskCells task={task} />
       </li>
     </ContextMenu>
   );

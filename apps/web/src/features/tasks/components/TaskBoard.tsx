@@ -25,13 +25,10 @@ export function TaskBoard(props: TaskViewProps) {
   return (
     <TaskViewFrame view={view} className="-mt-4 flex h-[calc(100dvh-13rem)] flex-col">
       <TaskToolbar
-        canAdd={canAdd}
-        failed={view.failed}
-        filter={props.filter}
-        labels={context.filterLabels}
-        labelFilter={props.labelFilter}
-        onFilterChange={props.onFilterChange}
-        onLabelFilterChange={props.onLabelFilterChange}
+        view={view}
+        settings={props.settings}
+        list={false}
+        onSettingsChange={props.onSettingsChange}
         onAdd={() => {
           setAdding({ sectionId: firstAddTarget(groups) });
         }}

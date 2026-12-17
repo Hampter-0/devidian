@@ -1,26 +1,44 @@
 import {
   taskRef,
+  type Field,
   type Label,
   type Person,
   type Section,
   type Task,
-  type TaskFilter,
 } from "@devidian/shared";
+import { useState } from "react";
+import { todayIsoDate } from "../../lib/iso-date.js";
 import { taskUrl } from "./components/task-menu.js";
 import type { ProjectInfo, TaskListContextValue } from "./task-list-context.js";
 import { groupTasks, positionsAt } from "./task-order.js";
 import { useDragAndDrop } from "./use-drag-and-drop.js";
 import { useSelection } from "./use-selection.js";
 import { useSubtaskRows } from "./use-subtask-rows.js";
+import { groupByField } from "./task-field-groups.js";
+import { sortTasks } from "./task-sort.js";
+import {
+  myTasksOf,
+  nestable,
+  shownTasks,
+  subtasksByParent,
+  uniqueByName,
+  uniquePeople,
+} from "./task-view-helpers.js";
+import { myTasksReload, visibleColumns } from "./task-view-helpers.js";
+import { useViewFields } from "./fields/use-view-fields.js";
+import { useListOptions } from "./use-list-options.js";
 import { useTaskList } from "./use-task-list.js";
+import type { ViewChanges, ViewSettings } from "./view-settings.js";
 
 export interface TaskViewProps {
   projectKey: string;
-  filter: TaskFilter;
+  settings: ViewSettings;
+  // The signed-in user, for "Just my tasks".
+  userId: string;
   initialTasks: Task[];
   initialSections: Section[];
   initialLabels: Label[];
-  labelFilter: string[];
+  initialFields: Field[];
   people: Person[];
   // My tasks: the other projects its tasks come from.
   others?: OtherProjects;
@@ -29,8 +47,7 @@ export interface TaskViewProps {
   isOpen: (task: Task) => boolean;
   // Where a task's link leads; by default its project's list.
   urlOf?: (task: Task) => string;
-  onFilterChange: (filter: TaskFilter) => void;
-  onLabelFilterChange: (labelIds: string[]) => void;
+  onSettingsChange: (changes: ViewChanges) => void;
   onOpen: (task: Task | undefined) => void;
 }
 
@@ -38,76 +55,71 @@ export interface OtherProjects {
   projects: Record<string, ProjectInfo>;
   labels: Record<string, Label[]>;
   people: Record<string, Person[]>;
+  fields: Record<string, Field[]>;
 }
 
-// Subtasks live in their parent's panel, unless it isn't shown; the label filter keeps tasks
-// with any picked label, by name, so it works across projects.
-function shownTasks(tasks: Task[], labelFilter: string[], labels: Label[]) {
-  const ids = new Set(tasks.map((task) => task.id));
-  const topLevel = tasks.filter((task) => task.parentId === null || !ids.has(task.parentId));
-  if (labelFilter.length === 0) {
-    return topLevel;
+// My tasks keeps one set of list options; projects each their own.
+function listName(projectKey: string, others: OtherProjects | undefined) {
+  if (others) {
+    return "my-tasks";
   }
-  const names = labels.filter((label) => labelFilter.includes(label.id)).map(({ name }) => name);
-  return topLevel.filter((task) => task.labels.some((label) => names.includes(label.name)));
+  return projectKey;
 }
 
-function myTasksOf(workspaceName: string | undefined) {
-  if (workspaceName === undefined) {
-    return undefined;
+// In My tasks the tasks without a section are the ones that were just assigned to you.
+function looseNameOf(others: OtherProjects | undefined) {
+  if (others) {
+    return "Recently assigned";
   }
-  return { workspaceName };
-}
-
-function uniqueByName(labels: Label[]) {
-  const seen = new Set<string>();
-  return labels.filter((label) => {
-    if (seen.has(label.name)) {
-      return false;
-    }
-    seen.add(label.name);
-    return true;
-  });
-}
-
-function subtasksByParent(tasks: Task[]) {
-  const byParent = new Map<string, Task[]>();
-  for (const task of [...tasks].sort((a, b) => a.position - b.position)) {
-    if (task.parentId) {
-      byParent.set(task.parentId, [...(byParent.get(task.parentId) ?? []), task]);
-    }
-  }
-  return byParent;
-}
-
-// Tasks with subtasks of their own can't go one level down, nothing goes under itself, and
-// subtasks stay in their parent's project.
-function nestable(moving: Task[], parent: Task | undefined, byParent: Map<string, Task[]>) {
-  return moving.filter(
-    (task) =>
-      task.id !== parent?.id && !byParent.has(task.id) && task.projectKey === parent?.projectKey,
-  );
+  return "No section";
 }
 
 // What the list and the board share: the tasks in their groups, picking, dragging and the open task.
 export function useTaskView(props: TaskViewProps) {
-  const { projectKey, people, others, onOpen } = props;
-  const { tasks, sections, labels, labelsFor, failed, actions } = useTaskList(projectKey, {
+  const { projectKey, people, others, settings, onOpen } = props;
+  const [query, setQuery] = useState("");
+  const options = useListOptions(listName(projectKey, others));
+  const list = useTaskList(projectKey, {
     tasks: props.initialTasks,
     sections: props.initialSections,
     labels: props.initialLabels,
     otherLabels: others?.labels,
+    reload: myTasksReload(others),
   });
+  const { tasks, sections, labels, labelsFor, failed, actions } = list;
   const otherKeys = Object.keys(others?.projects ?? {});
   const filterLabels = uniqueByName([
     ...labels.list,
     ...otherKeys.flatMap((key) => labelsFor(key).list),
   ]);
-  const shown = shownTasks(tasks, props.labelFilter, filterLabels);
-  const groups = groupTasks(shown, sections.list);
+  const allPeople = uniquePeople([...people, ...Object.values(others?.people ?? {}).flat()]);
+  const fields = useViewFields({
+    projectKey,
+    initialFields: props.initialFields,
+    otherFields: others?.fields,
+    people: allPeople,
+    attempt: list.attempt,
+    refresh: list.refresh,
+  });
+  const today = todayIsoDate();
+  const order = {
+    today,
+    nameOf: (id: string | null) => allPeople.find((person) => person.id === id)?.name ?? null,
+    projectNameOf: (task: Task) => others?.projects[task.projectKey]?.name ?? null,
+    fieldOf: fields.fieldOf,
+    labelsOf: fields.labelsOf,
+  };
+  const filter = { userId: props.userId, today, labels: filterLabels, query };
+  const shown = sortTasks(shownTasks(tasks, settings, filter), settings, order);
+  const groups = groupTasks(shown, sections.list, settings.sort !== undefined);
   const sorted = groups.flatMap((group) => group.section ?? []);
+  const fieldGroups = groupByField(
+    groups.flatMap((group) => group.tasks),
+    settings.group,
+    order,
+  );
   const selection = useSelection();
-  const subtaskRows = useSubtaskRows();
+  const subtaskRows = useSubtaskRows(options.subtasksExpanded);
   const byParent = subtasksByParent(tasks);
   const drag = useDragAndDrop({
     task: (moving, sectionId, index) => {
@@ -149,7 +161,7 @@ export function useTaskView(props: TaskViewProps) {
     labelsFor,
     filterLabels,
     projectOf: (task) => others?.projects[task.projectKey],
-    myTasks: myTasksOf(props.workspaceName),
+    myTasks: myTasksOf(props.workspaceName, projectKey, Object.values(others?.projects ?? {})),
     urlOf: props.urlOf ?? ((task) => taskUrl(task.projectKey, task.number)),
     shownRef: (task) => {
       if (others && task.projectKey === projectKey) {
@@ -164,7 +176,16 @@ export function useTaskView(props: TaskViewProps) {
     subtaskRows,
     drag,
     selection,
-    ordered: groups.flatMap((group) => group.tasks),
+    ordered: (fieldGroups ?? groups).flatMap((group) => group.tasks),
+    // Dragging puts tasks in order, which a sort or a grouping would hide.
+    canReorder: !settings.sort && !settings.group,
+    columns: visibleColumns(options.hidden, others !== undefined, fields.viewFields),
+    fieldsFor: fields.fields.fieldsFor,
+    fields: fields.fields,
+    viewFields: fields.viewFields,
+    fieldDialog: fields.dialog,
+    labelsOf: fields.labelsOf,
+    looseName: looseNameOf(others),
     isOpen: props.isOpen,
     onOpen,
   };
@@ -172,7 +193,21 @@ export function useTaskView(props: TaskViewProps) {
   function close() {
     onOpen(undefined);
   }
-  return { context, groups, sorted, failed, open, close, canAdd: props.filter !== "completed" };
+  return {
+    context,
+    groups,
+    fieldGroups,
+    sorted,
+    failed,
+    open,
+    close,
+    canAdd: settings.show !== "completed",
+    query,
+    setQuery,
+    options,
+    people: allPeople,
+    projects: Object.values(others?.projects ?? {}),
+  };
 }
 
 export type TaskView = ReturnType<typeof useTaskView>;

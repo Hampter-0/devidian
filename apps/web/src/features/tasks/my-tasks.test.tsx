@@ -39,10 +39,11 @@ describe("my tasks", () => {
     setUp();
     renderApp("/my-tasks");
 
-    const loose = await list("Tasks");
+    const loose = await list("Recently assigned tasks");
     expect(loose.getByDisplayValue("Write the setup guide")).toBeDefined();
     expect(loose.getByDisplayValue("Buy a new keyboard")).toBeDefined();
-    expect(loose.getByRole("link", { name: "Devidian" })).toBeDefined();
+    const project = loose.getByRole("button", { name: "Project of Write the setup guide" });
+    expect(project.textContent).toContain("Devidian");
     expect(loose.getByText("Only me")).toBeDefined();
     expect(screen.queryByDisplayValue("Fix the login typo")).toBeNull();
     expect(screen.getByRole("list", { name: "Do today tasks" })).toBeDefined();
@@ -91,7 +92,7 @@ describe("my tasks", () => {
     const { api, today } = setUp();
     renderApp("/my-tasks");
 
-    const row = (await list("Tasks")).getAllByRole("listitem")[0];
+    const row = (await list("Recently assigned tasks")).getAllByRole("listitem")[0];
     const grip = row?.querySelector("[draggable=true]");
     const target = (await list("Do today tasks")).getAllByRole("listitem")[0];
     if (!grip || !target) {

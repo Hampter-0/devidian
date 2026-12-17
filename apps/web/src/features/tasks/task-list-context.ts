@@ -1,10 +1,13 @@
-import type { Label, Person, Task } from "@devidian/shared";
+import type { Field, Label, Person, Task } from "@devidian/shared";
 import { createContext, useContext, type DragEvent, type MouseEvent } from "react";
 import { dropZone, inLowerHalf, type DragAndDrop, type DropSpot } from "./use-drag-and-drop.js";
 import type { LabelActions } from "./use-labels.js";
 import type { SectionActions } from "./use-sections.js";
 import type { Selection } from "./use-selection.js";
 import type { SubtaskRows } from "./use-subtask-rows.js";
+import type { FieldDialog } from "./fields/use-field-dialog.js";
+import type { FieldActions } from "./fields/use-fields.js";
+import type { Column } from "./use-list-options.js";
 import type { TaskActions } from "./use-task-list.js";
 
 export interface ProjectInfo {
@@ -23,7 +26,15 @@ export interface TaskListContextValue {
   projectOf: (task: Task) => ProjectInfo | undefined;
   urlOf: (task: Task) => string;
   // Set in My tasks, which shows extra columns.
-  myTasks: { workspaceName: string } | undefined;
+  myTasks:
+    | {
+        workspaceName: string;
+        // The project that holds tasks of your own, with no project.
+        personalKey: string;
+        // Every project a task can be moved to.
+        projects: ProjectInfo[];
+      }
+    | undefined;
   // The id a row shows; My tasks leaves out the key of its own tasks.
   shownRef: (task: Task) => string;
   actions: TaskActions;
@@ -37,6 +48,18 @@ export interface TaskListContextValue {
   // Every shown task in list order.
   ordered: Task[];
   isOpen: (task: Task) => boolean;
+  canReorder: boolean;
+  // The list columns the user shows, in order.
+  columns: Column[];
+  // Custom fields: the ones of a task's project, and the view's own for columns and filters.
+  fieldsFor: (projectKey: string) => Field[];
+  fields: FieldActions;
+  viewFields: Field[];
+  fieldDialog: FieldDialog;
+  // Names for the people and items a task's fields point to.
+  labelsOf: (task: Task) => Record<string, string>;
+  // What tasks without a section are called.
+  looseName: string;
   onOpen: (task: Task) => void;
 }
 

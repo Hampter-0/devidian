@@ -1,24 +1,34 @@
 import { useState } from "react";
 
+function toggled(ids: string[], id: string) {
+  if (ids.includes(id)) {
+    return ids.filter((item) => item !== id);
+  }
+  return [...ids, id];
+}
+
 // Which tasks in the list show their subtasks underneath, and which one has its add line open.
-export function useSubtaskRows() {
-  const [expanded, setExpanded] = useState<string[]>([]);
+// The list option sets whether tasks start open; `flipped` holds the ones toggled since.
+export function useSubtaskRows(expandedByDefault = false) {
+  const [flipped, setFlipped] = useState<string[]>([]);
   const [adding, setAdding] = useState<string | null>(null);
 
+  function isExpanded(id: string) {
+    return flipped.includes(id) !== expandedByDefault;
+  }
+
   function open(id: string) {
-    setExpanded((current) => [...current.filter((item) => item !== id), id]);
+    if (!isExpanded(id)) {
+      setFlipped((current) => toggled(current, id));
+    }
   }
 
   return {
-    isExpanded: (id: string) => expanded.includes(id),
+    isExpanded,
     open,
     adding,
     toggle: (id: string) => {
-      if (expanded.includes(id)) {
-        setExpanded((current) => current.filter((item) => item !== id));
-        return;
-      }
-      open(id);
+      setFlipped((current) => toggled(current, id));
     },
     startAdding: (id: string) => {
       open(id);

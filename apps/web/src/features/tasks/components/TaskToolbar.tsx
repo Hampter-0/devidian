@@ -1,42 +1,58 @@
-import type { Label, TaskFilter } from "@devidian/shared";
 import { Plus } from "lucide-react";
 import { Alert } from "../../../components/ui/Alert.js";
 import { Button } from "../../../components/ui/Button.js";
-import { LabelFilterMenu } from "./LabelFilterMenu.js";
-import { TaskFilterMenu } from "./TaskFilterMenu.js";
+import type { TaskView } from "../use-task-view.js";
+import type { ViewChanges, ViewSettings } from "../view-settings.js";
+import { FilterButton } from "./FilterButton.js";
+import { GroupMenu } from "./GroupMenu.js";
+import { SortMenu } from "./SortMenu.js";
+import { TaskSearch } from "./TaskSearch.js";
+import { ViewOptions } from "./ViewOptions.js";
 
 interface TaskToolbarProps {
-  canAdd: boolean;
-  failed: boolean;
-  filter: TaskFilter;
-  labels: Label[];
-  labelFilter: string[];
+  view: TaskView;
+  settings: ViewSettings;
+  // The board shows its sections as columns, so it has no grouping or column options.
+  list: boolean;
   onAdd: () => void;
-  onFilterChange: (filter: TaskFilter) => void;
-  onLabelFilterChange: (labelIds: string[]) => void;
+  onSettingsChange: (changes: ViewChanges) => void;
 }
 
-export function TaskToolbar(props: TaskToolbarProps) {
-  const { canAdd, failed, filter, onAdd, onFilterChange } = props;
+export function TaskToolbar({ view, settings, list, onAdd, onSettingsChange }: TaskToolbarProps) {
+  const { context } = view;
+  const myTasks = context.myTasks !== undefined;
+  const filterOptions = {
+    people: view.people,
+    labels: context.filterLabels,
+    projects: view.projects,
+  };
+  const menus = { settings, myTasks, fields: context.viewFields, onChange: onSettingsChange };
   return (
     <>
-      <div className="flex items-center gap-2 px-6 pb-3 md:px-10">
-        {canAdd && (
+      <div className="flex flex-wrap items-center gap-2 px-6 pb-3 md:px-10">
+        {view.canAdd && (
           <Button size="sm" onClick={onAdd}>
             <Plus />
             Add task
           </Button>
         )}
-        <div className="ml-auto flex items-center gap-1">
-          <LabelFilterMenu
-            labels={props.labels}
-            picked={props.labelFilter}
-            onChange={props.onLabelFilterChange}
+        <div className="ml-auto flex flex-wrap items-center gap-1">
+          <FilterButton
+            settings={settings}
+            options={filterOptions}
+            myTasks={myTasks}
+            fields={context.viewFields}
+            onChange={onSettingsChange}
           />
-          <TaskFilterMenu filter={filter} onChange={onFilterChange} />
+          <SortMenu {...menus} />
+          {list && <GroupMenu {...menus} />}
+          {list && (
+            <ViewOptions options={view.options} myTasks={myTasks} fields={context.viewFields} />
+          )}
+          <TaskSearch query={view.query} onChange={view.setQuery} />
         </div>
       </div>
-      {failed && (
+      {view.failed && (
         <div className="px-6 pb-3 md:px-10">
           <Alert>Something went wrong. Reload the page and try again.</Alert>
         </div>

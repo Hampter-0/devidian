@@ -13,6 +13,7 @@ import { accountResponse, testPassword, type FakeAccountState } from "./fake-acc
 import { fakeSessionsState } from "./fake-sessions.js";
 import { fakeTwoFactorState, twoFactorChallenge } from "./fake-two-factor.js";
 import { fakeMembersState, membersResponse, type FakeMembersState } from "./fake-members.js";
+import { fieldsResponse } from "./fake-fields.js";
 import { myTasksResponse } from "./fake-my-tasks.js";
 import { projectsResponse, type FakeProjectsState } from "./fake-projects.js";
 import { teamsResponse, type FakeTeamsState } from "./fake-teams.js";
@@ -104,7 +105,8 @@ function respond(state: FakeApiState, url: string, method: string, body: unknown
     accountResponse(state, route, body) ??
     membersResponse(state, url, method, body) ??
     teamsResponse(state, url, method, body) ??
-    myTasksResponse(state, testUser.id, url, method, body) ??
+    myTasksResponse(state, testUser, url, method, body) ??
+    fieldsResponse(state, url, method, body) ??
     projectsResponse(state, testUser.id, url, method, body);
   if (members) {
     return members;
@@ -176,6 +178,7 @@ export function installFakeApi(initial: Partial<Omit<FakeApiState, "requests">> 
     tasks: [],
     sections: [],
     labels: [],
+    fields: [],
     ...initial,
   };
   vi.stubGlobal("fetch", (url: string, init: RequestInit = {}) => {
