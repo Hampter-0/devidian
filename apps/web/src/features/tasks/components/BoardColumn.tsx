@@ -22,9 +22,9 @@ function CardDropLine() {
 
 export function BoardColumn(props: BoardColumnProps) {
   const { group, sectionIndex, canAdd, adding, onAddStart, onAddDone } = props;
-  const { actions, drag } = useTaskListContext();
+  const { actions, drag, looseName } = useTaskListContext();
   const sectionId = group.section?.id ?? null;
-  const name = group.section?.name ?? "No section";
+  const name = group.section?.name ?? looseName;
   const { spot } = drag;
 
   function lineAt(index: number) {
@@ -68,17 +68,20 @@ export function BoardColumn(props: BoardColumnProps) {
         {adding && (
           <AddTaskCard onAdd={(title) => actions.add(title, sectionId)} onDone={onAddDone} />
         )}
+        {/* Inside the list, so it scrolls with the cards and keeps the same gap. */}
+        {canAdd && !adding && (
+          <li role="none">
+            <button
+              type="button"
+              onClick={onAddStart}
+              className="flex h-9 w-full cursor-pointer items-center gap-2 rounded-lg px-2 text-sm text-text-muted hover:bg-panel-raised hover:text-text"
+            >
+              <Plus className="size-4" />
+              Add task
+            </button>
+          </li>
+        )}
       </ul>
-      {canAdd && !adding && (
-        <button
-          type="button"
-          onClick={onAddStart}
-          className="mx-2 mb-2 flex h-9 cursor-pointer items-center gap-2 rounded-lg px-2 text-sm text-text-muted hover:bg-panel-raised hover:text-text"
-        >
-          <Plus className="size-4" />
-          Add task
-        </button>
-      )}
     </section>
   );
 }

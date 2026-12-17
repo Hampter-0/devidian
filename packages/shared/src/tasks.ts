@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { fieldValueSchema } from "./fields.js";
 import { labelSchema } from "./labels.js";
 import { personSchema } from "./people.js";
 
@@ -38,7 +39,15 @@ export const taskSchema = z.object({
   dueDate: z.iso.date().nullable(),
   priority: taskPrioritySchema,
   estimate,
+  completedAt: z.iso.datetime().nullable(),
+  createdById: z.string().nullable(),
   createdAt: z.iso.datetime(),
+  // Last time anything about the task changed, for sorting and filtering.
+  updatedAt: z.iso.datetime(),
+  // Custom field values by field id, worked out ones such as formulas included.
+  fields: z.record(z.string(), fieldValueSchema),
+  // Names for what reference fields point to, by id, such as "DEV-3 Fix the login".
+  fieldLabels: z.record(z.string(), z.string()),
 });
 
 // A task in My tasks, with the project it belongs to.
@@ -48,6 +57,10 @@ export const myTaskSchema = taskSchema.extend({
 });
 
 // Where a task from another project goes in your My tasks.
+// Moves a task and its subtasks to another project, or back to only you with your own key.
+export const moveTaskSchema = z.object({ projectKey: z.string().min(1) });
+export type MoveTaskInput = z.infer<typeof moveTaskSchema>;
+
 export const placeTaskSchema = z.object({
   sectionId: z.uuid().nullable(),
   position: z.number(),

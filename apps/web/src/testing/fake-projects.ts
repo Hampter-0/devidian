@@ -1,9 +1,10 @@
 import type { Member, Person, Project } from "@devidian/shared";
+import { fieldValueResponse, projectFieldsResponse, type FakeFieldsState } from "./fake-fields.js";
 import { labelsResponse } from "./fake-labels.js";
 import { sectionsResponse } from "./fake-sections.js";
-import { tasksResponse, type FakeTasksState } from "./fake-tasks.js";
+import { tasksResponse } from "./fake-tasks.js";
 
-export interface FakeProjectsState extends FakeTasksState {
+export interface FakeProjectsState extends FakeFieldsState {
   projects: Project[];
   members: Member[];
 }
@@ -88,7 +89,7 @@ export function projectsResponse(
     const archived = query.includes("archived=true");
     return Response.json(state.projects.filter((p) => p.archived === archived));
   }
-  const [, , , key, action, number] = path.split("/");
+  const [, , , key, action, number, sub, fieldId] = path.split("/");
   const project = state.projects.find((p) => p.key === key);
   if (!project) {
     return Response.json({ message: "Project not found" }, { status: 404 });
@@ -106,6 +107,12 @@ export function projectsResponse(
   }
   if (action === "labels") {
     return labelsResponse(state, project.key, number, method, body);
+  }
+  if (action === "fields") {
+    return projectFieldsResponse(state, project.key, number, method, body);
+  }
+  if (action === "tasks" && sub === "fields") {
+    return fieldValueResponse(state, project.key, Number(number), fieldId ?? "", body);
   }
   if (action === "tasks") {
     return tasksResponse(state, { projectKey: project.key, number, query, method, body, people });

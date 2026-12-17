@@ -11,12 +11,9 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-async function chooseFilter(current: string, next: string) {
-  fireEvent.pointerDown(screen.getByRole("button", { name: new RegExp(current) }), {
-    button: 0,
-    ctrlKey: false,
-  });
-  fireEvent.click(await screen.findByRole("menuitem", { name: next }));
+async function quickFilter(name: string) {
+  fireEvent.click(screen.getByRole("button", { name: /^Filter/ }));
+  fireEvent.click(await screen.findByRole("button", { name }));
 }
 
 async function taskList() {
@@ -58,7 +55,7 @@ describe("project task list", () => {
     expect(api.tasks[0]?.completed).toBe(true);
   });
 
-  it("shows all tasks by default and filters through the menu", async () => {
+  it("shows all tasks by default and filters with the quick filters", async () => {
     installFakeApi({
       projects: [project],
       tasks: [fakeTask("DEV", 1, "Open task"), fakeTask("DEV", 2, "Finished task", true)],
@@ -69,13 +66,14 @@ describe("project task list", () => {
     expect(within(list).getByDisplayValue("Open task")).toBeDefined();
     expect(within(list).getByDisplayValue("Finished task")).toBeDefined();
 
-    await chooseFilter("All tasks", "Incomplete tasks");
+    await quickFilter("Incomplete tasks");
     expect(await screen.findByDisplayValue("Open task")).toBeDefined();
     await waitFor(() => {
       expect(screen.queryByDisplayValue("Finished task")).toBeNull();
     });
 
-    await chooseFilter("Incomplete tasks", "Completed tasks");
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
+    await quickFilter("Completed tasks");
     expect(await screen.findByDisplayValue("Finished task")).toBeDefined();
     expect(screen.queryByDisplayValue("Open task")).toBeNull();
     expect(screen.queryByRole("button", { name: "Add task" })).toBeNull();

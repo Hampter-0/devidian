@@ -33,6 +33,14 @@ import {
   createSessionsService,
   type SessionsService,
 } from "./modules/sessions/sessions.service.js";
+import { createFieldValuesRepository } from "./modules/fields/field-values.repository.js";
+import {
+  createFieldValuesService,
+  type FieldValuesService,
+} from "./modules/fields/field-values.service.js";
+import { createFieldsRepository } from "./modules/fields/fields.repository.js";
+import { createFieldsService, type FieldsService } from "./modules/fields/fields.service.js";
+import { createReferencesRepository } from "./modules/fields/references.repository.js";
 import { createLabelsRepository } from "./modules/labels/labels.repository.js";
 import { createLabelsService, type LabelsService } from "./modules/labels/labels.service.js";
 import { createSectionsRepository } from "./modules/sections/sections.repository.js";
@@ -44,6 +52,7 @@ import { createAssigneesRepository } from "./modules/tasks/assignees.repository.
 import { createTasksRepository } from "./modules/tasks/tasks.repository.js";
 import { createTasksService, type TasksService } from "./modules/tasks/tasks.service.js";
 import { createMyTasksRepository } from "./modules/my-tasks/my-tasks.repository.js";
+import { createMoveTaskRepository } from "./modules/my-tasks/move-task.repository.js";
 import { createMyTasksService, type MyTasksService } from "./modules/my-tasks/my-tasks.service.js";
 import { createTeamsRepository } from "./modules/teams/teams.repository.js";
 import { createTeamsService, type TeamsService } from "./modules/teams/teams.service.js";
@@ -70,6 +79,8 @@ export interface Services {
   labels: LabelsService;
   tasks: TasksService;
   myTasks: MyTasksService;
+  fields: FieldsService;
+  fieldValues: FieldValuesService;
 }
 
 export function createServices(
@@ -97,6 +108,7 @@ export function createServices(
   const sectionsRepository = createSectionsRepository(db);
   const tasksRepository = createTasksRepository(db);
   const labelsRepository = createLabelsRepository(db);
+  const fieldsRepository = createFieldsRepository(db);
   const invites = createInvitesService({
     invites: invitesRepository,
     members: membersRepository,
@@ -132,6 +144,15 @@ export function createServices(
       tasksRepository,
       sectionsRepository,
       createMyTasksRepository(db),
+      createMoveTaskRepository(db),
+    ),
+    fields: createFieldsService(projectsRepository, fieldsRepository),
+    fieldValues: createFieldValuesService(
+      projectsRepository,
+      fieldsRepository,
+      createFieldValuesRepository(db),
+      createReferencesRepository(db),
+      tasksRepository,
     ),
     sessions: createSessionsService(auth, createSessionsRepository(db)),
     invites,

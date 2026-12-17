@@ -19,6 +19,7 @@ interface TaskMenuInput {
   sections: Section[];
   onOpen: (task: Task) => void;
   onAddSubtask?: () => void;
+  looseName?: string;
 }
 
 export function taskUrl(projectKey: string, number: number) {
@@ -32,13 +33,14 @@ function completeLabel(task: Task) {
   return "Mark complete";
 }
 
-// "No section" and every section, with the task's own one ticked.
+// The group without a section and every section, with the task's own one ticked.
 export function sectionItems(
   task: Task,
   sections: Section[],
   actions: TaskActions,
+  looseName = "No section",
 ): DropdownMenuItem[] {
-  const targets = [{ id: null, name: "No section" }, ...sections];
+  const targets = [{ id: null, name: looseName }, ...sections];
   return targets.map((section) => ({
     label: section.name,
     checked: task.sectionId === section.id,
@@ -60,7 +62,7 @@ export function taskMenu(input: TaskMenuInput): ContextMenuGroups {
     first.push({ label: "Add subtask", icon: <ListTree />, onSelect: onAddSubtask });
   }
   if (sections.length > 0) {
-    const items = sectionItems(task, sections, actions);
+    const items = sectionItems(task, sections, actions, input.looseName);
     first.push({ label: "Move to section", icon: <FolderInput />, items });
   }
   return [

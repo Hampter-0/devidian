@@ -1,4 +1,4 @@
-import type { MyTask } from "@devidian/shared";
+import type { MyTask, Person } from "@devidian/shared";
 import { fakeProject, projectsResponse, type FakeProjectsState } from "./fake-projects.js";
 
 // The key of the test user's own tasks, which belong to no project they see.
@@ -27,14 +27,37 @@ function listMine(state: FakeProjectsState, userId: string, query: string) {
   });
 }
 
+// Like the API: the task and its subtasks get new numbers and lose the old project's labels.
+function moveToProject(state: FakeProjectsState, me: Person, taskId: string, projectKey: string) {
+  const main = state.tasks.find((task) => task.id === taskId);
+  if (main?.projectKey === PERSONAL_KEY && !main.assignees.some((person) => person.id === me.id)) {
+    main.assignees = [...main.assignees, me];
+  }
+  const moving = state.tasks.filter((task) => task.id === taskId || task.parentId === taskId);
+  for (const task of moving) {
+    const numbers = state.tasks
+      .filter((item) => item.projectKey === projectKey)
+      .map((item) => item.number);
+    Object.assign(task, {
+      projectKey,
+      number: Math.max(0, ...numbers) + 1,
+      labels: [],
+      sectionId: null,
+    });
+  }
+  return new Response(null, { status: 204 });
+}
+
 // My tasks, its placements and the personal project's own routes.
 export function myTasksResponse(
   state: FakeProjectsState,
-  userId: string,
+  user: { id: string; name: string; image?: string | null },
   url: string,
   method: string,
   body: unknown,
 ) {
+  const userId = user.id;
+  const me = { id: user.id, name: user.name, image: user.image ?? null };
   const [path = "", query = ""] = url.split("?");
   if (path === "/api/my-tasks") {
     return Response.json({ personalKey: PERSONAL_KEY, tasks: listMine(state, userId, query) });
@@ -46,6 +69,10 @@ export function myTasksResponse(
     }
     Object.assign(task, body);
     return new Response(null, { status: 204 });
+  }
+  if (path.startsWith("/api/my-tasks/projects/")) {
+    const { projectKey } = body as { projectKey: string };
+    return moveToProject(state, me, path.split("/").at(-1) ?? "", projectKey);
   }
   if (path.startsWith(`/api/projects/${PERSONAL_KEY}/`)) {
     const personal = new Proxy(state, {

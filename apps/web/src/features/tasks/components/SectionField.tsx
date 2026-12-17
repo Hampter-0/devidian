@@ -6,7 +6,7 @@ import { useTaskListContext } from "../task-list-context.js";
 import { sectionItems } from "./task-menu.js";
 
 export function SectionField({ task }: { task: Task }) {
-  const { actions, sections } = useTaskListContext();
+  const { actions, sections, looseName } = useTaskListContext();
   const current = sections.list.find((section) => section.id === task.sectionId);
   if (sections.list.length === 0) {
     return null;
@@ -16,10 +16,10 @@ export function SectionField({ task }: { task: Task }) {
     <div className="flex items-center gap-4">
       <span className="w-28 shrink-0 text-sm text-text-muted">Section</span>
       <DropdownMenu
-        items={sectionItems(task, sections.list, actions)}
+        items={sectionItems(task, sections.list, actions, looseName)}
         trigger={
           <Button variant="ghost" size="sm" className="-ml-2.5">
-            {current?.name ?? "No section"}
+            {current?.name ?? looseName}
             <ChevronDown />
           </Button>
         }

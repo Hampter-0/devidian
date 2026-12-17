@@ -2,6 +2,7 @@ import { Check, ChevronRight } from "lucide-react";
 import { DropdownMenu as MenuPrimitive } from "radix-ui";
 import type { ReactNode } from "react";
 import { cn } from "../../lib/cn.js";
+import { useQuietFocusReturn } from "./use-quiet-focus-return.js";
 
 export interface DropdownMenuItem {
   label: string;
@@ -15,8 +16,9 @@ export interface DropdownMenuItem {
 
 export const MENU_ITEM =
   "flex cursor-pointer items-center gap-2 rounded-md px-2.5 py-2 text-sm text-text outline-none select-none data-[highlighted]:bg-border/70 data-[state=open]:bg-border/70 [&_svg]:size-4 [&_svg]:text-text-muted";
+// Long menus scroll instead of running off a small screen.
 export const MENU_CONTENT =
-  "z-50 min-w-56 rounded-lg border border-border bg-panel-raised p-1 shadow-xl shadow-black/40";
+  "z-50 max-h-[min(28rem,var(--radix-dropdown-menu-content-available-height))] min-w-56 overflow-y-auto rounded-lg border border-border bg-panel-raised p-1 shadow-xl shadow-black/40";
 
 function Item({ item }: { item: DropdownMenuItem }) {
   if (item.items) {
@@ -28,7 +30,7 @@ function Item({ item }: { item: DropdownMenuItem }) {
           <ChevronRight />
         </MenuPrimitive.SubTrigger>
         <MenuPrimitive.Portal>
-          <MenuPrimitive.SubContent sideOffset={4} className={MENU_CONTENT}>
+          <MenuPrimitive.SubContent sideOffset={4} collisionPadding={8} className={MENU_CONTENT}>
             {item.items.map((child) => (
               <Item key={child.label} item={child} />
             ))}
@@ -55,20 +57,31 @@ interface DropdownMenuProps {
   header?: ReactNode;
   side?: "top" | "right" | "bottom" | "left";
   align?: "start" | "center" | "end";
+  // Off for a menu inside a panel, so a click outside both closes both.
+  modal?: boolean;
 }
 
 export function DropdownMenu({
   trigger,
   items,
+  modal = true,
   header,
   side = "bottom",
   align = "start",
 }: DropdownMenuProps) {
+  const quiet = useQuietFocusReturn();
   return (
-    <MenuPrimitive.Root>
+    <MenuPrimitive.Root modal={modal}>
       <MenuPrimitive.Trigger asChild>{trigger}</MenuPrimitive.Trigger>
       <MenuPrimitive.Portal>
-        <MenuPrimitive.Content side={side} align={align} sideOffset={6} className={MENU_CONTENT}>
+        <MenuPrimitive.Content
+          {...quiet}
+          side={side}
+          align={align}
+          sideOffset={6}
+          collisionPadding={8}
+          className={MENU_CONTENT}
+        >
           {header && (
             <>
               <div className="px-2.5 py-2">{header}</div>

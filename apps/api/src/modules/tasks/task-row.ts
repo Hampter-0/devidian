@@ -1,5 +1,6 @@
 import { project, task } from "@devidian/db";
 import type { Label, Person, Task, TaskPriority } from "@devidian/shared";
+import type { TaskFields } from "../fields/field-compute.js";
 
 export const taskColumns = {
   id: task.id,
@@ -14,7 +15,9 @@ export const taskColumns = {
   dueDate: task.dueDate,
   priority: task.priority,
   estimate: task.estimate,
+  createdById: task.createdById,
   createdAt: task.createdAt,
+  updatedAt: task.updatedAt,
 };
 
 export interface TaskRow {
@@ -30,10 +33,19 @@ export interface TaskRow {
   dueDate: string | null;
   priority: TaskPriority;
   estimate: number | null;
+  createdById: string | null;
   createdAt: Date;
+  updatedAt: Date;
 }
 
-export function toTask(row: TaskRow, assignees: Person[], labels: Label[]): Task {
+const NO_FIELDS: TaskFields = { fields: {}, fieldLabels: {} };
+
+export function toTask(
+  row: TaskRow,
+  assignees: Person[],
+  labels: Label[],
+  custom: TaskFields = NO_FIELDS,
+): Task {
   return {
     id: row.id,
     projectKey: row.projectKey,
@@ -49,6 +61,10 @@ export function toTask(row: TaskRow, assignees: Person[], labels: Label[]): Task
     dueDate: row.dueDate,
     priority: row.priority,
     estimate: row.estimate,
+    completedAt: row.completedAt?.toISOString() ?? null,
+    createdById: row.createdById,
     createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
+    ...custom,
   };
 }

@@ -18,6 +18,13 @@ export interface FakeTasksState {
   labels: FakeLabel[];
 }
 
+function completedAt(completed: boolean) {
+  if (!completed) {
+    return null;
+  }
+  return new Date().toISOString();
+}
+
 export function fakeTask(
   projectKey: string,
   number: number,
@@ -39,7 +46,12 @@ export function fakeTask(
     dueDate: null,
     priority: "none",
     estimate: null,
+    completedAt: completedAt(completed),
+    createdById: null,
     createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    fields: {},
+    fieldLabels: {},
   };
 }
 
@@ -70,8 +82,11 @@ interface TaskChanges {
 }
 
 function applyChanges(task: FakeTask, body: unknown, people: Person[], labels: FakeLabel[]) {
-  const { assigneeIds, labelIds, ...changes } = body as TaskChanges;
-  Object.assign(task, changes);
+  const { assigneeIds, labelIds, ...changes } = body as TaskChanges & Partial<Task>;
+  Object.assign(task, changes, { updatedAt: new Date().toISOString() });
+  if (changes.completed !== undefined) {
+    task.completedAt = completedAt(changes.completed);
+  }
   if (labelIds) {
     task.labels = labels
       .filter((label) => labelIds.includes(label.id))

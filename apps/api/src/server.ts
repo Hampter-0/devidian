@@ -10,6 +10,7 @@ import { registerMembersRoutes } from "./modules/members/members.routes.js";
 import { registerSessionsRoutes } from "./modules/sessions/sessions.routes.js";
 import { registerSetupRoutes } from "./modules/setup/setup.routes.js";
 import { registerProjectsRoutes } from "./modules/projects/projects.routes.js";
+import { registerFieldsRoutes } from "./modules/fields/fields.routes.js";
 import { registerLabelsRoutes } from "./modules/labels/labels.routes.js";
 import { registerSectionsRoutes } from "./modules/sections/sections.routes.js";
 import { registerTasksRoutes } from "./modules/tasks/tasks.routes.js";
@@ -39,6 +40,7 @@ export async function buildServer(
   registerSessionsRoutes(app, services.sessions, services.auth);
   registerSectionsRoutes(app, services.sections, services.auth);
   registerLabelsRoutes(app, services.labels, services.auth);
+  registerFieldsRoutes(app, services.fields, services.fieldValues, services.auth);
   registerTasksRoutes(app, services.tasks, services.auth);
   registerMyTasksRoutes(app, services.myTasks, services.auth);
   registerProjectsRoutes(app, services.projects, services.auth);

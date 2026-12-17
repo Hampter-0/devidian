@@ -1,57 +1,18 @@
-import type { Label, Section, Task, UpdateTaskInput } from "@devidian/shared";
+import type { FieldValue, Label, Section, Task, UpdateTaskInput } from "@devidian/shared";
 import { useState } from "react";
-import { createTask, deleteTask, updateTask } from "./tasks.api.js";
-import { placeTask } from "./my-tasks.api.js";
-import { useLabels, useOtherLabels, withLabel } from "./use-labels.js";
+import { setFieldValue } from "./fields/fields.api.js";
+import { createTask, deleteTask, listTasks, updateTask } from "./tasks.api.js";
+import { moveTaskToProject, placeTask } from "./my-tasks.api.js";
+import {
+  completedNow,
+  keepPlace,
+  preview,
+  withChangedLabel,
+  withoutSection,
+  withReplaced,
+} from "./task-list-helpers.js";
+import { useLabels, useOtherLabels } from "./use-labels.js";
 import { useSections } from "./use-sections.js";
-
-function withReplaced(tasks: Task[], updated: Task) {
-  return tasks.map((task) => {
-    if (task.id === updated.id) {
-      return updated;
-    }
-    return task;
-  });
-}
-
-function withoutSection(tasks: Task[], sectionId: string) {
-  return tasks.map((task) => {
-    if (task.sectionId !== sectionId) {
-      return task;
-    }
-    return { ...task, sectionId: null };
-  });
-}
-
-// Keeps the labels on tasks in step with a label that was renamed, recoloured or removed.
-function withChangedLabel(tasks: Task[], label: Label | null, id: string) {
-  return tasks.map((task) => {
-    if (!task.labels.some((item) => item.id === id)) {
-      return task;
-    }
-    if (!label) {
-      return { ...task, labels: task.labels.filter((item) => item.id !== id) };
-    }
-    return { ...task, labels: withLabel(task.labels, label) };
-  });
-}
-
-// What a change looks like before the server answers; assignees wait for it.
-function preview(changes: UpdateTaskInput, labels: Label[]): Partial<Task> {
-  const { labelIds, assigneeIds: _assignees, ...fields } = changes;
-  if (!labelIds) {
-    return fields;
-  }
-  return { ...fields, labels: labels.filter((label) => labelIds.includes(label.id)) };
-}
-
-// The server answers with the task's place in its project; My tasks keeps its own.
-function keepPlace(saved: Task, shown: Task, other: boolean) {
-  if (!other) {
-    return saved;
-  }
-  return { ...saved, sectionId: shown.sectionId, position: shown.position };
-}
 
 interface InitialData {
   tasks: Task[];
@@ -59,6 +20,8 @@ interface InitialData {
   labels: Label[];
   // My tasks: the labels of the other projects its tasks come from.
   otherLabels?: Record<string, Label[]>;
+  // Reads every task of the view again; My tasks reads its own list.
+  reload?: () => Promise<Task[]>;
 }
 
 // Completed tasks stay in view until the list is reloaded, so a misclick is easy to undo.
@@ -78,6 +41,14 @@ export function useTaskList(projectKey: string, initial: InitialData) {
     } catch {
       setFailed(true);
     }
+  }
+
+  // Brings in what the server works out, such as new ID numbers, formulas and moved tasks.
+  async function refresh() {
+    const fresh = await (initial.reload ?? (() => listTasks(projectKey, "all")))();
+    setTasks((current) =>
+      current.map((item) => fresh.find((found) => found.id === item.id) ?? item),
+    );
   }
 
   function isOther(task: Task) {
@@ -148,7 +119,11 @@ export function useTaskList(projectKey: string, initial: InitialData) {
       }),
     toggle: (task: Task) =>
       attempt(() =>
-        optimistic(task, { completed: !task.completed }, { completed: !task.completed }),
+        optimistic(
+          task,
+          { completed: !task.completed, completedAt: completedNow(!task.completed) },
+          { completed: !task.completed },
+        ),
       ),
     // Also turns a subtask back into a task of its own.
     move: moveTo,
@@ -163,6 +138,28 @@ export function useTaskList(projectKey: string, initial: InitialData) {
     },
     update: (task: Task, changes: UpdateTaskInput) =>
       attempt(() => optimistic(task, preview(changes, labelsFor(task.projectKey).list), changes)),
+    // My tasks only: the task and its subtasks get new ids, so they are read again.
+    moveToProject: (task: Task, projectKey: string) =>
+      attempt(async () => {
+        await moveTaskToProject(task.id, { projectKey });
+        await refresh();
+      }),
+    setField: (task: Task, fieldId: string, value: FieldValue) =>
+      attempt(async () => {
+        const shown = { ...task, fields: { ...task.fields, [fieldId]: value } };
+        replace(shown);
+        try {
+          const saved = await setFieldValue(task.projectKey, task.number, fieldId, value);
+          replace(keepPlace(saved, shown, isOther(saved)));
+        } catch (error) {
+          replace(task);
+          throw error;
+        }
+        // A parent's formulas can add up its subtasks.
+        if (task.parentId) {
+          await refresh();
+        }
+      }),
     remove: (task: Task) =>
       attempt(async () => {
         await deleteTask(task.projectKey, task.number);
@@ -173,7 +170,7 @@ export function useTaskList(projectKey: string, initial: InitialData) {
       }),
   };
 
-  return { tasks, sections, labels, labelsFor, failed, actions };
+  return { tasks, sections, labels, labelsFor, failed, actions, attempt, refresh };
 }
 
 export type TaskActions = ReturnType<typeof useTaskList>["actions"];

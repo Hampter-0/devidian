@@ -90,7 +90,13 @@ describe("labels", () => {
     renderApp("/projects/DEV/list");
     await screen.findByDisplayValue("Write the setup guide", {}, slow);
 
-    fireEvent.click(screen.getByRole("button", { name: "Filter by label" }));
+    fireEvent.click(screen.getByRole("button", { name: "Filter" }));
+    fireEvent.pointerDown(await screen.findByRole("button", { name: "Add filter" }), {
+      button: 0,
+      ctrlKey: false,
+    });
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Labels" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Labels filter" }));
     fireEvent.click(await screen.findByRole("button", { name: "feature" }));
 
     await waitFor(() => {

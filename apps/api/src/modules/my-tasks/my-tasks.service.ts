@@ -1,10 +1,19 @@
-import type { MyTasks, PlaceTaskInput, SessionUser, Task, TaskFilter } from "@devidian/shared";
+import type {
+  MoveTaskInput,
+  MyTasks,
+  PlaceTaskInput,
+  SessionUser,
+  Task,
+  TaskFilter,
+} from "@devidian/shared";
 import type { ProjectsRepository } from "../projects/projects.repository.js";
 import type { SectionsRepository } from "../sections/sections.repository.js";
 import type { TasksRepository } from "../tasks/tasks.repository.js";
+import { createMoveTask, type MoveResult } from "./move-task.js";
+import type { MoveTaskRepository } from "./move-task.repository.js";
 import type { MyTasksRepository, Place } from "./my-tasks.repository.js";
 
-type Projects = Pick<ProjectsRepository, "listVisible">;
+type Projects = Pick<ProjectsRepository, "listVisible" | "findVisible">;
 type Tasks = Pick<TasksRepository, "list" | "assignedTo">;
 type Sections = Pick<SectionsRepository, "belongsTo">;
 
@@ -13,6 +22,7 @@ export type PlaceResult = "placed" | "not-found" | "invalid-section";
 export interface MyTasksService {
   list: (actor: SessionUser, filter: TaskFilter) => Promise<MyTasks>;
   place: (actor: SessionUser, taskId: string, input: PlaceTaskInput) => Promise<PlaceResult>;
+  move: (actor: SessionUser, taskId: string, input: MoveTaskInput) => Promise<MoveResult>;
 }
 
 // A task from another project shows in the user's own sections, at the top until they move it.
@@ -28,8 +38,10 @@ export function createMyTasksService(
   tasks: Tasks,
   sections: Sections,
   repository: MyTasksRepository,
+  moving: MoveTaskRepository,
 ): MyTasksService {
   return {
+    move: createMoveTask(projects, repository, moving),
     // Your own tasks, then what is assigned to you in projects that aren't archived.
     list: async (actor, filter) => {
       const personal = await repository.personalFor(actor.id);

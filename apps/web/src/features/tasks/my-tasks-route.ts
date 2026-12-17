@@ -1,5 +1,13 @@
-import { taskRef, type Label, type Person, type Task, type TaskFilter } from "@devidian/shared";
+import {
+  taskRef,
+  type Field,
+  type Label,
+  type Person,
+  type Task,
+  type TaskFilter,
+} from "@devidian/shared";
 import { z } from "zod";
+import { listFields } from "./fields/fields.api.js";
 import { listLabels } from "./labels.api.js";
 import { listMyTasks } from "./my-tasks.api.js";
 import { listSections } from "./sections.api.js";
@@ -22,28 +30,36 @@ async function byKey<T>(keys: string[], load: (key: string) => Promise<T>) {
   return Object.fromEntries(keys.map((key, index) => [key, values[index]])) as Record<string, T>;
 }
 
-export async function loadMyTasks(show: TaskFilter) {
+// `visible` are the projects you can see, to move tasks to.
+export async function loadMyTasks(show: TaskFilter, visible: ProjectInfo[]) {
   const { personalKey, tasks } = await listMyTasks(show);
   const projects: Record<string, ProjectInfo> = {};
+  for (const { key, name, color } of visible) {
+    projects[key] = { key, name, color };
+  }
   for (const { project } of tasks) {
     if (project) {
       projects[project.key] = project;
     }
   }
   const keys = Object.keys(projects);
-  const [sections, labels, people, otherLabels, otherPeople] = await Promise.all([
-    listSections(personalKey),
-    listLabels(personalKey),
-    listAssignees(personalKey),
-    byKey<Label[]>(keys, listLabels),
-    byKey<Person[]>(keys, listAssignees),
-  ]);
+  const [sections, labels, people, fields, otherLabels, otherPeople, otherFields] =
+    await Promise.all([
+      listSections(personalKey),
+      listLabels(personalKey),
+      listAssignees(personalKey),
+      listFields(personalKey),
+      byKey<Label[]>(keys, listLabels),
+      byKey<Person[]>(keys, listAssignees),
+      byKey<Field[]>(keys, listFields),
+    ]);
   return {
     personalKey,
     tasks,
     sections,
     labels,
     people,
-    others: { projects, labels: otherLabels, people: otherPeople },
+    fields,
+    others: { projects, labels: otherLabels, people: otherPeople, fields: otherFields },
   };
 }

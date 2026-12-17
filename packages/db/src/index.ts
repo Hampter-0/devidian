@@ -5,6 +5,7 @@ export {
   eq,
   exists,
   gt,
+  ilike,
   inArray,
   isNotNull,
   isNull,

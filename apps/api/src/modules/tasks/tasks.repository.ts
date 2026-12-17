@@ -13,12 +13,15 @@ import {
   type Database,
 } from "@devidian/db";
 import type { CreateTaskInput, Task, TaskFilter, UpdateTaskInput } from "@devidian/shared";
+import { numberNewTask } from "../fields/field-numbers.js";
+import { fieldsByTask } from "../fields/task-fields.js";
 import { assigneesByTask, setAssignees } from "./task-assignees.js";
 import { labelsByTask, setLabels } from "./task-labels.js";
 import { taskColumns, toTask, type TaskRow } from "./task-row.js";
 
 export interface TasksRepository {
   list: (projectId: string, filter: TaskFilter) => Promise<Task[]>;
+  find: (projectId: string, number: number) => Promise<Task | undefined>;
   // Tasks and subtasks assigned to the user in these projects, soonest due date first.
   assignedTo: (userId: string, projectIds: string[], filter: TaskFilter) => Promise<Task[]>;
   create: (projectId: string, input: CreateTaskInput, createdById: string) => Promise<Task>;
@@ -68,11 +71,14 @@ function completedAt(completed: boolean | undefined) {
 export function createTasksRepository(db: Database): TasksRepository {
   async function withAssignees(rows: TaskRow[]) {
     const ids = rows.map((row) => row.id);
-    const [assignees, labels] = await Promise.all([
+    const [assignees, labels, fields] = await Promise.all([
       assigneesByTask(db, ids),
       labelsByTask(db, ids),
+      fieldsByTask(db, rows),
     ]);
-    return rows.map((row) => toTask(row, assignees.get(row.id) ?? [], labels.get(row.id) ?? []));
+    return rows.map((row) =>
+      toTask(row, assignees.get(row.id) ?? [], labels.get(row.id) ?? [], fields.get(row.id)),
+    );
   }
 
   async function find(projectId: string, number: number) {
@@ -86,6 +92,7 @@ export function createTasksRepository(db: Database): TasksRepository {
   }
 
   return {
+    find,
     list: async (projectId, filter) => {
       const rows = await db
         .select(taskColumns)
@@ -140,10 +147,11 @@ export function createTasksRepository(db: Database): TasksRepository {
             number: counter?.number ?? 1,
             position: (last?.position ?? 0) + 1,
           })
-          .returning({ number: task.number });
+          .returning({ id: task.id, number: task.number });
         if (!row) {
           throw new Error("Could not create the task");
         }
+        await numberNewTask(tx, projectId, row.id);
         return row.number;
       });
       const created = await find(projectId, number);
