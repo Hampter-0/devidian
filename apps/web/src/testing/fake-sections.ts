@@ -15,7 +15,8 @@ export function sectionsResponse(
   const inProject = state.sections.filter((section) => section.projectKey === projectKey);
   if (id === undefined && method === "POST") {
     const last = Math.max(0, ...inProject.map((section) => section.position));
-    const section = fakeSection(projectKey, (body as { name: string }).name, last + 1);
+    const { name, position = last + 1 } = body as { name: string; position?: number };
+    const section = fakeSection(projectKey, name, position);
     state.sections.push(section);
     return Response.json(section, { status: 201 });
   }

@@ -6,10 +6,10 @@ import { FieldValueEditor } from "./FieldValueEditor.js";
 
 // A card being edited shows every custom field of its project, and a button to add one.
 export function CardFieldEditor({ task }: { task: Task }) {
-  const { fieldsFor, fieldDialog } = useTaskListContext();
+  const { taskFields, fieldDialog } = useTaskListContext();
   return (
     <div className="relative z-10 mt-2 space-y-1">
-      {fieldsFor(task.projectKey).map((field) => (
+      {taskFields(task).map((field) => (
         <div key={field.id} className="flex items-center gap-2 text-xs">
           <span className="flex w-24 shrink-0 items-center gap-1 text-text-muted">
             <FieldTypeIcon type={field.type} className="size-3 shrink-0" />

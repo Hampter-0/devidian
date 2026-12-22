@@ -58,7 +58,7 @@ export function TaskTitleInput({
       onKeyDown={handleKeyDown}
       className={cn(
         "field-sizing-content max-w-full min-w-8 rounded border border-transparent bg-transparent px-1.5 py-0.5 text-sm outline-none hover:border-border focus:border-obsidian-500",
-        completed && "text-text-muted line-through",
+        completed && "text-text-muted",
         className,
       )}
     />

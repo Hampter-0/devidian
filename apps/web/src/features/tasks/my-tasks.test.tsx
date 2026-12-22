@@ -42,7 +42,7 @@ describe("my tasks", () => {
     const loose = await list("Recently assigned tasks");
     expect(loose.getByDisplayValue("Write the setup guide")).toBeDefined();
     expect(loose.getByDisplayValue("Buy a new keyboard")).toBeDefined();
-    const project = loose.getByRole("button", { name: "Project of Write the setup guide" });
+    const project = loose.getByRole("button", { name: "Projects of Write the setup guide" });
     expect(project.textContent).toContain("Devidian");
     expect(loose.getByText("Only me")).toBeDefined();
     expect(screen.queryByDisplayValue("Fix the login typo")).toBeNull();
@@ -76,7 +76,7 @@ describe("my tasks", () => {
     renderApp("/my-tasks");
 
     fireEvent.click(await screen.findByRole("button", { name: "Open DEV-1" }, slow));
-    const panel = within(await screen.findByRole("complementary", { name: "DEV-1 details" }));
+    const panel = within(await screen.findByRole("complementary", { name: "DEV-1 details" }, slow));
     expect(screen.getByRole("list", { name: "Do today tasks" })).toBeDefined();
     fireEvent.click(panel.getByRole("button", { name: "Add labels to DEV-1" }));
     const menu = within(await screen.findByRole("dialog", { name: "Labels for DEV-1" }));

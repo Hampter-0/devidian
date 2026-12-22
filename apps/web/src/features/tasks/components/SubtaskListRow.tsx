@@ -2,40 +2,47 @@ import { taskRef, type Task } from "@devidian/shared";
 import { GripVertical } from "lucide-react";
 import { cn } from "../../../lib/cn.js";
 import { ContextMenu } from "../../../components/ui/ContextMenu.js";
-import { useTaskListContext } from "../task-list-context.js";
+import { canNestUnder, useTaskListContext } from "../task-list-context.js";
 import { inLowerHalf } from "../use-drag-and-drop.js";
+import { CommentCount } from "./CommentCount.js";
 import { CompleteButton } from "./CompleteButton.js";
 import { taskMenu } from "./task-menu.js";
 import { TaskTitleInput } from "./TaskTitleInput.js";
 import { TaskCells } from "./TaskCells.js";
 import { gridOf } from "./task-columns.js";
+import { NAME_CELL, ROW_HOVER, ROW_SELECTED } from "./row-highlight.js";
+
+interface SubtaskListRowProps {
+  subtask: Task;
+  parent: Task;
+  index: number;
+}
 
 // A subtask in the list, indented under its task; clicking the empty part opens it.
-export function SubtaskListRow({ subtask, index }: { subtask: Task; index: number }) {
+export function SubtaskListRow({ subtask, parent, index }: SubtaskListRowProps) {
   const context = useTaskListContext();
-  const { urlOf, actions, drag, isOpen, onOpen } = context;
+  const { actions, drag, isOpen, onOpen } = context;
   const ref = taskRef(subtask.projectKey, subtask.number);
   const grid = gridOf(context.columns);
   return (
-    <ContextMenu
-      groups={taskMenu({ task: subtask, url: urlOf(subtask), actions, sections: [], onOpen })}
-    >
+    <ContextMenu groups={taskMenu(subtask, context)}>
       <li
         style={grid.style}
         // Dropping on a subtask puts the dragged task above or below it, under the same parent.
         onDragOver={(event) => {
-          const at = index + Number(inLowerHalf(event));
-          drag.over(event, { kind: "subtask", parentId: subtask.parentId ?? "", index: at });
+          if (canNestUnder(parent, context)) {
+            const at = index + Number(inLowerHalf(event));
+            drag.over(event, { kind: "subtask", parentId: parent.id, index: at });
+          }
         }}
         onDrop={drag.drop}
-        className={cn(
-          "group h-9 hover:bg-panel-raised/60",
-          grid.className,
-          isOpen(subtask) && "bg-obsidian-500/15",
-        )}
+        className={cn("group h-9", ROW_HOVER, grid.className, isOpen(subtask) && ROW_SELECTED)}
       >
         <div
-          className="relative flex min-w-0 cursor-pointer items-center gap-2 pr-1 pl-24"
+          className={cn(
+            "relative flex min-w-0 cursor-pointer items-center gap-2 pr-1 pl-24",
+            NAME_CELL,
+          )}
           onClick={(event) => {
             if (event.target === event.currentTarget) {
               onOpen(subtask);
@@ -54,12 +61,14 @@ export function SubtaskListRow({ subtask, index }: { subtask: Task; index: numbe
                 );
               }}
               onDragEnd={drag.end}
-              className="absolute inset-y-0 left-16 hidden w-6 cursor-grab items-center justify-center text-text-muted opacity-0 md:flex group-hover:opacity-100"
+              className="absolute -top-px bottom-0 -left-6 hidden w-6 cursor-grab border-y border-border items-center justify-center text-text-muted opacity-0 md:flex group-hover:opacity-100"
             >
               <GripVertical className="size-4" />
             </span>
           )}
           <CompleteButton
+            type={subtask.type}
+            approval={subtask.approval}
             completed={subtask.completed}
             taskRef={ref}
             onToggle={() => void actions.toggle(subtask)}
@@ -71,6 +80,7 @@ export function SubtaskListRow({ subtask, index }: { subtask: Task; index: numbe
             label="Subtask name"
             onRename={(title) => void actions.update(subtask, { title })}
           />
+          <CommentCount count={subtask.commentCount} />
         </div>
         <TaskCells task={subtask} />
       </li>

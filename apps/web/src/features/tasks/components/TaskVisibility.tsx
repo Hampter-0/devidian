@@ -1,22 +1,39 @@
 import type { Task } from "@devidian/shared";
-import { Building2, Lock } from "lucide-react";
+import { Building2, Lock, UsersRound } from "lucide-react";
 import { useTaskListContext } from "../task-list-context.js";
 
-// Tasks in a project are seen by the workspace; tasks without one only by you.
+// Who can open the task: the workspace, the people of its projects, or only the people on it.
 export function TaskVisibility({ task }: { task: Task }) {
-  const { myTasks, projectOf } = useTaskListContext();
-  if (!projectOf(task)) {
+  const { workspaceName, findTask } = useTaskListContext();
+  const root = findTask(task.parentId ?? "") ?? task;
+  if (root.isPublic) {
     return (
       <>
-        <Lock className="size-3.5 shrink-0" />
-        Only me
+        <Building2 className="size-3.5 shrink-0" />
+        <span className="truncate">{workspaceName}</span>
+      </>
+    );
+  }
+  if (root.projects.length > 0) {
+    return (
+      <>
+        <UsersRound className="size-3.5 shrink-0" />
+        <span className="truncate">Project members</span>
+      </>
+    );
+  }
+  if (root.collaborators.length > 0) {
+    return (
+      <>
+        <UsersRound className="size-3.5 shrink-0" />
+        <span className="truncate">Collaborators</span>
       </>
     );
   }
   return (
     <>
-      <Building2 className="size-3.5 shrink-0" />
-      <span className="truncate">{myTasks?.workspaceName}</span>
+      <Lock className="size-3.5 shrink-0" />
+      Only me
     </>
   );
 }

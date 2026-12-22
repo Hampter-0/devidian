@@ -48,7 +48,7 @@ export function createSectionsService(
       if (!id) {
         return undefined;
       }
-      return sections.create(id, input.name);
+      return sections.create(id, input);
     },
     update: async (actor, key, sectionId, input) => {
       const id = await projectId(actor, key);

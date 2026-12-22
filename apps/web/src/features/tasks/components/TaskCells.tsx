@@ -4,16 +4,21 @@ import { useTaskListContext } from "../task-list-context.js";
 import { FieldValueEditor } from "../fields/FieldValueEditor.js";
 import { fieldIdOf, type Column } from "../use-list-options.js";
 import { AssigneePicker } from "./AssigneePicker.js";
+import { CollaboratorsCell } from "./CollaboratorsCell.js";
 import { DueDateField } from "./DueDateField.js";
+import { LabelPicker } from "./LabelPicker.js";
 import { PriorityPicker } from "./PriorityPicker.js";
 import { ProjectCell } from "./ProjectCell.js";
 import { TaskVisibility } from "./TaskVisibility.js";
 import { cellShown } from "./task-columns.js";
 
+// Many empty cells under each other stay calm until the pointer is on one.
+const EMPTY_LABELS = "opacity-0 group-hover:opacity-100 focus-visible:opacity-100";
+
 // A custom field shows on the tasks of the project it belongs to.
 function FieldCell({ task, fieldId }: { task: Task; fieldId: string }) {
-  const { fieldsFor } = useTaskListContext();
-  const field = fieldsFor(task.projectKey).find(({ id }) => id === fieldId);
+  const { taskFields } = useTaskListContext();
+  const field = taskFields(task).find(({ id }) => id === fieldId);
   if (!field) {
     return null;
   }
@@ -43,9 +48,10 @@ function Cell({ task, column }: { task: Task; column: Column }) {
       <DueDateField
         className="w-full"
         dueDate={task.dueDate}
+        startDate={task.startDate}
         completed={task.completed}
         taskRef={ref}
-        onChange={(dueDate) => void actions.update(task, { dueDate })}
+        onChange={(dates) => void actions.update(task, dates)}
       />
     );
   }
@@ -59,6 +65,20 @@ function Cell({ task, column }: { task: Task; column: Column }) {
         onChange={(priority) => void actions.update(task, { priority })}
       />
     );
+  }
+  if (column === "labels") {
+    return (
+      <LabelPicker
+        projectKey={task.projectKey}
+        className={cn("h-full w-full", task.labels.length === 0 && EMPTY_LABELS)}
+        picked={task.labels}
+        taskRef={ref}
+        onChange={(labelIds) => void actions.update(task, { labelIds })}
+      />
+    );
+  }
+  if (column === "collaborators") {
+    return <CollaboratorsCell task={task} />;
   }
   if (column === "projects") {
     return <ProjectCell task={task} />;

@@ -1,6 +1,7 @@
 import { project, task } from "@devidian/db";
-import type { Label, Person, Task, TaskPriority } from "@devidian/shared";
+import type { Approval, Label, Person, Task, TaskPriority, TaskType } from "@devidian/shared";
 import type { TaskFields } from "../fields/field-compute.js";
+import type { TaskExtras } from "./task-extras.js";
 
 export const taskColumns = {
   id: task.id,
@@ -13,6 +14,10 @@ export const taskColumns = {
   description: task.description,
   completedAt: task.completedAt,
   dueDate: task.dueDate,
+  startDate: task.startDate,
+  type: task.type,
+  approval: task.approval,
+  isPublic: task.isPublic,
   priority: task.priority,
   estimate: task.estimate,
   createdById: task.createdById,
@@ -31,6 +36,10 @@ export interface TaskRow {
   description: string;
   completedAt: Date | null;
   dueDate: string | null;
+  startDate: string | null;
+  type: TaskType;
+  approval: Approval;
+  isPublic: boolean;
   priority: TaskPriority;
   estimate: number | null;
   createdById: string | null;
@@ -39,12 +48,21 @@ export interface TaskRow {
 }
 
 const NO_FIELDS: TaskFields = { fields: {}, fieldLabels: {} };
+const NO_EXTRAS: TaskExtras = {
+  projects: [],
+  collaborators: [],
+  likes: [],
+  commentCount: 0,
+  blockedBy: [],
+  blocking: [],
+};
 
 export function toTask(
   row: TaskRow,
   assignees: Person[],
   labels: Label[],
   custom: TaskFields = NO_FIELDS,
+  extras: TaskExtras = NO_EXTRAS,
 ): Task {
   return {
     id: row.id,
@@ -59,6 +77,10 @@ export function toTask(
     assignees,
     labels,
     dueDate: row.dueDate,
+    startDate: row.startDate,
+    type: row.type,
+    approval: row.approval,
+    isPublic: row.isPublic,
     priority: row.priority,
     estimate: row.estimate,
     completedAt: row.completedAt?.toISOString() ?? null,
@@ -66,5 +88,6 @@ export function toTask(
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
     ...custom,
+    ...extras,
   };
 }

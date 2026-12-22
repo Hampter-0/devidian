@@ -5,12 +5,17 @@ import { useTaskListContext } from "../task-list-context.js";
 import { FieldTypeIcon } from "./field-types.js";
 import { FieldValueEditor } from "./FieldValueEditor.js";
 
-// The task's custom fields in its panel, and a button to add one to the project.
-export function PanelFields({ task }: { task: Task }) {
+interface PanelFieldsProps {
+  task: Task;
+  projectKey: string;
+}
+
+// One project's custom fields in the task's panel, and a button to add one to the project.
+export function PanelFields({ task, projectKey }: PanelFieldsProps) {
   const { fieldsFor, fieldDialog } = useTaskListContext();
   return (
     <>
-      {fieldsFor(task.projectKey).map((field) => (
+      {fieldsFor(projectKey).map((field) => (
         <div key={field.id} className="flex items-center gap-4">
           <span
             title={field.description ?? undefined}
@@ -29,7 +34,7 @@ export function PanelFields({ task }: { task: Task }) {
         size="sm"
         className="-ml-3"
         onClick={() => {
-          fieldDialog.open({ projectKey: task.projectKey });
+          fieldDialog.open({ projectKey });
         }}
       >
         <Plus />

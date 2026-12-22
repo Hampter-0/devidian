@@ -1,29 +1,12 @@
-import {
-  and,
-  asc,
-  eq,
-  inArray,
-  isNotNull,
-  isNull,
-  or,
-  project,
-  sql,
-  task,
-  taskAssignee,
-  type Database,
-} from "@devidian/db";
-import type { CreateTaskInput, Task, TaskFilter, UpdateTaskInput } from "@devidian/shared";
+import { and, eq, isNull, task, type Database } from "@devidian/db";
+import type { CreateTaskInput, Task, UpdateTaskInput } from "@devidian/shared";
 import { numberNewTask } from "../fields/field-numbers.js";
-import { fieldsByTask } from "../fields/task-fields.js";
-import { assigneesByTask, setAssignees } from "./task-assignees.js";
-import { labelsByTask, setLabels } from "./task-labels.js";
-import { taskColumns, toTask, type TaskRow } from "./task-row.js";
+import { setAssignees } from "./task-assignees.js";
+import { setLabels } from "./task-labels.js";
+import { endPosition, nextNumber } from "./task-numbering.js";
+import { createTaskReader, type TaskReader } from "./task-reader.js";
 
-export interface TasksRepository {
-  list: (projectId: string, filter: TaskFilter) => Promise<Task[]>;
-  find: (projectId: string, number: number) => Promise<Task | undefined>;
-  // Tasks and subtasks assigned to the user in these projects, soonest due date first.
-  assignedTo: (userId: string, projectIds: string[], filter: TaskFilter) => Promise<Task[]>;
+export interface TasksRepository extends TaskReader {
   create: (projectId: string, input: CreateTaskInput, createdById: string) => Promise<Task>;
   update: (
     projectId: string,
@@ -31,31 +14,12 @@ export interface TasksRepository {
     changes: UpdateTaskInput,
   ) => Promise<Task | undefined>;
   remove: (projectId: string, number: number) => Promise<boolean>;
+  complete: (taskId: string) => Promise<void>;
+  titleOf: (taskId: string) => Promise<string | undefined>;
   // Whether a task of this project can get subtasks: it isn't one itself.
   parentFor: (projectId: string, id: string) => Promise<boolean>;
   // Whether the task can go under that parent: not itself, and it has no subtasks of its own.
   canNest: (projectId: string, number: number, parentId: string) => Promise<boolean>;
-}
-
-// Subtasks always come along, so a task's panel shows all of them whatever the list shows.
-function filterCondition(filter: TaskFilter) {
-  if (filter === "incomplete") {
-    return or(isNotNull(task.parentId), isNull(task.completedAt));
-  }
-  if (filter === "completed") {
-    return or(isNotNull(task.parentId), isNotNull(task.completedAt));
-  }
-  return undefined;
-}
-
-function completionCondition(filter: TaskFilter) {
-  if (filter === "incomplete") {
-    return isNull(task.completedAt);
-  }
-  if (filter === "completed") {
-    return isNotNull(task.completedAt);
-  }
-  return undefined;
 }
 
 function completedAt(completed: boolean | undefined) {
@@ -69,73 +33,13 @@ function completedAt(completed: boolean | undefined) {
 }
 
 export function createTasksRepository(db: Database): TasksRepository {
-  async function withAssignees(rows: TaskRow[]) {
-    const ids = rows.map((row) => row.id);
-    const [assignees, labels, fields] = await Promise.all([
-      assigneesByTask(db, ids),
-      labelsByTask(db, ids),
-      fieldsByTask(db, rows),
-    ]);
-    return rows.map((row) =>
-      toTask(row, assignees.get(row.id) ?? [], labels.get(row.id) ?? [], fields.get(row.id)),
-    );
-  }
-
-  async function find(projectId: string, number: number) {
-    const rows = await db
-      .select(taskColumns)
-      .from(task)
-      .innerJoin(project, eq(project.id, task.projectId))
-      .where(and(eq(task.projectId, projectId), eq(task.number, number)));
-    const [found] = await withAssignees(rows);
-    return found;
-  }
+  const reader = createTaskReader(db);
+  const { find } = reader;
 
   return {
-    find,
-    list: async (projectId, filter) => {
-      const rows = await db
-        .select(taskColumns)
-        .from(task)
-        .innerJoin(project, eq(project.id, task.projectId))
-        .where(and(eq(task.projectId, projectId), filterCondition(filter)))
-        .orderBy(asc(task.position));
-      return withAssignees(rows);
-    },
-    assignedTo: async (userId, projectIds, filter) => {
-      if (projectIds.length === 0) {
-        return [];
-      }
-      const assigned = db
-        .select({ id: taskAssignee.taskId })
-        .from(taskAssignee)
-        .where(eq(taskAssignee.userId, userId));
-      // The subtasks of assigned tasks come along, so their panel shows all of them.
-      const rows = await db
-        .select(taskColumns)
-        .from(task)
-        .innerJoin(project, eq(project.id, task.projectId))
-        .where(
-          and(
-            inArray(task.projectId, projectIds),
-            or(inArray(task.id, assigned), inArray(task.parentId, assigned)),
-            completionCondition(filter),
-          ),
-        )
-        .orderBy(sql`${task.dueDate} asc nulls last`, asc(task.position));
-      return withAssignees(rows);
-    },
+    ...reader,
     create: async (projectId, { title, sectionId, parentId }, createdById) => {
       const number = await db.transaction(async (tx) => {
-        const [counter] = await tx
-          .update(project)
-          .set({ taskCounter: sql`${project.taskCounter} + 1` })
-          .where(eq(project.id, projectId))
-          .returning({ number: project.taskCounter });
-        const [last] = await tx
-          .select({ position: sql<number>`coalesce(max(${task.position}), 0)` })
-          .from(task)
-          .where(eq(task.projectId, projectId));
         const [row] = await tx
           .insert(task)
           .values({
@@ -144,8 +48,8 @@ export function createTasksRepository(db: Database): TasksRepository {
             sectionId,
             parentId,
             createdById,
-            number: counter?.number ?? 1,
-            position: (last?.position ?? 0) + 1,
+            number: await nextNumber(tx, projectId),
+            position: await endPosition(tx, projectId),
           })
           .returning({ id: task.id, number: task.number });
         if (!row) {
@@ -181,6 +85,14 @@ export function createTasksRepository(db: Database): TasksRepository {
         .where(and(eq(task.projectId, projectId), eq(task.number, number)))
         .returning({ id: task.id });
       return removed.length > 0;
+    },
+    complete: async (taskId) => {
+      const now = new Date();
+      await db.update(task).set({ completedAt: now, updatedAt: now }).where(eq(task.id, taskId));
+    },
+    titleOf: async (taskId) => {
+      const [row] = await db.select({ title: task.title }).from(task).where(eq(task.id, taskId));
+      return row?.title;
     },
     parentFor: async (projectId, id) => {
       const [row] = await db

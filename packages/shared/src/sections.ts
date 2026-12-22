@@ -14,7 +14,7 @@ export const sectionSchema = z.object({
   position: z.number(),
 });
 
-export const createSectionSchema = z.object({ name });
+export const createSectionSchema = z.object({ name, position: z.number().optional() });
 
 export const updateSectionSchema = z.object({ name, position: z.number() }).partial();
 

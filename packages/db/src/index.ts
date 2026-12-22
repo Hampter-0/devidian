@@ -9,6 +9,7 @@ export {
   inArray,
   isNotNull,
   isNull,
+  ne,
   notInArray,
   or,
   sql,

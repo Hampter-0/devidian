@@ -28,6 +28,12 @@ export function useViewFields(input: ViewFieldsInput) {
     fields,
     dialog,
     viewFields: fields.fieldsFor(projectKey),
+    // A task has the fields of every project it is in; one without a project those of its owner.
+    taskFields: (task: Task) => {
+      const keys = new Set([task.projectKey, ...task.projects.map((project) => project.key)]);
+      const all = [...keys].flatMap(fields.fieldsFor);
+      return [...new Map(all.map((field) => [field.id, field])).values()];
+    },
     fieldOf: (fieldId: string) => fields.all.find((field) => field.id === fieldId),
     labelsOf: (task: Task) => ({ ...task.fieldLabels, ...names }),
   };

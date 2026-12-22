@@ -1,9 +1,9 @@
 import { and, asc, eq, section, sql, type Database } from "@devidian/db";
-import type { Section, UpdateSectionInput } from "@devidian/shared";
+import type { CreateSectionInput, Section, UpdateSectionInput } from "@devidian/shared";
 
 export interface SectionsRepository {
   list: (projectId: string) => Promise<Section[]>;
-  create: (projectId: string, name: string) => Promise<Section>;
+  create: (projectId: string, input: CreateSectionInput) => Promise<Section>;
   update: (
     projectId: string,
     id: string,
@@ -27,14 +27,14 @@ export function createSectionsRepository(db: Database): SectionsRepository {
         .from(section)
         .where(eq(section.projectId, projectId))
         .orderBy(asc(section.position)),
-    create: async (projectId, name) => {
+    create: async (projectId, { name, position }) => {
       const [last] = await db
         .select({ position: sql<number>`coalesce(max(${section.position}), 0)` })
         .from(section)
         .where(eq(section.projectId, projectId));
       const [row] = await db
         .insert(section)
-        .values({ projectId, name, position: (last?.position ?? 0) + 1 })
+        .values({ projectId, name, position: position ?? (last?.position ?? 0) + 1 })
         .returning(columns);
       if (!row) {
         throw new Error("Could not create the section");

@@ -1,0 +1,99 @@
+import type { Person } from "@devidian/shared";
+import { EditorContent, type Editor } from "@tiptap/react";
+import { Popover } from "radix-ui";
+import { useMemo } from "react";
+import { cn } from "../../../lib/cn.js";
+import { EmojiChoices } from "../EmojiChoices.js";
+import { CommandList } from "./CommandList.js";
+import { LinkForm } from "./LinkForm.js";
+import { MentionList } from "./MentionList.js";
+import type { RichTextState } from "./use-rich-text.js";
+import { useSuggestions } from "./use-suggestions.js";
+
+interface RichTextFieldProps {
+  state: RichTextState;
+  people: Person[];
+  className?: string;
+}
+
+function atCursor(editor: Editor) {
+  const { left, top, bottom } = editor.view.coordsAtPos(editor.state.selection.from);
+  return new DOMRect(left, top, 0, bottom - top);
+}
+
+function keepFocus(event: Event) {
+  event.preventDefault();
+}
+
+// The text itself, with what opens at the cursor: commands, people, emoji or a link.
+export function RichTextField({ state, people, className }: RichTextFieldProps) {
+  const { editor, panel, setPanel } = state;
+  const suggestions = useSuggestions(state, people);
+  const { commands, persons, active } = suggestions;
+  const cursor = useMemo(
+    () => ({ current: { getBoundingClientRect: () => atCursor(editor) } }),
+    [editor],
+  );
+  const listing = !panel && commands.length + persons.length > 0;
+  function close() {
+    setPanel(undefined);
+  }
+
+  return (
+    <div className={cn("min-w-0", className)} onKeyDownCapture={suggestions.handleKey}>
+      <EditorContent editor={editor} />
+      <Popover.Root
+        open={listing || panel !== undefined}
+        onOpenChange={(open) => {
+          if (!open) {
+            close();
+          }
+        }}
+      >
+        <Popover.Anchor virtualRef={cursor} />
+        <Popover.Portal>
+          <Popover.Content
+            key={`${panel ?? "list"}-${String(suggestions.trigger?.from)}`}
+            align="start"
+            sideOffset={6}
+            collisionPadding={8}
+            aria-label="Insert"
+            onOpenAutoFocus={(event) => {
+              if (listing) {
+                keepFocus(event);
+              }
+            }}
+            // The list goes when the text loses focus, and must not take a panel with it.
+            onFocusOutside={(event) => {
+              if (listing) {
+                event.preventDefault();
+              }
+            }}
+            onCloseAutoFocus={keepFocus}
+            // Keys typed in here aren't meant for the text or the form around it.
+            onKeyDown={(event) => {
+              event.stopPropagation();
+            }}
+            className="z-50 w-64 max-w-[calc(100vw-1rem)] rounded-lg border border-border bg-panel-raised shadow-xl shadow-black/40"
+          >
+            {listing && commands.length > 0 && (
+              <CommandList commands={commands} active={active} onPick={suggestions.pickCommand} />
+            )}
+            {listing && persons.length > 0 && (
+              <MentionList people={persons} active={active} onPick={suggestions.pickPerson} />
+            )}
+            {panel === "emoji" && (
+              <EmojiChoices
+                onPick={(emoji) => {
+                  close();
+                  editor.chain().focus().insertContent(emoji).run();
+                }}
+              />
+            )}
+            {panel === "link" && <LinkForm editor={editor} onDone={close} />}
+          </Popover.Content>
+        </Popover.Portal>
+      </Popover.Root>
+    </div>
+  );
+}

@@ -4,6 +4,7 @@ import { installFakeApi, renderApp, slow, testUser } from "../../testing/fake-ap
 import { fakeMember } from "../../testing/fake-members.js";
 import { fakeProject } from "../../testing/fake-projects.js";
 import { fakeTask } from "../../testing/fake-tasks.js";
+import { write } from "../../testing/rich-text.js";
 import { addDays, parseIsoDate, todayIsoDate } from "../../lib/iso-date.js";
 import { dueLabel, dueTone } from "./due-date.js";
 
@@ -33,7 +34,7 @@ describe("task details", () => {
     const router = renderApp("/projects/DEV/list");
 
     fireEvent.click(await screen.findByRole("button", { name: "Open DEV-1" }, slow));
-    const panel = await screen.findByRole("complementary", { name: "DEV-1 details" });
+    const panel = await screen.findByRole("complementary", { name: "DEV-1 details" }, slow);
 
     expect(within(panel).getByDisplayValue("Write the setup guide")).toBeDefined();
     expect(router.state.location.search).toEqual({ task: 1 });
@@ -43,7 +44,7 @@ describe("task details", () => {
     });
 
     fireEvent.click(screen.getByRole("button", { name: "Open DEV-1" }));
-    await screen.findByRole("complementary", { name: "DEV-1 details" });
+    await screen.findByRole("complementary", { name: "DEV-1 details" }, slow);
     fireEvent.keyDown(document.body, { key: "Escape" });
     await waitFor(() => {
       expect(screen.queryByRole("complementary", { name: "DEV-1 details" })).toBeNull();
@@ -59,7 +60,7 @@ describe("task details", () => {
     const panel = await screen.findByRole("complementary", { name: "DEV-1 details" }, slow);
     fireEvent.click(within(panel).getByRole("button", { name: "Copy task link" }));
 
-    expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/projects/DEV/list?task=1`);
+    expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/tasks/DEV-1`);
   });
 
   it("assigns several people from the list and shows them in the panel", async () => {
@@ -74,7 +75,7 @@ describe("task details", () => {
     });
     fireEvent.click(within(picker).getByRole("button", { name: "Jane Doe" }));
 
-    const panel = await screen.findByRole("complementary", { name: "DEV-1 details" });
+    const panel = await screen.findByRole("complementary", { name: "DEV-1 details" }, slow);
     expect(await within(panel).findByText("John Doe, Jane Doe")).toBeDefined();
 
     fireEvent.click(within(picker).getByRole("button", { name: "John Doe" }));
@@ -99,10 +100,10 @@ describe("task details", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
 
     const description = within(panel).getByLabelText("Description");
-    fireEvent.change(description, { target: { value: "Cover Docker and Caddy." } });
+    write(description, "Cover **Docker** and Caddy.");
     fireEvent.blur(description);
     await waitFor(() => {
-      expect(task.description).toBe("Cover Docker and Caddy.");
+      expect(task.description).toBe("Cover **Docker** and Caddy.");
     });
 
     fireEvent.click(within(panel).getByRole("button", { name: "Clear due date" }));

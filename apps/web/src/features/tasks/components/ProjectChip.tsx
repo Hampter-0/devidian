@@ -1,16 +1,17 @@
 import { Link } from "@tanstack/react-router";
 import type { ProjectInfo } from "../task-list-context.js";
-import { LabelChip } from "./LabelChip.js";
+import { ProjectSquare } from "./ProjectSquare.js";
 
-// The project a task comes from, in the same shape as a label; it leads to the project's list.
+// A project the task is in; it leads to the project's list.
 export function ProjectChip({ project }: { project: ProjectInfo }) {
   return (
     <Link
       to="/projects/$key/list"
       params={{ key: project.key }}
-      className="min-w-0 shrink-0 rounded-md hover:brightness-125"
+      className="flex h-5 max-w-full min-w-0 items-center gap-1.5 text-xs text-text-muted hover:text-text"
     >
-      <LabelChip label={{ id: project.key, name: project.name, color: project.color }} />
+      <ProjectSquare color={project.color} />
+      <span className="truncate">{project.name}</span>
     </Link>
   );
 }

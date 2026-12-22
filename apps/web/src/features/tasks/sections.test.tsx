@@ -108,13 +108,13 @@ describe("sections", () => {
     renderApp("/projects/DEV/list?task=1");
 
     const panel = within(await screen.findByRole("complementary", { name: "DEV-1 details" }, slow));
-    fireEvent.pointerDown(panel.getByRole("button", { name: "No section" }), {
+    fireEvent.pointerDown(panel.getByRole("button", { name: "Section in Devidian" }), {
       button: 0,
       ctrlKey: false,
     });
     fireEvent.click(await screen.findByRole("menuitem", { name: "Done" }));
 
-    expect(await panel.findByRole("button", { name: "Done" })).toBeDefined();
+    expect(await panel.findByText("Done")).toBeDefined();
     expect(api.tasks[0]?.sectionId).toBe(done.id);
   });
 

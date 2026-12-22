@@ -136,9 +136,9 @@ describe("view settings", () => {
     renderApp("/my-tasks");
 
     fireEvent.click(
-      await screen.findByRole("button", { name: "Project of Water the plants" }, slow),
+      await screen.findByRole("button", { name: "Projects of Water the plants" }, slow),
     );
-    fireEvent.change(await screen.findByRole("textbox", { name: "Search projects" }), {
+    fireEvent.change(await screen.findByRole("textbox", { name: "Add to a project" }), {
       target: { value: "dev" },
     });
     fireEvent.click(screen.getByRole("button", { name: /Devidian/ }));
@@ -146,9 +146,22 @@ describe("view settings", () => {
     await waitFor(() => {
       expect(api.tasks[0]).toMatchObject({ projectKey: "DEV", number: 1 });
     });
-    await waitFor(() => {
-      const cell = screen.getByRole("button", { name: "Project of Water the plants" });
-      expect(cell.textContent).toContain("Devidian");
-    });
+    // The cell stays open to add more projects.
+    expect(await screen.findByRole("button", { name: "Remove from Devidian" })).toBeDefined();
+  });
+
+  it("filters on the task type and start date and sorts on likes", async () => {
+    const tasks = [fakeTask("DEV", 1, "Launch"), fakeTask("DEV", 2, "Budget")];
+    Object.assign(tasks[0] ?? {}, { type: "milestone", likes: ["someone"] });
+    installFakeApi({ projects: [project], tasks });
+    renderApp("/projects/DEV/list?types=%5B%22milestone%22%5D&start=none");
+    expect(await screen.findByDisplayValue("Launch", {}, slow)).toBeDefined();
+    expect(screen.queryByDisplayValue("Budget")).toBeNull();
+    cleanup();
+
+    renderApp("/projects/DEV/list?sort=likes&desc=true");
+    await screen.findByDisplayValue("Budget", {}, slow);
+    const names = screen.getAllByRole("textbox", { name: "Task name" });
+    expect(names.map((input) => (input as HTMLInputElement).value)).toEqual(["Launch", "Budget"]);
   });
 });

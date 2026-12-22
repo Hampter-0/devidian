@@ -16,6 +16,12 @@ export const DUE_CHOICES: { value: DueRange; label: string }[] = [
   { value: "none", label: "No due date" },
 ];
 
+export const START_CHOICES: { value: DueRange; label: string }[] = [
+  { value: "overdue", label: "In the past" },
+  ...DUE_CHOICES.filter(({ value }) => value !== "overdue" && value !== "none"),
+  { value: "none", label: "No start date" },
+];
+
 export const DAY_CHOICES: { value: DayRange; label: string }[] = [
   { value: "today", label: "Today" },
   { value: "yesterday", label: "Yesterday" },

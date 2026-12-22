@@ -1,10 +1,21 @@
-import type { FieldValue, Label, Section, Task, UpdateTaskInput } from "@devidian/shared";
+import type {
+  FieldValue,
+  Label,
+  PlaceTaskInput,
+  Section,
+  Task,
+  UpdateTaskInput,
+} from "@devidian/shared";
 import { useState } from "react";
 import { setFieldValue } from "./fields/fields.api.js";
 import { createTask, deleteTask, listTasks, updateTask } from "./tasks.api.js";
-import { moveTaskToProject, placeTask } from "./my-tasks.api.js";
+import type { ProjectInfo } from "./task-list-context.js";
+import { putInProject } from "./task-extras.api.js";
+import { useTaskExtras } from "./use-task-extras.js";
+import { placeTask } from "./my-tasks.api.js";
 import {
   completedNow,
+  completion,
   keepPlace,
   preview,
   withChangedLabel,
@@ -18,14 +29,20 @@ interface InitialData {
   tasks: Task[];
   sections: Section[];
   labels: Label[];
-  // My tasks: the labels of the other projects its tasks come from.
-  otherLabels?: Record<string, Label[]>;
+  // The labels of the other projects its tasks can be in.
+  otherLabels: Record<string, Label[]>;
+  projects: Record<string, ProjectInfo>;
+  // My tasks, where tasks of projects keep a place of their own.
+  mine: boolean;
+  userId: string;
+  // Whether open tasks belong in the view; one of completed tasks leaves them out.
+  showsOpen: boolean;
   // Reads every task of the view again; My tasks reads its own list.
   reload?: () => Promise<Task[]>;
 }
 
 // Completed tasks stay in view until the list is reloaded, so a misclick is easy to undo.
-// Tasks of other projects only show in My tasks, where they keep their own place.
+// A task that belongs to another project has a place of its own in this view.
 export function useTaskList(projectKey: string, initial: InitialData) {
   const [tasks, setTasks] = useState(initial.tasks);
   const [failed, setFailed] = useState(false);
@@ -44,11 +61,18 @@ export function useTaskList(projectKey: string, initial: InitialData) {
   }
 
   // Brings in what the server works out, such as new ID numbers, formulas and moved tasks.
-  async function refresh() {
+  // With `alsoNew` it follows the server: tasks that left the view go and new ones come in.
+  async function refresh(alsoNew = false) {
     const fresh = await (initial.reload ?? (() => listTasks(projectKey, "all")))();
-    setTasks((current) =>
-      current.map((item) => fresh.find((found) => found.id === item.id) ?? item),
-    );
+    setTasks((current) => {
+      if (alsoNew) {
+        const known = new Set(current.map(({ id }) => id));
+        return fresh.filter(
+          ({ id, completed }) => known.has(id) || (initial.showsOpen && !completed),
+        );
+      }
+      return current.map((item) => fresh.find((found) => found.id === item.id) ?? item);
+    });
   }
 
   function isOther(task: Task) {
@@ -68,6 +92,13 @@ export function useTaskList(projectKey: string, initial: InitialData) {
     }
   }
 
+  function savePlace(taskId: string, place: PlaceTaskInput) {
+    if (initial.mine) {
+      return placeTask(taskId, place);
+    }
+    return putInProject(taskId, projectKey, place);
+  }
+
   // A subtask moved out from under its task becomes a task of its own in its project too.
   async function place(task: Task, sectionId: string | null, position: number) {
     replace({ ...task, sectionId, position, parentId: null });
@@ -75,7 +106,7 @@ export function useTaskList(projectKey: string, initial: InitialData) {
       if (task.parentId) {
         await updateTask(task.projectKey, task.number, { parentId: null });
       }
-      await placeTask(task.id, { sectionId, position });
+      await savePlace(task.id, { sectionId, position });
     } catch (error) {
       replace(task);
       throw error;
@@ -98,7 +129,7 @@ export function useTaskList(projectKey: string, initial: InitialData) {
     setTasks((current) => withChangedLabel(current, label, id));
   }
   const labels = useLabels(projectKey, initial.labels, attempt, onLabelChanged);
-  const otherLabels = useOtherLabels(initial.otherLabels ?? {}, attempt, onLabelChanged);
+  const otherLabels = useOtherLabels(initial.otherLabels, attempt, onLabelChanged);
   function labelsFor(key: string) {
     if (key === projectKey) {
       return labels;
@@ -106,7 +137,16 @@ export function useTaskList(projectKey: string, initial: InitialData) {
     return otherLabels(key);
   }
 
+  const extras = useTaskExtras({
+    projects: initial.projects,
+    userId: initial.userId,
+    attempt,
+    replace,
+    refresh: () => refresh(true),
+  });
+
   const actions = {
+    ...extras.actions,
     add: (title: string, sectionId: string | null) =>
       attempt(async () => {
         const created = await createTask(projectKey, title, { sectionId });
@@ -121,8 +161,8 @@ export function useTaskList(projectKey: string, initial: InitialData) {
       attempt(() =>
         optimistic(
           task,
-          { completed: !task.completed, completedAt: completedNow(!task.completed) },
-          { completed: !task.completed },
+          { ...completion(task), completedAt: completedNow(!task.completed) },
+          completion(task),
         ),
       ),
     // Also turns a subtask back into a task of its own.
@@ -138,12 +178,6 @@ export function useTaskList(projectKey: string, initial: InitialData) {
     },
     update: (task: Task, changes: UpdateTaskInput) =>
       attempt(() => optimistic(task, preview(changes, labelsFor(task.projectKey).list), changes)),
-    // My tasks only: the task and its subtasks get new ids, so they are read again.
-    moveToProject: (task: Task, projectKey: string) =>
-      attempt(async () => {
-        await moveTaskToProject(task.id, { projectKey });
-        await refresh();
-      }),
     setField: (task: Task, fieldId: string, value: FieldValue) =>
       attempt(async () => {
         const shown = { ...task, fields: { ...task.fields, [fieldId]: value } };
@@ -170,7 +204,18 @@ export function useTaskList(projectKey: string, initial: InitialData) {
       }),
   };
 
-  return { tasks, sections, labels, labelsFor, failed, actions, attempt, refresh };
+  return {
+    tasks,
+    projects: extras.projects,
+    sections,
+    labels,
+    labelsFor,
+    failed,
+    actions,
+    attempt,
+    refresh,
+  };
 }
 
-export type TaskActions = ReturnType<typeof useTaskList>["actions"];
+export type TaskListState = ReturnType<typeof useTaskList>;
+export type TaskActions = TaskListState["actions"];

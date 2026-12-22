@@ -4,7 +4,17 @@ export { project, projectMember, projectPin, projectTeam } from "./project.js";
 export { invitationTeam, team, teamMember } from "./team.js";
 export { workspace } from "./workspace.js";
 export { section } from "./section.js";
-export { task, taskAssignee, taskPriority } from "./task.js";
+export { approvalStatus, task, taskAssignee, taskPriority, taskType } from "./task.js";
+export {
+  storyKind,
+  storyReaction,
+  taskCollaborator,
+  taskDependency,
+  taskLike,
+  taskNumber,
+  taskProject,
+  taskStory,
+} from "./task-links.js";
 export { label, taskLabel } from "./label.js";
 export { myTaskPlace } from "./my-task.js";
 export { customField, customFieldOption, projectField, taskFieldValue } from "./field.js";

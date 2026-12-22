@@ -1,6 +1,7 @@
 import { Plus } from "lucide-react";
 import { useState } from "react";
 import { Button } from "../../../components/ui/Button.js";
+import { LOOSE_ID } from "../folding.js";
 import { firstAddTarget, isShown } from "../task-order.js";
 import { useTaskView, type TaskViewProps } from "../use-task-view.js";
 import { DropLine } from "./DropLine.js";
@@ -22,33 +23,27 @@ function SectionDropLine() {
 export function TaskList(props: TaskViewProps) {
   const view = useTaskView(props);
   const { groups, fieldGroups, sorted, canAdd, context } = view;
-  const { drag, sections } = context;
+  const { drag, sections, folding, myTasks } = context;
   const width = listWidthOf(context.columns);
   const [adding, setAdding] = useState<{ sectionId: string | null } | null>(null);
-  const [collapsed, setCollapsed] = useState<string[]>([]);
 
-  function toggle(id: string) {
-    setCollapsed((current) => {
-      if (current.includes(id)) {
-        return current.filter((item) => item !== id);
-      }
-      return [...current, id];
-    });
+  function startAdding(sectionId: string | null) {
+    folding.open(sectionId ?? LOOSE_ID);
+    setAdding({ sectionId });
   }
 
   return (
-    <TaskViewFrame view={view} className="-mt-4 pb-10">
+    <TaskViewFrame view={view} fill className="-mt-4">
       <TaskToolbar
         view={view}
         settings={props.settings}
-        list={true}
         onSettingsChange={props.onSettingsChange}
         onAdd={() => {
-          setAdding({ sectionId: firstAddTarget(groups) });
+          startAdding(firstAddTarget(groups, myTasks));
         }}
       />
-      {/* Narrow screens scroll the list sideways rather than squeeze the names. */}
-      <div className="overflow-x-auto">
+      {/* Fills the page, so the sideways scrollbar is always at the bottom of the screen. */}
+      <div className="min-h-0 flex-1 overflow-auto pb-10">
         <div className={width.className} style={width.style}>
           <TaskListHeader projectKey={props.projectKey} options={view.options} />
           {fieldGroups?.map((group) => (
@@ -59,7 +54,12 @@ export function TaskList(props: TaskViewProps) {
               const id = group.section?.id ?? null;
               const sectionIndex = index - 1;
               return (
-                isShown(group, sorted.length, adding?.sectionId === null) && (
+                isShown(group, {
+                  sectionCount: sorted.length,
+                  myTasks,
+                  hideEmpty: folding.hideEmpty,
+                  busy: adding?.sectionId === id || (id !== null && sections.fresh === id),
+                }) && (
                   <div key={id ?? "loose"}>
                     {drag.spot?.kind === "section" && drag.spot.index === sectionIndex && (
                       <SectionDropLine />
@@ -67,14 +67,14 @@ export function TaskList(props: TaskViewProps) {
                     <TaskGroupView
                       group={group}
                       sectionIndex={sectionIndex}
-                      collapsed={collapsed.includes(id ?? "loose")}
+                      collapsed={folding.isFolded(id ?? LOOSE_ID)}
                       canAdd={canAdd}
                       adding={canAdd && adding?.sectionId === id}
                       onToggle={() => {
-                        toggle(id ?? "loose");
+                        folding.toggle(id ?? LOOSE_ID);
                       }}
                       onAddStart={() => {
-                        setAdding({ sectionId: id });
+                        startAdding(id);
                       }}
                       onAddDone={() => {
                         setAdding(null);
@@ -88,7 +88,7 @@ export function TaskList(props: TaskViewProps) {
             <SectionDropLine />
           )}
           {!fieldGroups && (
-            <div className="ml-6 pt-3">
+            <div className="ml-6 w-fit pt-3 md:sticky md:left-6">
               <Button variant="ghost" size="sm" onClick={() => void sections.add()}>
                 <Plus />
                 Add section

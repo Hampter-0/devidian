@@ -3,12 +3,15 @@ import { cn } from "../../../lib/cn.js";
 import { FieldHeader } from "../fields/FieldHeader.js";
 import { useTaskListContext } from "../task-list-context.js";
 import { fieldIdOf, type ListColumn, type ListOptionsState } from "../use-list-options.js";
+import { NAME_CELL } from "./row-highlight.js";
 import { cellShown, gridOf } from "./task-columns.js";
 
 const TITLES: Record<ListColumn, string> = {
   assignees: "Assignees",
   due: "Due date",
+  collaborators: "Collaborators",
   priority: "Priority",
+  labels: "Labels",
   projects: "Projects",
   visibility: "Task visibility",
 };
@@ -24,9 +27,12 @@ export function TaskListHeader({ projectKey, options }: TaskListHeaderProps) {
   return (
     <div
       style={grid.style}
-      className={cn("mx-6 mb-4 border-t text-xs text-text-muted", grid.className)}
+      className={cn(
+        "sticky top-0 z-20 mx-6 border-t bg-bg text-xs text-text-muted",
+        grid.className,
+      )}
     >
-      <span className="py-2 pl-14">Name</span>
+      <span className={cn("relative py-2 pl-14", NAME_CELL)}>Name</span>
       {columns.map((column) => {
         const field = viewFields.find(({ id }) => id === fieldIdOf(column));
         if (field) {

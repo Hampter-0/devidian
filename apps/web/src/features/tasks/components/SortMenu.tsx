@@ -12,6 +12,7 @@ import {
 } from "../view-settings.js";
 
 const SORT_LABELS: Record<SortKey, string> = {
+  start: "Start date",
   due: "Due date",
   created: "Created on",
   creator: "Created by",
@@ -19,6 +20,7 @@ const SORT_LABELS: Record<SortKey, string> = {
   completed: "Completed on",
   priority: "Priority",
   name: "Alphabetical",
+  likes: "Likes",
   project: "Project",
 };
 

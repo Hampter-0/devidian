@@ -1,0 +1,92 @@
+/* Written text: the same while you edit it as when you read it. */
+.rich-text {
+  @apply text-sm/5.5 break-words outline-none;
+
+  /* Empty lines someone left between paragraphs stay visible. */
+  p {
+    @apply min-h-5.5 whitespace-pre-wrap;
+  }
+
+  > * + * {
+    @apply mt-1;
+  }
+
+  h1 {
+    @apply mt-3 text-xl font-semibold;
+  }
+
+  h2 {
+    @apply mt-3 text-lg font-semibold;
+  }
+
+  h3 {
+    @apply mt-2 text-base font-semibold;
+  }
+
+  > :first-child {
+    @apply mt-0;
+  }
+
+  ul {
+    @apply list-disc pl-6;
+  }
+
+  ol {
+    @apply list-decimal pl-6;
+  }
+
+  a,
+  [data-mention] {
+    @apply text-obsidian-300;
+  }
+
+  a {
+    @apply cursor-pointer hover:underline;
+  }
+
+  mark {
+    @apply rounded-sm bg-warning/35 text-text;
+  }
+
+  code {
+    @apply rounded bg-border px-1 py-0.5 font-mono text-xs;
+  }
+
+  pre {
+    @apply overflow-x-auto rounded-lg border border-border bg-bg p-3;
+
+    code {
+      @apply bg-transparent p-0;
+    }
+  }
+
+  blockquote {
+    @apply border-l-3 border-border pl-3 text-text-muted;
+  }
+
+  hr {
+    @apply my-3 border-border;
+  }
+
+  table {
+    @apply my-2 block max-w-full overflow-x-auto;
+  }
+
+  td,
+  th {
+    @apply min-w-24 border border-border px-2 py-1 text-left align-top;
+  }
+
+  th {
+    @apply bg-panel-raised font-medium;
+  }
+
+  .selectedCell {
+    @apply bg-obsidian-500/20;
+  }
+
+  p.is-editor-empty:first-child::before {
+    @apply pointer-events-none float-left h-0 text-text-muted;
+    content: attr(data-placeholder);
+  }
+}

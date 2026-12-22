@@ -16,6 +16,8 @@ import { fakeMembersState, membersResponse, type FakeMembersState } from "./fake
 import { fieldsResponse } from "./fake-fields.js";
 import { myTasksResponse } from "./fake-my-tasks.js";
 import { projectsResponse, type FakeProjectsState } from "./fake-projects.js";
+import type { FakeStoriesState } from "./fake-comments.js";
+import { taskExtrasResponse } from "./fake-task-extras.js";
 import { teamsResponse, type FakeTeamsState } from "./fake-teams.js";
 
 export const testUser: SessionUser = {
@@ -29,7 +31,7 @@ export const testUser: SessionUser = {
 };
 
 interface FakeApiState
-  extends FakeAccountState, FakeMembersState, FakeTeamsState, FakeProjectsState {
+  extends FakeAccountState, FakeMembersState, FakeTeamsState, FakeProjectsState, FakeStoriesState {
   setupRequired: boolean;
   signedIn: boolean;
   role: SessionUser["role"];
@@ -99,13 +101,16 @@ function sessionResponse(state: FakeApiState) {
   });
 }
 
+const me = { id: testUser.id, name: testUser.name, image: null };
+
 function respond(state: FakeApiState, url: string, method: string, body: unknown) {
   const route = `${method} ${url}`;
   const members =
     accountResponse(state, route, body) ??
     membersResponse(state, url, method, body) ??
     teamsResponse(state, url, method, body) ??
-    myTasksResponse(state, testUser, url, method, body) ??
+    myTasksResponse(state, testUser.id, url, method, body) ??
+    taskExtrasResponse(state, me, url, method, body) ??
     fieldsResponse(state, url, method, body) ??
     projectsResponse(state, testUser.id, url, method, body);
   if (members) {
@@ -179,6 +184,7 @@ export function installFakeApi(initial: Partial<Omit<FakeApiState, "requests">> 
     sections: [],
     labels: [],
     fields: [],
+    stories: {},
     ...initial,
   };
   vi.stubGlobal("fetch", (url: string, init: RequestInit = {}) => {
@@ -200,4 +206,5 @@ export function renderApp(path: string) {
   return router;
 }
 
-export const slow = { timeout: 3000 };
+// For what loads code first, such as a page or the panel with its text editor.
+export const slow = { timeout: 10_000 };

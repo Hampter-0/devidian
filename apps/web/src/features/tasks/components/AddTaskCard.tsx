@@ -8,7 +8,7 @@ interface AddTaskCardProps {
 export function AddTaskCard({ onAdd, onDone }: AddTaskCardProps) {
   const input = useNewTaskInput(onAdd, onDone);
   return (
-    <li className="rounded-lg border border-obsidian-500 bg-panel-raised p-3">
+    <li className="rounded-lg border border-obsidian-500 bg-panel-raised p-4">
       <textarea
         {...input}
         rows={2}

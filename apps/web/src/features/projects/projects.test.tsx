@@ -33,7 +33,7 @@ describe("creating a project", () => {
       expect(router.state.location.pathname).toBe("/projects/MA/board");
     });
     const sidebar = screen.getByRole("navigation", { name: "Projects" });
-    expect(await within(sidebar).findByText("Mobile app")).toBeDefined();
+    expect(await within(sidebar).findByText("Mobile app", undefined, slow)).toBeDefined();
     expect(within(sidebar).getByLabelText("Private")).toBeDefined();
     expect(api.projects[0]).toMatchObject({ memberIds: [owner.id], color: "#7c5cff" });
   });

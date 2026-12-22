@@ -38,6 +38,11 @@ function Item({ item }: { item: DropdownMenuItem }) {
     >
       {item.icon}
       <span className="flex-1">{item.label}</span>
+      {item.shortcut && (
+        <span aria-hidden className="text-xs text-text-muted">
+          {item.shortcut}
+        </span>
+      )}
       {item.checked && <Check />}
     </MenuPrimitive.Item>
   );

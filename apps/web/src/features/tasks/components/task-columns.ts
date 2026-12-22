@@ -7,8 +7,10 @@ type Screen = "sm" | "md" | "xl";
 // due date, smaller laptops drop the priority and who can see the task.
 const COLUMNS: Record<ListColumn, { width: string; from: Screen }> = {
   assignees: { width: "9rem", from: "md" },
-  due: { width: "8rem", from: "sm" },
+  due: { width: "10rem", from: "sm" },
+  collaborators: { width: "9rem", from: "md" },
   priority: { width: "8rem", from: "xl" },
+  labels: { width: "11rem", from: "md" },
   projects: { width: "10rem", from: "md" },
   visibility: { width: "9rem", from: "xl" },
 };
@@ -55,7 +57,7 @@ function template(columns: Column[], screen: Screen) {
 }
 
 // The name keeps this much room; past that the list scrolls sideways instead.
-const NAME_WIDTH = 18;
+const NAME_WIDTH = 26;
 // The list's margin on both sides.
 const MARGINS = 3;
 

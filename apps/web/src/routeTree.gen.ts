@@ -31,6 +31,7 @@ import { Route as AppSettingsAccountRouteImport } from './routes/_app/settings/a
 import { Route as AppSettingsMembersRouteImport } from './routes/_app/settings/members'
 import { Route as AppSettingsTeamsRouteImport } from './routes/_app/settings/teams'
 import { Route as AppSettingsWorkspaceRouteImport } from './routes/_app/settings/workspace'
+import { Route as AppTasksRefRouteImport } from './routes/_app/tasks.$ref'
 import { Route as AppProjectsKeyIndexRouteImport } from './routes/_app/projects.$key.index'
 import { Route as AppProjectsKeyTabRouteImport } from './routes/_app/projects.$key.$tab'
 import { Route as AppProjectsKeyBoardRouteImport } from './routes/_app/projects.$key.board'
@@ -146,6 +147,11 @@ const AppSettingsWorkspaceRoute = AppSettingsWorkspaceRouteImport.update({
   path: '/workspace',
   getParentRoute: () => AppSettingsRoute,
 } as any)
+const AppTasksRefRoute = AppTasksRefRouteImport.update({
+  id: '/tasks/$ref',
+  path: '/tasks/$ref',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppProjectsKeyIndexRoute = AppProjectsKeyIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -192,6 +198,7 @@ export interface FileRoutesByFullPath {
   '/settings/members': typeof AppSettingsMembersRoute
   '/settings/teams': typeof AppSettingsTeamsRoute
   '/settings/workspace': typeof AppSettingsWorkspaceRoute
+  '/tasks/$ref': typeof AppTasksRefRoute
   '/my-tasks/': typeof AppMyTasksIndexRoute
   '/settings/': typeof AppSettingsIndexRoute
   '/projects/$key/$tab': typeof AppProjectsKeyTabRoute
@@ -217,6 +224,7 @@ export interface FileRoutesByTo {
   '/settings/members': typeof AppSettingsMembersRoute
   '/settings/teams': typeof AppSettingsTeamsRoute
   '/settings/workspace': typeof AppSettingsWorkspaceRoute
+  '/tasks/$ref': typeof AppTasksRefRoute
   '/my-tasks': typeof AppMyTasksIndexRoute
   '/settings': typeof AppSettingsIndexRoute
   '/projects/$key/$tab': typeof AppProjectsKeyTabRoute
@@ -247,6 +255,7 @@ export interface FileRoutesById {
   '/_app/settings/members': typeof AppSettingsMembersRoute
   '/_app/settings/teams': typeof AppSettingsTeamsRoute
   '/_app/settings/workspace': typeof AppSettingsWorkspaceRoute
+  '/_app/tasks/$ref': typeof AppTasksRefRoute
   '/_app/my-tasks/': typeof AppMyTasksIndexRoute
   '/_app/settings/': typeof AppSettingsIndexRoute
   '/_app/projects/$key/$tab': typeof AppProjectsKeyTabRoute
@@ -277,6 +286,7 @@ export interface FileRouteTypes {
     | '/settings/members'
     | '/settings/teams'
     | '/settings/workspace'
+    | '/tasks/$ref'
     | '/my-tasks/'
     | '/settings/'
     | '/projects/$key/$tab'
@@ -302,6 +312,7 @@ export interface FileRouteTypes {
     | '/settings/members'
     | '/settings/teams'
     | '/settings/workspace'
+    | '/tasks/$ref'
     | '/my-tasks'
     | '/settings'
     | '/projects/$key/$tab'
@@ -331,6 +342,7 @@ export interface FileRouteTypes {
     | '/_app/settings/members'
     | '/_app/settings/teams'
     | '/_app/settings/workspace'
+    | '/_app/tasks/$ref'
     | '/_app/my-tasks/'
     | '/_app/settings/'
     | '/_app/projects/$key/$tab'
@@ -506,6 +518,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsWorkspaceRouteImport
       parentRoute: typeof AppSettingsRoute
     }
+    '/_app/tasks/$ref': {
+      id: '/_app/tasks/$ref'
+      path: '/tasks/$ref'
+      fullPath: '/tasks/$ref'
+      preLoaderRoute: typeof AppTasksRefRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/projects/$key/': {
       id: '/_app/projects/$key/'
       path: '/'
@@ -608,6 +627,7 @@ interface AppRouteChildren {
   AppIndexRoute: typeof AppIndexRoute
   AppProjectsKeyRoute: typeof AppProjectsKeyRouteWithChildren
   AppProjectsArchivedRoute: typeof AppProjectsArchivedRoute
+  AppTasksRefRoute: typeof AppTasksRefRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -618,6 +638,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppIndexRoute: AppIndexRoute,
   AppProjectsKeyRoute: AppProjectsKeyRouteWithChildren,
   AppProjectsArchivedRoute: AppProjectsArchivedRoute,
+  AppTasksRefRoute: AppTasksRefRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

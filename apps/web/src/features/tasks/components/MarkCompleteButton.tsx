@@ -20,7 +20,7 @@ export function MarkCompleteButton({ completed, onToggle }: MarkCompleteButtonPr
       aria-pressed={completed}
       onClick={onToggle}
       className={cn(
-        "inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-border px-3 text-sm text-text-muted transition-colors hover:border-success hover:text-success [&_svg]:size-4",
+        "inline-flex h-8 shrink-0 cursor-pointer whitespace-nowrap items-center gap-1.5 rounded-lg border border-border px-3 text-sm text-text-muted transition-colors hover:border-success hover:text-success [&_svg]:size-4",
         completed && "border-success/40 bg-success/15 text-success",
       )}
     >

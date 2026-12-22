@@ -17,6 +17,30 @@ export const ESTIMATE_POINTS = [1, 2, 3, 5, 8, 13, 21] as const;
 export const ESTIMATE_MAX = 100;
 const estimate = z.number().int().min(0).max(ESTIMATE_MAX).nullable();
 
+export const TASK_TYPES = ["task", "milestone", "approval"] as const;
+export const taskTypeSchema = z.enum(TASK_TYPES);
+export const APPROVALS = ["pending", "approved", "changes_requested", "rejected"] as const;
+export const approvalSchema = z.enum(APPROVALS);
+
+// Enough of another task to name it and link to it.
+export const taskLinkSchema = z.object({
+  id: z.string(),
+  projectKey: z.string(),
+  number: z.number().int(),
+  title: z.string(),
+  completed: z.boolean(),
+  // The project to show behind the name; empty for a task without one.
+  projectName: z.string(),
+});
+
+// A project a task is in, with the section it has there.
+export const taskProjectSchema = z.object({
+  key: z.string(),
+  name: z.string(),
+  color: z.string(),
+  sectionId: z.string().nullable(),
+});
+
 const title = z
   .string()
   .trim()
@@ -37,6 +61,19 @@ export const taskSchema = z.object({
   assignees: z.array(personSchema),
   labels: z.array(labelSchema),
   dueDate: z.iso.date().nullable(),
+  startDate: z.iso.date().nullable(),
+  type: taskTypeSchema,
+  approval: approvalSchema,
+  // Everyone in the workspace can open it, whatever project it is in.
+  isPublic: z.boolean(),
+  // The projects it is in that you can see, its own first; none for a task without a project.
+  projects: z.array(taskProjectSchema),
+  collaborators: z.array(personSchema),
+  // Who likes it, by user id.
+  likes: z.array(z.string()),
+  commentCount: z.number(),
+  blockedBy: z.array(taskLinkSchema),
+  blocking: z.array(taskLinkSchema),
   priority: taskPrioritySchema,
   estimate,
   completedAt: z.iso.datetime().nullable(),
@@ -50,17 +87,7 @@ export const taskSchema = z.object({
   fieldLabels: z.record(z.string(), z.string()),
 });
 
-// A task in My tasks, with the project it belongs to.
-// Null for your own tasks, which belong to no project you can see.
-export const myTaskSchema = taskSchema.extend({
-  project: z.object({ key: z.string(), name: z.string(), color: z.string() }).nullable(),
-});
-
-// Where a task from another project goes in your My tasks.
-// Moves a task and its subtasks to another project, or back to only you with your own key.
-export const moveTaskSchema = z.object({ projectKey: z.string().min(1) });
-export type MoveTaskInput = z.infer<typeof moveTaskSchema>;
-
+// Where a task goes in your My tasks, or in a project it is in besides its own.
 export const placeTaskSchema = z.object({
   sectionId: z.uuid().nullable(),
   position: z.number(),
@@ -70,7 +97,7 @@ export type PlaceTaskInput = z.infer<typeof placeTaskSchema>;
 // Your own tasks (in your personal project) and the ones assigned to you elsewhere.
 export const myTasksSchema = z.object({
   personalKey: z.string(),
-  tasks: z.array(myTaskSchema),
+  tasks: z.array(taskSchema),
 });
 
 export const createTaskSchema = z.object({
@@ -87,6 +114,10 @@ export const updateTaskSchema = z
     assigneeIds: z.array(z.uuid()).max(50),
     labelIds: z.array(z.uuid()).max(50),
     dueDate: z.iso.date().nullable(),
+    startDate: z.iso.date().nullable(),
+    type: taskTypeSchema,
+    approval: approvalSchema,
+    isPublic: z.boolean(),
     priority: taskPrioritySchema,
     estimate,
     sectionId: z.uuid().nullable(),
@@ -97,7 +128,10 @@ export const updateTaskSchema = z
   .partial();
 
 export type Task = z.infer<typeof taskSchema>;
-export type MyTask = z.infer<typeof myTaskSchema>;
+export type TaskType = z.infer<typeof taskTypeSchema>;
+export type Approval = z.infer<typeof approvalSchema>;
+export type TaskLink = z.infer<typeof taskLinkSchema>;
+export type TaskProject = z.infer<typeof taskProjectSchema>;
 export type MyTasks = z.infer<typeof myTasksSchema>;
 export type TaskFilter = z.infer<typeof taskFilterSchema>;
 export type TaskPriority = z.infer<typeof taskPrioritySchema>;
