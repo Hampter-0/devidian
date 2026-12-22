@@ -1,5 +1,6 @@
 import { and, asc, eq, inArray, taskAssignee, user, type Database } from "@devidian/db";
 import type { Person } from "@devidian/shared";
+import { follow } from "./task-followers.js";
 
 type Writer = Parameters<Parameters<Database["transaction"]>[0]>[0];
 
@@ -27,7 +28,8 @@ export async function setAssignees(tx: Writer, taskId: string, userIds: string[]
     .select({ userId: taskAssignee.userId })
     .from(taskAssignee)
     .where(eq(taskAssignee.taskId, taskId));
-  const gone = current.map((row) => row.userId).filter((id) => !userIds.includes(id));
+  const before = current.map((row) => row.userId);
+  const gone = before.filter((id) => !userIds.includes(id));
   if (gone.length > 0) {
     await tx
       .delete(taskAssignee)
@@ -43,4 +45,10 @@ export async function setAssignees(tx: Writer, taskId: string, userIds: string[]
       )
       .onConflictDoNothing();
   }
+  // Only the new ones, so who left the task stays off it.
+  await follow(
+    tx,
+    taskId,
+    userIds.filter((id) => !before.includes(id)),
+  );
 }

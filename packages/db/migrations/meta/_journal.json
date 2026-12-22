@@ -155,6 +155,13 @@
       "when": 1797950680547,
       "tag": "0021_task_repeat",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1797972270133,
+      "tag": "0022_inbox",
+      "breakpoints": true
     }
   ]
 }

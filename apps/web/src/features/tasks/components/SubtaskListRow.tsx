@@ -5,7 +5,7 @@ import { ContextMenu } from "../../../components/ui/ContextMenu.js";
 import { canNestUnder, useTaskListContext } from "../task-list-context.js";
 import { inLowerHalf } from "../use-drag-and-drop.js";
 import { CommentCount } from "./CommentCount.js";
-import { CompleteButton } from "./CompleteButton.js";
+import { CompleteButton } from "../../../components/ui/CompleteButton.js";
 import { taskMenu } from "./task-menu.js";
 import { TaskTitleInput } from "./TaskTitleInput.js";
 import { TaskCells } from "./TaskCells.js";

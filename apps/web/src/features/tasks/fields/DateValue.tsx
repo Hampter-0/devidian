@@ -4,7 +4,7 @@ import { Button } from "../../../components/ui/Button.js";
 import { Calendar } from "../../../components/ui/Calendar.js";
 import { PopoverPanel } from "../../../components/ui/PopoverPanel.js";
 import { todayIsoDate } from "../../../lib/iso-date.js";
-import { dueLabel } from "../due-date.js";
+import { dueLabel } from "../../../lib/due-date.js";
 import { VALUE_TRIGGER } from "./value-styles.js";
 
 interface DateValueProps {

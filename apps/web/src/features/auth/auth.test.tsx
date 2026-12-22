@@ -26,7 +26,7 @@ describe("auth", () => {
     await signInWith(testPassword);
 
     expect(await screen.findByRole("heading", { name: "Inbox" }, slow)).toBeDefined();
-    expect(router.state.location.pathname).toBe("/inbox");
+    expect(router.state.location.pathname).toBe("/inbox/activity");
   });
 
   it("shows an error for a wrong password", async () => {

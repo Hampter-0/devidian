@@ -1,4 +1,5 @@
 import type { DependencyInput, SessionUser, TaskLink } from "@devidian/shared";
+import type { TaskNotices } from "../inbox/task-notices.js";
 import type { MembersRepository } from "../members/members.repository.js";
 import type { StoriesRepository } from "./stories.repository.js";
 import type { TaskAccessRepository } from "./task-access.repository.js";
@@ -32,12 +33,13 @@ export interface TaskSocialParts {
   stories: StoriesRepository;
   members: Pick<MembersRepository, "find">;
   tasks: Pick<TasksRepository, "complete" | "titleOf">;
+  notices: Pick<TaskNotices, "added" | "completed">;
 }
 
 const FOUND = 20;
 
 export function createTaskSocialService(parts: TaskSocialParts): TaskSocialService {
-  const { access, social, stories, members, tasks } = parts;
+  const { access, social, stories, members, tasks, notices } = parts;
 
   async function sees(actor: SessionUser, ...taskIds: string[]) {
     const visible = await access.visible(actor.id, taskIds);
@@ -50,7 +52,11 @@ export function createTaskSocialService(parts: TaskSocialParts): TaskSocialServi
         return false;
       }
       if (on) {
+        const known = await social.collaborators.has(taskId, userId);
         await social.collaborators.add(taskId, userId);
+        if (!known) {
+          await notices.added(actor.id, taskId, userId);
+        }
         return true;
       }
       await social.collaborators.remove(taskId, userId);
@@ -98,6 +104,7 @@ export function createTaskSocialService(parts: TaskSocialParts): TaskSocialServi
       await social.absorb(taskId, intoId);
       await tasks.complete(taskId);
       await stories.add(taskId, actor.id, "merged", (await tasks.titleOf(intoId)) ?? "");
+      await notices.completed(actor.id, taskId);
       return true;
     },
   };

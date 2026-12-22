@@ -15,6 +15,7 @@ export {
   taskProject,
   taskStory,
 } from "./task-links.js";
+export { notification, notificationKind } from "./notification.js";
 export { label, taskLabel } from "./label.js";
 export { myTaskPlace } from "./my-task.js";
 export { customField, customFieldOption, projectField, taskFieldValue } from "./field.js";

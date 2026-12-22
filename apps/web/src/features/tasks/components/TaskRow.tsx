@@ -12,7 +12,7 @@ import {
   withModifier,
 } from "../task-list-context.js";
 import { CommentCount } from "./CommentCount.js";
-import { CompleteButton } from "./CompleteButton.js";
+import { CompleteButton } from "../../../components/ui/CompleteButton.js";
 import { MoveSectionButton } from "./MoveSectionButton.js";
 import { SubtaskCount } from "./SubtaskCount.js";
 import { SubtaskToggle } from "./SubtaskToggle.js";

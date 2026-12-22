@@ -19,8 +19,13 @@ interface People {
   remove: (taskId: string, userId: string) => Promise<void>;
 }
 
+interface Collaborators extends People {
+  // Whether the person was already on the task.
+  has: (taskId: string, userId: string) => Promise<boolean>;
+}
+
 export interface TaskSocialRepository {
-  collaborators: People;
+  collaborators: Collaborators;
   likes: People;
   depend: (blockingId: string, blockedId: string) => Promise<void>;
   undepend: (blockingId: string, blockedId: string) => Promise<void>;
@@ -41,20 +46,41 @@ function withId(id: string, from: string, to: string) {
 }
 
 export function createTaskSocialRepository(db: Database): TaskSocialRepository {
-  function people(table: typeof taskCollaborator | typeof taskLike): People {
-    return {
-      add: async (taskId, userId) => {
-        await db.insert(table).values({ taskId, userId }).onConflictDoNothing();
-      },
-      remove: async (taskId, userId) => {
-        await db.delete(table).where(and(eq(table.taskId, taskId), eq(table.userId, userId)));
-      },
-    };
+  function one(table: typeof taskCollaborator | typeof taskLike, taskId: string, userId: string) {
+    return and(eq(table.taskId, taskId), eq(table.userId, userId));
   }
 
   return {
-    collaborators: people(taskCollaborator),
-    likes: people(taskLike),
+    collaborators: {
+      has: async (taskId, userId) => {
+        const rows = await db
+          .select({ userId: taskCollaborator.userId })
+          .from(taskCollaborator)
+          .where(one(taskCollaborator, taskId, userId));
+        return rows.length > 0;
+      },
+      // Someone who already followed it can now also open it without the project.
+      add: async (taskId, userId) => {
+        await db
+          .insert(taskCollaborator)
+          .values({ taskId, userId })
+          .onConflictDoUpdate({
+            target: [taskCollaborator.taskId, taskCollaborator.userId],
+            set: { grantsAccess: true },
+          });
+      },
+      remove: async (taskId, userId) => {
+        await db.delete(taskCollaborator).where(one(taskCollaborator, taskId, userId));
+      },
+    },
+    likes: {
+      add: async (taskId, userId) => {
+        await db.insert(taskLike).values({ taskId, userId }).onConflictDoNothing();
+      },
+      remove: async (taskId, userId) => {
+        await db.delete(taskLike).where(one(taskLike, taskId, userId));
+      },
+    },
     depend: async (blockingId, blockedId) => {
       await db.insert(taskDependency).values({ blockingId, blockedId }).onConflictDoNothing();
     },
@@ -76,12 +102,9 @@ export function createTaskSocialRepository(db: Database): TaskSocialRepository {
     absorb: async (fromId, intoId) => {
       await db.transaction(async (tx) => {
         for (const table of [taskCollaborator, taskLike]) {
-          const rows = await tx
-            .select({ userId: table.userId })
-            .from(table)
-            .where(eq(table.taskId, fromId));
+          const rows = await tx.select().from(table).where(eq(table.taskId, fromId));
           if (rows.length > 0) {
-            const values = rows.map((row) => ({ taskId: intoId, userId: row.userId }));
+            const values = rows.map((row) => ({ ...row, taskId: intoId }));
             await tx.insert(table).values(values).onConflictDoNothing();
           }
         }

@@ -1,0 +1,66 @@
+import type { InboxNotification, InboxTask, InboxView, Person } from "@devidian/shared";
+import { cn } from "../../../lib/cn.js";
+import { todayIsoDate } from "../../../lib/iso-date.js";
+import { filterCount, type InboxFilters } from "../inbox-search.js";
+import { useDensity } from "../use-density.js";
+import { useInbox } from "../use-inbox.js";
+import { InboxList } from "./InboxList.js";
+import { InboxToolbar } from "./InboxToolbar.js";
+
+interface InboxPageProps {
+  view: InboxView;
+  filters: InboxFilters;
+  people: Person[];
+  selectedId: string | undefined;
+  // Leaves room for the open task beside the list.
+  besideTask: boolean;
+  onFiltersChange: (changes: InboxFilters) => void;
+  onOpen: (item: InboxNotification, task: InboxTask) => void;
+  onCloseTask: () => void;
+  onCompleteTask: (task: InboxTask, completed: boolean) => Promise<unknown>;
+}
+
+export function InboxPage(props: InboxPageProps) {
+  const { view, filters, people, selectedId, besideTask, onOpen, onCompleteTask } = props;
+  const inbox = useInbox(view, filters);
+  const { density, setDensity } = useDensity();
+
+  return (
+    <div className={cn(besideTask && "lg:pr-[36rem]")}>
+      <InboxToolbar
+        filters={filters}
+        people={people}
+        density={density}
+        onChange={props.onFiltersChange}
+        onDensityChange={setDensity}
+        onArchiveAll={() => void inbox.archiveAll()}
+      />
+      <div className="mx-auto max-w-[52rem] px-3 pt-4">
+        <InboxList
+          inbox={inbox}
+          view={view}
+          sort={filters.sort ?? "newest"}
+          filtered={filterCount(filters) > 0}
+          selectedId={selectedId}
+          density={density}
+          people={people}
+          today={todayIsoDate()}
+          onOpen={(item, task) => {
+            if (!item.read) {
+              void inbox.change(item, { read: true });
+            }
+            onOpen(item, task);
+          }}
+          onToggleTask={(task) =>
+            void inbox.completeTask(task, (completed) => onCompleteTask(task, completed))
+          }
+          onArchived={(item) => {
+            if (item.id === selectedId) {
+              props.onCloseTask();
+            }
+          }}
+        />
+      </div>
+    </div>
+  );
+}

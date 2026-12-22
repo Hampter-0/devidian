@@ -4,7 +4,7 @@ import { installFakeApi, renderApp, slow, testUser } from "../../../testing/fake
 import { fakeMember } from "../../../testing/fake-members.js";
 import { fakeProject } from "../../../testing/fake-projects.js";
 import { fakeTask } from "../../../testing/fake-tasks.js";
-import { dueTone, rangeLabel } from "../due-date.js";
+import { dueTone, rangeLabel } from "../../../lib/due-date.js";
 import { NO_DATES } from "./date-changes.js";
 
 const jane = { ...fakeMember("Jane Doe", "owner"), id: testUser.id };

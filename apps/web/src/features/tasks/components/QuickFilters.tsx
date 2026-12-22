@@ -1,35 +1,9 @@
 import { CalendarArrowUp, CalendarDays, ChevronDown, CircleCheck, UserRound } from "lucide-react";
-import type { ReactNode } from "react";
 import { DropdownMenu } from "../../../components/ui/DropdownMenu.js";
+import { CHIP, CHIP_ACTIVE, ToggleChip } from "../../../components/ui/ToggleChip.js";
 import { cn } from "../../../lib/cn.js";
 import { DAY_CHOICES } from "../filter-choices.js";
 import type { DueRange, ViewChanges, ViewSettings } from "../view-settings.js";
-
-const CHIP =
-  "flex h-8 cursor-pointer items-center gap-1.5 border border-border px-2.5 text-sm text-text hover:bg-border/70 [&_svg]:size-4 [&_svg]:text-text-muted";
-const ACTIVE = "border-obsidian-500 bg-obsidian-500/15";
-
-interface ChipProps {
-  active: boolean;
-  icon: ReactNode;
-  label: string;
-  className?: string;
-  onClick: () => void;
-}
-
-function Chip({ active, icon, label, className, onClick }: ChipProps) {
-  return (
-    <button
-      type="button"
-      aria-pressed={active}
-      onClick={onClick}
-      className={cn(CHIP, "rounded-md", active && ACTIVE, className)}
-    >
-      {icon}
-      {label}
-    </button>
-  );
-}
 
 interface QuickFiltersProps {
   settings: ViewSettings;
@@ -60,7 +34,7 @@ export function QuickFilters({ settings, showMine, onChange }: QuickFiltersProps
 
   return (
     <div className="flex flex-wrap gap-2">
-      <Chip
+      <ToggleChip
         active={settings.show === "incomplete"}
         icon={<CircleCheck />}
         label="Incomplete tasks"
@@ -69,7 +43,7 @@ export function QuickFilters({ settings, showMine, onChange }: QuickFiltersProps
         }}
       />
       <div className="flex">
-        <Chip
+        <ToggleChip
           active={completed}
           icon={<CircleCheck />}
           label="Completed tasks"
@@ -84,7 +58,7 @@ export function QuickFilters({ settings, showMine, onChange }: QuickFiltersProps
             <button
               type="button"
               aria-label="Completed when"
-              className={cn(CHIP, "-ml-px rounded-r-md px-1.5", completed && ACTIVE)}
+              className={cn(CHIP, "-ml-px rounded-r-md px-1.5", completed && CHIP_ACTIVE)}
             >
               <ChevronDown />
             </button>
@@ -108,7 +82,7 @@ export function QuickFilters({ settings, showMine, onChange }: QuickFiltersProps
         />
       </div>
       {showMine && (
-        <Chip
+        <ToggleChip
           active={settings.mine === true}
           icon={<UserRound />}
           label="Just my tasks"
@@ -117,7 +91,7 @@ export function QuickFilters({ settings, showMine, onChange }: QuickFiltersProps
           }}
         />
       )}
-      <Chip
+      <ToggleChip
         active={settings.due === "this-week"}
         icon={<CalendarDays />}
         label="Due this week"
@@ -125,7 +99,7 @@ export function QuickFilters({ settings, showMine, onChange }: QuickFiltersProps
           toggleDue("this-week");
         }}
       />
-      <Chip
+      <ToggleChip
         active={settings.due === "next-week"}
         icon={<CalendarArrowUp />}
         label="Due next week"

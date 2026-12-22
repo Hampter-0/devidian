@@ -1,4 +1,5 @@
 import type { NewCommentInput, SessionUser, Story } from "@devidian/shared";
+import type { TaskNotices } from "../inbox/task-notices.js";
 import type { MembersRepository } from "../members/members.repository.js";
 import type { StoriesRepository } from "./stories.repository.js";
 import type { TaskAccessRepository } from "./task-access.repository.js";
@@ -20,10 +21,11 @@ export interface CommentsParts {
   social: Pick<TaskSocialRepository, "collaborators">;
   stories: StoriesRepository;
   members: Pick<MembersRepository, "find">;
+  notices: Pick<TaskNotices, "commented" | "mentioned">;
 }
 
 export function createCommentsService(parts: CommentsParts): CommentsService {
-  const { access, social, stories, members } = parts;
+  const { access, social, stories, members, notices } = parts;
 
   async function sees(actor: SessionUser, taskId: string) {
     return (await access.visible(actor.id, [taskId])).has(taskId);
@@ -58,15 +60,25 @@ export function createCommentsService(parts: CommentsParts): CommentsService {
       if (parentId && !thread) {
         return false;
       }
-      await stories.add(taskId, actor.id, "comment", text, thread);
+      const storyId = await stories.add(taskId, actor.id, "comment", text, thread);
+      const mentioned: string[] = [];
       for (const id of new Set([actor.id, ...mentionIds])) {
         if (await members.find(id)) {
           await social.collaborators.add(taskId, id);
+          mentioned.push(id);
         }
       }
+      await notices.commented(actor.id, { taskId, storyId, mentioned });
       return true;
     },
-    edit: (actor, storyId, text) => stories.edit(storyId, actor.id, text),
+    edit: async (actor, storyId, text) => {
+      const place = await stories.place(storyId);
+      if (!place || !(await stories.edit(storyId, actor.id, text))) {
+        return false;
+      }
+      await notices.mentioned(actor.id, place.taskId, { before: place.text, after: text, storyId });
+      return true;
+    },
     remove: (actor, storyId) => stories.remove(storyId, actor.id),
     pin: async (actor, storyId, pinned) => {
       if (!(await seesComment(actor, storyId))) {

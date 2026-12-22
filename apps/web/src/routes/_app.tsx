@@ -2,6 +2,7 @@ import type { SessionUser } from "@devidian/shared";
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { getSessionUser } from "../features/auth/session.api.js";
 import { UserMenu } from "../features/auth/components/UserMenu.js";
+import { useUnread, useUnreadUpdates } from "../features/inbox/unread.js";
 import { listMembers } from "../features/members/members.api.js";
 import { SidebarProjects } from "../features/projects/components/SidebarProjects.js";
 import { listProjects } from "../features/projects/projects.api.js";
@@ -41,11 +42,14 @@ export const Route = createFileRoute("/_app")({
 function AppLayout() {
   const { user, workspace } = Route.useRouteContext();
   const { projects, teams, members } = Route.useLoaderData();
+  useUnreadUpdates();
+  const { count } = useUnread();
   const people = members.filter((member) => member.id !== user.id);
 
   return (
     <AppShell
       workspace={workspace}
+      unread={count}
       userMenu={(collapsed) => <UserMenu user={user} collapsed={collapsed} />}
       projects={(onNavigate) => (
         <SidebarProjects

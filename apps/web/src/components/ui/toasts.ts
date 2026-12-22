@@ -3,6 +3,12 @@ import { useSyncExternalStore } from "react";
 export interface Toast {
   id: number;
   message: string;
+  action?: ToastAction;
+}
+
+interface ToastAction {
+  label: string;
+  onSelect: () => void;
 }
 
 const SHOWN_FOR = 4000;
@@ -23,10 +29,10 @@ export function dismissToast(id: number) {
 }
 
 // Tells in the corner of the screen that something worked; saving again replaces the last one.
-export function showToast(message: string) {
+export function showToast(message: string, action?: ToastAction) {
   lastId += 1;
   const id = lastId;
-  set([...toasts.filter((toast) => toast.message !== message), { id, message }]);
+  set([...toasts.filter((toast) => toast.message !== message), { id, message, action }]);
   setTimeout(() => {
     dismissToast(id);
   }, SHOWN_FOR);

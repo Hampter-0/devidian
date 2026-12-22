@@ -42,7 +42,7 @@ const place = {
   number: task.number,
 };
 
-// A task opens for whoever sees one of its projects, for collaborators, and for everyone when it
+// A task opens for whoever sees one of its projects, for collaborators who were added, and for everyone when it
 // is public. Assignees need this only for a task without a project. Subtasks follow their task.
 export function createTaskAccessRepository(db: Database): TaskAccessRepository {
   async function visibleRoots(userId: string, rootIds: string[]) {
@@ -64,7 +64,7 @@ export function createTaskAccessRepository(db: Database): TaskAccessRepository {
     const following = db
       .select({ id: taskCollaborator.taskId })
       .from(taskCollaborator)
-      .where(eq(taskCollaborator.userId, userId));
+      .where(and(eq(taskCollaborator.userId, userId), taskCollaborator.grantsAccess));
     const assigned = db
       .select({ id: taskAssignee.taskId })
       .from(taskAssignee)

@@ -13,7 +13,7 @@ import {
 } from "../task-list-context.js";
 import { CardFieldEditor } from "../fields/CardFieldEditor.js";
 import { CardTitle } from "./CardTitle.js";
-import { CompleteButton } from "./CompleteButton.js";
+import { CompleteButton } from "../../../components/ui/CompleteButton.js";
 import { CardFooter } from "./CardFooter.js";
 import { CardSubtasks } from "./CardSubtasks.js";
 import { CardProjects } from "./CardProjects.js";

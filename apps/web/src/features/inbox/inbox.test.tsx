@@ -1,0 +1,128 @@
+import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { installFakeApi, renderApp, slow, testUser } from "../../testing/fake-api.js";
+import { fakeNotification } from "../../testing/fake-inbox.js";
+import { fakeProject } from "../../testing/fake-projects.js";
+import { fakeTask } from "../../testing/fake-tasks.js";
+import { addDays, todayIsoDate } from "../../lib/iso-date.js";
+import { groupByDay } from "./day-groups.js";
+
+const today = todayIsoDate();
+const task = { ...fakeTask("DEV", 1, "Feed the hampter"), dueDate: today };
+const other = { ...fakeTask("DEV", 2, "Clean the cage"), dueDate: addDays(today, -3) };
+let api: ReturnType<typeof installFakeApi>;
+
+function item(name: string) {
+  const row = screen.getByRole("button", { name }).closest("li");
+  if (!row) {
+    throw new Error(`No notification ${name}`);
+  }
+  return within(row);
+}
+
+beforeEach(() => {
+  localStorage.clear();
+  api = installFakeApi({
+    projects: [fakeProject("Devidian", "DEV", { memberIds: [testUser.id] })],
+    tasks: [structuredClone(task), structuredClone(other)],
+    notifications: [
+      fakeNotification("mentioned", task, { text: "Hi @Jane Doe", storyId: crypto.randomUUID() }),
+      fakeNotification("due", other, { text: today, read: true }),
+      fakeNotification("today", null, {
+        actor: null,
+        day: today,
+        tasks: [
+          { ...task, projectName: "" },
+          { ...other, projectName: "" },
+        ],
+      }),
+    ],
+  });
+});
+
+afterEach(cleanup);
+
+describe("the inbox", () => {
+  it("shows what happened and how much is unread", async () => {
+    renderApp("/inbox");
+    await screen.findByRole("button", { name: "Open Feed the hampter" }, slow);
+    expect(item("Open Feed the hampter").getByText(/John Doe mentioned you/)).toBeDefined();
+    expect(item("Open Clean the cage").getByText(/changed the due date to Today/)).toBeDefined();
+    expect(screen.getByText("Your tasks for today")).toBeDefined();
+    expect(await screen.findByRole("link", { name: "Inbox, 2 unread" })).toBeDefined();
+  });
+
+  it("opens the task beside the list and marks it read", async () => {
+    const router = renderApp("/inbox");
+    fireEvent.click(await screen.findByRole("button", { name: "Open Feed the hampter" }, slow));
+    expect(await screen.findByRole("complementary", { name: "DEV-1 details" }, slow)).toBeDefined();
+    expect(router.state.location.hash).toBe(`comment-${api.notifications[0]?.storyId ?? ""}`);
+    expect(api.notifications[0]?.read).toBe(true);
+    expect(await screen.findByRole("link", { name: "Inbox, 1 unread" })).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: "Close details" }));
+    await waitFor(() => {
+      expect(screen.queryByRole("complementary", { name: "DEV-1 details" })).toBeNull();
+    });
+  });
+
+  it("archives, brings back and bookmarks", async () => {
+    renderApp("/inbox");
+    await screen.findByRole("button", { name: "Open Clean the cage" }, slow);
+    fireEvent.click(item("Open Clean the cage").getByRole("button", { name: "Bookmark" }));
+    fireEvent.click(item("Open Clean the cage").getByRole("button", { name: "Archive" }));
+    expect(screen.queryByRole("button", { name: "Open Clean the cage" })).toBeNull();
+    fireEvent.click(await screen.findByRole("button", { name: "Undo" }));
+    await screen.findByRole("button", { name: "Open Clean the cage" });
+    expect(api.notifications[1]).toMatchObject({ archived: false, bookmarked: true });
+
+    fireEvent.click(screen.getByRole("link", { name: "Bookmarks" }));
+    await waitFor(() => {
+      expect(screen.queryByRole("button", { name: "Open Feed the hampter" })).toBeNull();
+    });
+    expect(await screen.findByRole("button", { name: "Open Clean the cage" })).toBeDefined();
+  });
+
+  it("archives everything", async () => {
+    renderApp("/inbox");
+    fireEvent.click(await screen.findByRole("button", { name: "Archive all notifications" }, slow));
+    expect(await screen.findByText("You're all caught up")).toBeDefined();
+    expect(await screen.findByRole("link", { name: "Inbox" })).toBeDefined();
+    expect(api.notifications.every(({ archived }) => archived)).toBe(true);
+  });
+
+  it("filters and remembers how dense it is", async () => {
+    const router = renderApp("/inbox");
+    fireEvent.click(await screen.findByRole("button", { name: "Filter" }, slow));
+    fireEvent.click(await screen.findByRole("button", { name: "Unread only" }));
+    await waitFor(() => {
+      expect(screen.queryByRole("button", { name: "Open Clean the cage" })).toBeNull();
+    });
+    expect(router.state.location.search).toMatchObject({ unread: true });
+    fireEvent.click(screen.getByRole("button", { name: "Clear" }));
+    expect(await screen.findByRole("button", { name: "Open Clean the cage" })).toBeDefined();
+  });
+
+  it("ticks off a task of today", async () => {
+    renderApp("/inbox");
+    fireEvent.click(await screen.findByRole("button", { name: "Mark DEV-2 complete" }, slow));
+    expect(screen.getByRole("button", { name: "Mark DEV-2 incomplete" })).toBeDefined();
+    await waitFor(() => {
+      expect(api.tasks[1]?.completed).toBe(true);
+    });
+  });
+});
+
+it("groups by how long ago it was", () => {
+  const at = (days: number) =>
+    fakeNotification("completed", task, {
+      createdAt: new Date(`${addDays("2026-12-24", -days)}T12:00:00`).toISOString(),
+    });
+  const groups = groupByDay([at(0), at(1), at(1), at(5), at(20), at(90)], "2026-12-24");
+  expect(groups.map(({ label, items }) => `${label} ${String(items.length)}`)).toEqual([
+    "Today 1",
+    "Yesterday 2",
+    "Past 7 days 1",
+    "Past 30 days 1",
+    "Earlier 1",
+  ]);
+});

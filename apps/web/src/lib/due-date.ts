@@ -1,5 +1,5 @@
 import type { TaskDates } from "@devidian/shared";
-import { addDays, parseIsoDate } from "../../lib/iso-date.js";
+import { addDays, parseIsoDate } from "./iso-date.js";
 
 export type DueTone = "overdue" | "soon" | "later";
 
@@ -13,7 +13,12 @@ export function dueLabel(dueDate: string, today: string) {
   if (name) {
     return name;
   }
-  const date = parseIsoDate(dueDate);
+  return plainDate(dueDate, today);
+}
+
+// "17 Dec", with the year when it is another one.
+export function plainDate(isoDate: string, today: string) {
+  const date = parseIsoDate(isoDate);
   if (date.getFullYear() === parseIsoDate(today).getFullYear()) {
     return date.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
   }

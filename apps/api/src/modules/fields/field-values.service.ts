@@ -1,4 +1,5 @@
 import type { FieldChoice, FieldValue, ReferenceSource, SessionUser, Task } from "@devidian/shared";
+import type { TaskNotices } from "../inbox/task-notices.js";
 import type { ProjectsRepository } from "../projects/projects.repository.js";
 import type { TaskAccessRepository } from "../tasks/task-access.repository.js";
 import type { TaskPresenter } from "../tasks/task-presenter.js";
@@ -30,6 +31,7 @@ export function createFieldValuesService(
   tasks: Tasks,
   access: TaskAccessRepository,
   present: TaskPresenter,
+  notices: Pick<TaskNotices, "fieldChanged">,
 ): FieldValuesService {
   async function visibleProjectIds(actor: SessionUser) {
     const [open, archived] = await Promise.all([
@@ -59,6 +61,7 @@ export function createFieldValuesService(
         return checked;
       }
       await values.set(place.id, fieldId, checked.value);
+      await notices.fieldChanged(actor.id, place.id, field);
       const saved = await tasks.find(place.projectId, place.number);
       const [shown] = await present(actor.id, [saved ?? []].flat());
       return shown;

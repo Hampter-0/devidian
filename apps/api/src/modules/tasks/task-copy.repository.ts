@@ -2,6 +2,7 @@ import { and, eq, isNotNull, sql, task, type Database } from "@devidian/db";
 import type { DuplicatePart, DuplicateTaskInput } from "@devidian/shared";
 import { copyTree, type TaskRow } from "./task-copying.js";
 import { shiftedDates, type NextRound } from "./task-dates.js";
+import { follow } from "./task-followers.js";
 import type { Writer } from "./task-numbering.js";
 
 export interface TaskCopyRepository {
@@ -49,6 +50,7 @@ export function createTaskCopyRepository(db: Database): TaskCopyRepository {
         }
         const parentId = parentOf(source, include);
         const made = await copyTree(tx, source, { title, parentId, include, userId });
+        await follow(tx, made.id, [userId]);
         return made.number;
       }),
     repeat: (taskId, { repeat, days }, userId) =>

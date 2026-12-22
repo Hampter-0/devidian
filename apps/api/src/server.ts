@@ -11,6 +11,7 @@ import { registerSessionsRoutes } from "./modules/sessions/sessions.routes.js";
 import { registerSetupRoutes } from "./modules/setup/setup.routes.js";
 import { registerProjectsRoutes } from "./modules/projects/projects.routes.js";
 import { registerFieldsRoutes } from "./modules/fields/fields.routes.js";
+import { registerInboxRoutes } from "./modules/inbox/inbox.routes.js";
 import { registerLabelsRoutes } from "./modules/labels/labels.routes.js";
 import { registerSectionsRoutes } from "./modules/sections/sections.routes.js";
 import { registerCommentsRoutes } from "./modules/tasks/comments.routes.js";
@@ -46,6 +47,7 @@ export async function buildServer(
   registerTasksRoutes(app, services.tasks, services.auth);
   registerTaskExtrasRoutes(app, services, services.auth);
   registerCommentsRoutes(app, services.comments, services.auth);
+  registerInboxRoutes(app, services.inbox, services.auth);
   registerMyTasksRoutes(app, services.myTasks, services.auth);
   registerProjectsRoutes(app, services.projects, services.auth);
   registerInvitesRoutes(app, services.invites, services.auth, env.APP_URL.startsWith("https:"));

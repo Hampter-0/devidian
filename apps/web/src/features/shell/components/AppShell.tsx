@@ -8,12 +8,14 @@ import { Sidebar } from "./Sidebar.js";
 interface AppShellProps {
   workspace: Workspace;
   children: ReactNode;
+  // How much there is to read in the inbox.
+  unread?: number;
   // A render prop so the account menu can adapt to the collapsed sidebar.
   userMenu?: (collapsed: boolean) => ReactNode;
   projects?: (onNavigate?: () => void) => ReactNode;
 }
 
-export function AppShell({ workspace, children, userMenu, projects }: AppShellProps) {
+export function AppShell({ workspace, children, unread, userMenu, projects }: AppShellProps) {
   const sidebar = useSidebarCollapsed();
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -26,6 +28,7 @@ export function AppShell({ workspace, children, userMenu, projects }: AppShellPr
       <Sidebar
         workspace={workspace}
         collapsed={sidebar.collapsed}
+        unread={unread}
         onToggleCollapsed={sidebar.toggle}
         userMenu={userMenu?.(sidebar.collapsed)}
         projects={projects}
@@ -34,6 +37,7 @@ export function AppShell({ workspace, children, userMenu, projects }: AppShellPr
       <MobileSidebar
         workspace={workspace}
         open={mobileOpen}
+        unread={unread}
         onOpenChange={setMobileOpen}
         userMenu={userMenu?.(false)}
         projects={projects}

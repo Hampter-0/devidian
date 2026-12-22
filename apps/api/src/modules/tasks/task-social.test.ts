@@ -190,7 +190,7 @@ describe("around a task", () => {
 
     const kept = await reload(first);
     expect(kept?.likes).toEqual([jane.id]);
-    expect(kept?.collaborators.map((person) => person.id)).toEqual([john.id]);
+    expect(kept?.collaborators.map((person) => person.id)).toEqual([jane.id, john.id]);
     expect(kept?.blocking.map((link) => link.title)).toEqual(["Test"]);
     expect((await reload(second))?.completed).toBe(true);
     expect((await stories(second)).at(-1)).toMatchObject({ kind: "merged", text: "Login" });

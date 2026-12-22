@@ -4,6 +4,7 @@ import { render } from "@testing-library/react";
 import { vi } from "vitest";
 import { clearAuthConfigCache } from "../features/auth/auth-config.api.js";
 import { clearSessionCache } from "../features/auth/session.api.js";
+import { clearUnread } from "../features/inbox/unread.js";
 import { clearSetupStatusCache } from "../features/setup/setup.api.js";
 import { clearWorkspaceCache } from "../features/workspace/workspace.api.js";
 import { createAppRouter } from "../router.js";
@@ -18,6 +19,7 @@ import { myTasksResponse } from "./fake-my-tasks.js";
 import { projectsResponse, type FakeProjectsState } from "./fake-projects.js";
 import type { FakeStoriesState } from "./fake-comments.js";
 import { taskExtrasResponse } from "./fake-task-extras.js";
+import { inboxResponse, type FakeInboxState } from "./fake-inbox.js";
 import { teamsResponse, type FakeTeamsState } from "./fake-teams.js";
 
 export const testUser: SessionUser = {
@@ -31,7 +33,13 @@ export const testUser: SessionUser = {
 };
 
 interface FakeApiState
-  extends FakeAccountState, FakeMembersState, FakeTeamsState, FakeProjectsState, FakeStoriesState {
+  extends
+    FakeAccountState,
+    FakeMembersState,
+    FakeTeamsState,
+    FakeProjectsState,
+    FakeStoriesState,
+    FakeInboxState {
   setupRequired: boolean;
   signedIn: boolean;
   role: SessionUser["role"];
@@ -110,6 +118,7 @@ function respond(state: FakeApiState, url: string, method: string, body: unknown
     membersResponse(state, url, method, body) ??
     teamsResponse(state, url, method, body) ??
     myTasksResponse(state, testUser.id, url, method, body) ??
+    inboxResponse(state, url, method, body) ??
     taskExtrasResponse(state, me, url, method, body) ??
     fieldsResponse(state, url, method, body) ??
     projectsResponse(state, testUser.id, url, method, body);
@@ -185,6 +194,7 @@ export function installFakeApi(initial: Partial<Omit<FakeApiState, "requests">> 
     labels: [],
     fields: [],
     stories: {},
+    notifications: [],
     ...initial,
   };
   vi.stubGlobal("fetch", (url: string, init: RequestInit = {}) => {
@@ -201,6 +211,7 @@ export function renderApp(path: string) {
   clearSetupStatusCache();
   clearWorkspaceCache();
   clearAuthConfigCache();
+  clearUnread();
   const router = createAppRouter(createMemoryHistory({ initialEntries: [path] }));
   render(<RouterProvider router={router} />);
   return router;

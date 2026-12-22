@@ -1,5 +1,5 @@
 import type { Task } from "@devidian/shared";
-import { cn } from "../../../lib/cn.js";
+import { cn } from "../../lib/cn.js";
 
 interface CompleteButtonProps {
   completed: boolean;
