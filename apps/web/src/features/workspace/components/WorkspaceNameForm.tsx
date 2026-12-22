@@ -4,13 +4,14 @@ import { useState, type SubmitEvent } from "react";
 import { Alert } from "../../../components/ui/Alert.js";
 import { Button } from "../../../components/ui/Button.js";
 import { FormField } from "../../../components/ui/FormField.js";
+import { showToast } from "../../../components/ui/toasts.js";
 import { fieldErrors, formValues, type FieldErrors } from "../../../lib/form.js";
 import { renameWorkspace } from "../workspace.api.js";
 
 export function WorkspaceNameForm({ name }: { name: string }) {
   const router = useRouter();
   const [errors, setErrors] = useState<FieldErrors>({});
-  const [status, setStatus] = useState<"idle" | "saving" | "saved" | "failed">("idle");
+  const [status, setStatus] = useState<"idle" | "saving" | "failed">("idle");
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -25,7 +26,8 @@ export function WorkspaceNameForm({ name }: { name: string }) {
     try {
       await renameWorkspace(parsed.data);
       await router.invalidate();
-      setStatus("saved");
+      setStatus("idle");
+      showToast("Workspace name saved");
     } catch {
       setStatus("failed");
     }
@@ -42,12 +44,9 @@ export function WorkspaceNameForm({ name }: { name: string }) {
         error={errors.name}
       />
       {status === "failed" && <Alert>Could not save the name. Try again.</Alert>}
-      <div className="flex items-center gap-3">
-        <Button type="submit" disabled={status === "saving"}>
-          Save
-        </Button>
-        {status === "saved" && <span className="text-sm text-success">Saved</span>}
-      </div>
+      <Button type="submit" disabled={status === "saving"}>
+        Save
+      </Button>
     </form>
   );
 }

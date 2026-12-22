@@ -20,7 +20,7 @@ describe("profile settings", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
 
-    expect(await screen.findByText("Saved")).toBeDefined();
+    expect(await screen.findByText("Profile saved")).toBeDefined();
     expect(api.profile).toMatchObject({ name: "Hampter", timezone: "Europe/Amsterdam" });
     const sidebar = screen.getAllByRole("complementary")[0];
     expect(await within(sidebar ?? document.body).findByText("Hampter")).toBeDefined();
