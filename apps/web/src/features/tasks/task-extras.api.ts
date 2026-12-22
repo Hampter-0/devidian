@@ -1,5 +1,5 @@
 import {
-  personSchema,
+  memberSchema,
   storySchema,
   taskLinkSchema,
   taskPageSchema,
@@ -96,8 +96,12 @@ export async function reactToComment(storyId: string, emoji: string, on: boolean
   await apiFetch(`/api/comments/${storyId}/reactions`, "PUT", { emoji, on });
 }
 
+const colleagueSchema = memberSchema.pick({ id: true, name: true, email: true, image: true });
+
+export type Colleague = z.infer<typeof colleagueSchema>;
+
 // Everyone in the workspace, to share a task with.
 export async function listPeople() {
   const response = await apiFetch("/api/members");
-  return z.array(personSchema).parse(await response.json());
+  return z.array(colleagueSchema).parse(await response.json());
 }

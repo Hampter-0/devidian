@@ -190,7 +190,9 @@ describe("board", () => {
     renderApp("/projects/DEV/board");
     await openMenu("To do");
     fireEvent.click(screen.getByRole("menuitem", { name: "Hide empty sections" }));
-    expect(screen.queryByDisplayValue("Later")).toBeNull();
+    await waitFor(() => {
+      expect(screen.queryByDisplayValue("Later")).toBeNull();
+    });
 
     fireEvent.click(screen.getByRole("button", { name: "Options" }));
     fireEvent.click(await screen.findByRole("button", { name: "Hide empty sections" }));

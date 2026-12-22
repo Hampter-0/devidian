@@ -3,6 +3,7 @@ import { ContextMenu as MenuPrimitive } from "radix-ui";
 import type { ReactNode } from "react";
 import { cn } from "../../lib/cn.js";
 import { MENU_CONTENT, MENU_ITEM, type DropdownMenuItem } from "./DropdownMenu.js";
+import { usePickAfterClose } from "./use-pick-after-close.js";
 
 // A list of menu items in groups; a line separates the groups.
 export type ContextMenuGroups = DropdownMenuItem[][];
@@ -12,7 +13,12 @@ interface ContextMenuProps {
   groups: ContextMenuGroups;
 }
 
-function Item({ item }: { item: DropdownMenuItem }) {
+interface ItemProps {
+  item: DropdownMenuItem;
+  onPick: (action?: () => void) => void;
+}
+
+function Item({ item, onPick }: ItemProps) {
   if (item.items) {
     return (
       <MenuPrimitive.Sub>
@@ -24,7 +30,7 @@ function Item({ item }: { item: DropdownMenuItem }) {
         <MenuPrimitive.Portal>
           <MenuPrimitive.SubContent sideOffset={4} className={MENU_CONTENT}>
             {item.items.map((child) => (
-              <Item key={child.label} item={child} />
+              <Item key={child.label} item={child} onPick={onPick} />
             ))}
           </MenuPrimitive.SubContent>
         </MenuPrimitive.Portal>
@@ -33,7 +39,9 @@ function Item({ item }: { item: DropdownMenuItem }) {
   }
   return (
     <MenuPrimitive.Item
-      onSelect={item.onSelect}
+      onSelect={() => {
+        onPick(item.onSelect);
+      }}
       className={cn(MENU_ITEM, item.danger && "text-danger [&_svg]:text-danger")}
     >
       {item.icon}
@@ -50,16 +58,17 @@ function Item({ item }: { item: DropdownMenuItem }) {
 
 // Opens on right-click (or long-press on touch) over its child.
 export function ContextMenu({ children, groups }: ContextMenuProps) {
+  const { pick, onCloseAutoFocus } = usePickAfterClose();
   return (
     <MenuPrimitive.Root>
       <MenuPrimitive.Trigger asChild>{children}</MenuPrimitive.Trigger>
       <MenuPrimitive.Portal>
-        <MenuPrimitive.Content className={MENU_CONTENT}>
+        <MenuPrimitive.Content onCloseAutoFocus={onCloseAutoFocus} className={MENU_CONTENT}>
           {groups.map((group, index) => (
             <MenuPrimitive.Group key={group[0]?.label ?? index}>
               {index > 0 && <MenuPrimitive.Separator className="my-1 h-px bg-border" />}
               {group.map((item) => (
-                <Item key={item.label} item={item} />
+                <Item key={item.label} item={item} onPick={pick} />
               ))}
             </MenuPrimitive.Group>
           ))}

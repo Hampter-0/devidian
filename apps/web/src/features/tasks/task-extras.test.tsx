@@ -64,13 +64,41 @@ describe("a task's panel", () => {
     press("Like", panel);
     expect(await panel.findByRole("button", { name: "Remove like" })).toBeDefined();
     press("Share", panel);
-    const dialog = within(await screen.findByRole("dialog", { name: "Share task" }));
-    fireEvent.change(dialog.getByRole("textbox"), { target: { value: "john" } });
-    fireEvent.click(await dialog.findByRole("button", { name: /John Doe/ }));
-    expect(await dialog.findByRole("button", { name: "Remove John Doe" })).toBeDefined();
+    const dialog = within(
+      await screen.findByRole("dialog", { name: "Share Write the setup guide" }),
+    );
+    expect(dialog.getByRole("button", { name: "Invite" }).hasAttribute("disabled")).toBe(true);
+    fireEvent.change(dialog.getByRole("combobox"), { target: { value: john.email } });
+    fireEvent.click(await dialog.findByRole("option", { name: /John Doe/ }));
+    expect(api.tasks[0]?.collaborators).toEqual([]);
+    press("Invite", dialog);
+    expect(await dialog.findByText(john.email)).toBeDefined();
+    expect(dialog.getByRole("button", { name: "Remove John Doe" })).toBeDefined();
     await waitFor(() => {
       expect(api.tasks[0]?.collaborators.map((person) => person.id)).toEqual([john.id]);
     });
+  });
+
+  it("adds, removes and joins members from the faces in the header", async () => {
+    const { api } = setUp();
+    const panel = await openPanel();
+    const ids = () => api.tasks[0]?.collaborators.map(({ id }) => id);
+    press("Task members", panel);
+    const card = within(await screen.findByRole("dialog", { name: "Task members" }));
+    const field = card.getByRole("combobox", { name: "Add members" });
+    fireEvent.change(field, { target: { value: "john" } });
+    await card.findByRole("option", { name: /John Doe/ });
+    fireEvent.keyDown(field, { key: "Enter" });
+    await waitFor(() => {
+      expect(ids()).toEqual([john.id]);
+    });
+    fireEvent.keyDown(field, { key: "Backspace" });
+    await waitFor(() => {
+      expect(ids()).toEqual([]);
+    });
+    press("Join task", card);
+    expect(await card.findByRole("button", { name: "Leave task" })).toBeDefined();
+    expect(ids()).toEqual([jane.id]);
   });
 
   it("links a task it waits for and removes it again", async () => {
@@ -116,10 +144,15 @@ describe("a task's panel", () => {
 
   it("merges a duplicate and makes a follow-up", async () => {
     const { api, other } = setUp();
+    api.tasks.push(fakeTask("ME", 3, "Water the plants"));
     const panel = await openPanel();
     openMenu("More actions", panel);
     await choose("Merge duplicate tasks");
-    await panel.findByRole("textbox", { name: "Find the task to keep" });
+    const search = await panel.findByRole("textbox", { name: "Find the task to keep" });
+    await waitFor(() => {
+      expect(document.activeElement).toBe(search);
+    });
+    expect(await panel.findByRole("button", { name: /^#3 ?Water the plants/ })).toBeDefined();
     fireEvent.click(await panel.findByRole("button", { name: /Record a video/ }));
     await waitFor(() => {
       const sent = api.requests.find((request) => request.url.endsWith("/merge"));

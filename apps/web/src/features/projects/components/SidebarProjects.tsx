@@ -2,7 +2,7 @@ import type { Member, Project, Team } from "@devidian/shared";
 import { Link } from "@tanstack/react-router";
 import { Archive, Pin } from "lucide-react";
 import { NewProjectDialog } from "./NewProjectDialog.js";
-import { ProjectIcon } from "./ProjectIcon.js";
+import { ProjectIcon } from "../../../components/ui/ProjectIcon.js";
 
 interface SidebarProjectsProps {
   projects: Project[];

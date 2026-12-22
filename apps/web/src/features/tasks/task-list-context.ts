@@ -17,6 +17,8 @@ export interface ProjectInfo {
   key: string;
   name: string;
   color: string;
+  // Unknown for a project that only came along with a task.
+  isPrivate?: boolean;
 }
 
 export interface TaskListContextValue {

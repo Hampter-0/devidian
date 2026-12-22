@@ -18,7 +18,7 @@ import { SubtaskCount } from "./SubtaskCount.js";
 import { SubtaskToggle } from "./SubtaskToggle.js";
 import { TaskTitleInput } from "./TaskTitleInput.js";
 import { TaskCells } from "./TaskCells.js";
-import { NAME_CELL, ROW_HOVER, ROW_SELECTED } from "./row-highlight.js";
+import { NAME_CELL, ROW_HOVER, ROW_SELECTED, ROW_SIZE } from "./row-highlight.js";
 import { gridOf } from "./task-columns.js";
 import { taskMenu } from "./task-menu.js";
 
@@ -67,7 +67,8 @@ export function TaskRow({ task, index }: TaskRowProps) {
         }}
         data-selected={selection.has(task.id)}
         className={cn(
-          "group h-9",
+          "group",
+          ROW_SIZE,
           ROW_HOVER,
           grid.className,
           highlighted && ROW_SELECTED,

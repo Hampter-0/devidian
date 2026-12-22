@@ -1,15 +1,15 @@
-import type { Project } from "@devidian/shared";
 import { Lock } from "lucide-react";
-import { cn } from "../../../lib/cn.js";
-import { textColorFor } from "../project-colors.js";
+import { cn } from "../../lib/cn.js";
+import { textColorFor } from "../../lib/text-color.js";
 
 const SIZES = {
   sm: "size-5 rounded-md text-[10px]",
+  md: "size-7 rounded-md text-xs",
   lg: "size-8 rounded-lg text-sm",
 };
 
 interface ProjectIconProps {
-  project: Project;
+  project: { name: string; color: string; isPrivate?: boolean };
   size?: keyof typeof SIZES;
   className?: string;
 }
