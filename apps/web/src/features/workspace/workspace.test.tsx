@@ -26,7 +26,7 @@ describe("workspace branding", () => {
     fireEvent.change(field, { target: { value: "Hampter Inc" } });
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
 
-    expect(await screen.findByText("Saved")).toBeDefined();
+    expect(await screen.findByText("Workspace name saved")).toBeDefined();
     expect(screen.getAllByText("Hampter Inc").length).toBeGreaterThan(0);
   });
 

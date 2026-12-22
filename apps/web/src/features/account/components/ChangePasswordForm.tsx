@@ -4,11 +4,12 @@ import { Alert } from "../../../components/ui/Alert.js";
 import { Button } from "../../../components/ui/Button.js";
 import { Checkbox } from "../../../components/ui/Checkbox.js";
 import { FormField } from "../../../components/ui/FormField.js";
+import { showToast } from "../../../components/ui/toasts.js";
 import { ApiError } from "../../../lib/api.js";
 import { fieldErrors, type FieldErrors } from "../../../lib/form.js";
 import { changePassword } from "../password.api.js";
 
-type Status = "idle" | "pending" | "saved" | "failed";
+type Status = "idle" | "pending" | "failed";
 
 function readForm(form: HTMLFormElement) {
   const data = new FormData(form);
@@ -41,7 +42,8 @@ export function ChangePasswordForm() {
     try {
       await changePassword(parsed.data);
       form.reset();
-      setStatus("saved");
+      setStatus("idle");
+      showToast("Password changed");
     } catch (error) {
       if (isWrongPassword(error)) {
         setErrors({ currentPassword: "That's not your current password." });
@@ -78,12 +80,9 @@ export function ChangePasswordForm() {
       />
       <Checkbox name="signOutOthers" label="Sign out on your other devices" />
       {status === "failed" && <Alert>Could not change your password. Try again.</Alert>}
-      <div className="flex items-center gap-3">
-        <Button type="submit" disabled={status === "pending"}>
-          Change password
-        </Button>
-        {status === "saved" && <p className="text-sm text-text-muted">Password changed</p>}
-      </div>
+      <Button type="submit" disabled={status === "pending"}>
+        Change password
+      </Button>
     </form>
   );
 }

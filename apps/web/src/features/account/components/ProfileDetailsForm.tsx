@@ -5,11 +5,12 @@ import { Alert } from "../../../components/ui/Alert.js";
 import { Button } from "../../../components/ui/Button.js";
 import { FormField } from "../../../components/ui/FormField.js";
 import { Select } from "../../../components/ui/Select.js";
+import { showToast } from "../../../components/ui/toasts.js";
 import { fieldErrors, type FieldErrors } from "../../../lib/form.js";
 import { updateProfile } from "../account.api.js";
 import { timezoneOptions } from "../timezones.js";
 
-type Status = "idle" | "pending" | "saved" | "failed";
+type Status = "idle" | "pending" | "failed";
 
 // An empty choice means "follow the browser".
 function readForm(form: HTMLFormElement) {
@@ -39,7 +40,8 @@ export function ProfileDetailsForm({ user }: { user: SessionUser }) {
     try {
       await updateProfile(parsed.data);
       await router.invalidate();
-      setStatus("saved");
+      setStatus("idle");
+      showToast("Profile saved");
     } catch {
       setStatus("failed");
     }
@@ -56,12 +58,9 @@ export function ProfileDetailsForm({ user }: { user: SessionUser }) {
         hint="Used for due dates, reminders and meeting times."
       />
       {status === "failed" && <Alert>Could not save your profile. Try again.</Alert>}
-      <div className="flex items-center gap-3">
-        <Button type="submit" disabled={status === "pending"}>
-          Save
-        </Button>
-        {status === "saved" && <p className="text-sm text-text-muted">Saved</p>}
-      </div>
+      <Button type="submit" disabled={status === "pending"}>
+        Save
+      </Button>
     </form>
   );
 }

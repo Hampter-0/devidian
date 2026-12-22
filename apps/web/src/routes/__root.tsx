@@ -1,4 +1,5 @@
 import { createRootRoute, Outlet } from "@tanstack/react-router";
+import { Toaster } from "../components/ui/Toaster.js";
 import { TooltipProvider } from "../components/ui/TooltipProvider.js";
 import { NotFoundPage } from "../features/errors/components/NotFoundPage.js";
 import { getWorkspace } from "../features/workspace/workspace.api.js";
@@ -17,6 +18,7 @@ function RootLayout() {
   return (
     <TooltipProvider>
       <Outlet />
+      <Toaster />
     </TooltipProvider>
   );
 }
