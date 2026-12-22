@@ -17,7 +17,7 @@ function MyTasksLayout() {
     <>
       <PageHeader title="My tasks" />
       <TabLinks label="My tasks" tabs={tabs} />
-      <div className="py-8">
+      <div className="py-8 has-data-fill-page:flex has-data-fill-page:min-h-0 has-data-fill-page:flex-1 has-data-fill-page:flex-col has-data-fill-page:pb-0">
         <Outlet />
       </div>
     </>

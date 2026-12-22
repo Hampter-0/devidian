@@ -1,30 +1,21 @@
 import type { Section, Task } from "@devidian/shared";
 import {
+  ArrowRightLeft,
   CircleCheck,
+  Copy,
   Eye,
   FolderInput,
   Link,
   ListTree,
+  Redo2,
   SquareArrowOutUpRight,
   Trash2,
 } from "lucide-react";
 import type { ContextMenuGroups } from "../../../components/ui/ContextMenu.js";
 import type { DropdownMenuItem } from "../../../components/ui/DropdownMenu.js";
+import { TASK_TYPE_LABELS } from "../task-types.js";
+import type { TaskListContextValue } from "../task-list-context.js";
 import type { TaskActions } from "../use-task-list.js";
-
-interface TaskMenuInput {
-  task: Task;
-  url: string;
-  actions: TaskActions;
-  sections: Section[];
-  onOpen: (task: Task) => void;
-  onAddSubtask?: () => void;
-  looseName?: string;
-}
-
-export function taskUrl(projectKey: string, number: number) {
-  return `${window.location.origin}/projects/${projectKey}/list?task=${String(number)}`;
-}
 
 function completeLabel(task: Task) {
   if (task.completed) {
@@ -38,7 +29,7 @@ export function sectionItems(
   task: Task,
   sections: Section[],
   actions: TaskActions,
-  looseName = "No section",
+  looseName: string,
 ): DropdownMenuItem[] {
   const targets = [{ id: null, name: looseName }, ...sections];
   return targets.map((section) => ({
@@ -48,9 +39,78 @@ export function sectionItems(
   }));
 }
 
-// The right-click menu of a task row, in groups split by a line.
-export function taskMenu(input: TaskMenuInput): ContextMenuGroups {
-  const { task, url, actions, sections, onOpen, onAddSubtask } = input;
+function convertItems(task: Task, context: TaskListContextValue): DropdownMenuItem[] {
+  const { actions, dialogs, subtasks } = context;
+  const own = subtasks.get(task.id) ?? [];
+  const items: DropdownMenuItem[] = TASK_TYPE_LABELS.map(([type, label]) => ({
+    label,
+    checked: task.type === type,
+    onSelect: () => void actions.update(task, { type }),
+  }));
+  if (own.length === 0 && !task.parentId) {
+    items.push({
+      label: "Subtask…",
+      onSelect: () => {
+        dialogs.show("make-subtask", task);
+      },
+    });
+  }
+  if (task.parentId) {
+    items.push({
+      label: "Task of its own",
+      onSelect: () => void actions.moveToSection(task, null),
+    });
+    return items;
+  }
+  items.push({ label: "Project", onSelect: () => void actions.convertToProject(task, own) });
+  return items;
+}
+
+export function moreItems(task: Task, context: TaskListContextValue): DropdownMenuItem[] {
+  const { actions, dialogs } = context;
+  return [
+    {
+      label: "Duplicate task",
+      icon: <Copy />,
+      onSelect: () => {
+        dialogs.show("duplicate", task);
+      },
+    },
+    {
+      label: "Create follow-up task",
+      icon: <Redo2 />,
+      shortcut: "Tab ⇧F",
+      onSelect: () => void actions.followUp(task),
+    },
+    { label: "Convert to", icon: <ArrowRightLeft />, items: convertItems(task, context) },
+  ];
+}
+
+export function deleteItem(task: Task, { actions }: TaskListContextValue): DropdownMenuItem {
+  return {
+    label: "Delete task",
+    icon: <Trash2 />,
+    shortcut: "Tab ⌫",
+    danger: true,
+    onSelect: () => void actions.remove(task),
+  };
+}
+
+function copyLink(task: Task, { urlOf }: TaskListContextValue): DropdownMenuItem {
+  return {
+    label: "Copy task link",
+    icon: <Link />,
+    onSelect: () => void navigator.clipboard.writeText(urlOf(task)),
+  };
+}
+
+// The right-click menu of a task row or card, in groups split by a line.
+export function taskMenu(
+  task: Task,
+  context: TaskListContextValue,
+  onAddSubtask?: () => void,
+): ContextMenuGroups {
+  const { actions, sections, onOpen, urlOf } = context;
   const first: DropdownMenuItem[] = [
     {
       label: completeLabel(task),
@@ -61,12 +121,13 @@ export function taskMenu(input: TaskMenuInput): ContextMenuGroups {
   if (onAddSubtask) {
     first.push({ label: "Add subtask", icon: <ListTree />, onSelect: onAddSubtask });
   }
-  if (sections.length > 0) {
-    const items = sectionItems(task, sections, actions, input.looseName);
+  if (sections.list.length > 0 && !task.parentId) {
+    const items = sectionItems(task, sections.list, actions, context.looseName);
     first.push({ label: "Move to section", icon: <FolderInput />, items });
   }
   return [
     first,
+    moreItems(task, context),
     [
       {
         label: "Open task details",
@@ -79,22 +140,11 @@ export function taskMenu(input: TaskMenuInput): ContextMenuGroups {
         label: "Open in new tab",
         icon: <SquareArrowOutUpRight />,
         onSelect: () => {
-          window.open(url, "_blank", "noopener");
+          window.open(urlOf(task), "_blank", "noopener");
         },
       },
-      {
-        label: "Copy task link",
-        icon: <Link />,
-        onSelect: () => void navigator.clipboard.writeText(url),
-      },
+      copyLink(task, context),
     ],
-    [
-      {
-        label: "Delete task",
-        icon: <Trash2 />,
-        danger: true,
-        onSelect: () => void actions.remove(task),
-      },
-    ],
+    [deleteItem(task, context)],
   ];
 }

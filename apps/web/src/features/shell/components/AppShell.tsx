@@ -40,7 +40,10 @@ export function AppShell({ workspace, children, userMenu, projects }: AppShellPr
       />
       <div className="flex min-w-0 flex-1 flex-col">
         <MobileTopBar workspace={workspace} onOpenMenu={openMobileMenu} />
-        <main className="flex-1 overflow-y-auto pb-10">{children}</main>
+        {/* A view such as the board can ask to fill the page exactly instead of scrolling it. */}
+        <main className="min-h-0 flex-1 overflow-y-auto pb-10 has-data-fill-page:flex has-data-fill-page:flex-col has-data-fill-page:pb-0">
+          {children}
+        </main>
       </div>
     </div>
   );

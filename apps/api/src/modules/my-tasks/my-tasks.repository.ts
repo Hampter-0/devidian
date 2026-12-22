@@ -7,7 +7,6 @@ import {
   project,
   projectMember,
   section,
-  task,
   type Database,
 } from "@devidian/db";
 import { DEFAULT_LABELS } from "@devidian/shared";
@@ -24,9 +23,9 @@ export interface MyTasksRepository {
   // The project that holds the user's own tasks, made the first time it is needed.
   personalFor: (userId: string) => Promise<{ id: string; key: string }>;
   places: (userId: string, taskIds: string[]) => Promise<Map<string, Place>>;
-  // Whether the task is in one of these projects.
-  inProjects: (taskId: string, projectIds: string[]) => Promise<boolean>;
   place: (userId: string, taskId: string, place: Place) => Promise<void>;
+  // Drops the place of a task that is the user's own again, and has a place of itself.
+  forget: (userId: string, taskId: string) => Promise<void>;
 }
 
 export function createMyTasksRepository(db: Database): MyTasksRepository {
@@ -75,15 +74,10 @@ export function createMyTasksRepository(db: Database): MyTasksRepository {
         rows.map(({ taskId, sectionId, position }) => [taskId, { sectionId, position }]),
       );
     },
-    inProjects: async (taskId, projectIds) => {
-      if (projectIds.length === 0) {
-        return false;
-      }
-      const [row] = await db
-        .select({ id: task.id })
-        .from(task)
-        .where(and(eq(task.id, taskId), inArray(task.projectId, projectIds)));
-      return row !== undefined;
+    forget: async (userId, taskId) => {
+      await db
+        .delete(myTaskPlace)
+        .where(and(eq(myTaskPlace.userId, userId), eq(myTaskPlace.taskId, taskId)));
     },
     place: async (userId, taskId, place) => {
       await db

@@ -30,6 +30,14 @@ export function useSubtaskRows(expandedByDefault = false) {
     toggle: (id: string) => {
       setFlipped((current) => toggled(current, id));
     },
+    // Opens or closes the subtasks of all these tasks.
+    setAll: (ids: string[], expanded: boolean) => {
+      if (expanded === expandedByDefault) {
+        setFlipped([]);
+        return;
+      }
+      setFlipped(ids);
+    },
     startAdding: (id: string) => {
       open(id);
       setAdding(id);

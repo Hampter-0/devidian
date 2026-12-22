@@ -3,19 +3,29 @@ import { Check, Settings2 } from "lucide-react";
 import { Popover } from "radix-ui";
 import { Button } from "../../../components/ui/Button.js";
 import { cn } from "../../../lib/cn.js";
-import { fieldColumn, type ListColumn, type ListOptionsState } from "../use-list-options.js";
+import {
+  builtInColumns,
+  fieldColumn,
+  type ListColumn,
+  type ListOptionsState,
+} from "../use-list-options.js";
 import { useQuietFocusReturn } from "../../../components/ui/use-quiet-focus-return.js";
 
 const COLUMN_LABELS: Record<ListColumn, string> = {
   assignees: "Assignees",
   due: "Due date",
+  collaborators: "Collaborators",
   priority: "Priority",
+  labels: "Labels",
   projects: "Projects",
   visibility: "Task visibility",
 };
 
+const NOT_ON_CARDS: ListColumn[] = ["visibility", "collaborators"];
+
 interface ViewOptionsProps {
   options: ListOptionsState;
+  board: boolean;
   myTasks: boolean;
   fields: Field[];
 }
@@ -34,11 +44,18 @@ function Toggle({ label, on, onClick }: { label: string; on: boolean; onClick: (
   );
 }
 
-// Which columns the list shows and whether subtasks start open; kept in this browser.
-export function ViewOptions({ options, myTasks, fields }: ViewOptionsProps) {
+function titleOf(board: boolean) {
+  if (board) {
+    return "Show on cards";
+  }
+  return "Show columns";
+}
+
+// Which columns the list shows or what is on the board's cards, and whether subtasks start open; kept in this browser.
+export function ViewOptions({ options, board, myTasks, fields }: ViewOptionsProps) {
   const quiet = useQuietFocusReturn();
-  const columns = (Object.keys(COLUMN_LABELS) as ListColumn[]).filter(
-    (column) => myTasks || (column !== "projects" && column !== "visibility"),
+  const columns = builtInColumns(myTasks).filter(
+    (column) => !(board && NOT_ON_CARDS.includes(column)),
   );
   return (
     <Popover.Root>
@@ -58,7 +75,7 @@ export function ViewOptions({ options, myTasks, fields }: ViewOptionsProps) {
           collisionPadding={8}
           className="z-40 max-h-(--radix-popover-content-available-height) overflow-y-auto w-64 space-y-2 rounded-lg border border-border bg-panel-raised p-1 shadow-xl shadow-black/40"
         >
-          <p className="px-2.5 pt-2 text-xs text-text-muted">Show columns</p>
+          <p className="px-2.5 pt-2 text-xs text-text-muted">{titleOf(board)}</p>
           <div>
             {columns.map((column) => (
               <Toggle
@@ -81,14 +98,27 @@ export function ViewOptions({ options, myTasks, fields }: ViewOptionsProps) {
               />
             ))}
           </div>
-          <p className="border-t border-border px-2.5 pt-2 text-xs text-text-muted">Subtasks</p>
-          <Toggle
-            label="Show subtasks open"
-            on={options.subtasksExpanded}
-            onClick={() => {
-              options.setSubtasksExpanded(!options.subtasksExpanded);
-            }}
-          />
+          <div className="border-t border-border pt-1">
+            <Toggle
+              label="Hide empty sections"
+              on={options.hideEmpty}
+              onClick={() => {
+                options.setHideEmpty(!options.hideEmpty);
+              }}
+            />
+          </div>
+          {!board && (
+            <>
+              <p className="border-t border-border px-2.5 pt-2 text-xs text-text-muted">Subtasks</p>
+              <Toggle
+                label="Show subtasks open"
+                on={options.subtasksExpanded}
+                onClick={() => {
+                  options.setSubtasksExpanded(!options.subtasksExpanded);
+                }}
+              />
+            </>
+          )}
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>

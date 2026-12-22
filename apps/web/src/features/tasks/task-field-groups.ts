@@ -69,7 +69,8 @@ function keyOf(task: Task, choice: GroupChoice, context: GroupContext): Keyed {
     const id = task.createdById ?? "none";
     return { id, title: context.nameOf(task.createdById) ?? "Unknown" };
   }
-  return { id: task.projectKey, title: context.projectNameOf(task) ?? "My tasks" };
+  const name = context.projectNameOf(task);
+  return { id: name ?? "none", title: name ?? "No project" };
 }
 
 // Options keep the order they have in the field.

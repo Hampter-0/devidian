@@ -1,11 +1,13 @@
 import {
   CalendarDays,
+  CalendarPlus,
   CircleCheck,
   CircleCheckBig,
   Clock,
   Flag,
   FolderKanban,
   Pencil,
+  Shapes,
   Tag,
   UserRound,
   UserRoundPen,
@@ -18,12 +20,14 @@ import type { FieldKey, ViewChanges, ViewSettings } from "./view-settings.js";
 export type FilterFieldId =
   | "completion"
   | "assignees"
+  | "start"
   | "due"
   | "creators"
   | "created"
   | "changed"
   | "done"
   | "priorities"
+  | "types"
   | "labels"
   | "projects";
 
@@ -73,6 +77,14 @@ export const FILTER_FIELDS: FilterField[] = [
     clear: { assignees: undefined },
   },
   {
+    id: "start",
+    label: "Start date",
+    icon: <CalendarPlus />,
+    isSet: (settings) => settings.start !== undefined,
+    clear: { start: undefined },
+    start: { start: "this-week" },
+  },
+  {
     id: "due",
     label: "Due date",
     icon: <CalendarDays />,
@@ -117,6 +129,13 @@ export const FILTER_FIELDS: FilterField[] = [
     icon: <Flag />,
     isSet: (settings) => settings.priorities !== undefined,
     clear: { priorities: undefined },
+  },
+  {
+    id: "types",
+    label: "Task type",
+    icon: <Shapes />,
+    isSet: (settings) => settings.types !== undefined,
+    clear: { types: undefined },
   },
   {
     id: "labels",

@@ -59,7 +59,7 @@ describe("task details", () => {
     const panel = await screen.findByRole("complementary", { name: "DEV-1 details" }, slow);
     fireEvent.click(within(panel).getByRole("button", { name: "Copy task link" }));
 
-    expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/projects/DEV/list?task=1`);
+    expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/tasks/DEV-1`);
   });
 
   it("assigns several people from the list and shows them in the panel", async () => {

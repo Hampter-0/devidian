@@ -1,8 +1,24 @@
 import { useState } from "react";
 import { z } from "zod";
 
-export const LIST_COLUMNS = ["assignees", "due", "priority", "projects", "visibility"] as const;
+export const LIST_COLUMNS = [
+  "assignees",
+  "due",
+  "collaborators",
+  "priority",
+  "labels",
+  "projects",
+  "visibility",
+] as const;
 export type ListColumn = (typeof LIST_COLUMNS)[number];
+// Everything in My tasks is yours, so it shows who follows along instead of the assignee.
+export function builtInColumns(myTasks: boolean): ListColumn[] {
+  if (myTasks) {
+    return LIST_COLUMNS.filter((column) => column !== "assignees");
+  }
+  return ["assignees", "due", "priority", "labels"];
+}
+
 // A custom field's column.
 export type FieldColumn = `field:${string}`;
 export type Column = ListColumn | FieldColumn;
@@ -21,10 +37,18 @@ export function fieldIdOf(column: Column) {
 const optionsSchema = z.object({
   hidden: z.array(z.string()).catch([]),
   subtasksExpanded: z.boolean().catch(false),
+  // Folded sections and groups by id.
+  folded: z.array(z.string()).catch([]),
+  hideEmpty: z.boolean().catch(false),
 });
 export type ListOptions = z.infer<typeof optionsSchema>;
 
-const DEFAULTS: ListOptions = { hidden: [], subtasksExpanded: false };
+const DEFAULTS: ListOptions = {
+  hidden: [],
+  subtasksExpanded: false,
+  folded: [],
+  hideEmpty: false,
+};
 
 function read(key: string): ListOptions {
   try {
@@ -45,7 +69,7 @@ function toggled(hidden: string[], column: Column) {
   return [...hidden, column];
 }
 
-// Which columns a list shows and whether subtasks start open; saved in this browser per list.
+// Which columns a list shows, what is folded and whether subtasks start open; saved in this browser per list.
 export function useListOptions(name: string) {
   const key = `devidian:list-options:${name}`;
   const [options, setOptions] = useState(() => read(key));
@@ -63,6 +87,12 @@ export function useListOptions(name: string) {
     },
     setSubtasksExpanded: (subtasksExpanded: boolean) => {
       change({ subtasksExpanded });
+    },
+    setFolded: (folded: string[]) => {
+      change({ folded });
+    },
+    setHideEmpty: (hideEmpty: boolean) => {
+      change({ hideEmpty });
     },
   };
 }

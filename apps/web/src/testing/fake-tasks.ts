@@ -1,4 +1,7 @@
-import type { Label, Person, Section, Task } from "@devidian/shared";
+import type { Label, Person, Project, Section, Task } from "@devidian/shared";
+
+// The key of the test user's own tasks, which belong to no project they see.
+export const PERSONAL_KEY = "ME";
 
 export interface FakeTask extends Task {
   projectKey: string;
@@ -13,6 +16,7 @@ export interface FakeLabel extends Label {
 }
 
 export interface FakeTasksState {
+  projects: Project[];
   tasks: FakeTask[];
   sections: FakeSection[];
   labels: FakeLabel[];
@@ -52,7 +56,39 @@ export function fakeTask(
     updatedAt: new Date().toISOString(),
     fields: {},
     fieldLabels: {},
+    startDate: null,
+    type: "task",
+    approval: "pending",
+    isPublic: false,
+    // Only the projects besides its own; answers put that one in front.
+    projects: [],
+    collaborators: [],
+    likes: [],
+    commentCount: 0,
+    blockedBy: [],
+    blocking: [],
   };
+}
+
+export function nextNumber(tasks: FakeTask[], projectKey: string) {
+  const numbers = tasks.filter((t) => t.projectKey === projectKey).map((t) => t.number);
+  return Math.max(0, ...numbers) + 1;
+}
+
+// A task as the API answers it, with its own project in front of the others.
+export function shownTask(state: FakeTasksState, task: FakeTask): Task {
+  const own = state.projects.find(({ key }) => key === task.projectKey && key !== PERSONAL_KEY);
+  if (!own || task.parentId) {
+    return task;
+  }
+  const { key, name, color } = own;
+  return { ...task, projects: [{ key, name, color, sectionId: task.sectionId }, ...task.projects] };
+}
+
+// The place a task has in one of its projects.
+function inProjectView(task: Task, projectKey: string): Task {
+  const linked = task.projects.find(({ key }) => key === projectKey);
+  return { ...task, sectionId: linked?.sectionId ?? task.sectionId };
 }
 
 function matchesFilter(task: Task, query: string) {
@@ -69,11 +105,14 @@ function matchesFilter(task: Task, query: string) {
 }
 
 function create(state: FakeTasksState, projectKey: string, body: unknown) {
-  const numbers = state.tasks.filter((t) => t.projectKey === projectKey).map((t) => t.number);
   const { title, sectionId = null, parentId = null } = body as Partial<Task> & { title: string };
-  const task = { ...fakeTask(projectKey, Math.max(0, ...numbers) + 1, title), sectionId, parentId };
+  const task = {
+    ...fakeTask(projectKey, nextNumber(state.tasks, projectKey), title),
+    sectionId,
+    parentId,
+  };
   state.tasks.push(task);
-  return Response.json(task, { status: 201 });
+  return Response.json(shownTask(state, task), { status: 201 });
 }
 
 interface TaskChanges {
@@ -81,7 +120,8 @@ interface TaskChanges {
   labelIds?: string[];
 }
 
-function applyChanges(task: FakeTask, body: unknown, people: Person[], labels: FakeLabel[]) {
+function applyChanges(state: FakeTasksState, task: FakeTask, body: unknown, people: Person[]) {
+  const { labels } = state;
   const { assigneeIds, labelIds, ...changes } = body as TaskChanges & Partial<Task>;
   Object.assign(task, changes, { updatedAt: new Date().toISOString() });
   if (changes.completed !== undefined) {
@@ -98,7 +138,7 @@ function applyChanges(task: FakeTask, body: unknown, people: Person[], labels: F
       .filter((person) => assigneeIds.includes(person.id))
       .sort((a, b) => assigneeIds.indexOf(a.id) - assigneeIds.indexOf(b.id));
   }
-  return Response.json(task);
+  return Response.json(shownTask(state, task));
 }
 
 export interface TasksRequest {
@@ -120,15 +160,21 @@ export function tasksResponse(
     return create(state, projectKey, body);
   }
   if (number === undefined) {
-    return Response.json(inProject.filter((t) => matchesFilter(t, query)));
+    const linked = state.tasks.filter((t) => t.projects.some(({ key }) => key === projectKey));
+    const shown = [...inProject, ...linked].filter((t) => matchesFilter(t, query));
+    return Response.json(shown.map((t) => inProjectView(shownTask(state, t), projectKey)));
   }
   const task = inProject.find((t) => String(t.number) === number);
   if (!task) {
     return Response.json({ message: "Task not found" }, { status: 404 });
   }
+  if (method === "GET") {
+    const subtasks = state.tasks.filter((t) => t.parentId === task.id);
+    return Response.json({ task: shownTask(state, task), subtasks });
+  }
   if (method === "DELETE") {
     state.tasks = state.tasks.filter((t) => t !== task && t.parentId !== task.id);
     return new Response(null, { status: 204 });
   }
-  return applyChanges(task, body, people, state.labels);
+  return applyChanges(state, task, body, people);
 }

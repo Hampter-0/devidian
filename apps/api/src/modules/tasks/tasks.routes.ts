@@ -72,6 +72,16 @@ export function registerTasksRoutes(app: FastifyInstance, tasks: TasksService, a
     return sendUpdated(reply, created, 201);
   });
 
+  app.get<TaskParams>("/api/projects/:key/tasks/:number", membersOnly, async (request, reply) => {
+    const number = taskNumber.safeParse(request.params.number);
+    const { key } = request.params;
+    const found = number.success && (await tasks.get(signedInUser(request), key, number.data));
+    if (!found) {
+      return reply.code(404).send(NOT_FOUND);
+    }
+    return found;
+  });
+
   app.patch<TaskParams>("/api/projects/:key/tasks/:number", membersOnly, async (request, reply) => {
     const number = taskNumber.safeParse(request.params.number);
     const body = updateTaskSchema.safeParse(request.body);

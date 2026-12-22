@@ -5,15 +5,24 @@ import { Button } from "../../../components/ui/Button.js";
 import { Calendar } from "../../../components/ui/Calendar.js";
 import { cn } from "../../../lib/cn.js";
 import { todayIsoDate } from "../../../lib/iso-date.js";
+import { DateSide } from "./DateSide.js";
 import { dueLabel, dueTone, type DueTone } from "../due-date.js";
+
+interface Dates {
+  dueDate?: string | null;
+  startDate?: string | null;
+}
+
+type Side = "start" | "due";
 
 interface DueDateFieldProps {
   dueDate: string | null;
+  startDate: string | null;
   completed: boolean;
   taskRef: string;
   placeholder?: string;
   className?: string;
-  onChange: (dueDate: string | null) => void;
+  onChange: (dates: Dates) => void;
 }
 
 const tones: Record<DueTone, string> = {
@@ -24,13 +33,40 @@ const tones: Record<DueTone, string> = {
 
 interface ShownProps {
   dueDate: string | null;
+  startDate: string | null;
   completed: boolean;
   placeholder: string;
   today: string;
 }
 
-function Shown({ dueDate, completed, placeholder, today }: ShownProps) {
-  if (!dueDate) {
+function rangeLabel(startDate: string | null, dueDate: string | null, today: string) {
+  const days = [startDate, dueDate].filter((day) => day !== null);
+  return days.map((day) => dueLabel(day, today)).join(" – ");
+}
+
+function toneOf(dueDate: string | null, completed: boolean, today: string) {
+  if (!dueDate || completed) {
+    return undefined;
+  }
+  return tones[dueTone(dueDate, today)];
+}
+
+// A start after the due date, or the other way around, takes the other one along.
+function withSide(side: Side, day: string, dates: Required<Dates>): Dates {
+  if (side === "due" && dates.startDate && dates.startDate > day) {
+    return { dueDate: day, startDate: day };
+  }
+  if (side === "due") {
+    return { dueDate: day };
+  }
+  if (dates.dueDate && dates.dueDate < day) {
+    return { dueDate: day, startDate: day };
+  }
+  return { startDate: day };
+}
+
+function Shown({ dueDate, startDate, completed, placeholder, today }: ShownProps) {
+  if (!dueDate && !startDate) {
     return (
       <>
         <span className="flex size-6 shrink-0 items-center justify-center rounded-full border border-dashed border-text-muted/60">
@@ -41,14 +77,23 @@ function Shown({ dueDate, completed, placeholder, today }: ShownProps) {
     );
   }
   return (
-    <span className={cn("truncate", !completed && tones[dueTone(dueDate, today)])}>
-      {dueLabel(dueDate, today)}
+    <span className={cn("truncate", toneOf(dueDate, completed, today))}>
+      {rangeLabel(startDate, dueDate, today)}
     </span>
   );
 }
 
+// The calendar shows the days in between while it sets the due date.
+function rangeStart(side: Side, startDate: string | null) {
+  if (side === "start") {
+    return null;
+  }
+  return startDate;
+}
+
 export function DueDateField({
   dueDate,
+  startDate,
   completed,
   taskRef,
   placeholder = "",
@@ -56,15 +101,28 @@ export function DueDateField({
   onChange,
 }: DueDateFieldProps) {
   const [open, setOpen] = useState(false);
+  // Which of the two the calendar sets.
+  const [side, setSide] = useState<Side>("due");
   const today = todayIsoDate();
+  const picked = { start: startDate, due: dueDate }[side];
 
-  function choose(next: string | null) {
+  function choose(day: string) {
+    onChange(withSide(side, day, { dueDate, startDate }));
+    if (side === "start") {
+      setSide("due");
+      return;
+    }
     setOpen(false);
-    onChange(next);
   }
 
   return (
-    <Popover.Root open={open} onOpenChange={setOpen}>
+    <Popover.Root
+      open={open}
+      onOpenChange={(next) => {
+        setSide("due");
+        setOpen(next);
+      }}
+    >
       <Popover.Trigger asChild>
         <button
           type="button"
@@ -74,7 +132,13 @@ export function DueDateField({
             className,
           )}
         >
-          <Shown dueDate={dueDate} completed={completed} placeholder={placeholder} today={today} />
+          <Shown
+            dueDate={dueDate}
+            startDate={startDate}
+            completed={completed}
+            placeholder={placeholder}
+            today={today}
+          />
         </button>
       </Popover.Trigger>
       <Popover.Portal>
@@ -82,21 +146,52 @@ export function DueDateField({
           side="bottom"
           align="start"
           sideOffset={6}
+          collisionPadding={8}
           aria-label={`Pick a due date for ${taskRef}`}
           className="z-50 w-72 space-y-3 rounded-xl border border-border bg-panel p-3 shadow-xl shadow-black/40"
         >
-          <div className="rounded-lg border border-border px-3 py-2 text-sm">
-            <span className="text-text-muted">Due date</span>
-            {dueDate && <span className="float-right">{dueLabel(dueDate, today)}</span>}
+          <div className="grid grid-cols-2 gap-2">
+            <DateSide
+              label="Start date"
+              value={startDate}
+              active={side === "start"}
+              today={today}
+              onPick={() => {
+                setSide("start");
+              }}
+              onClear={() => {
+                onChange({ startDate: null });
+              }}
+            />
+            <DateSide
+              label="Due date"
+              value={dueDate}
+              active={side === "due"}
+              today={today}
+              onPick={() => {
+                setSide("due");
+              }}
+              onClear={() => {
+                onChange({ dueDate: null });
+              }}
+            />
           </div>
-          <Calendar value={dueDate} today={today} onSelect={choose} />
+          <Calendar
+            key={side}
+            value={picked}
+            near={dueDate ?? startDate}
+            from={rangeStart(side, startDate)}
+            today={today}
+            onSelect={choose}
+          />
           <div className="flex justify-end border-t border-border pt-2">
             <Button
               variant="ghost"
               size="sm"
-              disabled={!dueDate}
+              disabled={!dueDate && !startDate}
               onClick={() => {
-                choose(null);
+                setOpen(false);
+                onChange({ dueDate: null, startDate: null });
               }}
             >
               Clear

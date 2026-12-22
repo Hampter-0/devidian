@@ -1,6 +1,6 @@
 import { Check, ChevronRight } from "lucide-react";
 import { DropdownMenu as MenuPrimitive } from "radix-ui";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { cn } from "../../lib/cn.js";
 import { useQuietFocusReturn } from "./use-quiet-focus-return.js";
 
@@ -12,6 +12,10 @@ export interface DropdownMenuItem {
   // Turns the item into a submenu.
   items?: DropdownMenuItem[];
   checked?: boolean;
+  // Starts a new group of items with a line above it.
+  separated?: boolean;
+  // Keys that do the same, shown at the end of the item.
+  shortcut?: string;
 }
 
 export const MENU_ITEM =
@@ -46,6 +50,11 @@ function Item({ item }: { item: DropdownMenuItem }) {
     >
       {item.icon}
       <span className="flex-1">{item.label}</span>
+      {item.shortcut && (
+        <span aria-hidden className="text-xs text-text-muted">
+          {item.shortcut}
+        </span>
+      )}
       {item.checked && <Check />}
     </MenuPrimitive.Item>
   );
@@ -89,7 +98,10 @@ export function DropdownMenu({
             </>
           )}
           {items.map((item) => (
-            <Item key={item.label} item={item} />
+            <Fragment key={item.label}>
+              {item.separated && <MenuPrimitive.Separator className="my-1 h-px bg-border" />}
+              <Item item={item} />
+            </Fragment>
           ))}
         </MenuPrimitive.Content>
       </MenuPrimitive.Portal>

@@ -9,7 +9,7 @@ interface Positioned {
   position: number;
 }
 
-function byPosition(a: Positioned, b: Positioned) {
+export function byPosition(a: Positioned, b: Positioned) {
   return a.position - b.position;
 }
 
@@ -33,7 +33,7 @@ export function groupTasks(tasks: Task[], sections: Section[], sorted = false): 
 }
 
 // Positions for `count` items spread evenly between two neighbours, so nothing else has to move.
-function positionsBetween(
+export function positionsBetween(
   before: Positioned | undefined,
   after: Positioned | undefined,
   count: number,
@@ -66,19 +66,31 @@ export function positionsAt<T extends Positioned & { id: string }>(
 }
 
 // Where Add task in the toolbar puts the new task: with the loose tasks when there are any,
-// else in the first section.
-export function firstAddTarget(groups: TaskGroup[]) {
+// else in the first section. My tasks always starts with its newly assigned tasks.
+export function firstAddTarget(groups: TaskGroup[], myTasks: boolean) {
   const [loose, first] = groups;
-  if (loose?.tasks.length || !first) {
+  if (myTasks || loose?.tasks.length || !first) {
     return null;
   }
   return first.section?.id ?? null;
 }
 
-// Sections always show; the loose tasks only when there are some, there are no sections, or one is being added.
-export function isShown(group: TaskGroup, sectionCount: number, addingLoose: boolean) {
-  if (group.section) {
+interface ShownRules {
+  sectionCount: number;
+  myTasks: boolean;
+  hideEmpty: boolean;
+  // A task is being added to the group, or the group was just made.
+  busy: boolean;
+}
+
+// Sections show unless empty ones are hidden. The loose tasks always show in My tasks, elsewhere
+// only when there are some or there are no sections.
+export function isShown(group: TaskGroup, rules: ShownRules) {
+  if (rules.busy || group.tasks.length > 0) {
     return true;
   }
-  return group.tasks.length > 0 || sectionCount === 0 || addingLoose;
+  if (group.section) {
+    return !rules.hideEmpty;
+  }
+  return rules.sectionCount === 0 || (rules.myTasks && !rules.hideEmpty);
 }

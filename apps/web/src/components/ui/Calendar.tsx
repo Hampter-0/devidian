@@ -6,6 +6,10 @@ import { Button } from "./Button.js";
 
 interface CalendarProps {
   value: string | null;
+  // The first day of a range that ends on the value.
+  from?: string | null;
+  // Opens on this day's month while nothing is picked.
+  near?: string | null;
   today: string;
   onSelect: (isoDate: string) => void;
 }
@@ -37,13 +41,18 @@ function dayClasses(day: Date, month: number, isoDate: string, props: CalendarPr
   return cn(
     "flex size-8 cursor-pointer items-center justify-center rounded-full text-sm tabular-nums hover:bg-border/70",
     day.getMonth() !== month && "text-text-muted/60",
+    props.from &&
+      props.value &&
+      isoDate >= props.from &&
+      isoDate < props.value &&
+      "bg-obsidian-500/25",
     isoDate === props.today && "ring-1 ring-obsidian-500",
     isoDate === props.value && "bg-obsidian-500 text-white hover:bg-obsidian-500",
   );
 }
 
 export function Calendar(props: CalendarProps) {
-  const [shown, setShown] = useState(() => monthOf(props.value ?? props.today));
+  const [shown, setShown] = useState(() => monthOf(props.value ?? props.near ?? props.today));
   const title = new Date(shown.year, shown.month, 1).toLocaleDateString("en-GB", {
     month: "long",
     year: "numeric",

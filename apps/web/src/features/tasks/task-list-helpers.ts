@@ -56,3 +56,15 @@ export function keepPlace(saved: Task, shown: Task, other: boolean) {
   }
   return { ...saved, sectionId: shown.sectionId, position: shown.position };
 }
+
+// Ticking off an approval approves it; opening it again asks anew.
+export function completion(task: Task): Pick<UpdateTaskInput, "completed" | "approval"> {
+  const completed = !task.completed;
+  if (task.type !== "approval") {
+    return { completed };
+  }
+  if (completed) {
+    return { completed, approval: "approved" };
+  }
+  return { completed, approval: "pending" };
+}

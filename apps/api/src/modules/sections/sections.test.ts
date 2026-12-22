@@ -52,6 +52,16 @@ describe("sections", () => {
     );
   });
 
+  it("adds a section between two others", async () => {
+    const todo = await addSection("To do");
+    const done = await addSection("Done");
+    const position = (todo.position + done.position) / 2;
+
+    await call(jane, "POST", "/api/projects/DEV/sections", { name: "Doing", position });
+
+    expect(await sectionNames()).toEqual(["To do", "Doing", "Done"]);
+  });
+
   it("puts tasks in a section, moves them and keeps them when the section goes", async () => {
     const todo = await addSection("To do");
     const created = await call(jane, "POST", "/api/projects/DEV/tasks", {

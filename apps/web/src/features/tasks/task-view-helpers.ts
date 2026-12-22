@@ -1,7 +1,7 @@
 import type { ProjectInfo } from "./task-list-context.js";
 import type { Field, Label, Person, Task } from "@devidian/shared";
 import { listMyTasks } from "./my-tasks.api.js";
-import { fieldColumn, LIST_COLUMNS, type Column } from "./use-list-options.js";
+import { builtInColumns, fieldColumn, type Column } from "./use-list-options.js";
 import { matchesView, type FilterContext } from "./task-filters.js";
 import type { ViewSettings } from "./view-settings.js";
 
@@ -14,15 +14,12 @@ export function shownTasks(tasks: Task[], settings: ViewSettings, context: Filte
   );
 }
 
-export function myTasksOf(
-  workspaceName: string | undefined,
-  personalKey: string,
-  projects: ProjectInfo[],
-) {
-  if (workspaceName === undefined) {
-    return undefined;
-  }
-  return { workspaceName, personalKey, projects };
+export function projectsBesides(viewKey: string, tasks: Task[]) {
+  const byId = new Map(tasks.map((task) => [task.id, task]));
+  return (task: Task): ProjectInfo[] => {
+    const root = byId.get(task.parentId ?? "") ?? task;
+    return root.projects.filter((project) => project.key !== viewKey);
+  };
 }
 
 export function uniqueByName(labels: Label[]) {
@@ -62,8 +59,8 @@ export function nestable(moving: Task[], parent: Task | undefined, byParent: Map
 }
 
 // My tasks reads its own list again; a project view reads the project's tasks.
-export function myTasksReload(others: object | undefined) {
-  if (!others) {
+export function myTasksReload(mine: boolean) {
+  if (!mine) {
     return undefined;
   }
   return async () => (await listMyTasks("all")).tasks;
@@ -71,9 +68,29 @@ export function myTasksReload(others: object | undefined) {
 
 // The built-in columns the user shows, then the view's custom fields.
 export function visibleColumns(hidden: string[], myTasks: boolean, fields: Field[]): Column[] {
-  const builtIn = LIST_COLUMNS.filter(
-    (column) => myTasks || (column !== "projects" && column !== "visibility"),
-  );
-  const columns: Column[] = [...builtIn, ...fields.map((field) => fieldColumn(field.id))];
+  const columns: Column[] = [
+    ...builtInColumns(myTasks),
+    ...fields.map((field) => fieldColumn(field.id)),
+  ];
   return columns.filter((column) => !hidden.includes(column));
+}
+
+// My tasks keeps one set of options; projects each their own, and boards theirs apart from lists.
+export function optionsName(projectKey: string, myTasks: boolean, board: boolean) {
+  const parts = [projectKey];
+  if (myTasks) {
+    parts[0] = "my-tasks";
+  }
+  if (board) {
+    parts.push("board");
+  }
+  return parts.join(":");
+}
+
+// In My tasks the tasks without a section are the ones that were just assigned to you.
+export function looseNameOf(myTasks: boolean) {
+  if (myTasks) {
+    return "Recently assigned";
+  }
+  return "No section";
 }

@@ -26,6 +26,7 @@ function valueOf(task: Task, key: SortChoice, context: SortContext): SortValue {
     return fieldValueOf(task, fieldId, context);
   }
   const values: Record<SortKey, () => SortValue> = {
+    start: () => task.startDate,
     due: () => task.dueDate,
     created: () => task.createdAt,
     creator: () => context.nameOf(task.createdById),
@@ -33,6 +34,7 @@ function valueOf(task: Task, key: SortChoice, context: SortContext): SortValue {
     completed: () => task.completedAt,
     priority: () => TASK_PRIORITIES.indexOf(task.priority),
     name: () => task.title.toLowerCase(),
+    likes: () => task.likes.length,
     project: () => context.projectNameOf(task),
   };
   return values[key as SortKey]();

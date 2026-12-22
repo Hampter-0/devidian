@@ -1,10 +1,12 @@
 import { Plus } from "lucide-react";
 import { Fragment } from "react";
+import { LOOSE_ID } from "../folding.js";
 import { useTaskListContext } from "../task-list-context.js";
 import type { TaskGroup } from "../task-order.js";
 import { inRightHalf } from "../use-drag-and-drop.js";
 import { AddTaskCard } from "./AddTaskCard.js";
 import { BoardColumnHeader } from "./BoardColumnHeader.js";
+import { CardColumn } from "./CardColumn.js";
 import { TaskCard } from "./TaskCard.js";
 
 interface BoardColumnProps {
@@ -35,8 +37,18 @@ export function BoardColumn(props: BoardColumnProps) {
   }
 
   return (
-    <section
-      aria-label={name}
+    <CardColumn
+      id={sectionId ?? LOOSE_ID}
+      name={name}
+      count={group.tasks.length}
+      header={
+        <BoardColumnHeader
+          section={group.section}
+          index={sectionIndex}
+          count={group.tasks.length}
+          onAddTask={onAddStart}
+        />
+      }
       onDragOver={(event) => {
         if (drag.dragging?.kind === "task") {
           drag.over(event, { kind: "task", sectionId, index: group.tasks.length });
@@ -47,41 +59,30 @@ export function BoardColumn(props: BoardColumnProps) {
         }
       }}
       onDrop={drag.drop}
-      className="flex max-h-full w-72 shrink-0 flex-col rounded-xl bg-panel-raised/40"
     >
-      <BoardColumnHeader
-        section={group.section}
-        count={group.tasks.length}
-        onAddTask={onAddStart}
-      />
-      <ul
-        aria-label={`${name} tasks`}
-        className="flex flex-col gap-2 overflow-y-auto px-2 pt-1 pb-2"
-      >
-        {group.tasks.map((task, index) => (
-          <Fragment key={task.id}>
-            {lineAt(index)}
-            <TaskCard task={task} index={index} />
-          </Fragment>
-        ))}
-        {lineAt(group.tasks.length)}
-        {adding && (
-          <AddTaskCard onAdd={(title) => actions.add(title, sectionId)} onDone={onAddDone} />
-        )}
-        {/* Inside the list, so it scrolls with the cards and keeps the same gap. */}
-        {canAdd && !adding && (
-          <li role="none">
-            <button
-              type="button"
-              onClick={onAddStart}
-              className="flex h-9 w-full cursor-pointer items-center gap-2 rounded-lg px-2 text-sm text-text-muted hover:bg-panel-raised hover:text-text"
-            >
-              <Plus className="size-4" />
-              Add task
-            </button>
-          </li>
-        )}
-      </ul>
-    </section>
+      {group.tasks.map((task, index) => (
+        <Fragment key={task.id}>
+          {lineAt(index)}
+          <TaskCard task={task} index={index} />
+        </Fragment>
+      ))}
+      {lineAt(group.tasks.length)}
+      {adding && (
+        <AddTaskCard onAdd={(title) => actions.add(title, sectionId)} onDone={onAddDone} />
+      )}
+      {/* Inside the list, so it scrolls with the cards and keeps the same gap. */}
+      {canAdd && !adding && (
+        <li role="none">
+          <button
+            type="button"
+            onClick={onAddStart}
+            className="flex h-9 w-full cursor-pointer items-center gap-1 rounded-lg px-3 text-sm font-medium text-text-muted hover:bg-panel-raised hover:text-text"
+          >
+            <Plus className="size-4" />
+            Add task
+          </button>
+        </li>
+      )}
+    </CardColumn>
   );
 }

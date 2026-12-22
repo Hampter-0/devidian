@@ -35,7 +35,7 @@ export function CardTitle({ task, taskRef, editing }: CardTitleProps) {
         onOpen(task);
       }}
       className={cn(
-        "min-w-0 flex-1 cursor-pointer text-left text-sm break-words after:absolute after:inset-0 after:content-['']",
+        "min-w-0 flex-1 cursor-pointer text-left text-sm leading-5.5 break-words after:absolute after:inset-0 after:content-['']",
         task.completed && "text-text-muted",
       )}
     >

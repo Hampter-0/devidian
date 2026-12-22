@@ -1,12 +1,14 @@
-import { Fragment, useState } from "react";
+import { Fragment } from "react";
 import type { FieldGroup } from "../task-field-groups.js";
+import { useTaskListContext } from "../task-list-context.js";
 import { GroupHeading } from "./GroupHeading.js";
 import { SubtaskRows } from "./SubtaskRows.js";
 import { TaskRow } from "./TaskRow.js";
 
 // A group such as "High" or "Overdue": a heading and its tasks, without section actions.
 export function FieldGroupView({ group }: { group: FieldGroup }) {
-  const [collapsed, setCollapsed] = useState(false);
+  const { folding } = useTaskListContext();
+  const collapsed = folding.isFolded(group.id);
   return (
     <div>
       <GroupHeading
@@ -14,7 +16,7 @@ export function FieldGroupView({ group }: { group: FieldGroup }) {
         count={group.tasks.length}
         collapsed={collapsed}
         onToggle={() => {
-          setCollapsed(!collapsed);
+          folding.toggle(group.id);
         }}
       />
       {!collapsed && (

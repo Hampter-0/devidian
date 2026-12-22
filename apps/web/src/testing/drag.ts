@@ -1,7 +1,7 @@
 import { createEvent, fireEvent } from "@testing-library/react";
 
 const ROW_HEIGHT = 36;
-const SPOTS = { top: 2, middle: ROW_HEIGHT / 2, bottom: ROW_HEIGHT - 2 };
+const SPOTS = { top: 2, upperMiddle: 14, middle: ROW_HEIGHT / 2, bottom: ROW_HEIGHT - 2 };
 
 // The test DOM has no layout and no real drag events, so the target gets a row's size and the event
 // its pointer height, to tell the top of a row from its middle.

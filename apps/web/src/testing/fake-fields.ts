@@ -1,5 +1,5 @@
 import type { Field, FieldOption, FieldType, FieldValue } from "@devidian/shared";
-import type { FakeTasksState } from "./fake-tasks.js";
+import { shownTask, type FakeTasksState } from "./fake-tasks.js";
 
 export interface FakeField extends Field {
   projectKeys: string[];
@@ -154,5 +154,5 @@ export function fieldValueResponse(
     }
   }
   Object.assign(task, { fields, fieldLabels: labels });
-  return Response.json(task);
+  return Response.json(shownTask(state, task));
 }

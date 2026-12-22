@@ -10,6 +10,7 @@ const project = fakeProject("Devidian", "DEV", { memberIds: [testUser.id] });
 
 afterEach(() => {
   cleanup();
+  localStorage.clear();
   vi.unstubAllGlobals();
 });
 
@@ -27,6 +28,15 @@ function setUp() {
 
 async function column(name: string) {
   return within(await screen.findByRole("list", { name: `${name} tasks` }, slow));
+}
+
+async function openMenu(section: string) {
+  const button = await screen.findByRole(
+    "button",
+    { name: `Actions for section ${section}` },
+    slow,
+  );
+  fireEvent.keyDown(button, { key: "Enter" });
 }
 
 const dataTransfer = { setData: () => undefined, setDragImage: () => undefined };
@@ -127,5 +137,79 @@ describe("board", () => {
     await waitFor(() => {
       expect(api.sections).toHaveLength(3);
     });
+  });
+
+  it("folds a column to its name and keeps it folded", async () => {
+    setUp();
+    renderApp("/projects/DEV/board");
+    fireEvent.click(await screen.findByRole("button", { name: "Collapse To do" }, slow));
+    expect(screen.queryByText("Write the setup guide")).toBeNull();
+    cleanup();
+
+    renderApp("/projects/DEV/board");
+    fireEvent.click(await screen.findByRole("button", { name: "Expand To do" }, slow));
+    expect(screen.getByText("Write the setup guide")).toBeDefined();
+  });
+
+  it("drops a card on a folded column", async () => {
+    const { api, done } = setUp();
+    renderApp("/projects/DEV/board");
+    fireEvent.click(await screen.findByRole("button", { name: "Collapse Done" }, slow));
+    const card = (await column("To do")).getAllByRole("listitem")[0];
+    if (!card) {
+      throw new Error("Card not found");
+    }
+    fireEvent.dragStart(card, { dataTransfer });
+    const target = screen.getByRole("region", { name: "Done" });
+    fireEvent.dragOver(target, { dataTransfer });
+    fireEvent.drop(target, { dataTransfer });
+    await waitFor(() => {
+      expect(api.tasks[0]?.sectionId).toBe(done.id);
+    });
+  });
+
+  it("adds a section between two others and renames it from the menu", async () => {
+    const { api } = setUp();
+    renderApp("/projects/DEV/board");
+    await openMenu("To do");
+    fireEvent.click(screen.getByRole("menuitem", { name: "Add section" }));
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Add section to the right" }));
+    await screen.findByDisplayValue("Untitled section");
+    expect(api.sections.at(-1)?.position).toBe(1.5);
+
+    await openMenu("Done");
+    fireEvent.click(screen.getByRole("menuitem", { name: "Rename section" }));
+    await waitFor(() => {
+      expect(document.activeElement).toBe(screen.getByDisplayValue("Done"));
+    });
+  });
+
+  it("hides empty sections and shows them again from the options", async () => {
+    const { api } = setUp();
+    api.sections.push(fakeSection("DEV", "Later", 3));
+    renderApp("/projects/DEV/board");
+    await openMenu("To do");
+    fireEvent.click(screen.getByRole("menuitem", { name: "Hide empty sections" }));
+    expect(screen.queryByDisplayValue("Later")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Options" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Hide empty sections" }));
+    expect(screen.getByDisplayValue("Later")).toBeDefined();
+  });
+
+  it("copies a section with its tasks", async () => {
+    const { api } = setUp();
+    renderApp("/projects/DEV/board");
+    await openMenu("To do");
+    fireEvent.click(screen.getByRole("menuitem", { name: "Duplicate section" }));
+    const copy = await screen.findByRole("list", { name: "Duplicate of To do tasks" }, slow);
+    await waitFor(() => {
+      const titles = within(copy).getAllByRole("button", { name: /^Open/ });
+      expect(titles.map((title) => title.textContent)).toEqual([
+        "Write the setup guide",
+        "Add a logo",
+      ]);
+    });
+    expect(api.tasks).toHaveLength(5);
   });
 });

@@ -1,9 +1,10 @@
-import { Fragment } from "react";
+import { Fragment, type DragEvent } from "react";
 import { useTaskListContext } from "../task-list-context.js";
 import type { TaskGroup } from "../task-order.js";
 import { AddTaskRow } from "./AddTaskRow.js";
 import { DropLine } from "./DropLine.js";
 import { GroupHeading } from "./GroupHeading.js";
+import { SectionActions } from "./SectionActions.js";
 import { SectionHeader } from "./SectionHeader.js";
 import { SubtaskRows } from "./SubtaskRows.js";
 import { TaskRow } from "./TaskRow.js";
@@ -50,6 +51,16 @@ export function TaskGroupView({
   const { actions, drag, myTasks, looseName } = useTaskListContext();
   const sectionId = group.section?.id ?? null;
   const draggingTask = drag.dragging?.kind === "task";
+  const showsAdd = Boolean(group.section ?? myTasks) && canAdd && !adding;
+
+  function dropAt(index: number) {
+    return {
+      onDragOver: (event: DragEvent<HTMLElement>) => {
+        drag.over(event, { kind: "task", sectionId, index });
+      },
+      onDrop: drag.drop,
+    };
+  }
 
   function lineAt(index: number) {
     const { spot } = drag;
@@ -75,7 +86,19 @@ export function TaskGroupView({
         />
       )}
       {!group.section && myTasks && (
-        <GroupHeading title={looseName} collapsed={collapsed} onToggle={onToggle} />
+        <div {...dropAt(0)}>
+          <GroupHeading
+            title={looseName}
+            collapsed={collapsed}
+            onToggle={onToggle}
+            actions={
+              <SectionActions
+                place={{ section: null, index: sectionIndex, board: false }}
+                onAddTask={onAddStart}
+              />
+            }
+          />
+        </div>
       )}
       {!collapsed && (
         <ul
@@ -93,23 +116,20 @@ export function TaskGroupView({
           {adding && (
             <AddTaskRow onAdd={(title) => actions.add(title, sectionId)} onDone={onAddDone} />
           )}
-          {group.section && canAdd && !adding && !draggingTask && (
-            <li className="border-b border-border">
+          {showsAdd && (
+            <li {...dropAt(group.tasks.length)}>
               <button
                 type="button"
                 onClick={onAddStart}
                 className="flex h-9 w-full cursor-pointer items-center pl-14 text-sm text-text-muted hover:bg-panel-raised/60 hover:text-text"
               >
-                Add task
+                <span className="md:sticky md:left-20">Add task</span>
               </button>
             </li>
           )}
-          {draggingTask && group.tasks.length === 0 && (
+          {draggingTask && !showsAdd && group.tasks.length === 0 && (
             <li
-              onDragOver={(event) => {
-                drag.over(event, { kind: "task", sectionId, index: 0 });
-              }}
-              onDrop={drag.drop}
+              {...dropAt(0)}
               className="flex h-9 items-center border-b border-dashed border-border pl-14 text-xs text-text-muted"
             >
               Drop here

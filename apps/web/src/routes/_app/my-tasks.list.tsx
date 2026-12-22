@@ -3,7 +3,7 @@ import { withChanges } from "../../features/tasks/view-settings.js";
 import { listProjects } from "../../features/projects/projects.api.js";
 import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
 import { TaskList } from "../../features/tasks/components/TaskList.js";
-import { loadMyTasks, myTasksSearch, myTaskUrl } from "../../features/tasks/my-tasks-route.js";
+import { loadMyTasks, myTasksSearch } from "../../features/tasks/my-tasks-route.js";
 import { settingsOf } from "../../features/tasks/task-route.js";
 
 export const Route = createFileRoute("/_app/my-tasks/list")({
@@ -36,10 +36,10 @@ function MyTasksList() {
       initialLabels={data.labels}
       initialFields={data.fields}
       people={data.people}
+      mine
       others={data.others}
       workspaceName={workspace.name}
       isOpen={(item) => taskRef(item.projectKey, item.number) === task}
-      urlOf={(item) => myTaskUrl(item)}
       onSettingsChange={(changes) =>
         void navigate({ search: (prev) => withChanges(prev, changes) })
       }

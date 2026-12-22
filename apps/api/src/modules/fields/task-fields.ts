@@ -18,7 +18,8 @@ import { findReferents, type Referent } from "./references.repository.js";
 
 interface FactsRow extends TaskFacts {
   id: string;
-  projectKey: string;
+  // Every project the task is in; it has the fields of all of them.
+  projectKeys: string[];
 }
 
 type Values = Map<string, Map<string, unknown>>;
@@ -94,7 +95,7 @@ export async function fieldsByTask(db: Database, rows: FactsRow[]) {
   if (rows.length === 0) {
     return result;
   }
-  const byKey = await projectFields(db, [...new Set(rows.map((row) => row.projectKey))]);
+  const byKey = await projectFields(db, [...new Set(rows.flatMap((row) => row.projectKeys))]);
   const fields = [...byKey.values()].flat();
   if (fields.length === 0) {
     return result;
@@ -105,7 +106,8 @@ export async function fieldsByTask(db: Database, rows: FactsRow[]) {
   const known = await knownReferents(db, fields, values);
   for (const row of rows) {
     const children = subtasks.filter((subtask) => subtask.parentId === row.id);
-    const own = byKey.get(row.projectKey) ?? [];
+    const all = row.projectKeys.flatMap((key) => byKey.get(key) ?? []);
+    const own = [...new Map(all.map((field) => [field.id, field])).values()];
     const subtaskFacts = children.map((child) => formulaTask(child, values));
     result.set(row.id, computeTaskFields(own, formulaTask(row, values), subtaskFacts, known));
   }

@@ -11,8 +11,12 @@ export async function listSections(projectKey: string) {
   return z.array(sectionSchema).parse(await response.json());
 }
 
-export async function createSection(projectKey: string, name: string): Promise<Section> {
-  const response = await apiFetch(sectionsPath(projectKey), "POST", { name });
+export async function createSection(
+  projectKey: string,
+  name: string,
+  position?: number,
+): Promise<Section> {
+  const response = await apiFetch(sectionsPath(projectKey), "POST", { name, position });
   return sectionSchema.parse(await response.json());
 }
 

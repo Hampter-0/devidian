@@ -1,5 +1,6 @@
 import {
   type AnyPgColumn,
+  boolean,
   date,
   doublePrecision,
   index,
@@ -19,6 +20,15 @@ import { section } from "./section.js";
 
 // Matches taskPrioritySchema in @devidian/shared.
 export const taskPriority = pgEnum("task_priority", ["none", "low", "medium", "high", "urgent"]);
+
+// Match taskTypeSchema and approvalSchema in @devidian/shared.
+export const taskType = pgEnum("task_type", ["task", "milestone", "approval"]);
+export const approvalStatus = pgEnum("approval_status", [
+  "pending",
+  "approved",
+  "changes_requested",
+  "rejected",
+]);
 
 export const task = pgTable(
   "task",
@@ -40,6 +50,12 @@ export const task = pgTable(
     completedAt: timestamp({ withTimezone: true }),
     // A day without a time: due on 17 December wherever you are.
     dueDate: date({ mode: "string" }),
+    startDate: date({ mode: "string" }),
+    type: taskType().notNull().default("task"),
+    // Only means something for an approval.
+    approval: approvalStatus().notNull().default("pending"),
+    // Everyone in the workspace can find and open it, whatever project it is in.
+    isPublic: boolean().notNull().default(false),
     priority: taskPriority().notNull().default("none"),
     // In points, for planning sprints.
     estimate: integer(),

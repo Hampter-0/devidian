@@ -1,4 +1,4 @@
-import { taskFilterSchema, taskPrioritySchema } from "@devidian/shared";
+import { taskFilterSchema, taskPrioritySchema, taskTypeSchema } from "@devidian/shared";
 import { z } from "zod";
 
 function listOf<T extends z.ZodType>(item: T) {
@@ -13,6 +13,7 @@ function oneOf<const T extends readonly [string, ...string[]]>(values: T) {
 export const DAY_RANGES = ["today", "yesterday", "week", "month"] as const;
 export const DUE_RANGES = ["overdue", "today", "this-week", "next-week", "later", "none"] as const;
 export const SORTS = [
+  "start",
   "due",
   "created",
   "creator",
@@ -20,6 +21,7 @@ export const SORTS = [
   "completed",
   "priority",
   "name",
+  "likes",
   "project",
 ] as const;
 export const GROUPS = ["due", "assignee", "priority", "creator", "project"] as const;
@@ -44,8 +46,10 @@ export const viewSettingsSchema = z.object({
   assignees: listOf(z.string()),
   creators: listOf(z.string()),
   priorities: listOf(taskPrioritySchema),
+  types: listOf(taskTypeSchema),
   projects: listOf(z.string()),
   mine: z.boolean().optional().catch(undefined),
+  start: oneOf(DUE_RANGES),
   due: oneOf(DUE_RANGES),
   done: oneOf(DAY_RANGES),
   created: oneOf(DAY_RANGES),
@@ -92,8 +96,10 @@ export const CLEARED_FILTERS: ViewChanges = {
   assignees: undefined,
   creators: undefined,
   priorities: undefined,
+  types: undefined,
   projects: undefined,
   mine: undefined,
+  start: undefined,
   due: undefined,
   done: undefined,
   created: undefined,

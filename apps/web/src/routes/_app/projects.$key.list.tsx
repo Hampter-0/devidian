@@ -1,7 +1,13 @@
 import { withChanges } from "../../features/tasks/view-settings.js";
+import { listProjects } from "../../features/projects/projects.api.js";
 import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
 import { TaskList } from "../../features/tasks/components/TaskList.js";
-import { loadTaskView, settingsOf, taskViewSearch } from "../../features/tasks/task-route.js";
+import {
+  loadTaskView,
+  settingsOf,
+  taskParam,
+  taskViewSearch,
+} from "../../features/tasks/task-route.js";
 
 export const Route = createFileRoute("/_app/projects/$key/list")({
   staticData: { title: "List" },
@@ -10,7 +16,7 @@ export const Route = createFileRoute("/_app/projects/$key/list")({
   loaderDeps: ({ search }) => ({ show: search.show }),
   // The view keeps its own copy of the tasks, so switching between list and board loads them fresh.
   gcTime: 0,
-  loader: ({ params, deps }) => loadTaskView(params.key, deps.show),
+  loader: async ({ params, deps }) => loadTaskView(params.key, deps.show, await listProjects()),
   component: ProjectList,
 });
 
@@ -18,8 +24,8 @@ function ProjectList() {
   const { key } = Route.useParams();
   const search = Route.useSearch();
   const { show, task } = search;
-  const { user } = Route.useRouteContext();
-  const { tasks, sections, labels, people, fields } = Route.useLoaderData();
+  const { user, workspace } = Route.useRouteContext();
+  const { tasks, sections, labels, people, fields, others } = Route.useLoaderData();
   const navigate = Route.useNavigate();
 
   return (
@@ -33,11 +39,17 @@ function ProjectList() {
       initialLabels={labels}
       initialFields={fields}
       people={people}
-      isOpen={(item) => item.number === task}
+      others={others}
+      workspaceName={workspace.name}
+      isOpen={(item) => task !== undefined && taskParam(item, key.toUpperCase()) === task}
       onSettingsChange={(changes) =>
         void navigate({ search: (prev) => withChanges(prev, changes) })
       }
-      onOpen={(item) => void navigate({ search: (prev) => ({ ...prev, task: item?.number }) })}
+      onOpen={(item) =>
+        void navigate({
+          search: (prev) => ({ ...prev, task: taskParam(item, key.toUpperCase()) }),
+        })
+      }
     />
   );
 }

@@ -61,7 +61,9 @@ describe("my tasks", () => {
       "Write the setup guide",
       "Pick a font",
     ]);
-    expect(tasks[0]?.project).toEqual({ key: "WEB", name: "Website", color: "#7c5cff" });
+    expect(tasks[0]?.projects).toEqual([
+      { key: "WEB", name: "Website", color: "#7c5cff", sectionId: null },
+    ]);
     expect((await mine(john)).map((task) => task.title)).toEqual(["Fix the login typo"]);
   });
 
@@ -125,6 +127,21 @@ describe("my tasks", () => {
     expect(moved).toMatchObject({ sectionId: section.id, position: 4 });
     const inProject = (await call(jane, "GET", "/api/projects/DEV/tasks")).json<Task[]>();
     expect(inProject[0]?.sectionId).toBeNull();
+  });
+
+  it("keeps the order of subtasks that had a place of their own before", async () => {
+    await addTask("DEV", "Ship the board", { assigneeIds: [jane.id] });
+    await addTask("DEV", "Draw the columns", { assigneeIds: [jane.id] });
+    const [parent, child] = await mine(jane);
+    const place = { sectionId: null, position: -4 };
+    await call(jane, "PUT", `/api/my-tasks/places/${child?.id ?? ""}`, place);
+    await call(jane, "PATCH", `/api/projects/DEV/tasks/${String(child?.number)}`, {
+      parentId: parent?.id,
+      position: 7,
+    });
+
+    const nested = (await mine(jane)).find((task) => task.id === child?.id);
+    expect(nested).toMatchObject({ parentId: parent?.id, position: 7 });
   });
 
   it("only places tasks you can see", async () => {

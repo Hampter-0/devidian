@@ -5,6 +5,7 @@ import { DropdownMenu } from "../../../components/ui/DropdownMenu.js";
 import { useTaskListContext } from "../task-list-context.js";
 import { sectionItems } from "./task-menu.js";
 
+// Where the task is in My tasks, beside its assignee.
 export function SectionField({ task }: { task: Task }) {
   const { actions, sections, looseName } = useTaskListContext();
   const current = sections.list.find((section) => section.id === task.sectionId);
@@ -13,17 +14,19 @@ export function SectionField({ task }: { task: Task }) {
   }
 
   return (
-    <div className="flex items-center gap-4">
-      <span className="w-28 shrink-0 text-sm text-text-muted">Section</span>
-      <DropdownMenu
-        items={sectionItems(task, sections.list, actions, looseName)}
-        trigger={
-          <Button variant="ghost" size="sm" className="-ml-2.5">
-            {current?.name ?? looseName}
-            <ChevronDown />
-          </Button>
-        }
-      />
-    </div>
+    <DropdownMenu
+      items={sectionItems(task, sections.list, actions, looseName)}
+      trigger={
+        <Button
+          variant="ghost"
+          size="sm"
+          className="min-w-0 shrink px-2"
+          aria-label="Section in My tasks"
+        >
+          <span className="truncate">{current?.name ?? looseName}</span>
+          <ChevronDown />
+        </Button>
+      }
+    />
   );
 }
