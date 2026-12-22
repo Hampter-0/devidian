@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "@devidian/shared": "workspace:*",
-    "@fontsource-variable/inter": "^5.3.1",
+    "@fontsource-variable/inter": "^5.3.2",
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "@tanstack/react-router": "^1.171.0",
     "@tiptap/core": "^3.35.3",
@@ -24,8 +24,8 @@
     "@tiptap/starter-kit": "^3.35.3",
     "clsx": "^2.1.1",
     "emojibase-data": "^18.0.0",
-    "lucide-react": "^1.89.0",
-    "radix-ui": "^1.8.4",
+    "lucide-react": "^1.94.0",
+    "radix-ui": "^1.9.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tailwind-merge": "^3.7.3",
@@ -36,12 +36,12 @@
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/router-plugin": "^1.170.1",
     "@testing-library/react": "^16.3.3",
-    "@types/react": "^19.3.3",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
-    "jsdom": "^31.0.1",
+    "jsdom": "^31.3.0",
     "tailwindcss": "^4.3.5",
     "typescript": "~6.0.3",
-    "vite": "^8.4.1"
+    "vite": "^8.4.4"
   }
 }
