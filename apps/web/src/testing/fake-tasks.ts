@@ -1,4 +1,11 @@
-import type { Label, Person, Project, Section, Task } from "@devidian/shared";
+import {
+  nextRepeat,
+  type Label,
+  type Person,
+  type Project,
+  type Section,
+  type Task,
+} from "@devidian/shared";
 
 // The key of the test user's own tasks, which belong to no project they see.
 export const PERSONAL_KEY = "ME";
@@ -57,6 +64,9 @@ export function fakeTask(
     fields: {},
     fieldLabels: {},
     startDate: null,
+    dueTime: null,
+    startTime: null,
+    repeat: null,
     type: "task",
     approval: "pending",
     isPublic: false,
@@ -126,6 +136,12 @@ function applyChanges(state: FakeTasksState, task: FakeTask, body: unknown, peop
   Object.assign(task, changes, { updatedAt: new Date().toISOString() });
   if (changes.completed !== undefined) {
     task.completedAt = completedAt(changes.completed);
+  }
+  if (changes.completed && task.repeat && task.dueDate) {
+    const { repeat, dueDate, projectKey } = task;
+    const next = fakeTask(projectKey, nextNumber(state.tasks, projectKey), task.title);
+    state.tasks.push({ ...next, repeat, dueDate: nextRepeat(repeat, dueDate, dueDate) });
+    task.repeat = null;
   }
   if (labelIds) {
     task.labels = labels

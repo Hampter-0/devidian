@@ -1,6 +1,7 @@
 import type { Person, Task } from "@devidian/shared";
 import { Popover } from "radix-ui";
 import type { ReactNode } from "react";
+import { PopoverPanel } from "../../../components/ui/PopoverPanel.js";
 import { PEOPLE_POPOVER, PeopleList } from "./PeopleList.js";
 
 interface BulkAssignButtonProps {
@@ -32,16 +33,14 @@ export function BulkAssignButton({ tasks, people, trigger, onChange }: BulkAssig
   return (
     <Popover.Root>
       <Popover.Trigger asChild>{trigger}</Popover.Trigger>
-      <Popover.Portal>
-        <Popover.Content
-          side="top"
-          sideOffset={10}
-          aria-label="Assignees for the selected tasks"
-          className={PEOPLE_POPOVER}
-        >
-          <PeopleList people={people} isPicked={onAll} onToggle={toggle} />
-        </Popover.Content>
-      </Popover.Portal>
+      <PopoverPanel
+        side="top"
+        sideOffset={10}
+        aria-label="Assignees for the selected tasks"
+        className={PEOPLE_POPOVER}
+      >
+        <PeopleList people={people} isPicked={onAll} onToggle={toggle} />
+      </PopoverPanel>
     </Popover.Root>
   );
 }

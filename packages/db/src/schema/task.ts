@@ -5,6 +5,7 @@ import {
   doublePrecision,
   index,
   integer,
+  jsonb,
   pgEnum,
   pgTable,
   primaryKey,
@@ -51,6 +52,11 @@ export const task = pgTable(
     // A day without a time: due on 17 December wherever you are.
     dueDate: date({ mode: "string" }),
     startDate: date({ mode: "string" }),
+    // A time on the clock such as 09:30, only next to its day.
+    dueTime: text(),
+    startTime: text(),
+    // Matches repeatSchema in @devidian/shared.
+    repeat: jsonb(),
     type: taskType().notNull().default("task"),
     // Only means something for an approval.
     approval: approvalStatus().notNull().default("pending"),

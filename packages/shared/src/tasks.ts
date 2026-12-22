@@ -2,6 +2,7 @@ import { z } from "zod";
 import { fieldValueSchema } from "./fields.js";
 import { labelSchema } from "./labels.js";
 import { personSchema } from "./people.js";
+import { repeatSchema } from "./repeat.js";
 
 export const TASK_TITLE_MAX = 500;
 export const TASK_DESCRIPTION_MAX = 50_000;
@@ -21,6 +22,21 @@ export const TASK_TYPES = ["task", "milestone", "approval"] as const;
 export const taskTypeSchema = z.enum(TASK_TYPES);
 export const APPROVALS = ["pending", "approved", "changes_requested", "rejected"] as const;
 export const approvalSchema = z.enum(APPROVALS);
+
+// A time on the clock, such as 09:30, that is the same wherever you are, like the day it goes with.
+export const timeOfDaySchema = z
+  .string()
+  .regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Use a time like 09:30");
+
+// Everything the date picker sets.
+const dates = {
+  dueDate: z.iso.date().nullable(),
+  startDate: z.iso.date().nullable(),
+  dueTime: timeOfDaySchema.nullable(),
+  startTime: timeOfDaySchema.nullable(),
+  // A repeating task leaves a copy with its next date behind once it is completed.
+  repeat: repeatSchema.nullable(),
+};
 
 // Enough of another task to name it and link to it.
 export const taskLinkSchema = z.object({
@@ -60,8 +76,7 @@ export const taskSchema = z.object({
   completed: z.boolean(),
   assignees: z.array(personSchema),
   labels: z.array(labelSchema),
-  dueDate: z.iso.date().nullable(),
-  startDate: z.iso.date().nullable(),
+  ...dates,
   type: taskTypeSchema,
   approval: approvalSchema,
   // Everyone in the workspace can open it, whatever project it is in.
@@ -113,8 +128,7 @@ export const updateTaskSchema = z
     completed: z.boolean(),
     assigneeIds: z.array(z.uuid()).max(50),
     labelIds: z.array(z.uuid()).max(50),
-    dueDate: z.iso.date().nullable(),
-    startDate: z.iso.date().nullable(),
+    ...dates,
     type: taskTypeSchema,
     approval: approvalSchema,
     isPublic: z.boolean(),
@@ -128,6 +142,7 @@ export const updateTaskSchema = z
   .partial();
 
 export type Task = z.infer<typeof taskSchema>;
+export type TaskDates = Pick<Task, keyof typeof dates>;
 export type TaskType = z.infer<typeof taskTypeSchema>;
 export type Approval = z.infer<typeof approvalSchema>;
 export type TaskLink = z.infer<typeof taskLinkSchema>;

@@ -43,9 +43,7 @@ export function CardFooter({ task, subtasksOpen, onToggleSubtasks }: CardFooterP
       {shows("due") && (
         <DueDateField
           className={cn("h-7 text-xs", !task.dueDate && !task.startDate && ON_HOVER)}
-          dueDate={task.dueDate}
-          startDate={task.startDate}
-          completed={task.completed}
+          task={task}
           taskRef={ref}
           onChange={(dates) => void actions.update(task, dates)}
         />

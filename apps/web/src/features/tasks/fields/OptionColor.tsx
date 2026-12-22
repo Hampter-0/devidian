@@ -2,6 +2,7 @@ import { PROJECT_COLORS } from "@devidian/shared";
 import { ChevronDown } from "lucide-react";
 import { Popover } from "radix-ui";
 import { useState } from "react";
+import { PopoverPanel } from "../../../components/ui/PopoverPanel.js";
 import { cn } from "../../../lib/cn.js";
 
 // Green and red first, like the first two options start.
@@ -31,32 +32,30 @@ export function OptionColor({ color, name, onChange }: OptionColorProps) {
           </span>
         </button>
       </Popover.Trigger>
-      <Popover.Portal>
-        <Popover.Content
-          side="bottom"
-          align="start"
-          sideOffset={4}
-          className="z-[60] grid grid-cols-6 gap-1.5 rounded-lg border border-border bg-panel-raised p-2 shadow-xl shadow-black/40"
-        >
-          {COLORS.map((preset) => (
-            <button
-              key={preset}
-              type="button"
-              aria-label={preset}
-              aria-pressed={preset === color}
-              onClick={() => {
-                onChange(preset);
-                setOpen(false);
-              }}
-              className={cn(
-                "size-6 cursor-pointer rounded-full ring-offset-2 ring-offset-panel-raised",
-                preset === color && "ring-2 ring-text",
-              )}
-              style={{ backgroundColor: preset }}
-            />
-          ))}
-        </Popover.Content>
-      </Popover.Portal>
+      <PopoverPanel
+        side="bottom"
+        align="start"
+        sideOffset={4}
+        className="z-[60] grid grid-cols-6 gap-1.5 rounded-lg border border-border bg-panel-raised p-2 shadow-xl shadow-black/40"
+      >
+        {COLORS.map((preset) => (
+          <button
+            key={preset}
+            type="button"
+            aria-label={preset}
+            aria-pressed={preset === color}
+            onClick={() => {
+              onChange(preset);
+              setOpen(false);
+            }}
+            className={cn(
+              "size-6 cursor-pointer rounded-full ring-offset-2 ring-offset-panel-raised",
+              preset === color && "ring-2 ring-text",
+            )}
+            style={{ backgroundColor: preset }}
+          />
+        ))}
+      </PopoverPanel>
     </Popover.Root>
   );
 }

@@ -1,6 +1,7 @@
 import type { Task } from "@devidian/shared";
 import { Bell, Copy, Plus } from "lucide-react";
 import { Popover } from "radix-ui";
+import { PopoverPanel } from "../../../components/ui/PopoverPanel.js";
 import { Avatar } from "../../../components/ui/Avatar.js";
 import { Button } from "../../../components/ui/Button.js";
 import { useTaskListContext } from "../task-list-context.js";
@@ -59,39 +60,37 @@ export function MembersCard({ task }: { task: Task }) {
           <Plus className="size-3.5" />
         </span>
       </Popover.Trigger>
-      <Popover.Portal>
-        <Popover.Content
-          aria-label="Task members"
-          sideOffset={6}
-          collisionPadding={8}
-          className="z-40 w-100 max-w-[calc(100vw-1rem)] rounded-xl border border-border bg-panel px-4 pt-3 pb-4 shadow-xl shadow-black/40"
-        >
-          <div className="mb-1 flex h-9 items-center justify-between">
-            <h3 className="text-base font-medium">Members</h3>
-            <JoinButton task={task} />
-          </div>
-          <PeopleField
-            label="Add members"
-            picked={task.collaborators}
-            onAdd={(person) => void actions.toggleCollaborator(task, person)}
-            onRemove={(person) => void actions.toggleCollaborator(task, person)}
-            after={
-              <Button
-                variant="ghost"
-                size="icon"
-                className="size-7"
-                aria-label="Copy the list of members"
-                title="Copy the list of members"
-                onClick={() => {
-                  copyNames(task);
-                }}
-              >
-                <Copy />
-              </Button>
-            }
-          />
-        </Popover.Content>
-      </Popover.Portal>
+      <PopoverPanel
+        aria-label="Task members"
+        sideOffset={6}
+        collisionPadding={8}
+        className="z-40 w-100 max-w-[calc(100vw-1rem)] rounded-xl border border-border bg-panel px-4 pt-3 pb-4 shadow-xl shadow-black/40"
+      >
+        <div className="mb-1 flex h-9 items-center justify-between">
+          <h3 className="text-base font-medium">Members</h3>
+          <JoinButton task={task} />
+        </div>
+        <PeopleField
+          label="Add members"
+          picked={task.collaborators}
+          onAdd={(person) => void actions.toggleCollaborator(task, person)}
+          onRemove={(person) => void actions.toggleCollaborator(task, person)}
+          after={
+            <Button
+              variant="ghost"
+              size="icon"
+              className="size-7"
+              aria-label="Copy the list of members"
+              title="Copy the list of members"
+              onClick={() => {
+                copyNames(task);
+              }}
+            >
+              <Copy />
+            </Button>
+          }
+        />
+      </PopoverPanel>
     </Popover.Root>
   );
 }

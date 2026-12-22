@@ -2,6 +2,7 @@ import type { Field } from "@devidian/shared";
 import { ListFilter, Plus } from "lucide-react";
 import { Popover } from "radix-ui";
 import { useRef, useState } from "react";
+import { PopoverPanel } from "../../../components/ui/PopoverPanel.js";
 import { Button } from "../../../components/ui/Button.js";
 import { DropdownMenu } from "../../../components/ui/DropdownMenu.js";
 import { cn } from "../../../lib/cn.js";
@@ -88,71 +89,69 @@ export function FilterButton({
           {buttonLabel(count)}
         </Button>
       </Popover.Trigger>
-      <Popover.Portal>
-        <Popover.Content
-          {...quiet}
-          aria-label="Filters"
-          side="bottom"
-          align="end"
-          sideOffset={6}
-          collisionPadding={8}
-          className="z-40 max-h-(--radix-popover-content-available-height) overflow-y-auto w-[min(36rem,calc(100vw-2rem))] space-y-4 rounded-lg border border-border bg-panel-raised p-4 shadow-xl shadow-black/40"
-        >
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold">Filters</h2>
-            <Button
-              variant="ghost"
-              size="sm"
-              disabled={count === 0 && pending.length === 0}
-              onClick={() => {
-                setPending([]);
-                onChange(CLEARED_FILTERS);
-              }}
-            >
-              Clear
-            </Button>
-          </div>
+      <PopoverPanel
+        {...quiet}
+        aria-label="Filters"
+        side="bottom"
+        align="end"
+        sideOffset={6}
+        collisionPadding={8}
+        className="z-40 w-[min(36rem,calc(100vw-2rem))] space-y-4 rounded-lg border border-border bg-panel-raised p-4 shadow-xl shadow-black/40"
+      >
+        <div className="flex items-center justify-between">
+          <h2 className="text-sm font-semibold">Filters</h2>
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={count === 0 && pending.length === 0}
+            onClick={() => {
+              setPending([]);
+              onChange(CLEARED_FILTERS);
+            }}
+          >
+            Clear
+          </Button>
+        </div>
+        <div className="space-y-2">
+          <p className="text-xs text-text-muted">Quick filters</p>
+          <QuickFilters settings={settings} showMine={!myTasks} onChange={onChange} />
+        </div>
+        {shown.length > 0 && (
           <div className="space-y-2">
-            <p className="text-xs text-text-muted">Quick filters</p>
-            <QuickFilters settings={settings} showMine={!myTasks} onChange={onChange} />
+            {shown.map((field) => (
+              <FilterRow
+                key={field.id}
+                field={field}
+                settings={settings}
+                options={options}
+                onChange={onChange}
+                onRemove={() => {
+                  remove(field);
+                }}
+              />
+            ))}
           </div>
-          {shown.length > 0 && (
-            <div className="space-y-2">
-              {shown.map((field) => (
-                <FilterRow
-                  key={field.id}
-                  field={field}
-                  settings={settings}
-                  options={options}
-                  onChange={onChange}
-                  onRemove={() => {
-                    remove(field);
-                  }}
-                />
-              ))}
-            </div>
-          )}
-          {addable.length > 0 && (
-            <DropdownMenu
-              modal={false}
-              align="start"
-              trigger={
-                <Button variant="ghost" size="sm">
-                  <Plus />
-                  Add filter
-                </Button>
-              }
-              items={addable.map((field) => ({
-                label: field.label,
-                icon: field.icon,
-                onSelect: () => {
-                  add(field);
-                },
-              }))}
-            />
-          )}
-        </Popover.Content>
-      </Popover.Portal>
+        )}
+        {addable.length > 0 && (
+          <DropdownMenu
+            modal={false}
+            align="start"
+            trigger={
+              <Button variant="ghost" size="sm">
+                <Plus />
+                Add filter
+              </Button>
+            }
+            items={addable.map((field) => ({
+              label: field.label,
+              icon: field.icon,
+              onSelect: () => {
+                add(field);
+              },
+            }))}
+          />
+        )}
+      </PopoverPanel>
     </Popover.Root>
   );
 }

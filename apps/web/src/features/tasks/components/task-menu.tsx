@@ -66,7 +66,10 @@ function convertItems(task: Task, context: TaskListContextValue): DropdownMenuIt
   return items;
 }
 
-export function moreItems(task: Task, context: TaskListContextValue): DropdownMenuItem[] {
+export function moreItems(
+  task: Task,
+  context: TaskListContextValue,
+): [DropdownMenuItem, DropdownMenuItem, DropdownMenuItem] {
   const { actions, dialogs } = context;
   return [
     {
@@ -111,7 +114,10 @@ export function taskMenu(
   onAddSubtask?: () => void,
 ): ContextMenuGroups {
   const { actions, sections, onOpen, urlOf } = context;
+  const [duplicate, followUp, convert] = moreItems(task, context);
   const first: DropdownMenuItem[] = [
+    duplicate,
+    followUp,
     {
       label: completeLabel(task),
       icon: <CircleCheck />,
@@ -126,8 +132,7 @@ export function taskMenu(
     first.push({ label: "Move to section", icon: <FolderInput />, items });
   }
   return [
-    first,
-    moreItems(task, context),
+    [...first, convert],
     [
       {
         label: "Open task details",

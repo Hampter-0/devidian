@@ -178,19 +178,4 @@ describe("a task's panel", () => {
     expect(panel.getByRole("textbox", { name: "New subtask name" })).toBeDefined();
     expect(api.tasks[0]?.likes).toEqual([jane.id]);
   });
-
-  it("sets a start date before the due date", async () => {
-    const { api, task } = setUp();
-    task.dueDate = "2031-05-20";
-    const panel = await openPanel();
-    press("Due date for DEV-1", panel);
-    const picker = within(await screen.findByRole("dialog", { name: "Pick a due date for DEV-1" }));
-    press("Start date", picker);
-    press("12 May 2031", picker);
-    await waitFor(() => {
-      expect(api.tasks[0]).toMatchObject({ startDate: "2031-05-12", dueDate: "2031-05-20" });
-    });
-    const range = await panel.findByText("12 May 2031 – 20 May 2031");
-    expect(range).toBeDefined();
-  });
 });

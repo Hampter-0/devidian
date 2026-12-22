@@ -2,6 +2,7 @@ import { Popover } from "radix-ui";
 import { useState } from "react";
 import { Button } from "../../../components/ui/Button.js";
 import { Calendar } from "../../../components/ui/Calendar.js";
+import { PopoverPanel } from "../../../components/ui/PopoverPanel.js";
 import { todayIsoDate } from "../../../lib/iso-date.js";
 import { dueLabel } from "../due-date.js";
 import { VALUE_TRIGGER } from "./value-styles.js";
@@ -26,29 +27,23 @@ export function DateValue({ value, label, onChange }: DateValueProps) {
           {value && <span className="truncate">{dueLabel(value, today)}</span>}
         </button>
       </Popover.Trigger>
-      <Popover.Portal>
-        <Popover.Content
-          side="bottom"
-          align="start"
-          sideOffset={6}
-          aria-label={`Pick ${label}`}
-          className="z-50 w-72 space-y-3 rounded-xl border border-border bg-panel p-3 shadow-xl shadow-black/40"
-        >
+      <PopoverPanel aria-label={`Pick ${label}`} className="w-70">
+        <div className="p-4">
           <Calendar value={value ?? null} today={today} onSelect={choose} />
-          <div className="flex justify-end border-t border-border pt-2">
-            <Button
-              variant="ghost"
-              size="sm"
-              disabled={!value}
-              onClick={() => {
-                choose(null);
-              }}
-            >
-              Clear
-            </Button>
-          </div>
-        </Popover.Content>
-      </Popover.Portal>
+        </div>
+        <div className="flex justify-end border-t border-border px-4 py-2">
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={!value}
+            onClick={() => {
+              choose(null);
+            }}
+          >
+            Clear
+          </Button>
+        </div>
+      </PopoverPanel>
     </Popover.Root>
   );
 }
