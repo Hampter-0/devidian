@@ -1,6 +1,7 @@
 import { taskRef, type Task } from "@devidian/shared";
 import { Plus } from "lucide-react";
 import { Popover } from "radix-ui";
+import { PopoverPanel } from "../../../components/ui/PopoverPanel.js";
 import { Avatar } from "../../../components/ui/Avatar.js";
 import { useTaskListContext } from "../task-list-context.js";
 import { PEOPLE_POPOVER, PeopleList } from "./PeopleList.js";
@@ -37,15 +38,13 @@ export function CollaboratorsCell({ task }: { task: Task }) {
           </span>
         </button>
       </Popover.Trigger>
-      <Popover.Portal>
-        <Popover.Content align="start" sideOffset={6} aria-label={label} className={PEOPLE_POPOVER}>
-          <PeopleList
-            people={peopleFor(task.projectKey)}
-            isPicked={(person) => task.collaborators.some(({ id }) => id === person.id)}
-            onToggle={(person) => void actions.toggleCollaborator(task, person)}
-          />
-        </Popover.Content>
-      </Popover.Portal>
+      <PopoverPanel align="start" sideOffset={6} aria-label={label} className={PEOPLE_POPOVER}>
+        <PeopleList
+          people={peopleFor(task.projectKey)}
+          isPicked={(person) => task.collaborators.some(({ id }) => id === person.id)}
+          onToggle={(person) => void actions.toggleCollaborator(task, person)}
+        />
+      </PopoverPanel>
     </Popover.Root>
   );
 }

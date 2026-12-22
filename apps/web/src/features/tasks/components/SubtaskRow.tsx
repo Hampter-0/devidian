@@ -34,9 +34,7 @@ export function SubtaskRow({ subtask }: { subtask: Task }) {
         <span className="ml-auto flex shrink-0 items-center">
           <DueDateField
             className="h-7 text-xs"
-            dueDate={subtask.dueDate}
-            startDate={subtask.startDate}
-            completed={subtask.completed}
+            task={subtask}
             taskRef={ref}
             onChange={(dates) => void actions.update(subtask, dates)}
           />

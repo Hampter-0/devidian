@@ -3,6 +3,7 @@ import { X } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { Button } from "../../../components/ui/Button.js";
 import { cn } from "../../../lib/cn.js";
+import { NO_DATES } from "../dates/date-changes.js";
 import { useTaskListContext } from "../task-list-context.js";
 import { useStories } from "../use-stories.js";
 import { useTaskShortcuts } from "../use-task-shortcuts.js";
@@ -141,17 +142,16 @@ export function TaskDetails({ task, actions, onClose, page = false }: TaskDetail
             <Field label="Due date">
               <DueDateField
                 className="-ml-1.5 h-8"
-                dueDate={task.dueDate}
-                startDate={task.startDate}
-                completed={task.completed}
+                task={task}
                 taskRef={ref}
                 placeholder="No due date"
+                showIcon
                 onChange={(dates) => void actions.update(task, dates)}
               />
-              {task.dueDate && (
+              {(task.dueDate ?? task.startDate) && (
                 <ClearButton
                   label="Clear due date"
-                  onClick={() => void actions.update(task, { dueDate: null, startDate: null })}
+                  onClick={() => void actions.update(task, NO_DATES)}
                 />
               )}
             </Field>

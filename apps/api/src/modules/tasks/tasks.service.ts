@@ -16,6 +16,7 @@ import type { StoriesRepository } from "./stories.repository.js";
 import type { TaskAccessRepository } from "./task-access.repository.js";
 import type { TaskCopyRepository } from "./task-copy.repository.js";
 import type { TaskPresenter } from "./task-presenter.js";
+import { nextRound, withDateRules } from "./task-dates.js";
 import { changeStories } from "./task-stories.js";
 import type { TasksRepository } from "./tasks.repository.js";
 
@@ -176,7 +177,7 @@ export function createTasksService(parts: TasksParts): TasksService {
         return "invalid-parent";
       }
       const assigneeIds = input.assigneeIds && Array.from(new Set(input.assigneeIds));
-      const changes = { ...input, assigneeIds };
+      const changes = { ...withDateRules(input, before), assigneeIds };
       if (input.parentId) {
         changes.sectionId = null;
       }
@@ -187,7 +188,12 @@ export function createTasksService(parts: TasksParts): TasksService {
       for (const [kind, text] of changeStories(before, after, input)) {
         await stories.add(after.id, actor.id, kind, text);
       }
-      return presented(actor, after);
+      const round = nextRound(before, after, actor.timezone);
+      if (!round) {
+        return presented(actor, after);
+      }
+      await copies.repeat(after.id, round, actor.id);
+      return presented(actor, { ...after, repeat: null });
     },
     duplicate: async (actor, taskId, input) => {
       const place = await access.byId(taskId);

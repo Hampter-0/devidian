@@ -5,7 +5,7 @@ import { FieldValueEditor } from "../fields/FieldValueEditor.js";
 import { fieldIdOf, type Column } from "../use-list-options.js";
 import { AssigneePicker } from "./AssigneePicker.js";
 import { CollaboratorsCell } from "./CollaboratorsCell.js";
-import { DueDateField } from "./DueDateField.js";
+import { DueDateCell } from "./DueDateCell.js";
 import { LabelPicker } from "./LabelPicker.js";
 import { PriorityPicker } from "./PriorityPicker.js";
 import { ProjectCell } from "./ProjectCell.js";
@@ -44,16 +44,7 @@ function Cell({ task, column }: { task: Task; column: Column }) {
     );
   }
   if (column === "due") {
-    return (
-      <DueDateField
-        className="w-full"
-        dueDate={task.dueDate}
-        startDate={task.startDate}
-        completed={task.completed}
-        taskRef={ref}
-        onChange={(dates) => void actions.update(task, dates)}
-      />
-    );
+    return <DueDateCell task={task} taskRef={ref} />;
   }
   if (column === "priority") {
     return (

@@ -2,6 +2,7 @@ import type { Label } from "@devidian/shared";
 import { Plus, Tag } from "lucide-react";
 import { Popover } from "radix-ui";
 import type { ReactNode } from "react";
+import { PopoverPanel } from "../../../components/ui/PopoverPanel.js";
 import { cn } from "../../../lib/cn.js";
 import { useTaskListContext } from "../task-list-context.js";
 import { LabelChips } from "./LabelChips.js";
@@ -80,17 +81,15 @@ export function LabelPicker(props: LabelPickerProps) {
           />
         </button>
       </Popover.Trigger>
-      <Popover.Portal>
-        <Popover.Content
-          side="bottom"
-          align="start"
-          sideOffset={6}
-          aria-label={`Labels for ${taskRef}`}
-          className={PEOPLE_POPOVER}
-        >
-          <LabelMenu picked={picked} labels={labels} onChange={onChange} />
-        </Popover.Content>
-      </Popover.Portal>
+      <PopoverPanel
+        side="bottom"
+        align="start"
+        sideOffset={6}
+        aria-label={`Labels for ${taskRef}`}
+        className={PEOPLE_POPOVER}
+      >
+        <LabelMenu picked={picked} labels={labels} onChange={onChange} />
+      </PopoverPanel>
     </Popover.Root>
   );
 }

@@ -1,37 +1,44 @@
+import type { TaskDates } from "@devidian/shared";
 import { Popover } from "radix-ui";
 import { useState, type ReactNode } from "react";
-import { Calendar } from "../../../components/ui/Calendar.js";
-import { todayIsoDate } from "../../../lib/iso-date.js";
+import { PopoverPanel } from "../../../components/ui/PopoverPanel.js";
+import { NO_DATES, type DateChanges } from "../dates/date-changes.js";
+import { DatePicker } from "../dates/DatePicker.js";
 
 interface BulkDueDateButtonProps {
   trigger: ReactNode;
-  onChange: (dueDate: string) => void;
+  onChange: (changes: DateChanges) => void;
 }
 
-// A calendar that sets one due date on all picked tasks.
+// Sets the same dates on all picked tasks; starts out empty, as they can all differ.
 export function BulkDueDateButton({ trigger, onChange }: BulkDueDateButtonProps) {
-  const [open, setOpen] = useState(false);
+  const [dates, setDates] = useState<TaskDates>(NO_DATES);
 
   return (
-    <Popover.Root open={open} onOpenChange={setOpen}>
+    <Popover.Root
+      onOpenChange={() => {
+        setDates(NO_DATES);
+      }}
+    >
       <Popover.Trigger asChild>{trigger}</Popover.Trigger>
-      <Popover.Portal>
-        <Popover.Content
-          side="top"
-          sideOffset={10}
-          aria-label="Pick a due date for the selected tasks"
-          className="z-50 w-72 rounded-xl border border-border bg-panel p-3 shadow-xl shadow-black/40"
-        >
-          <Calendar
-            value={null}
-            today={todayIsoDate()}
-            onSelect={(dueDate) => {
-              setOpen(false);
-              onChange(dueDate);
-            }}
-          />
-        </Popover.Content>
-      </Popover.Portal>
+      <PopoverPanel
+        side="top"
+        align="center"
+        sideOffset={10}
+        aria-label="Pick a due date for the selected tasks"
+        className="w-70"
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+        }}
+      >
+        <DatePicker
+          dates={dates}
+          onChange={(changes) => {
+            setDates({ ...dates, ...changes });
+            onChange(changes);
+          }}
+        />
+      </PopoverPanel>
     </Popover.Root>
   );
 }

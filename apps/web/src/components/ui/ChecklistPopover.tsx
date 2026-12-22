@@ -1,6 +1,7 @@
 import { Check } from "lucide-react";
 import { Popover } from "radix-ui";
 import type { ReactNode } from "react";
+import { PopoverPanel } from "./PopoverPanel.js";
 import { cn } from "../../lib/cn.js";
 import { useQuietFocusReturn } from "./use-quiet-focus-return.js";
 
@@ -37,34 +38,32 @@ export function ChecklistPopover({
   return (
     <Popover.Root>
       <Popover.Trigger asChild>{trigger}</Popover.Trigger>
-      <Popover.Portal>
-        <Popover.Content
-          {...quiet}
-          aria-label={label}
-          side="bottom"
-          align="start"
-          sideOffset={6}
-          className="z-50 max-h-80 w-60 overflow-y-auto rounded-lg border border-border bg-panel-raised p-1 shadow-xl shadow-black/40"
-        >
-          {options.map((option) => (
-            <button
-              key={option.value}
-              type="button"
-              aria-pressed={picked.includes(option.value)}
-              onClick={() => {
-                onChange(toggled(picked, option.value));
-              }}
-              className="flex w-full cursor-pointer items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm hover:bg-border/70 [&_svg]:size-4 [&_svg]:shrink-0"
-            >
-              {option.icon}
-              <span className="min-w-0 flex-1 truncate">{option.label}</span>
-              <Check
-                className={cn("text-obsidian-400", !picked.includes(option.value) && "invisible")}
-              />
-            </button>
-          ))}
-        </Popover.Content>
-      </Popover.Portal>
+      <PopoverPanel
+        {...quiet}
+        aria-label={label}
+        side="bottom"
+        align="start"
+        sideOffset={6}
+        className="z-50 max-h-80 w-60 overflow-y-auto rounded-lg border border-border bg-panel-raised p-1 shadow-xl shadow-black/40"
+      >
+        {options.map((option) => (
+          <button
+            key={option.value}
+            type="button"
+            aria-pressed={picked.includes(option.value)}
+            onClick={() => {
+              onChange(toggled(picked, option.value));
+            }}
+            className="flex w-full cursor-pointer items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm hover:bg-border/70 [&_svg]:size-4 [&_svg]:shrink-0"
+          >
+            {option.icon}
+            <span className="min-w-0 flex-1 truncate">{option.label}</span>
+            <Check
+              className={cn("text-obsidian-400", !picked.includes(option.value) && "invisible")}
+            />
+          </button>
+        ))}
+      </PopoverPanel>
     </Popover.Root>
   );
 }

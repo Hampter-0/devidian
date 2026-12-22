@@ -1,6 +1,7 @@
 import type { Person } from "@devidian/shared";
 import { UserRound } from "lucide-react";
 import { Popover } from "radix-ui";
+import { PopoverPanel } from "../../../components/ui/PopoverPanel.js";
 import { Avatar } from "../../../components/ui/Avatar.js";
 import { cn } from "../../../lib/cn.js";
 import { PEOPLE_POPOVER, PeopleList } from "./PeopleList.js";
@@ -92,23 +93,21 @@ export function AssigneePicker({
           {showName && <Names assignees={assignees} />}
         </button>
       </Popover.Trigger>
-      <Popover.Portal>
-        <Popover.Content
-          side="bottom"
-          align="start"
-          sideOffset={6}
-          aria-label={`Assignees for ${taskRef}`}
-          className={PEOPLE_POPOVER}
-        >
-          <PeopleList
-            people={people}
-            isPicked={(person) => assignees.some((assignee) => assignee.id === person.id)}
-            onToggle={(person) => {
-              onChange(toggled(assignees, person));
-            }}
-          />
-        </Popover.Content>
-      </Popover.Portal>
+      <PopoverPanel
+        side="bottom"
+        align="start"
+        sideOffset={6}
+        aria-label={`Assignees for ${taskRef}`}
+        className={PEOPLE_POPOVER}
+      >
+        <PeopleList
+          people={people}
+          isPicked={(person) => assignees.some((assignee) => assignee.id === person.id)}
+          onToggle={(person) => {
+            onChange(toggled(assignees, person));
+          }}
+        />
+      </PopoverPanel>
     </Popover.Root>
   );
 }

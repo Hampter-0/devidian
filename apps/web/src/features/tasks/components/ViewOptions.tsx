@@ -1,6 +1,7 @@
 import type { Field } from "@devidian/shared";
 import { Check, Settings2 } from "lucide-react";
 import { Popover } from "radix-ui";
+import { PopoverPanel } from "../../../components/ui/PopoverPanel.js";
 import { Button } from "../../../components/ui/Button.js";
 import { cn } from "../../../lib/cn.js";
 import {
@@ -65,62 +66,60 @@ export function ViewOptions({ options, board, myTasks, fields }: ViewOptionsProp
           Options
         </Button>
       </Popover.Trigger>
-      <Popover.Portal>
-        <Popover.Content
-          {...quiet}
-          aria-label="View options"
-          side="bottom"
-          align="end"
-          sideOffset={6}
-          collisionPadding={8}
-          className="z-40 max-h-(--radix-popover-content-available-height) overflow-y-auto w-64 space-y-2 rounded-lg border border-border bg-panel-raised p-1 shadow-xl shadow-black/40"
-        >
-          <p className="px-2.5 pt-2 text-xs text-text-muted">{titleOf(board)}</p>
-          <div>
-            {columns.map((column) => (
-              <Toggle
-                key={column}
-                label={COLUMN_LABELS[column]}
-                on={!options.hidden.includes(column)}
-                onClick={() => {
-                  options.toggleColumn(column);
-                }}
-              />
-            ))}
-            {fields.map((field) => (
-              <Toggle
-                key={field.id}
-                label={field.name}
-                on={!options.hidden.includes(fieldColumn(field.id))}
-                onClick={() => {
-                  options.toggleColumn(fieldColumn(field.id));
-                }}
-              />
-            ))}
-          </div>
-          <div className="border-t border-border pt-1">
+      <PopoverPanel
+        {...quiet}
+        aria-label="View options"
+        side="bottom"
+        align="end"
+        sideOffset={6}
+        collisionPadding={8}
+        className="z-40 w-64 space-y-2 rounded-lg border border-border bg-panel-raised p-1 shadow-xl shadow-black/40"
+      >
+        <p className="px-2.5 pt-2 text-xs text-text-muted">{titleOf(board)}</p>
+        <div>
+          {columns.map((column) => (
             <Toggle
-              label="Hide empty sections"
-              on={options.hideEmpty}
+              key={column}
+              label={COLUMN_LABELS[column]}
+              on={!options.hidden.includes(column)}
               onClick={() => {
-                options.setHideEmpty(!options.hideEmpty);
+                options.toggleColumn(column);
               }}
             />
-          </div>
-          {!board && (
-            <>
-              <p className="border-t border-border px-2.5 pt-2 text-xs text-text-muted">Subtasks</p>
-              <Toggle
-                label="Show subtasks open"
-                on={options.subtasksExpanded}
-                onClick={() => {
-                  options.setSubtasksExpanded(!options.subtasksExpanded);
-                }}
-              />
-            </>
-          )}
-        </Popover.Content>
-      </Popover.Portal>
+          ))}
+          {fields.map((field) => (
+            <Toggle
+              key={field.id}
+              label={field.name}
+              on={!options.hidden.includes(fieldColumn(field.id))}
+              onClick={() => {
+                options.toggleColumn(fieldColumn(field.id));
+              }}
+            />
+          ))}
+        </div>
+        <div className="border-t border-border pt-1">
+          <Toggle
+            label="Hide empty sections"
+            on={options.hideEmpty}
+            onClick={() => {
+              options.setHideEmpty(!options.hideEmpty);
+            }}
+          />
+        </div>
+        {!board && (
+          <>
+            <p className="border-t border-border px-2.5 pt-2 text-xs text-text-muted">Subtasks</p>
+            <Toggle
+              label="Show subtasks open"
+              on={options.subtasksExpanded}
+              onClick={() => {
+                options.setSubtasksExpanded(!options.subtasksExpanded);
+              }}
+            />
+          </>
+        )}
+      </PopoverPanel>
     </Popover.Root>
   );
 }

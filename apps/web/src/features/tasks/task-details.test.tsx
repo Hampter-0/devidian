@@ -97,7 +97,11 @@ describe("task details", () => {
     await waitFor(() => {
       expect(task.dueDate).toBe(due);
     });
-    expect(screen.queryByRole("dialog")).toBeNull();
+    // It stays open for a start date, a time or repeating.
+    fireEvent.keyDown(calendar, { key: "Escape" });
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).toBeNull();
+    });
 
     const description = within(panel).getByLabelText("Description");
     write(description, "Cover **Docker** and Caddy.");

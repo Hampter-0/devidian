@@ -90,6 +90,10 @@ export function useTaskList(projectKey: string, initial: InitialData) {
       replace(task);
       throw error;
     }
+    // The next round of a repeating task is a new one.
+    if (task.repeat && input.completed) {
+      await refresh(true);
+    }
   }
 
   function savePlace(taskId: string, place: PlaceTaskInput) {
@@ -158,13 +162,10 @@ export function useTaskList(projectKey: string, initial: InitialData) {
         setTasks((current) => [...current, created]);
       }),
     toggle: (task: Task) =>
-      attempt(() =>
-        optimistic(
-          task,
-          { ...completion(task), completedAt: completedNow(!task.completed) },
-          completion(task),
-        ),
-      ),
+      attempt(async () => {
+        const change = completion(task);
+        await optimistic(task, { ...change, completedAt: completedNow(!task.completed) }, change);
+      }),
     // Also turns a subtask back into a task of its own.
     move: moveTo,
     nest: (task: Task, parent: Task, position = task.position) => {

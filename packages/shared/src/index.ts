@@ -114,12 +114,14 @@ export {
   taskRef,
   taskSchema,
   taskTypeSchema,
+  timeOfDaySchema,
   updateTaskSchema,
   type Approval,
   type CreateTaskInput,
   type MyTasks,
   type PlaceTaskInput,
   type Task,
+  type TaskDates,
   type TaskFilter,
   type TaskLink,
   type TaskPriority,
@@ -146,6 +148,23 @@ export {
   type NewCommentInput,
   type TaskPage,
 } from "./task-extras.js";
+export {
+  dayOfMonthOf,
+  daysBetween,
+  nextRepeat,
+  REPEAT_AFTER_MAX,
+  REPEAT_EVERY_MAX,
+  REPEAT_KINDS,
+  repeatSchema,
+  repeatsUntil,
+  shiftDay,
+  weekdayOf,
+  weekOfMonthOf,
+  type DayOfMonth,
+  type Repeat,
+  type RepeatKind,
+  type WeekOfMonth,
+} from "./repeat.js";
 export { personSchema, type Person } from "./people.js";
 export {
   SECTION_NAME_MAX,

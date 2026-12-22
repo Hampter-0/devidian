@@ -1,5 +1,6 @@
 import { Popover } from "radix-ui";
 import { useState, type ChangeEvent, type ReactNode } from "react";
+import { PopoverPanel } from "./PopoverPanel.js";
 import { hexToHsv, hsvToHex, isHex, type Hsv } from "../../lib/color.js";
 import { Input } from "./Input.js";
 import { SaturationArea } from "./SaturationArea.js";
@@ -43,41 +44,39 @@ export function ColorPopover({ color, onChange, trigger }: ColorPopoverProps) {
   return (
     <Popover.Root>
       <Popover.Trigger asChild>{trigger}</Popover.Trigger>
-      <Popover.Portal>
-        <Popover.Content
-          side="bottom"
-          align="start"
-          sideOffset={8}
-          className="z-50 w-56 space-y-3 rounded-xl border border-border bg-panel p-3 shadow-xl shadow-black/40"
-        >
-          <SaturationArea hsv={hsv} onChange={update} />
-          <input
-            type="range"
-            min={0}
-            max={359}
-            value={Math.round(hsv.hue)}
-            onChange={handleHue}
-            aria-label="Hue"
-            className="hue-slider h-3 w-full cursor-pointer appearance-none rounded-full"
-            style={{ backgroundImage: HUE_TRACK }}
+      <PopoverPanel
+        side="bottom"
+        align="start"
+        sideOffset={8}
+        className="z-50 w-56 space-y-3 rounded-xl border border-border bg-panel p-3 shadow-xl shadow-black/40"
+      >
+        <SaturationArea hsv={hsv} onChange={update} />
+        <input
+          type="range"
+          min={0}
+          max={359}
+          value={Math.round(hsv.hue)}
+          onChange={handleHue}
+          aria-label="Hue"
+          className="hue-slider h-3 w-full cursor-pointer appearance-none rounded-full"
+          style={{ backgroundImage: HUE_TRACK }}
+        />
+        <div className="flex items-center gap-2">
+          <span
+            aria-hidden="true"
+            className="size-9 shrink-0 rounded-lg border border-border"
+            style={{ backgroundColor: color }}
           />
-          <div className="flex items-center gap-2">
-            <span
-              aria-hidden="true"
-              className="size-9 shrink-0 rounded-lg border border-border"
-              style={{ backgroundColor: color }}
-            />
-            <Input
-              aria-label="Hex colour"
-              value={draft}
-              onChange={handleHex}
-              maxLength={7}
-              spellCheck={false}
-              className="font-mono uppercase"
-            />
-          </div>
-        </Popover.Content>
-      </Popover.Portal>
+          <Input
+            aria-label="Hex colour"
+            value={draft}
+            onChange={handleHex}
+            maxLength={7}
+            spellCheck={false}
+            className="font-mono uppercase"
+          />
+        </div>
+      </PopoverPanel>
     </Popover.Root>
   );
 }

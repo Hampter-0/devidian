@@ -132,8 +132,8 @@ export function SelectionBar() {
         }
       />
       <BulkDueDateButton
-        onChange={(dueDate) => {
-          forAll((task) => actions.update(task, { dueDate }));
+        onChange={(dates) => {
+          forAll((task) => actions.update(task, dates));
         }}
         trigger={
           <IconButton label="Set due date">

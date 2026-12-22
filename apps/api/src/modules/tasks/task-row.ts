@@ -1,5 +1,13 @@
 import { project, task } from "@devidian/db";
-import type { Approval, Label, Person, Task, TaskPriority, TaskType } from "@devidian/shared";
+import {
+  repeatSchema,
+  type Approval,
+  type Label,
+  type Person,
+  type Task,
+  type TaskPriority,
+  type TaskType,
+} from "@devidian/shared";
 import type { TaskFields } from "../fields/field-compute.js";
 import type { TaskExtras } from "./task-extras.js";
 
@@ -15,6 +23,9 @@ export const taskColumns = {
   completedAt: task.completedAt,
   dueDate: task.dueDate,
   startDate: task.startDate,
+  dueTime: task.dueTime,
+  startTime: task.startTime,
+  repeat: task.repeat,
   type: task.type,
   approval: task.approval,
   isPublic: task.isPublic,
@@ -37,6 +48,9 @@ export interface TaskRow {
   completedAt: Date | null;
   dueDate: string | null;
   startDate: string | null;
+  dueTime: string | null;
+  startTime: string | null;
+  repeat: unknown;
   type: TaskType;
   approval: Approval;
   isPublic: boolean;
@@ -78,6 +92,9 @@ export function toTask(
     labels,
     dueDate: row.dueDate,
     startDate: row.startDate,
+    dueTime: row.dueTime,
+    startTime: row.startTime,
+    repeat: repeatSchema.nullable().parse(row.repeat),
     type: row.type,
     approval: row.approval,
     isPublic: row.isPublic,
