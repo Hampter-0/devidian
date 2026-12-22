@@ -74,7 +74,7 @@ describe("board", () => {
     const router = renderApp("/projects/DEV/board");
 
     fireEvent.click(await screen.findByRole("button", { name: "Open DEV-2" }, slow));
-    expect(await screen.findByRole("complementary", { name: "DEV-2 details" })).toBeDefined();
+    expect(await screen.findByRole("complementary", { name: "DEV-2 details" }, slow)).toBeDefined();
     expect(router.state.location.search).toEqual({ task: 2 });
   });
 

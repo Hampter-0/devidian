@@ -3,7 +3,7 @@ import { cn } from "../../../lib/cn.js";
 import { TaskListContext } from "../task-list-context.js";
 import type { TaskView } from "../use-task-view.js";
 import { SelectionBar } from "./SelectionBar.js";
-import { TaskDetails } from "./TaskDetails.js";
+import { TaskPanel } from "./TaskPanel.js";
 import { TaskOverlays } from "./TaskOverlays.js";
 
 interface TaskViewFrameProps {
@@ -27,7 +27,7 @@ export function TaskViewFrame(props: TaskViewFrameProps) {
         {children}
       </div>
       <SelectionBar />
-      {open && <TaskDetails task={open} actions={context.actions} onClose={view.close} />}
+      {open && <TaskPanel task={open} actions={context.actions} onClose={view.close} />}
       <TaskOverlays />
     </TaskListContext.Provider>
   );

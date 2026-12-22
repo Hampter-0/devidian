@@ -86,7 +86,9 @@ describe("subtasks", () => {
 
     const panel = within(await screen.findByRole("complementary", { name: "DEV-1 details" }, slow));
     fireEvent.click(panel.getByRole("button", { name: "Open DEV-2" }));
-    const subtask = within(await screen.findByRole("complementary", { name: "DEV-2 details" }));
+    const subtask = within(
+      await screen.findByRole("complementary", { name: "DEV-2 details" }, slow),
+    );
     expect(subtask.queryByRole("region", { name: "Subtasks" })).toBeNull();
 
     fireEvent.click(subtask.getByRole("button", { name: /DEV-1/ }));

@@ -206,4 +206,5 @@ export function renderApp(path: string) {
   return router;
 }
 
-export const slow = { timeout: 3000 };
+// For what loads code first, such as a page or the panel with its text editor.
+export const slow = { timeout: 10_000 };

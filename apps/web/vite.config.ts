@@ -19,6 +19,7 @@ export default defineConfig({
   test: {
     name: "web",
     environment: "jsdom",
+    testTimeout: 20_000,
     maxWorkers: "50%",
   },
 });

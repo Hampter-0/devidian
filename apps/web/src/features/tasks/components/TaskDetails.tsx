@@ -60,7 +60,7 @@ function useCloseOnEscape(onClose: () => void) {
       const target = event.target as Element;
       if (
         event.key === "Escape" &&
-        !target.closest("input, textarea, [role=menu], [role=dialog]")
+        !target.closest("input, textarea, [contenteditable=true], [role=menu], [role=dialog]")
       ) {
         onClose();
       }
@@ -104,7 +104,7 @@ export function TaskDetails({ task, actions, onClose, page = false }: TaskDetail
       <MergeBar task={task} />
       <PrivacyBar task={task} />
       <div
-        className="flex min-h-0 flex-1 scroll-pb-36 flex-col overflow-y-auto px-5 pt-5"
+        className="group/details flex min-h-0 flex-1 scroll-pb-36 flex-col has-[[data-comment-bar]:focus-within]:scroll-pb-0 overflow-y-auto px-5 pt-5"
         onScroll={(event) => {
           setScrolled(event.currentTarget.scrollTop > TITLE_HEIGHT);
         }}
@@ -190,21 +190,27 @@ export function TaskDetails({ task, actions, onClose, page = false }: TaskDetail
             </Field>
           </div>
           <PanelProjects task={task} />
-          <div className="space-y-1">
-            <h3 className="text-sm font-medium">Description</h3>
-            <DescriptionField
-              key={task.id}
-              description={task.description}
-              onSave={(description) => void actions.update(task, { description })}
-            />
-          </div>
+          <DescriptionField
+            key={task.id}
+            description={task.description}
+            people={stories.people}
+            onSave={(description) => void actions.update(task, { description })}
+          />
           {!task.parentId && (
             <SubtaskList parent={task} adding={addingSubtask} onAddingChange={setAddingSubtask} />
           )}
           <TaskActivity task={task} stories={stories} />
         </div>
-        <div className="sticky bottom-0 z-20 -mx-5 flex shrink-0 bg-panel px-5 pt-1 pb-3 print:hidden">
-          <CommentForm key={task.id} people={stories.people} onSave={(text) => stories.add(text)} />
+        <div
+          data-comment-bar
+          className="sticky bottom-0 z-20 -mx-5 flex shrink-0 bg-panel px-5 pt-1 pb-3 print:hidden"
+        >
+          <CommentForm
+            key={task.id}
+            shrinks
+            people={stories.people}
+            onSave={(text) => stories.add(text)}
+          />
         </div>
       </div>
     </aside>

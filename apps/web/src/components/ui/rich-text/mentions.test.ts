@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fakeMember } from "../../testing/fake-members.js";
+import { fakeMember } from "../../../testing/fake-members.js";
 import { matchingPeople, mentionedIds, mentionQuery, splitMentions } from "./mentions.js";
 
 const jane = fakeMember("Jane", "member");

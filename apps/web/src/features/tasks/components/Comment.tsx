@@ -1,12 +1,12 @@
 import type { Story, Task } from "@devidian/shared";
 import { useState } from "react";
+import { RichText } from "../../../components/ui/rich-text/RichText.js";
 import { Avatar } from "../../../components/ui/Avatar.js";
 import { timeAgo } from "../../../lib/time-ago.js";
 import { useTaskListContext } from "../task-list-context.js";
 import type { Stories } from "../use-stories.js";
 import { AddReaction } from "./AddReaction.js";
 import { CommentForm } from "./CommentForm.js";
-import { CommentText } from "./CommentText.js";
 import { CommentToolbar } from "./CommentToolbar.js";
 import { ReactionButton } from "./ReactionButton.js";
 
@@ -37,11 +37,7 @@ export function Comment({ task, story, stories, onReply }: CommentProps) {
             {story.editedAt && " (edited)"}
           </time>
         </p>
-        {!editing && (
-          <p className="break-words whitespace-pre-wrap">
-            <CommentText text={story.text} people={stories.people} />
-          </p>
-        )}
+        {!editing && <RichText text={story.text} people={stories.people} />}
         {editing && (
           <div className="mt-1 flex">
             <CommentForm

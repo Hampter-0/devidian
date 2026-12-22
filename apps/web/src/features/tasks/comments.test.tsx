@@ -4,14 +4,12 @@ import { installFakeApi, renderApp, slow, testUser } from "../../testing/fake-ap
 import { fakeMember } from "../../testing/fake-members.js";
 import { fakeProject } from "../../testing/fake-projects.js";
 import { fakeTask } from "../../testing/fake-tasks.js";
+import { rewrite, write } from "../../testing/rich-text.js";
 
 const jane = { ...fakeMember("Jane Doe", "owner"), id: testUser.id };
 const john = fakeMember("John Doe", "member");
 const devidian = fakeProject("Devidian", "DEV", { memberIds: [jane.id, john.id] });
 const website = fakeProject("Website", "WEB", { memberIds: [jane.id] });
-
-// jsdom doesn't scroll.
-Element.prototype.scrollIntoView = () => undefined;
 
 afterEach(() => {
   cleanup();
@@ -53,17 +51,13 @@ describe("comments on a task", () => {
   it("adds, edits and deletes a comment", async () => {
     const { api, task } = setUp();
     const panel = await openPanel();
-    fireEvent.change(panel.getByRole("textbox", { name: "Comment" }), {
-      target: { value: "See https://example.com" },
-    });
+    write(panel.getByRole("textbox", { name: "Comment" }), "See [the docs](https://example.com)");
     press("Comment", panel);
-    expect(await panel.findByRole("link", { name: "https://example.com" })).toBeDefined();
+    expect(await panel.findByRole("link", { name: "the docs" })).toBeDefined();
 
     openMenu("Comment actions", panel);
     await choose("Edit comment");
-    fireEvent.change(await panel.findByRole("textbox", { name: "Edit comment" }), {
-      target: { value: "Done" },
-    });
+    rewrite(await panel.findByRole("textbox", { name: "Edit comment" }), "Done");
     press("Save", panel);
     expect(await panel.findByText("Done")).toBeDefined();
 
@@ -78,7 +72,7 @@ describe("comments on a task", () => {
     const { api, task } = setUp();
     const panel = await openPanel();
     const type = (name: string, value: string) => {
-      fireEvent.change(panel.getByRole("textbox", { name }), { target: { value } });
+      write(panel.getByRole("textbox", { name }), value);
     };
     type("Comment", "Which colour?");
     press("Comment", panel);
@@ -113,14 +107,11 @@ describe("comments on a task", () => {
   it("names a teammate with @ and shows how many comments a task has", async () => {
     const { api, task } = setUp();
     const panel = await openPanel();
-    const box = panel.getByRole<HTMLTextAreaElement>("textbox", { name: "Comment" });
-    await waitFor(() => {
-      fireEvent.change(box, { target: { value: "Ask @" } });
-      fireEvent.change(box, { target: { value: "Ask @jo" } });
-      expect(screen.getByRole("option", { name: /John Doe/ })).toBeDefined();
-    });
+    const box = panel.getByRole("textbox", { name: "Comment" });
+    write(box, "Ask @jo");
+    expect(await screen.findByRole("option", { name: /John Doe/ })).toBeDefined();
     fireEvent.keyDown(box, { key: "Enter" });
-    expect(box.value).toBe("Ask @John Doe ");
+    expect(box.textContent).toBe("Ask @John Doe ");
     press("Comment", panel);
     expect(await panel.findByText("@John Doe")).toBeDefined();
     expect(api.stories[task.id]?.[0]?.text).toBe("Ask @John Doe");
@@ -131,9 +122,9 @@ describe("comments on a task", () => {
     setUp();
     const panel = await openPanel();
     press("Add emoji", panel);
-    const picker = within(await screen.findByRole("dialog", { name: "Pick an emoji" }));
+    const picker = within(await screen.findByRole("dialog", { name: "Insert" }));
     fireEvent.change(picker.getByRole("textbox"), { target: { value: "rocket" } });
     fireEvent.click(await picker.findByRole("button", { name: "rocket" }, slow));
-    expect(await panel.findByDisplayValue("🚀")).toBeDefined();
+    expect(await panel.findByText("🚀")).toBeDefined();
   });
 });

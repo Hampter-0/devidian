@@ -1,5 +1,5 @@
 import type { Person } from "@devidian/shared";
-import { Avatar } from "../../../components/ui/Avatar.js";
+import { Avatar } from "../Avatar.js";
 import { cn } from "../../../lib/cn.js";
 
 interface MentionListProps {

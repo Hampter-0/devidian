@@ -10,7 +10,7 @@ export function useSelection() {
       // Escape in a menu or a field closes that first.
       if (
         event.key === "Escape" &&
-        !target.closest("input, textarea, [role=menu], [role=dialog]")
+        !target.closest("input, textarea, [contenteditable=true], [role=menu], [role=dialog]")
       ) {
         setIds([]);
       }

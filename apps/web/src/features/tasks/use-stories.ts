@@ -1,6 +1,7 @@
 import type { Story, Task } from "@devidian/shared";
 import { useEffect, useState } from "react";
-import { mentionedIds } from "./mentions.js";
+import { parseMarkdown, plainText } from "../../components/ui/rich-text/markdown.js";
+import { mentionedIds } from "../../components/ui/rich-text/mentions.js";
 import {
   addComment,
   deleteComment,
@@ -66,7 +67,13 @@ export function useStories(task: Task, onCountChange: () => Promise<void>) {
     // Everyone a comment can name.
     people,
     add: (text: string, parentId?: string) =>
-      counted(() => addComment(taskId, { text, parentId, mentionIds: mentionedIds(text, people) })),
+      counted(() =>
+        addComment(taskId, {
+          text,
+          parentId,
+          mentionIds: mentionedIds(plainText(parseMarkdown(text)), people),
+        }),
+      ),
     edit: (story: Story, text: string) => save(() => editComment(story.id, text)),
     remove: (story: Story) => counted(() => deleteComment(story.id)),
     pin: (story: Story, pinned: boolean) => save(() => pinComment(story.id, pinned)),

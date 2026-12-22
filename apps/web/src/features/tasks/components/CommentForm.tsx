@@ -1,12 +1,13 @@
 import { COMMENT_MAX, type Person } from "@devidian/shared";
 import { ArrowUp, AtSign, Smile } from "lucide-react";
-import { Popover } from "radix-ui";
-import { useRef, useState, type KeyboardEvent } from "react";
+import { useState, type KeyboardEvent } from "react";
 import { Button } from "../../../components/ui/Button.js";
-import { EmojiPicker } from "../../../components/ui/EmojiPicker.js";
+import { FormatBar } from "../../../components/ui/rich-text/FormatBar.js";
+import { FormatButton } from "../../../components/ui/rich-text/FormatButton.js";
+import { RichTextField } from "../../../components/ui/rich-text/RichTextField.js";
+import { useFocusInside } from "../../../components/ui/rich-text/use-focus-inside.js";
+import { useRichText } from "../../../components/ui/rich-text/use-rich-text.js";
 import { cn } from "../../../lib/cn.js";
-import { useCommentBox } from "../use-comment-box.js";
-import { MentionList } from "./MentionList.js";
 
 interface CommentFormProps {
   label?: string;
@@ -17,35 +18,49 @@ interface CommentFormProps {
   onDone?: () => void;
   // An existing comment gets Cancel and Save instead of the arrow.
   editing?: boolean;
+  // Down to one line while someone writes the description above it.
+  shrinks?: boolean;
 }
 
-const TOOL = "size-7 rounded-lg";
-
 export function CommentForm(props: CommentFormProps) {
-  const { label = "Comment", initial = "", people, onSave, onDone, editing = false } = props;
-  const field = useRef<HTMLTextAreaElement>(null);
-  const box = useCommentBox(field, initial, people);
+  const {
+    label = "Comment",
+    initial = "",
+    people,
+    onSave,
+    onDone,
+    editing = false,
+    shrinks = false,
+  } = props;
+  const state = useRichText({
+    label,
+    placeholder: "Add a comment or mention a teammate with @",
+    initial,
+    people,
+    autoFocus: onDone !== undefined,
+  });
+  const { editor, text, setPanel } = state;
+  const focus = useFocusInside();
   const [busy, setBusy] = useState(false);
-  const empty = box.text.trim() === "";
+  const blocked = busy || text.trim() === "" || text.length > COMMENT_MAX;
 
   async function save() {
-    if (empty || busy) {
+    if (blocked) {
       return;
     }
     setBusy(true);
-    const saved = await onSave(box.text.trim());
+    const saved = await onSave(text.trim());
     setBusy(false);
     if (saved) {
-      box.change("", 0);
+      editor.commands.clearContent(true);
       onDone?.();
     }
   }
 
   function handleKeyDown(event: KeyboardEvent) {
-    if (box.handleKey(event)) {
-      return;
-    }
     if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+      event.preventDefault();
+      event.stopPropagation();
       void save();
     }
     if (event.key === "Escape" && onDone) {
@@ -55,106 +70,82 @@ export function CommentForm(props: CommentFormProps) {
   }
 
   return (
-    <Popover.Root open={box.choices.length > 0}>
-      <Popover.Anchor asChild>
-        <form
-          className="min-w-0 flex-1 cursor-text rounded-xl border border-text-muted/30 bg-panel transition-colors focus-within:border-text-muted hover:border-text-muted/60 focus-within:hover:border-text-muted"
-          onClick={(event) => {
-            if (event.target === event.currentTarget) {
-              field.current?.focus();
-            }
-          }}
-          onSubmit={(event) => {
-            event.preventDefault();
-            void save();
+    <form
+      {...focus.handlers}
+      className="min-w-0 flex-1 cursor-text rounded-xl border border-text-muted/30 bg-panel transition-colors focus-within:border-text-muted hover:border-text-muted/60 focus-within:hover:border-text-muted"
+      onClick={(event) => {
+        if (event.target === event.currentTarget) {
+          editor.commands.focus();
+        }
+      }}
+      onSubmit={(event) => {
+        event.preventDefault();
+        void save();
+      }}
+    >
+      {focus.inside && (
+        <div className="cursor-default px-3 pt-2.5">
+          <FormatBar state={state} />
+        </div>
+      )}
+      <div onKeyDownCapture={handleKeyDown}>
+        <RichTextField
+          state={state}
+          people={people}
+          className={cn(
+            "max-h-60 overflow-y-auto [&_.rich-text]:min-h-14 [&_.rich-text]:px-4 [&_.rich-text]:pt-3 [&_.rich-text]:pb-2",
+            shrinks &&
+              "group-has-data-writing/details:[&_.rich-text]:min-h-0 group-has-data-writing/details:[&_.rich-text]:py-2",
+          )}
+        />
+      </div>
+      <div
+        className={cn(
+          "flex h-13 items-center gap-1 px-3",
+          shrinks && "group-has-data-writing/details:hidden",
+        )}
+      >
+        <FormatButton
+          label="Add emoji"
+          onClick={() => {
+            setPanel("emoji");
           }}
         >
-          <textarea
-            ref={field}
-            aria-label={label}
-            placeholder="Add a comment or mention a teammate with @"
-            rows={1}
-            maxLength={COMMENT_MAX}
-            autoFocus={onDone !== undefined}
-            value={box.text}
-            onChange={(event) => {
-              box.change(event.target.value, event.target.selectionStart);
-            }}
-            onSelect={(event) => {
-              box.setCaret(event.currentTarget.selectionStart);
-            }}
-            onKeyDown={handleKeyDown}
-            className="block max-h-60 min-h-14 w-full scroll-mb-16 resize-none bg-transparent px-4 pt-3 pb-2 text-sm/5.5 outline-none field-sizing-content placeholder:text-text-muted"
-          />
-          <div className="flex h-13 items-center gap-1 px-3">
-            <EmojiPicker
-              onPick={box.insert}
-              trigger={
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className={TOOL}
-                  aria-label="Add emoji"
-                  title="Emoji"
-                >
-                  <Smile />
-                </Button>
-              }
-            />
-            <Button
-              variant="ghost"
-              size="icon"
-              className={TOOL}
-              aria-label="Mention someone"
-              title="Mention someone"
-              onClick={box.startMention}
-            >
-              <AtSign />
+          <Smile />
+        </FormatButton>
+        <FormatButton
+          label="Mention someone"
+          onClick={() => editor.chain().focus().insertContent("@").run()}
+        >
+          <AtSign />
+        </FormatButton>
+        <span className="ml-auto" />
+        {text.length > COMMENT_MAX && <span className="text-xs text-danger">Too long</span>}
+        {editing && (
+          <>
+            <Button variant="secondary" size="sm" className="h-7 text-xs" onClick={onDone}>
+              Cancel
             </Button>
-            <span className="ml-auto" />
-            {editing && (
-              <>
-                <Button variant="secondary" size="sm" className="h-7 text-xs" onClick={onDone}>
-                  Cancel
-                </Button>
-                <Button type="submit" size="sm" className="h-7 text-xs" disabled={empty || busy}>
-                  Save
-                </Button>
-              </>
+            <Button type="submit" size="sm" className="h-7 text-xs" disabled={blocked}>
+              Save
+            </Button>
+          </>
+        )}
+        {!editing && (
+          <button
+            type="submit"
+            aria-label={label}
+            title={label}
+            disabled={blocked}
+            className={cn(
+              "flex size-7 items-center justify-center rounded-lg border border-border text-text-muted/60",
+              !blocked && "cursor-pointer border-obsidian-500 bg-obsidian-500 text-white",
             )}
-            {!editing && (
-              <button
-                type="submit"
-                aria-label={label}
-                title={label}
-                disabled={empty || busy}
-                className={cn(
-                  "flex size-7 items-center justify-center rounded-lg border border-border text-text-muted/60",
-                  !empty && "cursor-pointer border-obsidian-500 bg-obsidian-500 text-white",
-                )}
-              >
-                <ArrowUp className="size-4" />
-              </button>
-            )}
-          </div>
-        </form>
-      </Popover.Anchor>
-      <Popover.Portal>
-        <Popover.Content
-          side="top"
-          align="start"
-          sideOffset={6}
-          onOpenAutoFocus={(event) => {
-            event.preventDefault();
-          }}
-          onCloseAutoFocus={(event) => {
-            event.preventDefault();
-          }}
-          className="z-50 w-72 rounded-lg border border-border bg-panel-raised shadow-xl shadow-black/40"
-        >
-          <MentionList people={box.choices} active={box.active} onPick={box.pick} />
-        </Popover.Content>
-      </Popover.Portal>
-    </Popover.Root>
+          >
+            <ArrowUp className="size-4" />
+          </button>
+        )}
+      </div>
+    </form>
   );
 }
