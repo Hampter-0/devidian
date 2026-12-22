@@ -6,6 +6,7 @@ import { Sidebar } from "./Sidebar.js";
 interface MobileSidebarProps {
   workspace: Workspace;
   open: boolean;
+  unread?: number;
   onOpenChange: (open: boolean) => void;
   userMenu?: ReactNode;
   projects?: (onNavigate?: () => void) => ReactNode;
@@ -14,6 +15,7 @@ interface MobileSidebarProps {
 export function MobileSidebar({
   workspace,
   open,
+  unread,
   onOpenChange,
   userMenu,
   projects,
@@ -34,6 +36,7 @@ export function MobileSidebar({
           <Sidebar
             workspace={workspace}
             collapsed={false}
+            unread={unread}
             onNavigate={close}
             onClose={close}
             userMenu={userMenu}

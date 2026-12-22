@@ -3,6 +3,7 @@ import type { Story, StoryKind } from "@devidian/shared";
 
 export interface CommentPlace {
   taskId: string;
+  text: string;
   parentId: string | null;
 }
 
@@ -14,7 +15,7 @@ export interface StoriesRepository {
     kind: StoryKind,
     text?: string,
     parentId?: string,
-  ) => Promise<void>;
+  ) => Promise<string>;
   // Where a comment is; nothing when it isn't one.
   place: (storyId: string) => Promise<CommentPlace | undefined>;
   // Only your own comments; false when there is none.
@@ -80,11 +81,22 @@ export function createStoriesRepository(db: Database): StoriesRepository {
       }));
     },
     add: async (taskId, authorId, kind, text = "", parentId) => {
-      await db.insert(taskStory).values({ taskId, authorId, kind, text, parentId });
+      const [row] = await db
+        .insert(taskStory)
+        .values({ taskId, authorId, kind, text, parentId })
+        .returning({ id: taskStory.id });
+      if (!row) {
+        throw new Error("Could not add the story");
+      }
+      return row.id;
     },
     place: async (storyId) => {
       const [found] = await db
-        .select({ taskId: taskStory.taskId, parentId: taskStory.parentId })
+        .select({
+          taskId: taskStory.taskId,
+          text: taskStory.text,
+          parentId: taskStory.parentId,
+        })
         .from(taskStory)
         .where(and(eq(taskStory.id, storyId), eq(taskStory.kind, "comment")));
       return found;

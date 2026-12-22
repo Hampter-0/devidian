@@ -1,9 +1,8 @@
-import type { Person } from "@devidian/shared";
+import { splitMentions, type Person } from "@devidian/shared";
 import type { JSONContent } from "@tiptap/core";
 import { useMemo, type ReactNode } from "react";
 import { isSafeHref } from "./links.js";
 import { parseMarkdown } from "./markdown.js";
-import { splitMentions } from "./mentions.js";
 
 type Mark = NonNullable<JSONContent["marks"]>[number];
 

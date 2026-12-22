@@ -16,6 +16,18 @@ export function Toaster() {
         >
           <CircleCheck className="size-5 shrink-0 text-success" />
           <span className="flex-1">{toast.message}</span>
+          {toast.action && (
+            <button
+              type="button"
+              onClick={() => {
+                toast.action?.onSelect();
+                dismissToast(toast.id);
+              }}
+              className="cursor-pointer rounded-md px-2 py-1 text-obsidian-300 hover:bg-border/70"
+            >
+              {toast.action.label}
+            </button>
+          )}
           <button
             type="button"
             aria-label="Dismiss"

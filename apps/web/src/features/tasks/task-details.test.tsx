@@ -6,7 +6,7 @@ import { fakeProject } from "../../testing/fake-projects.js";
 import { fakeTask } from "../../testing/fake-tasks.js";
 import { write } from "../../testing/rich-text.js";
 import { addDays, parseIsoDate, todayIsoDate } from "../../lib/iso-date.js";
-import { dueLabel, dueTone } from "./due-date.js";
+import { dueLabel, dueTone } from "../../lib/due-date.js";
 
 const jane = { ...fakeMember("Jane Doe", "owner"), id: testUser.id };
 const john = fakeMember("John Doe", "member");

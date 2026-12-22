@@ -4,7 +4,7 @@ import { ContextMenu } from "../../../components/ui/ContextMenu.js";
 import { useTaskListContext } from "../task-list-context.js";
 import { AssigneePicker } from "./AssigneePicker.js";
 import { CommentCount } from "./CommentCount.js";
-import { CompleteButton } from "./CompleteButton.js";
+import { CompleteButton } from "../../../components/ui/CompleteButton.js";
 import { DueDateField } from "./DueDateField.js";
 import { taskMenu } from "./task-menu.js";
 import { TaskTitleInput } from "./TaskTitleInput.js";

@@ -5,7 +5,7 @@ import { Button } from "../../../components/ui/Button.js";
 import { DropdownMenu } from "../../../components/ui/DropdownMenu.js";
 import { useTaskListContext } from "../task-list-context.js";
 import { ApprovalButtons } from "./ApprovalButtons.js";
-import { CompleteButton } from "./CompleteButton.js";
+import { CompleteButton } from "../../../components/ui/CompleteButton.js";
 import { LikeButton } from "./LikeButton.js";
 import { MarkCompleteButton } from "./MarkCompleteButton.js";
 import { MembersCard } from "./MembersCard.js";

@@ -41,6 +41,7 @@ import {
 import { createFieldsRepository } from "./modules/fields/fields.repository.js";
 import { createFieldsService, type FieldsService } from "./modules/fields/fields.service.js";
 import { createReferencesRepository } from "./modules/fields/references.repository.js";
+import { createInbox, type Inbox } from "./modules/inbox/create-inbox.js";
 import { createLabelsRepository } from "./modules/labels/labels.repository.js";
 import { createLabelsService, type LabelsService } from "./modules/labels/labels.service.js";
 import { createSectionsRepository } from "./modules/sections/sections.repository.js";
@@ -98,6 +99,8 @@ export interface Services {
   myTasks: MyTasksService;
   fields: FieldsService;
   fieldValues: FieldValuesService;
+  inbox: Inbox["inbox"];
+  dailyTasks: Inbox["dailyTasks"];
 }
 
 export function createServices(
@@ -131,6 +134,11 @@ export function createServices(
   const access = createTaskAccessRepository(db);
   const socialRepository = createTaskSocialRepository(db);
   const present = createTaskPresenter(projectsRepository, access);
+  const { inbox, dailyTasks, notices } = createInbox(db, {
+    access,
+    members: membersRepository,
+    collaborators: socialRepository.collaborators,
+  });
   const invites = createInvitesService({
     invites: invitesRepository,
     members: membersRepository,
@@ -164,6 +172,7 @@ export function createServices(
       copies: createTaskCopyRepository(db),
       stories,
       present,
+      notices,
     }),
     taskProjects: createTaskProjectsService({
       projects: projectsRepository,
@@ -180,13 +189,17 @@ export function createServices(
       stories,
       members: membersRepository,
       tasks: tasksRepository,
+      notices,
     }),
     comments: createCommentsService({
       access,
       social: socialRepository,
       stories,
       members: membersRepository,
+      notices,
     }),
+    inbox,
+    dailyTasks,
     myTasks: createMyTasksService(
       tasksRepository,
       sectionsRepository,
@@ -203,6 +216,7 @@ export function createServices(
       tasksRepository,
       access,
       present,
+      notices,
     ),
     sessions: createSessionsService(auth, createSessionsRepository(db)),
     invites,

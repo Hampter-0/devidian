@@ -12,6 +12,7 @@ import {
 } from "@devidian/db";
 import type { DuplicatePart } from "@devidian/shared";
 import { numberNewTask } from "../fields/field-numbers.js";
+import { follow } from "./task-followers.js";
 import { endPosition, nextNumber, type Writer } from "./task-numbering.js";
 
 export type TaskRow = typeof task.$inferSelect;
@@ -70,6 +71,13 @@ async function copyPeople(tx: Writer, fromId: string, taskId: string, include: D
     const rows = await tx.select().from(table).where(eq(table.taskId, fromId));
     if (rows.length > 0) {
       await tx.insert(table).values(rows.map((row) => ({ ...row, taskId })));
+    }
+    if (table === taskAssignee && !include.includes("collaborators")) {
+      await follow(
+        tx,
+        taskId,
+        rows.map((row) => row.userId),
+      );
     }
   }
 }

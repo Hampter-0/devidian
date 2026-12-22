@@ -2,7 +2,7 @@ import type { Person } from "@devidian/shared";
 import { Extension } from "@tiptap/core";
 import { Plugin, PluginKey } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
-import { splitMentions } from "./mentions.js";
+import { splitMentions } from "@devidian/shared";
 
 // Holds the people a text can name; a transaction with this key as meta replaces them.
 export const mentionPeople = new PluginKey<Person[]>("mentionPeople");

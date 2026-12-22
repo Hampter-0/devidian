@@ -1,7 +1,7 @@
 import { taskRef, type Task } from "@devidian/shared";
 import { cn } from "../../../lib/cn.js";
 import { useTaskListContext } from "../task-list-context.js";
-import { CompleteButton } from "./CompleteButton.js";
+import { CompleteButton } from "../../../components/ui/CompleteButton.js";
 
 // A card's subtasks, opened under it.
 export function CardSubtasks({ parent }: { parent: Task }) {

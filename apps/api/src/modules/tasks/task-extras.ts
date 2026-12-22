@@ -82,7 +82,7 @@ async function commentsByTask(db: Database, ids: string[]) {
   return new Map(rows.map((row) => [row.taskId, row.total]));
 }
 
-const linkColumns = {
+export const linkColumns = {
   id: task.id,
   projectKey: project.key,
   number: task.number,

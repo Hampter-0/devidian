@@ -3,6 +3,7 @@ import { useState } from "react";
 import { RichText } from "../../../components/ui/rich-text/RichText.js";
 import { Avatar } from "../../../components/ui/Avatar.js";
 import { timeAgo } from "../../../lib/time-ago.js";
+import { commentAnchor } from "../comment-anchor.js";
 import { useTaskListContext } from "../task-list-context.js";
 import type { Stories } from "../use-stories.js";
 import { AddReaction } from "./AddReaction.js";
@@ -16,8 +17,6 @@ export interface CommentProps {
   stories: Stories;
   onReply?: () => void;
 }
-
-export const commentAnchor = (storyId: string) => `comment-${storyId}`;
 
 export function Comment({ task, story, stories, onReply }: CommentProps) {
   const { userId, urlOf } = useTaskListContext();

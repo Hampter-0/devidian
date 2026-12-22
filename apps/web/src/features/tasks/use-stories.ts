@@ -1,7 +1,6 @@
-import type { Story, Task } from "@devidian/shared";
+import { mentionedIds, type Story, type Task } from "@devidian/shared";
 import { useEffect, useState } from "react";
 import { parseMarkdown, plainText } from "../../components/ui/rich-text/markdown.js";
-import { mentionedIds } from "../../components/ui/rich-text/mentions.js";
 import {
   addComment,
   deleteComment,

@@ -2,6 +2,7 @@ import { and, eq, isNull, task, type Database } from "@devidian/db";
 import type { CreateTaskInput, Task, UpdateTaskInput } from "@devidian/shared";
 import { numberNewTask } from "../fields/field-numbers.js";
 import { setAssignees } from "./task-assignees.js";
+import { follow } from "./task-followers.js";
 import { setLabels } from "./task-labels.js";
 import { endPosition, nextNumber } from "./task-numbering.js";
 import { createTaskReader, type TaskReader } from "./task-reader.js";
@@ -56,6 +57,7 @@ export function createTasksRepository(db: Database): TasksRepository {
           throw new Error("Could not create the task");
         }
         await numberNewTask(tx, projectId, row.id);
+        await follow(tx, row.id, [createdById]);
         return row.number;
       });
       const created = await find(projectId, number);

@@ -10,6 +10,7 @@ import { VaultIcon } from "../../../components/ui/VaultIcon.js";
 interface SidebarProps {
   workspace: Workspace;
   collapsed: boolean;
+  unread?: number;
   onToggleCollapsed?: () => void;
   onNavigate?: () => void;
   onClose?: () => void;
@@ -22,6 +23,7 @@ interface SidebarProps {
 export function Sidebar({
   workspace,
   collapsed,
+  unread,
   onToggleCollapsed,
   onNavigate,
   onClose,
@@ -57,7 +59,14 @@ export function Sidebar({
 
       <nav aria-label="Main" className="flex flex-col gap-0.5">
         <SidebarLink to="/" icon={<Home />} label="Home" {...linkProps} />
-        <SidebarLink to="/inbox" icon={<Inbox />} label="Inbox" {...linkProps} />
+        <SidebarLink
+          to="/inbox"
+          icon={<Inbox />}
+          label="Inbox"
+          count={unread}
+          exact={false}
+          {...linkProps}
+        />
         <SidebarLink to="/my-tasks" icon={<CheckSquare />} label="My tasks" {...linkProps} />
         <SidebarLink to="/vault" icon={<VaultIcon />} label="My vault" {...linkProps} />
       </nav>

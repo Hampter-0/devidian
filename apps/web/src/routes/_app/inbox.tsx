@@ -1,22 +1,25 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { Inbox } from "lucide-react";
-import { EmptyState } from "../../components/ui/EmptyState.js";
+import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { PageHeader } from "../../components/ui/PageHeader.js";
+import { TabLinks, type TabLink } from "../../components/ui/TabLinks.js";
 
 export const Route = createFileRoute("/_app/inbox")({
   staticData: { title: "Inbox" },
-  component: InboxPage,
+  component: InboxLayout,
 });
 
-function InboxPage() {
+const tabs: TabLink[] = [
+  { to: "/inbox/$view", params: { view: "activity" }, label: "Activity" },
+  { to: "/inbox/$view", params: { view: "bookmarks" }, label: "Bookmarks" },
+  { to: "/inbox/$view", params: { view: "archive" }, label: "Archive" },
+  { to: "/inbox/$view", params: { view: "mentions" }, label: "@Mentioned" },
+];
+
+function InboxLayout() {
   return (
     <>
       <PageHeader title="Inbox" />
-      <EmptyState
-        icon={<Inbox />}
-        title="Coming soon"
-        description="Mentions, assignments and replies will show up here."
-      />
+      <TabLinks label="Inbox" tabs={tabs} />
+      <Outlet />
     </>
   );
 }

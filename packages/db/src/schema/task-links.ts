@@ -56,7 +56,7 @@ export const taskNumber = pgTable(
   ],
 );
 
-// People who follow a task and can open it, even when they can't see its project.
+// People who follow a task and hear about it.
 export const taskCollaborator = pgTable(
   "task_collaborator",
   {
@@ -66,6 +66,9 @@ export const taskCollaborator = pgTable(
     userId: uuid()
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
+    // Lets them open the task without seeing its project. Off for who follows it just by making it
+    // or having it assigned, so leaving the project still closes it for them.
+    grantsAccess: boolean().notNull().default(true),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [primaryKey({ columns: [table.taskId, table.userId] }), index().on(table.userId)],

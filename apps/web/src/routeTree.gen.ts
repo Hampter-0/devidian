@@ -21,6 +21,8 @@ import { Route as AppMyTasksRouteImport } from './routes/_app/my-tasks'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as AppVaultRouteImport } from './routes/_app/vault'
 import { Route as JoinTokenRouteImport } from './routes/join.$token'
+import { Route as AppInboxIndexRouteImport } from './routes/_app/inbox.index'
+import { Route as AppInboxViewRouteImport } from './routes/_app/inbox.$view'
 import { Route as AppMyTasksIndexRouteImport } from './routes/_app/my-tasks.index'
 import { Route as AppMyTasksBoardRouteImport } from './routes/_app/my-tasks.board'
 import { Route as AppMyTasksListRouteImport } from './routes/_app/my-tasks.list'
@@ -96,6 +98,16 @@ const JoinTokenRoute = JoinTokenRouteImport.update({
   id: '/join/$token',
   path: '/join/$token',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AppInboxIndexRoute = AppInboxIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppInboxRoute,
+} as any)
+const AppInboxViewRoute = AppInboxViewRouteImport.update({
+  id: '/$view',
+  path: '/$view',
+  getParentRoute: () => AppInboxRoute,
 } as any)
 const AppMyTasksIndexRoute = AppMyTasksIndexRouteImport.update({
   id: '/',
@@ -185,11 +197,12 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
   '/setup': typeof SetupRoute
-  '/inbox': typeof AppInboxRoute
+  '/inbox': typeof AppInboxRouteWithChildren
   '/my-tasks': typeof AppMyTasksRouteWithChildren
   '/settings': typeof AppSettingsRouteWithChildren
   '/vault': typeof AppVaultRoute
   '/join/$token': typeof JoinTokenRoute
+  '/inbox/$view': typeof AppInboxViewRoute
   '/my-tasks/board': typeof AppMyTasksBoardRoute
   '/my-tasks/list': typeof AppMyTasksListRoute
   '/projects/$key': typeof AppProjectsKeyRouteWithChildren
@@ -199,6 +212,7 @@ export interface FileRoutesByFullPath {
   '/settings/teams': typeof AppSettingsTeamsRoute
   '/settings/workspace': typeof AppSettingsWorkspaceRoute
   '/tasks/$ref': typeof AppTasksRefRoute
+  '/inbox/': typeof AppInboxIndexRoute
   '/my-tasks/': typeof AppMyTasksIndexRoute
   '/settings/': typeof AppSettingsIndexRoute
   '/projects/$key/$tab': typeof AppProjectsKeyTabRoute
@@ -213,10 +227,10 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
   '/setup': typeof SetupRoute
-  '/inbox': typeof AppInboxRoute
   '/vault': typeof AppVaultRoute
   '/join/$token': typeof JoinTokenRoute
   '/': typeof AppIndexRoute
+  '/inbox/$view': typeof AppInboxViewRoute
   '/my-tasks/board': typeof AppMyTasksBoardRoute
   '/my-tasks/list': typeof AppMyTasksListRoute
   '/projects/archived': typeof AppProjectsArchivedRoute
@@ -225,6 +239,7 @@ export interface FileRoutesByTo {
   '/settings/teams': typeof AppSettingsTeamsRoute
   '/settings/workspace': typeof AppSettingsWorkspaceRoute
   '/tasks/$ref': typeof AppTasksRefRoute
+  '/inbox': typeof AppInboxIndexRoute
   '/my-tasks': typeof AppMyTasksIndexRoute
   '/settings': typeof AppSettingsIndexRoute
   '/projects/$key/$tab': typeof AppProjectsKeyTabRoute
@@ -241,12 +256,13 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
   '/setup': typeof SetupRoute
-  '/_app/inbox': typeof AppInboxRoute
+  '/_app/inbox': typeof AppInboxRouteWithChildren
   '/_app/my-tasks': typeof AppMyTasksRouteWithChildren
   '/_app/settings': typeof AppSettingsRouteWithChildren
   '/_app/vault': typeof AppVaultRoute
   '/join/$token': typeof JoinTokenRoute
   '/_app/': typeof AppIndexRoute
+  '/_app/inbox/$view': typeof AppInboxViewRoute
   '/_app/my-tasks/board': typeof AppMyTasksBoardRoute
   '/_app/my-tasks/list': typeof AppMyTasksListRoute
   '/_app/projects/$key': typeof AppProjectsKeyRouteWithChildren
@@ -256,6 +272,7 @@ export interface FileRoutesById {
   '/_app/settings/teams': typeof AppSettingsTeamsRoute
   '/_app/settings/workspace': typeof AppSettingsWorkspaceRoute
   '/_app/tasks/$ref': typeof AppTasksRefRoute
+  '/_app/inbox/': typeof AppInboxIndexRoute
   '/_app/my-tasks/': typeof AppMyTasksIndexRoute
   '/_app/settings/': typeof AppSettingsIndexRoute
   '/_app/projects/$key/$tab': typeof AppProjectsKeyTabRoute
@@ -278,6 +295,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/vault'
     | '/join/$token'
+    | '/inbox/$view'
     | '/my-tasks/board'
     | '/my-tasks/list'
     | '/projects/$key'
@@ -287,6 +305,7 @@ export interface FileRouteTypes {
     | '/settings/teams'
     | '/settings/workspace'
     | '/tasks/$ref'
+    | '/inbox/'
     | '/my-tasks/'
     | '/settings/'
     | '/projects/$key/$tab'
@@ -301,10 +320,10 @@ export interface FileRouteTypes {
     | '/login'
     | '/reset-password'
     | '/setup'
-    | '/inbox'
     | '/vault'
     | '/join/$token'
     | '/'
+    | '/inbox/$view'
     | '/my-tasks/board'
     | '/my-tasks/list'
     | '/projects/archived'
@@ -313,6 +332,7 @@ export interface FileRouteTypes {
     | '/settings/teams'
     | '/settings/workspace'
     | '/tasks/$ref'
+    | '/inbox'
     | '/my-tasks'
     | '/settings'
     | '/projects/$key/$tab'
@@ -334,6 +354,7 @@ export interface FileRouteTypes {
     | '/_app/vault'
     | '/join/$token'
     | '/_app/'
+    | '/_app/inbox/$view'
     | '/_app/my-tasks/board'
     | '/_app/my-tasks/list'
     | '/_app/projects/$key'
@@ -343,6 +364,7 @@ export interface FileRouteTypes {
     | '/_app/settings/teams'
     | '/_app/settings/workspace'
     | '/_app/tasks/$ref'
+    | '/_app/inbox/'
     | '/_app/my-tasks/'
     | '/_app/settings/'
     | '/_app/projects/$key/$tab'
@@ -447,6 +469,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/join/$token'
       preLoaderRoute: typeof JoinTokenRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_app/inbox/': {
+      id: '/_app/inbox/'
+      path: '/'
+      fullPath: '/inbox/'
+      preLoaderRoute: typeof AppInboxIndexRouteImport
+      parentRoute: typeof AppInboxRoute
+    }
+    '/_app/inbox/$view': {
+      id: '/_app/inbox/$view'
+      path: '/$view'
+      fullPath: '/inbox/$view'
+      preLoaderRoute: typeof AppInboxViewRouteImport
+      parentRoute: typeof AppInboxRoute
     }
     '/_app/my-tasks/': {
       id: '/_app/my-tasks/'
@@ -563,6 +599,20 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AppInboxRouteChildren {
+  AppInboxViewRoute: typeof AppInboxViewRoute
+  AppInboxIndexRoute: typeof AppInboxIndexRoute
+}
+
+const AppInboxRouteChildren: AppInboxRouteChildren = {
+  AppInboxViewRoute: AppInboxViewRoute,
+  AppInboxIndexRoute: AppInboxIndexRoute,
+}
+
+const AppInboxRouteWithChildren = AppInboxRoute._addFileChildren(
+  AppInboxRouteChildren,
+)
+
 interface AppMyTasksRouteChildren {
   AppMyTasksBoardRoute: typeof AppMyTasksBoardRoute
   AppMyTasksListRoute: typeof AppMyTasksListRoute
@@ -620,7 +670,7 @@ const AppProjectsKeyRouteWithChildren = AppProjectsKeyRoute._addFileChildren(
 )
 
 interface AppRouteChildren {
-  AppInboxRoute: typeof AppInboxRoute
+  AppInboxRoute: typeof AppInboxRouteWithChildren
   AppMyTasksRoute: typeof AppMyTasksRouteWithChildren
   AppSettingsRoute: typeof AppSettingsRouteWithChildren
   AppVaultRoute: typeof AppVaultRoute
@@ -631,7 +681,7 @@ interface AppRouteChildren {
 }
 
 const AppRouteChildren: AppRouteChildren = {
-  AppInboxRoute: AppInboxRoute,
+  AppInboxRoute: AppInboxRouteWithChildren,
   AppMyTasksRoute: AppMyTasksRouteWithChildren,
   AppSettingsRoute: AppSettingsRouteWithChildren,
   AppVaultRoute: AppVaultRoute,

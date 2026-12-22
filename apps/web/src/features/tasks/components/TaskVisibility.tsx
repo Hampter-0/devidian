@@ -4,7 +4,7 @@ import { useTaskListContext } from "../task-list-context.js";
 
 // Who can open the task: the workspace, the people of its projects, or only the people on it.
 export function TaskVisibility({ task }: { task: Task }) {
-  const { workspaceName, findTask } = useTaskListContext();
+  const { workspaceName, findTask, userId } = useTaskListContext();
   const root = findTask(task.parentId ?? "") ?? task;
   if (root.isPublic) {
     return (
@@ -22,7 +22,7 @@ export function TaskVisibility({ task }: { task: Task }) {
       </>
     );
   }
-  if (root.collaborators.length > 0) {
+  if (root.collaborators.some(({ id }) => id !== userId)) {
     return (
       <>
         <UsersRound className="size-3.5 shrink-0" />

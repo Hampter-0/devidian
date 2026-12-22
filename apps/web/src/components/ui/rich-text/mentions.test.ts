@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { fakeMember } from "../../../testing/fake-members.js";
-import { matchingPeople, mentionedIds, mentionQuery, splitMentions } from "./mentions.js";
+import { mentionedIds, splitMentions } from "@devidian/shared";
+import { matchingPeople, mentionQuery } from "./mentions.js";
 
 const jane = fakeMember("Jane", "member");
 const janeDoe = fakeMember("Jane Doe", "member");

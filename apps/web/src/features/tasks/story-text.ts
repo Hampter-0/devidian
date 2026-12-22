@@ -1,6 +1,6 @@
 import type { Story, StoryKind, Task } from "@devidian/shared";
 import { todayIsoDate } from "../../lib/iso-date.js";
-import { dueLabel } from "./due-date.js";
+import { dueLabel } from "../../lib/due-date.js";
 import { APPROVAL_LABELS, TASK_TYPE_LABELS } from "./task-types.js";
 
 type EventKind = Exclude<StoryKind, "comment">;

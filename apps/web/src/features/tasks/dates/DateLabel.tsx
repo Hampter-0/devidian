@@ -1,7 +1,7 @@
 import type { TaskDates } from "@devidian/shared";
 import { CalendarDays, Repeat } from "lucide-react";
 import { cn } from "../../../lib/cn.js";
-import { dueTone, rangeLabel, type DueTone } from "../due-date.js";
+import { dueTone, rangeLabel, type DueTone } from "../../../lib/due-date.js";
 
 interface DateLabelProps {
   dates: TaskDates;
