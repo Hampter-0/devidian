@@ -13,6 +13,8 @@ interface DialogProps {
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   className?: string;
+  // Puts the title in a bar of its own with a line under it.
+  titleBar?: boolean;
 }
 
 // Radix warns when a dialog has no description unless aria-describedby is explicitly unset.
@@ -32,6 +34,7 @@ export function Dialog({
   open,
   onOpenChange,
   className,
+  titleBar = false,
 }: DialogProps) {
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
@@ -45,9 +48,16 @@ export function Dialog({
             className,
           )}
         >
-          <div className="flex items-start justify-between gap-4">
-            <div className="flex flex-col gap-1">
-              <DialogPrimitive.Title className="text-lg font-semibold">
+          <div
+            className={cn(
+              "flex items-start justify-between gap-4",
+              titleBar && "-mx-6 -mt-6 h-16 shrink-0 items-center border-b border-border px-6",
+            )}
+          >
+            <div className="flex min-w-0 flex-col gap-1">
+              <DialogPrimitive.Title
+                className={cn("text-lg font-semibold", titleBar && "truncate text-xl font-medium")}
+              >
                 {title}
               </DialogPrimitive.Title>
               {description && (
@@ -57,7 +67,12 @@ export function Dialog({
               )}
             </div>
             <DialogPrimitive.Close asChild>
-              <Button variant="ghost" size="icon" aria-label="Close" className="-mt-1 -mr-2">
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="Close"
+                className={cn("-mt-1 -mr-2", titleBar && "m-0 size-7")}
+              >
                 <X />
               </Button>
             </DialogPrimitive.Close>

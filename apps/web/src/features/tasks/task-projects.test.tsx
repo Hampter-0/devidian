@@ -55,6 +55,25 @@ describe("projects of a task", () => {
     });
   });
 
+  it("turns a task of two projects into a project with its subtasks", async () => {
+    const { task, other } = setUp();
+    task.projects = [{ key: "WEB", name: "Website", color: website.color, sectionId: null }];
+    other.parentId = task.id;
+    const panel = await openPanel();
+    fireEvent.pointerDown(panel.getByRole("button", { name: "More actions" }), {
+      button: 0,
+      ctrlKey: false,
+    });
+    const convert = await screen.findByRole("menuitem", { name: "Convert to" });
+    fireEvent.keyDown(convert, { key: "ArrowRight" });
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Project" }));
+    await waitFor(() => {
+      expect(other).toMatchObject({ projectKey: "WTSG", parentId: null });
+    });
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(await screen.findByRole("link", { name: /Write the setup guide/ })).toBeDefined();
+  });
+
   it("makes a project from the name you type in the list", async () => {
     const api = installFakeApi({
       projects: [devidian],

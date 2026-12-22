@@ -2,6 +2,7 @@ import { Check, ChevronRight } from "lucide-react";
 import { DropdownMenu as MenuPrimitive } from "radix-ui";
 import { Fragment, type ReactNode } from "react";
 import { cn } from "../../lib/cn.js";
+import { usePickAfterClose } from "./use-pick-after-close.js";
 import { useQuietFocusReturn } from "./use-quiet-focus-return.js";
 
 export interface DropdownMenuItem {
@@ -24,7 +25,12 @@ export const MENU_ITEM =
 export const MENU_CONTENT =
   "z-50 max-h-[min(28rem,var(--radix-dropdown-menu-content-available-height))] min-w-56 overflow-y-auto rounded-lg border border-border bg-panel-raised p-1 shadow-xl shadow-black/40";
 
-function Item({ item }: { item: DropdownMenuItem }) {
+interface ItemProps {
+  item: DropdownMenuItem;
+  onPick: (action?: () => void) => void;
+}
+
+function Item({ item, onPick }: ItemProps) {
   if (item.items) {
     return (
       <MenuPrimitive.Sub>
@@ -36,7 +42,7 @@ function Item({ item }: { item: DropdownMenuItem }) {
         <MenuPrimitive.Portal>
           <MenuPrimitive.SubContent sideOffset={4} collisionPadding={8} className={MENU_CONTENT}>
             {item.items.map((child) => (
-              <Item key={child.label} item={child} />
+              <Item key={child.label} item={child} onPick={onPick} />
             ))}
           </MenuPrimitive.SubContent>
         </MenuPrimitive.Portal>
@@ -45,7 +51,9 @@ function Item({ item }: { item: DropdownMenuItem }) {
   }
   return (
     <MenuPrimitive.Item
-      onSelect={item.onSelect}
+      onSelect={() => {
+        onPick(item.onSelect);
+      }}
       className={cn(MENU_ITEM, item.danger && "text-danger [&_svg]:text-danger")}
     >
       {item.icon}
@@ -79,12 +87,14 @@ export function DropdownMenu({
   align = "start",
 }: DropdownMenuProps) {
   const quiet = useQuietFocusReturn();
+  const { pick, onCloseAutoFocus } = usePickAfterClose(quiet.onCloseAutoFocus);
   return (
     <MenuPrimitive.Root modal={modal}>
       <MenuPrimitive.Trigger asChild>{trigger}</MenuPrimitive.Trigger>
       <MenuPrimitive.Portal>
         <MenuPrimitive.Content
           {...quiet}
+          onCloseAutoFocus={onCloseAutoFocus}
           side={side}
           align={align}
           sideOffset={6}
@@ -100,7 +110,7 @@ export function DropdownMenu({
           {items.map((item) => (
             <Fragment key={item.label}>
               {item.separated && <MenuPrimitive.Separator className="my-1 h-px bg-border" />}
-              <Item item={item} />
+              <Item item={item} onPick={pick} />
             </Fragment>
           ))}
         </MenuPrimitive.Content>

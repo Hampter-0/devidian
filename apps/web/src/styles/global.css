@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/jetbrains-mono";
+@import "./print.css";
 @import "./rich-text.css";
 
 /* values from brand/README.md */
@@ -60,22 +61,4 @@
   border-radius: 9999px;
   background: transparent;
   box-shadow: 0 0 0 1px rgb(0 0 0 / 0.4);
-}
-
-/* Printing a task leaves out the app around it. */
-@media print {
-  body:has([data-print]) * {
-    visibility: hidden;
-  }
-
-  [data-print],
-  [data-print] * {
-    visibility: visible;
-  }
-
-  [data-print] {
-    position: absolute;
-    inset: 0;
-    max-width: none;
-  }
 }

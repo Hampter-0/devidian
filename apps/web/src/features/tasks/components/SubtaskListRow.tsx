@@ -10,7 +10,7 @@ import { taskMenu } from "./task-menu.js";
 import { TaskTitleInput } from "./TaskTitleInput.js";
 import { TaskCells } from "./TaskCells.js";
 import { gridOf } from "./task-columns.js";
-import { NAME_CELL, ROW_HOVER, ROW_SELECTED } from "./row-highlight.js";
+import { NAME_CELL, ROW_HOVER, ROW_SELECTED, ROW_SIZE } from "./row-highlight.js";
 
 interface SubtaskListRowProps {
   subtask: Task;
@@ -36,7 +36,13 @@ export function SubtaskListRow({ subtask, parent, index }: SubtaskListRowProps) 
           }
         }}
         onDrop={drag.drop}
-        className={cn("group h-9", ROW_HOVER, grid.className, isOpen(subtask) && ROW_SELECTED)}
+        className={cn(
+          "group",
+          ROW_SIZE,
+          ROW_HOVER,
+          grid.className,
+          isOpen(subtask) && ROW_SELECTED,
+        )}
       >
         <div
           className={cn(

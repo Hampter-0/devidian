@@ -23,8 +23,8 @@ export async function loadOtherProjects(
   ownKey: string,
 ): Promise<OtherProjects> {
   const projects: Record<string, ProjectInfo> = {};
-  for (const { key, name, color } of visible) {
-    projects[key] = { key, name, color };
+  for (const { key, name, color, isPrivate } of visible) {
+    projects[key] = { key, name, color, isPrivate };
   }
   const keys = Object.keys(projects).filter((key) => key !== ownKey);
   const [labels, people, fields] = await Promise.all([

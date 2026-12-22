@@ -61,6 +61,9 @@ function addProject(
 
 function removeProject(state: State, task: FakeTask, projectKey: string) {
   if (task.projectKey !== projectKey) {
+    if (!task.projects.some((item) => item.key === projectKey)) {
+      return missing();
+    }
     task.projects = task.projects.filter((item) => item.key !== projectKey);
     return done();
   }
@@ -81,7 +84,7 @@ function toggled<T>(list: T[], item: T, same: (a: T, b: T) => boolean, on: boole
 
 function linkTo(state: State, task: FakeTask): TaskLink {
   const { id, projectKey, number, title, completed } = task;
-  const projectName = state.projects.find((item) => item.key === projectKey)?.name ?? "My tasks";
+  const projectName = state.projects.find((item) => item.key === projectKey)?.name ?? "";
   return { id, projectKey, number, title, completed, projectName };
 }
 

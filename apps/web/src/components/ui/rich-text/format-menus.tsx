@@ -11,12 +11,9 @@ export function styleName(level: number) {
 
 type Step = (chain: ChainedCommands) => ChainedCommands;
 
-// A menu gives the focus back to its button first, so the text gets it a moment later.
-function after(editor: Editor, step: Step) {
+function run(editor: Editor, step: Step) {
   return () => {
-    setTimeout(() => {
-      step(editor.chain().focus()).run();
-    });
+    step(editor.chain().focus()).run();
   };
 }
 
@@ -25,12 +22,12 @@ export function styleItems(editor: Editor, level: number): DropdownMenuItem[] {
     {
       label: styleName(0),
       checked: level === 0,
-      onSelect: after(editor, (chain) => chain.setParagraph()),
+      onSelect: run(editor, (chain) => chain.setParagraph()),
     },
     ...LEVELS.map((item) => ({
       label: styleName(item),
       checked: level === item,
-      onSelect: after(editor, (chain) => chain.setHeading({ level: item })),
+      onSelect: run(editor, (chain) => chain.setHeading({ level: item })),
     })),
   ];
 }
@@ -46,10 +43,10 @@ const TABLE_STEPS: [string, Step][] = [
 export function moreItems(editor: Editor, inTable: boolean): DropdownMenuItem[] {
   const blocks = [...LISTS, ...BLOCKS]
     .filter(({ label }) => label !== "Quote" && !(inTable && label === "Table"))
-    .map(({ label, icon, run }) => ({
+    .map(({ label, icon, run: apply }) => ({
       label,
       icon,
-      onSelect: after(editor, (chain) => run?.(chain) ?? chain),
+      onSelect: run(editor, (chain) => apply?.(chain) ?? chain),
     }));
   if (!inTable) {
     return blocks;
@@ -58,7 +55,7 @@ export function moreItems(editor: Editor, inTable: boolean): DropdownMenuItem[] 
     label,
     separated: index === 0,
     danger: label === "Delete table",
-    onSelect: after(editor, step),
+    onSelect: run(editor, step),
   }));
   return [...blocks, ...steps];
 }

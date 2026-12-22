@@ -35,6 +35,14 @@ function useFoundTasks(query: string, exceptId: string) {
   return found;
 }
 
+// The key of a task without a project means nothing to people.
+function shownRef(link: TaskLink) {
+  if (link.projectName === "") {
+    return `#${String(link.number)}`;
+  }
+  return taskRef(link.projectKey, link.number);
+}
+
 // Finds another task by its name.
 export function TaskSearchList(props: TaskSearchListProps) {
   const { exceptId, placeholder, fits = () => true, onPick, onCancel } = props;
@@ -69,7 +77,7 @@ export function TaskSearchList(props: TaskSearchListProps) {
               className="flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-border/70"
             >
               <span className="shrink-0 text-xs text-text-muted tabular-nums">
-                {taskRef(link.projectKey, link.number)}
+                {shownRef(link)}
               </span>
               <span className={cn("truncate", link.completed && "text-text-muted")}>
                 {link.title}

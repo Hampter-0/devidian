@@ -3,7 +3,7 @@ import { Pipette } from "lucide-react";
 import { useState } from "react";
 import { ColorPopover } from "../../../components/ui/ColorPopover.js";
 import { cn } from "../../../lib/cn.js";
-import { textColorFor } from "../project-colors.js";
+import { textColorFor } from "../../../lib/text-color.js";
 
 const SWATCH = "size-7 rounded-full ring-offset-2 ring-offset-panel transition";
 const SELECTED = "ring-2 ring-text";

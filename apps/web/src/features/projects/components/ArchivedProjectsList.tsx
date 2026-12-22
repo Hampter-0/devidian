@@ -1,7 +1,7 @@
 import type { Project } from "@devidian/shared";
 import { Link } from "@tanstack/react-router";
 import { ArchiveProjectButton } from "./ArchiveProjectButton.js";
-import { ProjectIcon } from "./ProjectIcon.js";
+import { ProjectIcon } from "../../../components/ui/ProjectIcon.js";
 
 export function ArchivedProjectsList({ projects }: { projects: Project[] }) {
   return (

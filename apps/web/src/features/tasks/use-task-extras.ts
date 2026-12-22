@@ -5,6 +5,7 @@ import {
   type Person,
   type Task,
 } from "@devidian/shared";
+import { useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import { createNamedProject } from "./new-project.js";
 import type { ProjectInfo } from "./task-list-context.js";
@@ -40,6 +41,7 @@ function toggled<T>(list: T[], item: T, on: boolean) {
 // Changes to a task that reach further than the task itself: projects, people and other tasks.
 export function useTaskExtras(input: TaskExtrasInput) {
   const { userId, attempt, replace, refresh } = input;
+  const router = useRouter();
   const [projects, setProjects] = useState(() => Object.values(input.projects));
 
   function thenRefresh(action: () => Promise<unknown>) {
@@ -50,9 +52,16 @@ export function useTaskExtras(input: TaskExtrasInput) {
   }
 
   async function newProject(name: string) {
-    const { key, color, name: saved } = await createNamedProject(name, userId, projects.length);
-    const project = { key, color, name: saved };
+    const {
+      key,
+      color,
+      name: saved,
+      isPrivate,
+    } = await createNamedProject(name, userId, projects.length);
+    const project = { key, color, name: saved, isPrivate };
     setProjects((current) => [...current, project]);
+    // Only the sidebar, as the view keeps its own tasks.
+    void router.invalidate({ filter: ({ routeId }) => routeId === "/_app" });
     return project;
   }
 
@@ -89,8 +98,9 @@ export function useTaskExtras(input: TaskExtrasInput) {
         for (const subtask of subtasks) {
           await updateTask(subtask.projectKey, subtask.number, { parentId: null });
           await putInProject(subtask.id, project.key);
-          for (const { key } of task.projects) {
-            await takeFromProject(subtask.id, key);
+          // On its own a subtask is only in its own project, not in the task's other ones.
+          if (task.projects.length > 0) {
+            await takeFromProject(subtask.id, subtask.projectKey);
           }
         }
       }),
@@ -104,6 +114,14 @@ export function useTaskExtras(input: TaskExtrasInput) {
       const others = task.collaborators.filter(({ id }) => id !== person.id);
       const collaborators = toggled(others, person, on);
       return optimistic(task, { collaborators }, () => setCollaborator(task.id, person.id, on));
+    },
+    addCollaborators: (task: Task, people: Person[]) => {
+      const collaborators = [...task.collaborators, ...people];
+      return optimistic(task, { collaborators }, async () => {
+        for (const person of people) {
+          await setCollaborator(task.id, person.id, true);
+        }
+      });
     },
     addDependency: (task: Task, link: DependencyInput) =>
       thenRefresh(() => addDependency(task.id, link)),

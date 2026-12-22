@@ -1,7 +1,7 @@
 import type { Project } from "@devidian/shared";
 import { Badge } from "../../../components/ui/Badge.js";
 import { PinButton } from "./PinButton.js";
-import { ProjectIcon } from "./ProjectIcon.js";
+import { ProjectIcon } from "../../../components/ui/ProjectIcon.js";
 
 export function ProjectHeader({ project }: { project: Project }) {
   return (
