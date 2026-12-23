@@ -7,6 +7,17 @@ import { triggerAt } from "./trigger.js";
 import type { RichTextState } from "./use-rich-text.js";
 
 const PEOPLE_SHOWN = 6;
+const NOTES_SHOWN = 8;
+
+// Titles that start with what is typed come first.
+function matchingTitles(titles: string[], query: string) {
+  const needle = query.trim().toLowerCase();
+  const starts = (title: string) => Number(title.toLowerCase().startsWith(needle));
+  return titles
+    .filter((title) => title.toLowerCase().includes(needle))
+    .sort((a, b) => starts(b) - starts(a))
+    .slice(0, NOTES_SHOWN);
+}
 
 function step(key: string, active: number, count: number) {
   if (key === "ArrowDown") {
@@ -15,14 +26,17 @@ function step(key: string, active: number, count: number) {
   return (active + count - 1) % count;
 }
 
-// The commands or people that fit what is typed after a / or @.
+// The commands, people or notes that fit what is typed after a /, @ or [[.
 export function useSuggestions(
-  { editor, setPanel, takesFiles, pickFor }: RichTextState,
+  { editor, setPanel, takesFiles, pickFor, noteTitles }: RichTextState,
   people: Person[],
 ) {
-  const trigger = useEditorState({ editor, selector: (state) => triggerAt(state.editor) });
+  const trigger = useEditorState({
+    editor,
+    selector: (state) => triggerAt(state.editor, noteTitles !== undefined),
+  });
   const [choice, setChoice] = useState({ query: "", index: 0 });
-  // The / or @ that Escape closed the list for.
+  // The /, @ or [[ that Escape closed the list for.
   const [dismissed, setDismissed] = useState<number>();
   if (dismissed !== undefined && trigger?.from !== dismissed) {
     setDismissed(undefined);
@@ -30,13 +44,17 @@ export function useSuggestions(
 
   let commands: TextCommand[] = [];
   let persons: Person[] = [];
+  let notes: string[] = [];
   if (trigger?.kind === "command" && trigger.from !== dismissed) {
     commands = matchingCommands(trigger.query, takesFiles);
   }
   if (trigger?.kind === "mention" && trigger.from !== dismissed) {
     persons = matchingPeople(people, trigger.query).slice(0, PEOPLE_SHOWN);
   }
-  const count = commands.length + persons.length;
+  if (trigger?.kind === "note" && trigger.from !== dismissed) {
+    notes = matchingTitles(noteTitles ?? [], trigger.query);
+  }
+  const count = commands.length + persons.length + notes.length;
   let active = 0;
   if (choice.query === trigger?.query && choice.index < count) {
     active = choice.index;
@@ -62,8 +80,17 @@ export function useSuggestions(
     replaced().insertContent(`@${person.name} `).run();
   }
 
+  function pickNote(title: string) {
+    replaced()
+      .insertContent({ type: "text", text: `[[${title}]]` })
+      .run();
+  }
+
   function pick() {
-    const [command, person] = [commands[active], persons[active]];
+    const [command, person, title] = [commands[active], persons[active], notes[active]];
+    if (title) {
+      pickNote(title);
+    }
     if (command) {
       pickCommand(command);
     }
@@ -96,5 +123,15 @@ export function useSuggestions(
     }
   }
 
-  return { trigger, commands, persons, active, pickCommand, pickPerson, handleKey };
+  return {
+    trigger,
+    commands,
+    persons,
+    notes,
+    active,
+    pickCommand,
+    pickPerson,
+    pickNote,
+    handleKey,
+  };
 }

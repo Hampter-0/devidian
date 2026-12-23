@@ -87,3 +87,14 @@ describe("link addresses", () => {
     expect(toHref(address)).toBe(href);
   });
 });
+
+describe("links to notes", () => {
+  it.each([
+    "See [[Food]] and [[Food fair|the fair]].",
+    "| Note         |\n| ------------ |\n| [[Food]] |",
+    "`[[Food]]`",
+    "```\n\\[\\[Food\\]\\]\n```",
+  ])("keeps %j as it is", (markdown) => {
+    expect(toMarkdown(parseMarkdown(markdown))).toBe(markdown);
+  });
+});

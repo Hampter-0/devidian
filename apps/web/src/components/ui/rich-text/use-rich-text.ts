@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { RICH_TEXT } from "./extensions.js";
 import { parseMarkdown, toMarkdown } from "./markdown.js";
 import { MentionNames, mentionPeople } from "./mention-names.js";
+import { NoteNames, setLinkedNotes, setNoteTitles, type LinkedNotes } from "./note-names.js";
 import { pickTextFiles, setTextFiles, TextFiles, type TextFilesHandlers } from "./text-files.js";
 
 interface RichTextOptions {
@@ -15,6 +16,8 @@ interface RichTextOptions {
   autoFocus?: boolean;
   // Left out for a text that takes no files.
   files?: TextFilesHandlers;
+  // Left out for a text that can't link to notes.
+  notes?: LinkedNotes;
 }
 
 function focusPlace(autoFocus: boolean) {
@@ -29,13 +32,14 @@ export type Panel = "emoji" | "link";
 
 // An editor for markdown, and what is open at its cursor.
 export function useRichText(options: RichTextOptions) {
-  const { label, placeholder, initial, people, autoFocus = false, files } = options;
+  const { label, placeholder, initial, people, autoFocus = false, files, notes } = options;
   const [panel, setPanel] = useState<Panel>();
   const [text, setText] = useState(initial);
   const extensions = useMemo(
     () => [
       ...RICH_TEXT,
       MentionNames,
+      NoteNames,
       TextFiles,
       Placeholder.configure({
         placeholder: ({ editor }) => {
@@ -71,13 +75,22 @@ export function useRichText(options: RichTextOptions) {
 
   useEffect(() => {
     setTextFiles(editor, files);
+    setLinkedNotes(editor, notes);
   });
+
+  const titles = notes?.titles;
+  useEffect(() => {
+    if (titles) {
+      setNoteTitles(editor, titles);
+    }
+  }, [editor, titles]);
 
   return {
     editor,
     text,
     panel,
     setPanel,
+    noteTitles: titles,
     takesFiles: files !== undefined,
     pickFor: (imagesOnly: boolean) => {
       pickTextFiles(editor, imagesOnly);

@@ -1,0 +1,67 @@
+import { sql } from "drizzle-orm";
+import {
+  check,
+  index,
+  integer,
+  pgTable,
+  text,
+  uniqueIndex,
+  uuid,
+  type AnyPgColumn,
+} from "drizzle-orm/pg-core";
+import { user } from "./auth.js";
+import { id, timestamps } from "./columns.js";
+import { project } from "./project.js";
+
+// Holds the notes of one person or one project; made when it is first opened.
+export const vault = pgTable(
+  "vault",
+  {
+    id: id(),
+    ownerId: uuid()
+      .unique()
+      .references(() => user.id, { onDelete: "cascade" }),
+    projectId: uuid()
+      .unique()
+      .references(() => project.id, { onDelete: "cascade" }),
+    ...timestamps(),
+  },
+  (table) => [check("vault_one_home", sql`num_nonnulls(${table.ownerId}, ${table.projectId}) = 1`)],
+);
+
+export const vaultFolder = pgTable(
+  "vault_folder",
+  {
+    id: id(),
+    vaultId: uuid()
+      .notNull()
+      .references(() => vault.id, { onDelete: "cascade" }),
+    parentId: uuid().references((): AnyPgColumn => vaultFolder.id, { onDelete: "cascade" }),
+    name: text().notNull(),
+    ...timestamps(),
+  },
+  (table) => [index().on(table.vaultId), index().on(table.parentId)],
+);
+
+export const note = pgTable(
+  "note",
+  {
+    id: id(),
+    vaultId: uuid()
+      .notNull()
+      .references(() => vault.id, { onDelete: "cascade" }),
+    folderId: uuid().references(() => vaultFolder.id, { onDelete: "cascade" }),
+    title: text().notNull(),
+    // Markdown.
+    content: text().notNull().default(""),
+    version: integer().notNull().default(1),
+    createdById: uuid().references(() => user.id, { onDelete: "set null" }),
+    updatedById: uuid().references(() => user.id, { onDelete: "set null" }),
+    ...timestamps(),
+  },
+  (table) => [
+    // Links go by title, so a vault has each one once.
+    uniqueIndex("note_title_unique").on(table.vaultId, sql`lower(${table.title})`),
+    index().on(table.folderId),
+  ],
+);

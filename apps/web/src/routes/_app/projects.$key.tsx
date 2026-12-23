@@ -22,7 +22,7 @@ function ProjectLayout() {
     { to: "/projects/$key/list", params, label: "List" },
     { to: "/projects/$key/calendar", params, label: "Calendar" },
     { to: "/projects/$key/sprints", params, label: "Sprints" },
-    { to: "/projects/$key/$tab", params: { ...params, tab: "vault" }, label: "Vault" },
+    { to: "/projects/$key/vault", params, label: "Vault" },
     { to: "/projects/$key/$tab", params: { ...params, tab: "planning" }, label: "Planning" },
     { to: "/projects/$key/settings", params, label: "Settings" },
   ];

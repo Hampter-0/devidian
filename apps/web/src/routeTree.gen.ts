@@ -44,6 +44,7 @@ import { Route as AppProjectsKeyCalendarRouteImport } from './routes/_app/projec
 import { Route as AppProjectsKeyListRouteImport } from './routes/_app/projects.$key.list'
 import { Route as AppProjectsKeySettingsRouteImport } from './routes/_app/projects.$key.settings'
 import { Route as AppProjectsKeySprintsRouteImport } from './routes/_app/projects.$key.sprints'
+import { Route as AppProjectsKeyVaultRouteImport } from './routes/_app/projects.$key.vault'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -220,6 +221,11 @@ const AppProjectsKeySprintsRoute = AppProjectsKeySprintsRouteImport.update({
   path: '/sprints',
   getParentRoute: () => AppProjectsKeyRoute,
 } as any)
+const AppProjectsKeyVaultRoute = AppProjectsKeyVaultRouteImport.update({
+  id: '/vault',
+  path: '/vault',
+  getParentRoute: () => AppProjectsKeyRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
@@ -255,6 +261,7 @@ export interface FileRoutesByFullPath {
   '/projects/$key/list': typeof AppProjectsKeyListRoute
   '/projects/$key/settings': typeof AppProjectsKeySettingsRoute
   '/projects/$key/sprints': typeof AppProjectsKeySprintsRoute
+  '/projects/$key/vault': typeof AppProjectsKeyVaultRoute
   '/projects/$key/': typeof AppProjectsKeyIndexRoute
 }
 export interface FileRoutesByTo {
@@ -287,6 +294,7 @@ export interface FileRoutesByTo {
   '/projects/$key/list': typeof AppProjectsKeyListRoute
   '/projects/$key/settings': typeof AppProjectsKeySettingsRoute
   '/projects/$key/sprints': typeof AppProjectsKeySprintsRoute
+  '/projects/$key/vault': typeof AppProjectsKeyVaultRoute
   '/projects/$key': typeof AppProjectsKeyIndexRoute
 }
 export interface FileRoutesById {
@@ -325,6 +333,7 @@ export interface FileRoutesById {
   '/_app/projects/$key/list': typeof AppProjectsKeyListRoute
   '/_app/projects/$key/settings': typeof AppProjectsKeySettingsRoute
   '/_app/projects/$key/sprints': typeof AppProjectsKeySprintsRoute
+  '/_app/projects/$key/vault': typeof AppProjectsKeyVaultRoute
   '/_app/projects/$key/': typeof AppProjectsKeyIndexRoute
 }
 export interface FileRouteTypes {
@@ -363,6 +372,7 @@ export interface FileRouteTypes {
     | '/projects/$key/list'
     | '/projects/$key/settings'
     | '/projects/$key/sprints'
+    | '/projects/$key/vault'
     | '/projects/$key/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -395,6 +405,7 @@ export interface FileRouteTypes {
     | '/projects/$key/list'
     | '/projects/$key/settings'
     | '/projects/$key/sprints'
+    | '/projects/$key/vault'
     | '/projects/$key'
   id:
     | '__root__'
@@ -432,6 +443,7 @@ export interface FileRouteTypes {
     | '/_app/projects/$key/list'
     | '/_app/projects/$key/settings'
     | '/_app/projects/$key/sprints'
+    | '/_app/projects/$key/vault'
     | '/_app/projects/$key/'
   fileRoutesById: FileRoutesById
 }
@@ -693,6 +705,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppProjectsKeySprintsRouteImport
       parentRoute: typeof AppProjectsKeyRoute
     }
+    '/_app/projects/$key/vault': {
+      id: '/_app/projects/$key/vault'
+      path: '/vault'
+      fullPath: '/projects/$key/vault'
+      preLoaderRoute: typeof AppProjectsKeyVaultRouteImport
+      parentRoute: typeof AppProjectsKeyRoute
+    }
   }
 }
 
@@ -757,6 +776,7 @@ interface AppProjectsKeyRouteChildren {
   AppProjectsKeyListRoute: typeof AppProjectsKeyListRoute
   AppProjectsKeySettingsRoute: typeof AppProjectsKeySettingsRoute
   AppProjectsKeySprintsRoute: typeof AppProjectsKeySprintsRoute
+  AppProjectsKeyVaultRoute: typeof AppProjectsKeyVaultRoute
   AppProjectsKeyIndexRoute: typeof AppProjectsKeyIndexRoute
 }
 
@@ -767,6 +787,7 @@ const AppProjectsKeyRouteChildren: AppProjectsKeyRouteChildren = {
   AppProjectsKeyListRoute: AppProjectsKeyListRoute,
   AppProjectsKeySettingsRoute: AppProjectsKeySettingsRoute,
   AppProjectsKeySprintsRoute: AppProjectsKeySprintsRoute,
+  AppProjectsKeyVaultRoute: AppProjectsKeyVaultRoute,
   AppProjectsKeyIndexRoute: AppProjectsKeyIndexRoute,
 }
 

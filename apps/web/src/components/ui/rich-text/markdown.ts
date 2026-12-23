@@ -68,11 +68,22 @@ function escaped(node: JSONContent): JSONContent {
   return { ...node, content };
 }
 
+// The writer escapes the brackets of a [[note]], which don't mean anything else unless a link's
+// address follows. Code stays as it is.
+const NOTE_LINK = /```[\s\S]*?```|`[^`\n]+`|\\\[\\\[([^[\]\n]+?)\\\]\\\](?![([:])/g;
+
+function withNoteLinks(markdown: string) {
+  return markdown.replace(NOTE_LINK, (found, inside: string | undefined) => {
+    if (!inside) {
+      return found;
+    }
+    return `[[${inside}]]`;
+  });
+}
+
 export function toMarkdown(content: JSONContent) {
-  return manager
-    .serialize(escaped(content))
-    .replaceAll(ESCAPE, "\\")
-    .replace(/^\n+|\n+$/g, "");
+  const markdown = manager.serialize(escaped(content)).replaceAll(ESCAPE, "\\");
+  return withNoteLinks(markdown).replace(/^\n+|\n+$/g, "");
 }
 
 // The words alone, without any markup.

@@ -1,0 +1,90 @@
+import { z } from "zod";
+import { personSchema } from "./people.js";
+
+export const NOTE_TITLE_MAX = 200;
+export const NOTE_CONTENT_MAX = 500_000;
+
+export const folderSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  // Null at the top of the vault.
+  parentId: z.string().nullable(),
+});
+
+export const noteEntrySchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  folderId: z.string().nullable(),
+});
+
+export const vaultSchema = z.object({
+  folders: z.array(folderSchema),
+  notes: z.array(noteEntrySchema),
+});
+
+export const noteSchema = noteEntrySchema.extend({
+  // Markdown.
+  content: z.string(),
+  // Goes up when the content changes, so nobody overwrites what they haven't seen.
+  version: z.number().int(),
+  updatedAt: z.iso.datetime(),
+  updatedBy: personSchema.nullable(),
+});
+
+// A note and the words around what it was found by.
+export const noteMatchSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  excerpt: z.string(),
+});
+
+export const openNoteSchema = noteSchema.extend({
+  // The notes that link to it.
+  backlinks: z.array(noteMatchSchema),
+});
+
+// These would break a [[link]] to the note.
+const LINK_CHARACTERS = /[[\]|#\\`\n]/;
+
+export const noteTitleSchema = z
+  .string()
+  .trim()
+  .min(1, "Give the note a name")
+  .max(NOTE_TITLE_MAX, `Keep it under ${String(NOTE_TITLE_MAX)} characters`)
+  .refine((title) => !LINK_CHARACTERS.test(title), "A name can't have [ ] | # \\ or ` in it");
+
+const folderName = z.string().trim().min(1).max(NOTE_TITLE_MAX);
+const place = z.uuid().nullable();
+
+// Without a title it becomes "Untitled", with a number when there is one.
+export const createNoteSchema = z.object({
+  title: noteTitleSchema.optional(),
+  folderId: place.default(null),
+});
+
+export const updateNoteSchema = z.object({
+  title: noteTitleSchema.optional(),
+  folderId: place.optional(),
+});
+
+export const saveNoteSchema = z.object({
+  content: z.string().max(NOTE_CONTENT_MAX),
+  // The version it was written on.
+  version: z.number().int(),
+});
+
+export const createFolderSchema = z.object({ name: folderName, parentId: place.default(null) });
+export const updateFolderSchema = z.object({ name: folderName, parentId: place }).partial();
+export const searchNotesSchema = z.object({ q: z.string().trim().min(1).max(200) });
+
+export type Folder = z.infer<typeof folderSchema>;
+export type NoteEntry = z.infer<typeof noteEntrySchema>;
+export type Vault = z.infer<typeof vaultSchema>;
+export type Note = z.infer<typeof noteSchema>;
+export type NoteMatch = z.infer<typeof noteMatchSchema>;
+export type OpenNote = z.infer<typeof openNoteSchema>;
+export type CreateNoteInput = z.infer<typeof createNoteSchema>;
+export type UpdateNoteInput = z.infer<typeof updateNoteSchema>;
+export type SaveNoteInput = z.infer<typeof saveNoteSchema>;
+export type CreateFolderInput = z.infer<typeof createFolderSchema>;
+export type UpdateFolderInput = z.infer<typeof updateFolderSchema>;
