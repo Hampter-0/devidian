@@ -60,6 +60,12 @@ import {
 } from "./modules/sections/sections.service.js";
 import { createFoldersRepository } from "./modules/vault/folders.repository.js";
 import { createNotesRepository } from "./modules/vault/notes.repository.js";
+import { createVaultFilesRepository } from "./modules/vault/vault-files.repository.js";
+import {
+  createVaultFilesService,
+  type VaultFilesService,
+} from "./modules/vault/vault-files.service.js";
+import { createFindVault } from "./modules/vault/vault-home.js";
 import { createVaultService, type VaultService } from "./modules/vault/vault.service.js";
 import { createSprintsRepository } from "./modules/sprints/sprints.repository.js";
 import { createSprintsService, type SprintsService } from "./modules/sprints/sprints.service.js";
@@ -86,6 +92,7 @@ import { createMyTasksService, type MyTasksService } from "./modules/my-tasks/my
 import { createTeamsRepository } from "./modules/teams/teams.repository.js";
 import { createTeamsService, type TeamsService } from "./modules/teams/teams.service.js";
 import { createFileStorage, type FileStorage } from "./uploads/file-storage.js";
+import { createStoredFiles, type StoredFiles } from "./uploads/stored-files.js";
 import { createImageStorage, type ImageStorage } from "./uploads/image-storage.js";
 import { createWorkspaceRepository } from "./modules/workspace/workspace.repository.js";
 import {
@@ -108,12 +115,14 @@ export interface Services extends NotificationServices {
   sections: SectionsService;
   sprints: SprintsService;
   vault: VaultService;
+  vaultFiles: VaultFilesService;
   labels: LabelsService;
   tasks: TasksService;
   taskProjects: TaskProjectsService;
   social: TaskSocialService;
   comments: CommentsService;
   attachments: AttachmentsService;
+  files: StoredFiles;
   fileStorage: FileStorage;
   myTasks: MyTasksService;
   fields: FieldsService;
@@ -130,6 +139,7 @@ export function createServices(
 ): Services {
   const imageStorage = createImageStorage(env.DATA_DIR);
   const fileStorage = createFileStorage(env.DATA_DIR);
+  const files = createStoredFiles(db, fileStorage, env.MAX_UPLOAD_MB * 1024 * 1024);
   const accountRepository = createAccountRepository(db);
   const workspace = createWorkspaceService(createWorkspaceRepository(db), imageStorage);
 
@@ -155,6 +165,8 @@ export function createServices(
   const access = createTaskAccessRepository(db);
   const socialRepository = createTaskSocialRepository(db);
   const attachments = createAttachmentsRepository(db);
+  const folders = createFoldersRepository(db);
+  const vaultOf = createFindVault(projectsRepository, folders);
   const present = createTaskPresenter(projectsRepository, access);
   const notifications = createNotifications(db, { env, logger, mailer, workspace, access });
   const { inbox, dailyTasks, notices } = createInbox(db, {
@@ -187,9 +199,15 @@ export function createServices(
     projects: createProjectsService(projectsRepository),
     sections: createSectionsService(projectsRepository, sectionsRepository),
     vault: createVaultService({
-      projects: projectsRepository,
-      folders: createFoldersRepository(db),
+      vaultOf,
+      folders,
       notes: createNotesRepository(db),
+    }),
+    vaultFiles: createVaultFilesService({
+      vaultOf,
+      projects: projectsRepository,
+      vaultFiles: createVaultFilesRepository(db),
+      files,
     }),
     sprints: createSprintsService(projectsRepository, sprintsRepository),
     labels: createLabelsService(projectsRepository, labelsRepository),
@@ -233,12 +251,12 @@ export function createServices(
     }),
     attachments: createAttachmentsService({
       attachments,
-      storage: fileStorage,
+      files,
       access,
       collaborators: socialRepository.collaborators,
       notices,
-      maxBytes: env.MAX_UPLOAD_MB * 1024 * 1024,
     }),
+    files,
     fileStorage,
     inbox,
     dailyTasks,

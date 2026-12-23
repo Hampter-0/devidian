@@ -2,9 +2,9 @@ import { fileSize, fileType } from "@devidian/shared";
 import { X } from "lucide-react";
 import { Button } from "../../../components/ui/Button.js";
 import { FileIcon } from "../../../components/ui/files/FileIcon.js";
-import { UploadCards } from "./UploadCards.js";
+import { UploadCards } from "../../../components/ui/files/UploadCards.js";
 import type { DraftFiles } from "./use-draft-files.js";
-import type { Upload } from "./use-uploads.js";
+import type { Upload } from "../../../components/ui/files/use-uploads.js";
 
 interface DraftFileCardsProps {
   drafts: DraftFiles;

@@ -6,7 +6,13 @@ import { RICH_TEXT } from "./extensions.js";
 import { parseMarkdown, toMarkdown } from "./markdown.js";
 import { MentionNames, mentionPeople } from "./mention-names.js";
 import { NoteNames, setLinkedNotes, setNoteTitles, type LinkedNotes } from "./note-names.js";
-import { pickTextFiles, setTextFiles, TextFiles, type TextFilesHandlers } from "./text-files.js";
+import {
+  pickTextFiles,
+  setTextFiles,
+  takeFiles,
+  TextFiles,
+  type TextFilesHandlers,
+} from "./text-files.js";
 
 interface RichTextOptions {
   label: string;
@@ -92,6 +98,10 @@ export function useRichText(options: RichTextOptions) {
     setPanel,
     noteTitles: titles,
     takesFiles: files !== undefined,
+    // For files that are dropped next to the text; they go at its end.
+    addFiles: (picked: File[]) => {
+      takeFiles(editor, picked, editor.state.doc.content.size);
+    },
     pickFor: (imagesOnly: boolean) => {
       pickTextFiles(editor, imagesOnly);
     },

@@ -9,9 +9,9 @@ import { useFocusInside } from "../../../components/ui/rich-text/use-focus-insid
 import { useRichText } from "../../../components/ui/rich-text/use-rich-text.js";
 import { DraftFileCards } from "../files/DraftFileCards.js";
 import { useDraftFiles } from "../files/use-draft-files.js";
-import { useFileDrop } from "../files/use-file-drop.js";
+import { useFileDrop } from "../../../components/ui/files/use-file-drop.js";
 import { useTaskFiles } from "../files/use-task-files.js";
-import { useUploads } from "../files/use-uploads.js";
+import { useTaskUploads } from "../files/use-task-uploads.js";
 import type { WrittenComment } from "../use-stories.js";
 import { cn } from "../../../lib/cn.js";
 
@@ -43,7 +43,7 @@ export function CommentForm(props: CommentFormProps) {
   } = props;
   const { taskId, open } = useTaskFiles();
   const drafts = useDraftFiles(taskId);
-  const images = useUploads(taskId, "inline");
+  const images = useTaskUploads(taskId, "inline");
   const state = useRichText({
     label,
     placeholder: "Add a comment or mention a teammate with @",
@@ -55,7 +55,7 @@ export function CommentForm(props: CommentFormProps) {
         images.add(files, place);
       },
       onFiles: drafts.add,
-      onOpenImage: open,
+      onOpenFile: open,
     },
   });
   const { editor, text, setPanel, pickFor } = state;

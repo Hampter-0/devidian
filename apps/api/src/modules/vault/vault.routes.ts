@@ -5,11 +5,15 @@ import {
   searchNotesSchema,
   updateFolderSchema,
   updateNoteSchema,
+  uploadNameSchema,
 } from "@devidian/shared";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
+import { registerUpload } from "../../uploads/receive-file.js";
+import type { StoredFiles } from "../../uploads/stored-files.js";
 import type { Auth } from "../auth/auth.js";
 import { requireRole, signedInUser } from "../auth/require-role.js";
+import type { VaultFilesService } from "./vault-files.service.js";
 import type { VaultProblem, VaultService } from "./vault.service.js";
 
 interface VaultParams {
@@ -54,8 +58,16 @@ function scopeOf(request: FastifyRequest<VaultParams>) {
   return { actor: signedInUser(request), key: request.params.key };
 }
 
+interface VaultRoutesParts {
+  vault: VaultService;
+  vaultFiles: VaultFilesService;
+  files: StoredFiles;
+  auth: Auth;
+}
+
 // The same routes for someone's own vault and for a project's.
-function registerVault(app: FastifyInstance, base: string, vault: VaultService, auth: Auth) {
+function registerVault(app: FastifyInstance, base: string, parts: VaultRoutesParts) {
+  const { vault, vaultFiles, files, auth } = parts;
   const signedIn = requireRole(auth, ["owner", "admin", "member"]);
   const options = { preHandler: signedIn };
   const onItem = { preHandler: [signedIn, idIsValid] };
@@ -117,6 +129,16 @@ function registerVault(app: FastifyInstance, base: string, vault: VaultService, 
     sendRemoved(reply, await vault.remove(scopeOf(request), request.params.id)),
   );
 
+  registerUpload(app, {
+    url: `${base}/files`,
+    preHandler: [signedIn],
+    maxBytes: files.maxBytes,
+    query: uploadNameSchema,
+    notFound: "Not found",
+    receive: (request, { name }, content) =>
+      vaultFiles.upload(scopeOf(request as FastifyRequest<VaultParams>), name, content),
+  });
+
   app.post<VaultParams>(`${base}/folders`, options, async (request, reply) => {
     const body = parsed(createFolderSchema, request.body, reply);
     if (!body) {
@@ -138,7 +160,7 @@ function registerVault(app: FastifyInstance, base: string, vault: VaultService, 
   );
 }
 
-export function registerVaultRoutes(app: FastifyInstance, vault: VaultService, auth: Auth) {
-  registerVault(app, "/api/vault", vault, auth);
-  registerVault(app, "/api/projects/:key/vault", vault, auth);
+export function registerVaultRoutes(app: FastifyInstance, parts: VaultRoutesParts) {
+  registerVault(app, "/api/vault", parts);
+  registerVault(app, "/api/projects/:key/vault", parts);
 }

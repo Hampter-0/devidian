@@ -38,6 +38,7 @@ describe("the / menu", () => {
       "Small heading",
       "Bulleted list",
       "Numbered list",
+      "Checklist",
       "Mention",
       "Emoji",
       "Insert link",

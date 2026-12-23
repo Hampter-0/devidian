@@ -1,4 +1,4 @@
-import { UploadCard } from "../../../components/ui/files/UploadCard.js";
+import { UploadCard } from "./UploadCard.js";
 import type { Upload } from "./use-uploads.js";
 
 export function UploadCards({ uploads }: { uploads: Upload[] }) {

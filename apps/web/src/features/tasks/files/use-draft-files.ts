@@ -1,12 +1,13 @@
 import { COMMENT_FILES_MAX } from "@devidian/shared";
 import { useState } from "react";
 import { deleteAttachment } from "./files.api.js";
-import { useUploads, type UploadedFile } from "./use-uploads.js";
+import { useTaskUploads } from "./use-task-uploads.js";
+import type { UploadedFile } from "../../../components/ui/files/use-uploads.js";
 
 // Files that go along with a comment someone is still writing.
 export function useDraftFiles(taskId: string) {
   const [files, setFiles] = useState<UploadedFile[]>([]);
-  const { uploads, add } = useUploads(taskId, "draft");
+  const { uploads, add } = useTaskUploads(taskId, "draft");
   const room = COMMENT_FILES_MAX - files.length - uploads.length;
   return {
     files,

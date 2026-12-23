@@ -4,15 +4,20 @@ import { ArrowLeft, MoreHorizontal } from "lucide-react";
 import { useMemo } from "react";
 import { Button } from "../../../components/ui/Button.js";
 import { DropdownMenu } from "../../../components/ui/DropdownMenu.js";
+import { UploadCards } from "../../../components/ui/files/UploadCards.js";
+import { useFileDrop } from "../../../components/ui/files/use-file-drop.js";
 import { FormatBar } from "../../../components/ui/rich-text/FormatBar.js";
 import { RichTextField } from "../../../components/ui/rich-text/RichTextField.js";
 import { useRichText } from "../../../components/ui/rich-text/use-rich-text.js";
+import { cn } from "../../../lib/cn.js";
 import { timeAgo } from "../../../lib/time-ago.js";
 import { itemMenu } from "../item-menu.js";
+import { useNoteFiles } from "../use-note-files.js";
 import { useNoteSaver } from "../use-note-saver.js";
 import { useVaultContext } from "../vault-context.js";
 import { updateNote } from "../vault.api.js";
 import { ChangedNotice } from "./ChangedNotice.js";
+import { NoteFileViewer } from "./NoteFileViewer.js";
 import { NoteMatches } from "./NoteMatches.js";
 import { NoteTitle } from "./NoteTitle.js";
 import { SaveStatus } from "./SaveStatus.js";
@@ -44,14 +49,17 @@ export function NotePane({ note, people, onClose, onReload }: NotePaneProps) {
     () => vault.notes.filter(({ id }) => id !== note.id).map(({ title }) => title),
     [vault.notes, note.id],
   );
+  const files = useNoteFiles(base, note.id);
   const state = useRichText({
     label: "Note",
     placeholder: "Write something, or type [[ to link to another note",
     initial: note.content,
     people,
+    files: files.handlers,
     notes: { titles, onOpen: (title) => void openTitle(title) },
   });
-  const { saver, state: saveState, edited } = useNoteSaver(base, note, state.text);
+  const { saver, state: saveState, edited } = useNoteSaver(base, note, state.text, files.uploading);
+  const drop = useFileDrop(state.addFiles);
   const item = { kind: "note" as const, id: note.id, name: note.title, parentId: note.folderId };
 
   async function rename(title: string) {
@@ -91,7 +99,14 @@ export function NotePane({ note, people, onClose, onReload }: NotePaneProps) {
           />
         </div>
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto">
+      <div
+        {...drop.handlers}
+        data-takes-files
+        className={cn(
+          "min-h-0 flex-1 overflow-y-auto",
+          drop.over && "bg-obsidian-500/5 outline-2 -outline-offset-2 outline-obsidian-500",
+        )}
+      >
         <div className="mx-auto max-w-3xl px-6 py-8">
           {saveState === "changed" && (
             <ChangedNotice
@@ -114,6 +129,11 @@ export function NotePane({ note, people, onClose, onReload }: NotePaneProps) {
             people={people}
             className="[&_.rich-text]:min-h-[45vh] [&_.rich-text]:text-base/7"
           />
+          {files.uploads.length > 0 && (
+            <ul aria-label="Uploads" className="flex flex-wrap gap-2 pt-3">
+              <UploadCards uploads={files.uploads} />
+            </ul>
+          )}
           <section aria-label="Backlinks" className="mt-10 border-t border-border pt-5">
             <h2 className="pb-2 text-sm font-medium">Linked from</h2>
             {note.backlinks.length === 0 && (
@@ -129,6 +149,9 @@ export function NotePane({ note, people, onClose, onReload }: NotePaneProps) {
           </section>
         </div>
       </div>
+      {files.viewing && (
+        <NoteFileViewer text={state.text} file={files.viewing} onView={files.view} />
+      )}
     </article>
   );
 }

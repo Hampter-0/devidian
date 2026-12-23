@@ -2,9 +2,9 @@ import type { Person } from "@devidian/shared";
 import { FormatBar } from "../../../components/ui/rich-text/FormatBar.js";
 import { RichTextField } from "../../../components/ui/rich-text/RichTextField.js";
 import { useFocusInside } from "../../../components/ui/rich-text/use-focus-inside.js";
-import { UploadCards } from "../files/UploadCards.js";
+import { UploadCards } from "../../../components/ui/files/UploadCards.js";
 import { useTaskFiles } from "../files/use-task-files.js";
-import { useUploads } from "../files/use-uploads.js";
+import { useTaskUploads } from "../files/use-task-uploads.js";
 import { useRichText } from "../../../components/ui/rich-text/use-rich-text.js";
 
 interface DescriptionFieldProps {
@@ -16,7 +16,7 @@ interface DescriptionFieldProps {
 // Reads as plain text under its heading; while you write, the format bar takes the heading's place.
 export function DescriptionField({ description, people, onSave }: DescriptionFieldProps) {
   const files = useTaskFiles();
-  const images = useUploads(files.taskId, "inline");
+  const images = useTaskUploads(files.taskId, "inline");
   const state = useRichText({
     label: "Description",
     placeholder: "What is this task about?",
@@ -33,7 +33,7 @@ export function DescriptionField({ description, people, onSave }: DescriptionFie
         });
       },
       onFiles: files.add,
-      onOpenImage: files.open,
+      onOpenFile: files.open,
     },
   });
   const { inside, handlers } = useFocusInside(() => {

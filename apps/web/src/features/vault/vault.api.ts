@@ -59,6 +59,10 @@ export async function saveNote(base: string, id: string, input: SaveNoteInput) {
   return noteSchema.parse(await response.json());
 }
 
+export function vaultUploadUrl(base: string, name: string) {
+  return `${base}/files?${new URLSearchParams({ name }).toString()}`;
+}
+
 export async function deleteNote(base: string, id: string) {
   await apiFetch(`${base}/notes/${id}`, "DELETE");
 }

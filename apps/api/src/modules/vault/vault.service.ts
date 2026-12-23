@@ -7,23 +7,16 @@ import {
   type NoteMatch,
   type OpenNote,
   type SaveNoteInput,
-  type SessionUser,
   type UpdateFolderInput,
   type UpdateNoteInput,
   type Vault,
 } from "@devidian/shared";
-import type { ProjectsRepository } from "../projects/projects.repository.js";
 import { excerptAround } from "./excerpt.js";
 import type { FoldersRepository } from "./folders.repository.js";
 import type { NotesRepository } from "./notes.repository.js";
+import type { FindVault, VaultScope } from "./vault-home.js";
 
 export type VaultProblem = "not-found" | "title-taken" | "changed" | "invalid-folder";
-
-// Someone's own vault without a key, otherwise the vault of that project.
-export interface VaultScope {
-  actor: SessionUser;
-  key?: string;
-}
 
 export interface VaultService {
   list: (scope: VaultScope) => Promise<Vault | VaultProblem>;
@@ -44,25 +37,14 @@ export interface VaultService {
 }
 
 interface VaultParts {
-  projects: Pick<ProjectsRepository, "findVisible">;
+  vaultOf: FindVault;
   folders: FoldersRepository;
   notes: NotesRepository;
 }
 
 const MATCHES = 50;
 
-export function createVaultService({ projects, folders, notes }: VaultParts): VaultService {
-  async function vaultOf({ actor, key }: VaultScope) {
-    if (key === undefined) {
-      return folders.openVault({ ownerId: actor.id });
-    }
-    const project = await projects.findVisible(actor.id, key);
-    if (!project) {
-      return undefined;
-    }
-    return folders.openVault({ projectId: project.id });
-  }
-
+export function createVaultService({ vaultOf, folders, notes }: VaultParts): VaultService {
   async function read(vaultId: string, id: string): Promise<Note | VaultProblem> {
     return (await notes.find(vaultId, id)) ?? "not-found";
   }
