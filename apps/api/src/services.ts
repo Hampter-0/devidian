@@ -166,7 +166,11 @@ export function createServices(
   const socialRepository = createTaskSocialRepository(db);
   const attachments = createAttachmentsRepository(db);
   const folders = createFoldersRepository(db);
-  const vaultOf = createFindVault(projectsRepository, folders);
+  const vaultOf = createFindVault({
+    projects: projectsRepository,
+    teams: teamsRepository,
+    folders,
+  });
   const present = createTaskPresenter(projectsRepository, access);
   const notifications = createNotifications(db, { env, logger, mailer, workspace, access });
   const { inbox, dailyTasks, notices } = createInbox(db, {
@@ -205,7 +209,6 @@ export function createServices(
     }),
     vaultFiles: createVaultFilesService({
       vaultOf,
-      projects: projectsRepository,
       vaultFiles: createVaultFilesRepository(db),
       files,
     }),

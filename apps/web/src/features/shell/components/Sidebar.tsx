@@ -68,7 +68,7 @@ export function Sidebar({
           {...linkProps}
         />
         <SidebarLink to="/my-tasks" icon={<CheckSquare />} label="My tasks" {...linkProps} />
-        <SidebarLink to="/vault" icon={<VaultIcon />} label="My vault" {...linkProps} />
+        <SidebarLink to="/vault" icon={<VaultIcon />} label="Vaults" exact={false} {...linkProps} />
       </nav>
 
       {!collapsed && projects?.(onNavigate)}

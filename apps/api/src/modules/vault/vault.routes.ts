@@ -14,17 +14,18 @@ import type { StoredFiles } from "../../uploads/stored-files.js";
 import type { Auth } from "../auth/auth.js";
 import { requireRole, signedInUser } from "../auth/require-role.js";
 import type { VaultFilesService } from "./vault-files.service.js";
+import type { VaultPlace } from "./vault-home.js";
 import type { VaultProblem, VaultService } from "./vault.service.js";
 
 interface VaultParams {
-  Params: { key?: string };
+  Params: { key?: string; teamId?: string };
 }
 
 interface ItemParams {
-  Params: { key?: string; id: string };
+  Params: { key?: string; teamId?: string; id: string };
 }
 
-const itemId = z.uuid();
+const uuid = z.uuid();
 
 const PROBLEMS: Record<VaultProblem, { code: number; message: string }> = {
   "not-found": { code: 404, message: "Not found" },
@@ -49,13 +50,9 @@ function sendRemoved(reply: FastifyReply, removed: boolean) {
 }
 
 async function idIsValid(request: FastifyRequest, reply: FastifyReply) {
-  if (!itemId.safeParse((request.params as { id: string }).id).success) {
+  if (!uuid.safeParse((request.params as { id: string }).id).success) {
     await send(reply, "not-found");
   }
-}
-
-function scopeOf(request: FastifyRequest<VaultParams>) {
-  return { actor: signedInUser(request), key: request.params.key };
 }
 
 interface VaultRoutesParts {
@@ -65,12 +62,23 @@ interface VaultRoutesParts {
   auth: Auth;
 }
 
-// The same routes for someone's own vault and for a project's.
-function registerVault(app: FastifyInstance, base: string, parts: VaultRoutesParts) {
+type PlaceOf = (params: VaultParams["Params"]) => VaultPlace;
+
+// The same routes for every kind of vault.
+function registerVault(
+  app: FastifyInstance,
+  base: string,
+  placeOf: PlaceOf,
+  parts: VaultRoutesParts,
+) {
   const { vault, vaultFiles, files, auth } = parts;
   const signedIn = requireRole(auth, ["owner", "admin", "member"]);
   const options = { preHandler: signedIn };
   const onItem = { preHandler: [signedIn, idIsValid] };
+
+  function scopeOf(request: FastifyRequest<VaultParams>) {
+    return { actor: signedInUser(request), place: placeOf(request.params) };
+  }
 
   function parsed<T extends z.ZodType>(schema: T, value: unknown, reply: FastifyReply) {
     const result = schema.safeParse(value);
@@ -161,6 +169,18 @@ function registerVault(app: FastifyInstance, base: string, parts: VaultRoutesPar
 }
 
 export function registerVaultRoutes(app: FastifyInstance, parts: VaultRoutesParts) {
-  registerVault(app, "/api/vault", parts);
-  registerVault(app, "/api/projects/:key/vault", parts);
+  registerVault(app, "/api/vault", () => ({ kind: "own" }), parts);
+  registerVault(app, "/api/company/vault", () => ({ kind: "company" }), parts);
+  registerVault(
+    app,
+    "/api/projects/:key/vault",
+    ({ key = "" }) => ({ kind: "project", key }),
+    parts,
+  );
+  registerVault(
+    app,
+    "/api/teams/:teamId/vault",
+    ({ teamId = "" }) => ({ kind: "team", id: teamId }),
+    parts,
+  );
 }

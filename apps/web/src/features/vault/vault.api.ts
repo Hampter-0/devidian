@@ -11,8 +11,13 @@ import {
 import { z } from "zod";
 import { ApiError, apiFetch } from "../../lib/api.js";
 
-// Where a vault is on the server: your own, or a project's.
+// Where each vault is on the server.
 export const MY_VAULT = "/api/vault";
+export const COMPANY_VAULT = "/api/company/vault";
+
+export function teamVault(teamId: string) {
+  return `/api/teams/${encodeURIComponent(teamId)}/vault`;
+}
 
 export function projectVault(projectKey: string) {
   return `/api/projects/${encodeURIComponent(projectKey.toUpperCase())}/vault`;

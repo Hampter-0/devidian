@@ -1,10 +1,11 @@
 import { and, asc, eq, sql, vault, vaultFolder, type Database } from "@devidian/db";
 import type { CreateFolderInput, Folder, UpdateFolderInput } from "@devidian/shared";
 
-export type VaultHome = { ownerId: string } | { projectId: string };
+export type VaultHome =
+  { ownerId: string } | { projectId: string } | { teamId: string } | { isCompany: true };
 
 export interface FoldersRepository {
-  // The id of someone's or a project's vault, which is made when it isn't there yet.
+  // The id of the vault, which is made when it isn't there yet.
   openVault: (home: VaultHome) => Promise<string>;
   list: (vaultId: string) => Promise<Folder[]>;
   create: (vaultId: string, input: CreateFolderInput) => Promise<Folder | undefined>;
@@ -18,6 +19,12 @@ const columns = { id: vaultFolder.id, name: vaultFolder.name, parentId: vaultFol
 function isHome(home: VaultHome) {
   if ("ownerId" in home) {
     return eq(vault.ownerId, home.ownerId);
+  }
+  if ("teamId" in home) {
+    return eq(vault.teamId, home.teamId);
+  }
+  if ("isCompany" in home) {
+    return eq(vault.isCompany, true);
   }
   return eq(vault.projectId, home.projectId);
 }

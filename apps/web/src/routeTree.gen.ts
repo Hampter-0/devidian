@@ -37,6 +37,8 @@ import { Route as AppSettingsNotificationsRouteImport } from './routes/_app/sett
 import { Route as AppSettingsTeamsRouteImport } from './routes/_app/settings/teams'
 import { Route as AppSettingsWorkspaceRouteImport } from './routes/_app/settings/workspace'
 import { Route as AppTasksRefRouteImport } from './routes/_app/tasks.$ref'
+import { Route as AppVaultIndexRouteImport } from './routes/_app/vault.index'
+import { Route as AppVaultCompanyRouteImport } from './routes/_app/vault.company'
 import { Route as AppProjectsKeyIndexRouteImport } from './routes/_app/projects.$key.index'
 import { Route as AppProjectsKeyTabRouteImport } from './routes/_app/projects.$key.$tab'
 import { Route as AppProjectsKeyBoardRouteImport } from './routes/_app/projects.$key.board'
@@ -45,6 +47,7 @@ import { Route as AppProjectsKeyListRouteImport } from './routes/_app/projects.$
 import { Route as AppProjectsKeySettingsRouteImport } from './routes/_app/projects.$key.settings'
 import { Route as AppProjectsKeySprintsRouteImport } from './routes/_app/projects.$key.sprints'
 import { Route as AppProjectsKeyVaultRouteImport } from './routes/_app/projects.$key.vault'
+import { Route as AppVaultTeamsIdRouteImport } from './routes/_app/vault.teams.$id'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -186,6 +189,16 @@ const AppTasksRefRoute = AppTasksRefRouteImport.update({
   path: '/tasks/$ref',
   getParentRoute: () => AppRoute,
 } as any)
+const AppVaultIndexRoute = AppVaultIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppVaultRoute,
+} as any)
+const AppVaultCompanyRoute = AppVaultCompanyRouteImport.update({
+  id: '/company',
+  path: '/company',
+  getParentRoute: () => AppVaultRoute,
+} as any)
 const AppProjectsKeyIndexRoute = AppProjectsKeyIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -226,6 +239,11 @@ const AppProjectsKeyVaultRoute = AppProjectsKeyVaultRouteImport.update({
   path: '/vault',
   getParentRoute: () => AppProjectsKeyRoute,
 } as any)
+const AppVaultTeamsIdRoute = AppVaultTeamsIdRouteImport.update({
+  id: '/teams/$id',
+  path: '/teams/$id',
+  getParentRoute: () => AppVaultRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
@@ -238,7 +256,7 @@ export interface FileRoutesByFullPath {
   '/inbox': typeof AppInboxRouteWithChildren
   '/my-tasks': typeof AppMyTasksRouteWithChildren
   '/settings': typeof AppSettingsRouteWithChildren
-  '/vault': typeof AppVaultRoute
+  '/vault': typeof AppVaultRouteWithChildren
   '/join/$token': typeof JoinTokenRoute
   '/inbox/$view': typeof AppInboxViewRoute
   '/my-tasks/board': typeof AppMyTasksBoardRoute
@@ -252,9 +270,11 @@ export interface FileRoutesByFullPath {
   '/settings/teams': typeof AppSettingsTeamsRoute
   '/settings/workspace': typeof AppSettingsWorkspaceRoute
   '/tasks/$ref': typeof AppTasksRefRoute
+  '/vault/company': typeof AppVaultCompanyRoute
   '/inbox/': typeof AppInboxIndexRoute
   '/my-tasks/': typeof AppMyTasksIndexRoute
   '/settings/': typeof AppSettingsIndexRoute
+  '/vault/': typeof AppVaultIndexRoute
   '/projects/$key/$tab': typeof AppProjectsKeyTabRoute
   '/projects/$key/board': typeof AppProjectsKeyBoardRoute
   '/projects/$key/calendar': typeof AppProjectsKeyCalendarRoute
@@ -262,6 +282,7 @@ export interface FileRoutesByFullPath {
   '/projects/$key/settings': typeof AppProjectsKeySettingsRoute
   '/projects/$key/sprints': typeof AppProjectsKeySprintsRoute
   '/projects/$key/vault': typeof AppProjectsKeyVaultRoute
+  '/vault/teams/$id': typeof AppVaultTeamsIdRoute
   '/projects/$key/': typeof AppProjectsKeyIndexRoute
 }
 export interface FileRoutesByTo {
@@ -271,7 +292,6 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/setup': typeof SetupRoute
   '/unsubscribe': typeof UnsubscribeRoute
-  '/vault': typeof AppVaultRoute
   '/join/$token': typeof JoinTokenRoute
   '/': typeof AppIndexRoute
   '/inbox/$view': typeof AppInboxViewRoute
@@ -285,9 +305,11 @@ export interface FileRoutesByTo {
   '/settings/teams': typeof AppSettingsTeamsRoute
   '/settings/workspace': typeof AppSettingsWorkspaceRoute
   '/tasks/$ref': typeof AppTasksRefRoute
+  '/vault/company': typeof AppVaultCompanyRoute
   '/inbox': typeof AppInboxIndexRoute
   '/my-tasks': typeof AppMyTasksIndexRoute
   '/settings': typeof AppSettingsIndexRoute
+  '/vault': typeof AppVaultIndexRoute
   '/projects/$key/$tab': typeof AppProjectsKeyTabRoute
   '/projects/$key/board': typeof AppProjectsKeyBoardRoute
   '/projects/$key/calendar': typeof AppProjectsKeyCalendarRoute
@@ -295,6 +317,7 @@ export interface FileRoutesByTo {
   '/projects/$key/settings': typeof AppProjectsKeySettingsRoute
   '/projects/$key/sprints': typeof AppProjectsKeySprintsRoute
   '/projects/$key/vault': typeof AppProjectsKeyVaultRoute
+  '/vault/teams/$id': typeof AppVaultTeamsIdRoute
   '/projects/$key': typeof AppProjectsKeyIndexRoute
 }
 export interface FileRoutesById {
@@ -309,7 +332,7 @@ export interface FileRoutesById {
   '/_app/inbox': typeof AppInboxRouteWithChildren
   '/_app/my-tasks': typeof AppMyTasksRouteWithChildren
   '/_app/settings': typeof AppSettingsRouteWithChildren
-  '/_app/vault': typeof AppVaultRoute
+  '/_app/vault': typeof AppVaultRouteWithChildren
   '/join/$token': typeof JoinTokenRoute
   '/_app/': typeof AppIndexRoute
   '/_app/inbox/$view': typeof AppInboxViewRoute
@@ -324,9 +347,11 @@ export interface FileRoutesById {
   '/_app/settings/teams': typeof AppSettingsTeamsRoute
   '/_app/settings/workspace': typeof AppSettingsWorkspaceRoute
   '/_app/tasks/$ref': typeof AppTasksRefRoute
+  '/_app/vault/company': typeof AppVaultCompanyRoute
   '/_app/inbox/': typeof AppInboxIndexRoute
   '/_app/my-tasks/': typeof AppMyTasksIndexRoute
   '/_app/settings/': typeof AppSettingsIndexRoute
+  '/_app/vault/': typeof AppVaultIndexRoute
   '/_app/projects/$key/$tab': typeof AppProjectsKeyTabRoute
   '/_app/projects/$key/board': typeof AppProjectsKeyBoardRoute
   '/_app/projects/$key/calendar': typeof AppProjectsKeyCalendarRoute
@@ -334,6 +359,7 @@ export interface FileRoutesById {
   '/_app/projects/$key/settings': typeof AppProjectsKeySettingsRoute
   '/_app/projects/$key/sprints': typeof AppProjectsKeySprintsRoute
   '/_app/projects/$key/vault': typeof AppProjectsKeyVaultRoute
+  '/_app/vault/teams/$id': typeof AppVaultTeamsIdRoute
   '/_app/projects/$key/': typeof AppProjectsKeyIndexRoute
 }
 export interface FileRouteTypes {
@@ -363,9 +389,11 @@ export interface FileRouteTypes {
     | '/settings/teams'
     | '/settings/workspace'
     | '/tasks/$ref'
+    | '/vault/company'
     | '/inbox/'
     | '/my-tasks/'
     | '/settings/'
+    | '/vault/'
     | '/projects/$key/$tab'
     | '/projects/$key/board'
     | '/projects/$key/calendar'
@@ -373,6 +401,7 @@ export interface FileRouteTypes {
     | '/projects/$key/settings'
     | '/projects/$key/sprints'
     | '/projects/$key/vault'
+    | '/vault/teams/$id'
     | '/projects/$key/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -382,7 +411,6 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/setup'
     | '/unsubscribe'
-    | '/vault'
     | '/join/$token'
     | '/'
     | '/inbox/$view'
@@ -396,9 +424,11 @@ export interface FileRouteTypes {
     | '/settings/teams'
     | '/settings/workspace'
     | '/tasks/$ref'
+    | '/vault/company'
     | '/inbox'
     | '/my-tasks'
     | '/settings'
+    | '/vault'
     | '/projects/$key/$tab'
     | '/projects/$key/board'
     | '/projects/$key/calendar'
@@ -406,6 +436,7 @@ export interface FileRouteTypes {
     | '/projects/$key/settings'
     | '/projects/$key/sprints'
     | '/projects/$key/vault'
+    | '/vault/teams/$id'
     | '/projects/$key'
   id:
     | '__root__'
@@ -434,9 +465,11 @@ export interface FileRouteTypes {
     | '/_app/settings/teams'
     | '/_app/settings/workspace'
     | '/_app/tasks/$ref'
+    | '/_app/vault/company'
     | '/_app/inbox/'
     | '/_app/my-tasks/'
     | '/_app/settings/'
+    | '/_app/vault/'
     | '/_app/projects/$key/$tab'
     | '/_app/projects/$key/board'
     | '/_app/projects/$key/calendar'
@@ -444,6 +477,7 @@ export interface FileRouteTypes {
     | '/_app/projects/$key/settings'
     | '/_app/projects/$key/sprints'
     | '/_app/projects/$key/vault'
+    | '/_app/vault/teams/$id'
     | '/_app/projects/$key/'
   fileRoutesById: FileRoutesById
 }
@@ -656,6 +690,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppTasksRefRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/vault/': {
+      id: '/_app/vault/'
+      path: '/'
+      fullPath: '/vault/'
+      preLoaderRoute: typeof AppVaultIndexRouteImport
+      parentRoute: typeof AppVaultRoute
+    }
+    '/_app/vault/company': {
+      id: '/_app/vault/company'
+      path: '/company'
+      fullPath: '/vault/company'
+      preLoaderRoute: typeof AppVaultCompanyRouteImport
+      parentRoute: typeof AppVaultRoute
+    }
     '/_app/projects/$key/': {
       id: '/_app/projects/$key/'
       path: '/'
@@ -711,6 +759,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/projects/$key/vault'
       preLoaderRoute: typeof AppProjectsKeyVaultRouteImport
       parentRoute: typeof AppProjectsKeyRoute
+    }
+    '/_app/vault/teams/$id': {
+      id: '/_app/vault/teams/$id'
+      path: '/teams/$id'
+      fullPath: '/vault/teams/$id'
+      preLoaderRoute: typeof AppVaultTeamsIdRouteImport
+      parentRoute: typeof AppVaultRoute
     }
   }
 }
@@ -769,6 +824,22 @@ const AppSettingsRouteWithChildren = AppSettingsRoute._addFileChildren(
   AppSettingsRouteChildren,
 )
 
+interface AppVaultRouteChildren {
+  AppVaultCompanyRoute: typeof AppVaultCompanyRoute
+  AppVaultIndexRoute: typeof AppVaultIndexRoute
+  AppVaultTeamsIdRoute: typeof AppVaultTeamsIdRoute
+}
+
+const AppVaultRouteChildren: AppVaultRouteChildren = {
+  AppVaultCompanyRoute: AppVaultCompanyRoute,
+  AppVaultIndexRoute: AppVaultIndexRoute,
+  AppVaultTeamsIdRoute: AppVaultTeamsIdRoute,
+}
+
+const AppVaultRouteWithChildren = AppVaultRoute._addFileChildren(
+  AppVaultRouteChildren,
+)
+
 interface AppProjectsKeyRouteChildren {
   AppProjectsKeyTabRoute: typeof AppProjectsKeyTabRoute
   AppProjectsKeyBoardRoute: typeof AppProjectsKeyBoardRoute
@@ -799,7 +870,7 @@ interface AppRouteChildren {
   AppInboxRoute: typeof AppInboxRouteWithChildren
   AppMyTasksRoute: typeof AppMyTasksRouteWithChildren
   AppSettingsRoute: typeof AppSettingsRouteWithChildren
-  AppVaultRoute: typeof AppVaultRoute
+  AppVaultRoute: typeof AppVaultRouteWithChildren
   AppIndexRoute: typeof AppIndexRoute
   AppProjectsKeyRoute: typeof AppProjectsKeyRouteWithChildren
   AppProjectsArchivedRoute: typeof AppProjectsArchivedRoute
@@ -810,7 +881,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppInboxRoute: AppInboxRouteWithChildren,
   AppMyTasksRoute: AppMyTasksRouteWithChildren,
   AppSettingsRoute: AppSettingsRouteWithChildren,
-  AppVaultRoute: AppVaultRoute,
+  AppVaultRoute: AppVaultRouteWithChildren,
   AppIndexRoute: AppIndexRoute,
   AppProjectsKeyRoute: AppProjectsKeyRouteWithChildren,
   AppProjectsArchivedRoute: AppProjectsArchivedRoute,

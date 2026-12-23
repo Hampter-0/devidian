@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  boolean,
   check,
   index,
   integer,
@@ -14,8 +15,9 @@ import { storedFile } from "./attachment.js";
 import { user } from "./auth.js";
 import { id, timestamps } from "./columns.js";
 import { project } from "./project.js";
+import { team } from "./team.js";
 
-// Holds the notes of one person or one project; made when it is first opened.
+// Holds the notes of one person, project or team, or of the whole company; made when it is first opened.
 export const vault = pgTable(
   "vault",
   {
@@ -26,9 +28,21 @@ export const vault = pgTable(
     projectId: uuid()
       .unique()
       .references(() => project.id, { onDelete: "cascade" }),
+    teamId: uuid()
+      .unique()
+      .references(() => team.id, { onDelete: "cascade" }),
+    isCompany: boolean().notNull().default(false),
     ...timestamps(),
   },
-  (table) => [check("vault_one_home", sql`num_nonnulls(${table.ownerId}, ${table.projectId}) = 1`)],
+  (table) => [
+    uniqueIndex("vault_one_company")
+      .on(table.isCompany)
+      .where(sql`${table.isCompany}`),
+    check(
+      "vault_one_home",
+      sql`num_nonnulls(${table.ownerId}, ${table.projectId}, ${table.teamId}) + ${table.isCompany}::int = 1`,
+    ),
+  ],
 );
 
 export const vaultFolder = pgTable(

@@ -2,7 +2,7 @@ import { linksTo, renameLinks, type Folder, type Note } from "@devidian/shared";
 
 export type FakeNote = Omit<Note, "updatedAt" | "updatedBy">;
 
-// The notes of your own vault; a project's vault answers with the same ones.
+// The notes of every vault; they all answer with the same ones.
 export interface FakeVaultState {
   folders: Folder[];
   notes: FakeNote[];
@@ -119,7 +119,7 @@ function noteResponse(
 }
 
 export function vaultResponse(state: FakeVaultState, url: string, method: string, body: unknown) {
-  const [, rest] = /^\/api\/(?:projects\/\w+\/)?vault(.*)$/.exec(url) ?? [];
+  const [, rest] = /^\/api\/(?:company\/|(?:projects|teams)\/[\w-]+\/)?vault(.*)$/.exec(url) ?? [];
   if (rest === undefined) {
     return undefined;
   }
