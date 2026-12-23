@@ -10,6 +10,7 @@ export const Route = createFileRoute("/_app/my-tasks")({
 const tabs: TabLink[] = [
   { to: "/my-tasks/list", label: "List" },
   { to: "/my-tasks/board", label: "Board" },
+  { to: "/my-tasks/calendar", label: "Calendar" },
 ];
 
 function MyTasksLayout() {

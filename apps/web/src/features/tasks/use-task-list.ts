@@ -151,9 +151,9 @@ export function useTaskList(projectKey: string, initial: InitialData) {
 
   const actions = {
     ...extras.actions,
-    add: (title: string, sectionId: string | null) =>
+    add: (title: string, sectionId: string | null, dueDate?: string) =>
       attempt(async () => {
-        const created = await createTask(projectKey, title, { sectionId });
+        const created = await createTask(projectKey, title, { sectionId, dueDate });
         setTasks((current) => [...current, created]);
       }),
     addSubtask: (parent: Task, title: string) =>

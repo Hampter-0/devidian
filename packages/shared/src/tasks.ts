@@ -124,6 +124,7 @@ export const createTaskSchema = z.object({
   title,
   sectionId: z.uuid().nullable().optional(),
   parentId: z.uuid().optional(),
+  dueDate: z.iso.date().optional(),
 });
 
 export const updateTaskSchema = z

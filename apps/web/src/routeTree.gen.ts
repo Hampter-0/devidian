@@ -26,6 +26,7 @@ import { Route as AppInboxIndexRouteImport } from './routes/_app/inbox.index'
 import { Route as AppInboxViewRouteImport } from './routes/_app/inbox.$view'
 import { Route as AppMyTasksIndexRouteImport } from './routes/_app/my-tasks.index'
 import { Route as AppMyTasksBoardRouteImport } from './routes/_app/my-tasks.board'
+import { Route as AppMyTasksCalendarRouteImport } from './routes/_app/my-tasks.calendar'
 import { Route as AppMyTasksListRouteImport } from './routes/_app/my-tasks.list'
 import { Route as AppProjectsKeyRouteImport } from './routes/_app/projects.$key'
 import { Route as AppProjectsArchivedRouteImport } from './routes/_app/projects.archived'
@@ -39,6 +40,7 @@ import { Route as AppTasksRefRouteImport } from './routes/_app/tasks.$ref'
 import { Route as AppProjectsKeyIndexRouteImport } from './routes/_app/projects.$key.index'
 import { Route as AppProjectsKeyTabRouteImport } from './routes/_app/projects.$key.$tab'
 import { Route as AppProjectsKeyBoardRouteImport } from './routes/_app/projects.$key.board'
+import { Route as AppProjectsKeyCalendarRouteImport } from './routes/_app/projects.$key.calendar'
 import { Route as AppProjectsKeyListRouteImport } from './routes/_app/projects.$key.list'
 import { Route as AppProjectsKeySettingsRouteImport } from './routes/_app/projects.$key.settings'
 
@@ -126,6 +128,11 @@ const AppMyTasksBoardRoute = AppMyTasksBoardRouteImport.update({
   path: '/board',
   getParentRoute: () => AppMyTasksRoute,
 } as any)
+const AppMyTasksCalendarRoute = AppMyTasksCalendarRouteImport.update({
+  id: '/calendar',
+  path: '/calendar',
+  getParentRoute: () => AppMyTasksRoute,
+} as any)
 const AppMyTasksListRoute = AppMyTasksListRouteImport.update({
   id: '/list',
   path: '/list',
@@ -192,6 +199,11 @@ const AppProjectsKeyBoardRoute = AppProjectsKeyBoardRouteImport.update({
   path: '/board',
   getParentRoute: () => AppProjectsKeyRoute,
 } as any)
+const AppProjectsKeyCalendarRoute = AppProjectsKeyCalendarRouteImport.update({
+  id: '/calendar',
+  path: '/calendar',
+  getParentRoute: () => AppProjectsKeyRoute,
+} as any)
 const AppProjectsKeyListRoute = AppProjectsKeyListRouteImport.update({
   id: '/list',
   path: '/list',
@@ -218,6 +230,7 @@ export interface FileRoutesByFullPath {
   '/join/$token': typeof JoinTokenRoute
   '/inbox/$view': typeof AppInboxViewRoute
   '/my-tasks/board': typeof AppMyTasksBoardRoute
+  '/my-tasks/calendar': typeof AppMyTasksCalendarRoute
   '/my-tasks/list': typeof AppMyTasksListRoute
   '/projects/$key': typeof AppProjectsKeyRouteWithChildren
   '/projects/archived': typeof AppProjectsArchivedRoute
@@ -232,6 +245,7 @@ export interface FileRoutesByFullPath {
   '/settings/': typeof AppSettingsIndexRoute
   '/projects/$key/$tab': typeof AppProjectsKeyTabRoute
   '/projects/$key/board': typeof AppProjectsKeyBoardRoute
+  '/projects/$key/calendar': typeof AppProjectsKeyCalendarRoute
   '/projects/$key/list': typeof AppProjectsKeyListRoute
   '/projects/$key/settings': typeof AppProjectsKeySettingsRoute
   '/projects/$key/': typeof AppProjectsKeyIndexRoute
@@ -248,6 +262,7 @@ export interface FileRoutesByTo {
   '/': typeof AppIndexRoute
   '/inbox/$view': typeof AppInboxViewRoute
   '/my-tasks/board': typeof AppMyTasksBoardRoute
+  '/my-tasks/calendar': typeof AppMyTasksCalendarRoute
   '/my-tasks/list': typeof AppMyTasksListRoute
   '/projects/archived': typeof AppProjectsArchivedRoute
   '/settings/account': typeof AppSettingsAccountRoute
@@ -261,6 +276,7 @@ export interface FileRoutesByTo {
   '/settings': typeof AppSettingsIndexRoute
   '/projects/$key/$tab': typeof AppProjectsKeyTabRoute
   '/projects/$key/board': typeof AppProjectsKeyBoardRoute
+  '/projects/$key/calendar': typeof AppProjectsKeyCalendarRoute
   '/projects/$key/list': typeof AppProjectsKeyListRoute
   '/projects/$key/settings': typeof AppProjectsKeySettingsRoute
   '/projects/$key': typeof AppProjectsKeyIndexRoute
@@ -282,6 +298,7 @@ export interface FileRoutesById {
   '/_app/': typeof AppIndexRoute
   '/_app/inbox/$view': typeof AppInboxViewRoute
   '/_app/my-tasks/board': typeof AppMyTasksBoardRoute
+  '/_app/my-tasks/calendar': typeof AppMyTasksCalendarRoute
   '/_app/my-tasks/list': typeof AppMyTasksListRoute
   '/_app/projects/$key': typeof AppProjectsKeyRouteWithChildren
   '/_app/projects/archived': typeof AppProjectsArchivedRoute
@@ -296,6 +313,7 @@ export interface FileRoutesById {
   '/_app/settings/': typeof AppSettingsIndexRoute
   '/_app/projects/$key/$tab': typeof AppProjectsKeyTabRoute
   '/_app/projects/$key/board': typeof AppProjectsKeyBoardRoute
+  '/_app/projects/$key/calendar': typeof AppProjectsKeyCalendarRoute
   '/_app/projects/$key/list': typeof AppProjectsKeyListRoute
   '/_app/projects/$key/settings': typeof AppProjectsKeySettingsRoute
   '/_app/projects/$key/': typeof AppProjectsKeyIndexRoute
@@ -317,6 +335,7 @@ export interface FileRouteTypes {
     | '/join/$token'
     | '/inbox/$view'
     | '/my-tasks/board'
+    | '/my-tasks/calendar'
     | '/my-tasks/list'
     | '/projects/$key'
     | '/projects/archived'
@@ -331,6 +350,7 @@ export interface FileRouteTypes {
     | '/settings/'
     | '/projects/$key/$tab'
     | '/projects/$key/board'
+    | '/projects/$key/calendar'
     | '/projects/$key/list'
     | '/projects/$key/settings'
     | '/projects/$key/'
@@ -347,6 +367,7 @@ export interface FileRouteTypes {
     | '/'
     | '/inbox/$view'
     | '/my-tasks/board'
+    | '/my-tasks/calendar'
     | '/my-tasks/list'
     | '/projects/archived'
     | '/settings/account'
@@ -360,6 +381,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/projects/$key/$tab'
     | '/projects/$key/board'
+    | '/projects/$key/calendar'
     | '/projects/$key/list'
     | '/projects/$key/settings'
     | '/projects/$key'
@@ -380,6 +402,7 @@ export interface FileRouteTypes {
     | '/_app/'
     | '/_app/inbox/$view'
     | '/_app/my-tasks/board'
+    | '/_app/my-tasks/calendar'
     | '/_app/my-tasks/list'
     | '/_app/projects/$key'
     | '/_app/projects/archived'
@@ -394,6 +417,7 @@ export interface FileRouteTypes {
     | '/_app/settings/'
     | '/_app/projects/$key/$tab'
     | '/_app/projects/$key/board'
+    | '/_app/projects/$key/calendar'
     | '/_app/projects/$key/list'
     | '/_app/projects/$key/settings'
     | '/_app/projects/$key/'
@@ -531,6 +555,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMyTasksBoardRouteImport
       parentRoute: typeof AppMyTasksRoute
     }
+    '/_app/my-tasks/calendar': {
+      id: '/_app/my-tasks/calendar'
+      path: '/calendar'
+      fullPath: '/my-tasks/calendar'
+      preLoaderRoute: typeof AppMyTasksCalendarRouteImport
+      parentRoute: typeof AppMyTasksRoute
+    }
     '/_app/my-tasks/list': {
       id: '/_app/my-tasks/list'
       path: '/list'
@@ -622,6 +653,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppProjectsKeyBoardRouteImport
       parentRoute: typeof AppProjectsKeyRoute
     }
+    '/_app/projects/$key/calendar': {
+      id: '/_app/projects/$key/calendar'
+      path: '/calendar'
+      fullPath: '/projects/$key/calendar'
+      preLoaderRoute: typeof AppProjectsKeyCalendarRouteImport
+      parentRoute: typeof AppProjectsKeyRoute
+    }
     '/_app/projects/$key/list': {
       id: '/_app/projects/$key/list'
       path: '/list'
@@ -655,12 +693,14 @@ const AppInboxRouteWithChildren = AppInboxRoute._addFileChildren(
 
 interface AppMyTasksRouteChildren {
   AppMyTasksBoardRoute: typeof AppMyTasksBoardRoute
+  AppMyTasksCalendarRoute: typeof AppMyTasksCalendarRoute
   AppMyTasksListRoute: typeof AppMyTasksListRoute
   AppMyTasksIndexRoute: typeof AppMyTasksIndexRoute
 }
 
 const AppMyTasksRouteChildren: AppMyTasksRouteChildren = {
   AppMyTasksBoardRoute: AppMyTasksBoardRoute,
+  AppMyTasksCalendarRoute: AppMyTasksCalendarRoute,
   AppMyTasksListRoute: AppMyTasksListRoute,
   AppMyTasksIndexRoute: AppMyTasksIndexRoute,
 }
@@ -694,6 +734,7 @@ const AppSettingsRouteWithChildren = AppSettingsRoute._addFileChildren(
 interface AppProjectsKeyRouteChildren {
   AppProjectsKeyTabRoute: typeof AppProjectsKeyTabRoute
   AppProjectsKeyBoardRoute: typeof AppProjectsKeyBoardRoute
+  AppProjectsKeyCalendarRoute: typeof AppProjectsKeyCalendarRoute
   AppProjectsKeyListRoute: typeof AppProjectsKeyListRoute
   AppProjectsKeySettingsRoute: typeof AppProjectsKeySettingsRoute
   AppProjectsKeyIndexRoute: typeof AppProjectsKeyIndexRoute
@@ -702,6 +743,7 @@ interface AppProjectsKeyRouteChildren {
 const AppProjectsKeyRouteChildren: AppProjectsKeyRouteChildren = {
   AppProjectsKeyTabRoute: AppProjectsKeyTabRoute,
   AppProjectsKeyBoardRoute: AppProjectsKeyBoardRoute,
+  AppProjectsKeyCalendarRoute: AppProjectsKeyCalendarRoute,
   AppProjectsKeyListRoute: AppProjectsKeyListRoute,
   AppProjectsKeySettingsRoute: AppProjectsKeySettingsRoute,
   AppProjectsKeyIndexRoute: AppProjectsKeyIndexRoute,

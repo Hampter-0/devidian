@@ -34,12 +34,24 @@ export function fieldIdOf(column: Column) {
   return column.slice("field:".length);
 }
 
+const calendarSchema = z.object({
+  zoom: z.enum(["month", "week"]).catch("month"),
+  weekends: z.boolean().catch(true),
+  spans: z.boolean().catch(true),
+  // What tasks are coloured by; empty until someone chooses.
+  color: z.string().catch(""),
+});
+type CalendarLook = z.infer<typeof calendarSchema>;
+
+const CALENDAR: CalendarLook = { zoom: "month", weekends: true, spans: true, color: "" };
+
 const optionsSchema = z.object({
   hidden: z.array(z.string()).catch([]),
   subtasksExpanded: z.boolean().catch(false),
   // Folded sections and groups by id.
   folded: z.array(z.string()).catch([]),
   hideEmpty: z.boolean().catch(false),
+  calendar: calendarSchema.catch(CALENDAR),
 });
 export type ListOptions = z.infer<typeof optionsSchema>;
 
@@ -48,6 +60,7 @@ const DEFAULTS: ListOptions = {
   subtasksExpanded: false,
   folded: [],
   hideEmpty: false,
+  calendar: CALENDAR,
 };
 
 function read(key: string): ListOptions {
@@ -93,6 +106,9 @@ export function useListOptions(name: string) {
     },
     setHideEmpty: (hideEmpty: boolean) => {
       change({ hideEmpty });
+    },
+    setCalendar: (calendar: Partial<CalendarLook>) => {
+      change({ calendar: { ...options.calendar, ...calendar } });
     },
   };
 }

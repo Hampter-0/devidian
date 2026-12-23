@@ -28,6 +28,7 @@ import {
   uniqueByName,
   uniquePeople,
   visibleColumns,
+  type Layout,
 } from "./task-view-helpers.js";
 import { useViewFields } from "./fields/use-view-fields.js";
 import { useCardImages } from "./use-card-images.js";
@@ -52,8 +53,8 @@ export interface TaskViewProps {
   workspaceName: string;
   // Shows My tasks rather than a project.
   mine?: boolean;
-  // The board shows cards; it has its own options.
-  board?: boolean;
+  // Each has its own options.
+  layout?: Layout;
   // Whether the cards of a project's board show images.
   cardImages?: boolean;
   isOpen: (task: Task) => boolean;
@@ -63,11 +64,11 @@ export interface TaskViewProps {
   onOpen: (task: Task | undefined) => void;
 }
 
-// What the list and the board share: the tasks in their groups, picking, dragging and the open task.
+// What the list, the board and the calendar share: the tasks in their groups, picking, dragging and the open task.
 export function useTaskView(props: TaskViewProps) {
   const { projectKey, people, others, settings, onOpen, mine = false } = props;
   const [query, setQuery] = useState("");
-  const options = useListOptions(optionsName(projectKey, mine, props.board ?? false));
+  const options = useListOptions(optionsName(projectKey, mine, props.layout ?? "list"));
   const list = useTaskList(projectKey, {
     tasks: props.initialTasks,
     sections: props.initialSections,

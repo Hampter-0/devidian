@@ -7,6 +7,7 @@ interface CompleteButtonProps {
   // Milestones show as a diamond and approvals as a rounded square.
   type?: Task["type"];
   approval?: Task["approval"];
+  className?: string;
   onToggle: () => void;
 }
 
@@ -30,7 +31,7 @@ function Outline({ type, className }: { type: Task["type"]; className: string })
 
 // Drawn as SVG, so the circle stays round at any display scaling.
 export function CompleteButton(props: CompleteButtonProps) {
-  const { completed, taskRef, type = "task", approval = "pending", onToggle } = props;
+  const { completed, taskRef, type = "task", approval = "pending", className, onToggle } = props;
   let label = `Mark ${taskRef} complete`;
   if (completed) {
     label = `Mark ${taskRef} incomplete`;
@@ -46,6 +47,7 @@ export function CompleteButton(props: CompleteButtonProps) {
         "group/check relative size-4 shrink-0 cursor-pointer text-text-muted transition-colors hover:text-success",
         completed && "text-success",
         type === "approval" && APPROVAL_TONES[approval],
+        className,
       )}
     >
       <svg viewBox="0 0 20 20" className="size-4" aria-hidden>
