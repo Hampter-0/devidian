@@ -20,6 +20,7 @@ function ProjectLayout() {
   const tabs: TabLink[] = [
     { to: "/projects/$key/board", params, label: "Board" },
     { to: "/projects/$key/list", params, label: "List" },
+    { to: "/projects/$key/calendar", params, label: "Calendar" },
     { to: "/projects/$key/$tab", params: { ...params, tab: "vault" }, label: "Vault" },
     { to: "/projects/$key/$tab", params: { ...params, tab: "planning" }, label: "Planning" },
     { to: "/projects/$key/settings", params, label: "Settings" },

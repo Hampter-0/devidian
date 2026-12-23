@@ -14,7 +14,7 @@ const DROP_BEFORE =
   "before:absolute before:inset-y-0 before:-left-2 before:w-0.5 before:rounded-full before:bg-obsidian-500";
 
 export function TaskBoard(props: TaskViewProps) {
-  const view = useTaskView({ ...props, board: true });
+  const view = useTaskView({ ...props, layout: "board" });
   const { groups, fieldGroups, sorted, canAdd, context } = view;
   const { drag, sections, folding, myTasks } = context;
   const [adding, setAdding] = useState<{ sectionId: string | null } | null>(null);

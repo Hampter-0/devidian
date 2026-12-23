@@ -46,6 +46,14 @@ describe("tasks", () => {
     expect(await titles()).toEqual(["Add a logo"]);
   });
 
+  it("adds a task on a day", async () => {
+    const url = "/api/projects/DEV/tasks";
+    const added = await call(jane, "POST", url, { title: "Party", dueDate: "2026-12-24" });
+    expect(added.json<Task>()).toMatchObject({ dueDate: "2026-12-24", startDate: null });
+    const wrong = await call(jane, "POST", url, { title: "Party", dueDate: "Friday" });
+    expect(wrong.statusCode).toBe(400);
+  });
+
   it("keeps the order tasks were added in", async () => {
     await addTask("First");
     await addTask("Second");

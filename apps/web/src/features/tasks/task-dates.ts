@@ -4,7 +4,7 @@ import type { DayRange, DueRange } from "./view-settings.js";
 const PAST_DAYS = { week: 7, month: 30 };
 
 // Monday of the week the day falls in.
-function weekStart(isoDate: string) {
+export function weekStart(isoDate: string) {
   const sinceMonday = (parseIsoDate(isoDate).getDay() + 6) % 7;
   return addDays(isoDate, -sinceMonday);
 }

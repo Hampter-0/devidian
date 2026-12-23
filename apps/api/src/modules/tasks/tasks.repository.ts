@@ -39,7 +39,7 @@ export function createTasksRepository(db: Database): TasksRepository {
 
   return {
     ...reader,
-    create: async (projectId, { title, sectionId, parentId }, createdById) => {
+    create: async (projectId, { title, sectionId, parentId, dueDate }, createdById) => {
       const number = await db.transaction(async (tx) => {
         const [row] = await tx
           .insert(task)
@@ -48,6 +48,7 @@ export function createTasksRepository(db: Database): TasksRepository {
             title,
             sectionId,
             parentId,
+            dueDate,
             createdById,
             number: await nextNumber(tx, projectId),
             position: await endPosition(tx, projectId),

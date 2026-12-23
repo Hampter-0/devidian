@@ -75,14 +75,16 @@ export function visibleColumns(hidden: string[], myTasks: boolean, fields: Field
   return columns.filter((column) => !hidden.includes(column));
 }
 
-// My tasks keeps one set of options; projects each their own, and boards theirs apart from lists.
-export function optionsName(projectKey: string, myTasks: boolean, board: boolean) {
+export type Layout = "list" | "board" | "calendar";
+
+// My tasks keeps one set of options; projects each their own, and boards and calendars theirs apart from lists.
+export function optionsName(projectKey: string, myTasks: boolean, layout: Layout) {
   const parts = [projectKey];
   if (myTasks) {
     parts[0] = "my-tasks";
   }
-  if (board) {
-    parts.push("board");
+  if (layout !== "list") {
+    parts.push(layout);
   }
   return parts.join(":");
 }

@@ -118,11 +118,13 @@ function matchesFilter(task: Task, query: string) {
 }
 
 function create(state: FakeTasksState, projectKey: string, body: unknown) {
-  const { title, sectionId = null, parentId = null } = body as Partial<Task> & { title: string };
+  const input = body as Partial<Task> & { title: string };
+  const { title, sectionId = null, parentId = null, dueDate = null } = input;
   const task = {
     ...fakeTask(projectKey, nextNumber(state.tasks, projectKey), title),
     sectionId,
     parentId,
+    dueDate,
   };
   state.tasks.push(task);
   return Response.json(shownTask(state, task), { status: 201 });
