@@ -273,6 +273,7 @@ export {
 export {
   ATTACHMENT_PLACES,
   attachmentIdsIn,
+  filesIn,
   attachmentPath,
   attachmentPlaceSchema,
   attachmentSchema,
@@ -280,6 +281,7 @@ export {
   cardImageSchema,
   COMMENT_FILES_MAX,
   FILE_NAME_MAX,
+  uploadNameSchema,
   uploadQuerySchema,
   withAttachmentIds,
   type Attachment,

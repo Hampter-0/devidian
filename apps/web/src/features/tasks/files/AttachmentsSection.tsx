@@ -1,7 +1,7 @@
 import { Plus } from "lucide-react";
 import { Button } from "../../../components/ui/Button.js";
 import { FileTile } from "./FileTile.js";
-import { UploadCards } from "./UploadCards.js";
+import { UploadCards } from "../../../components/ui/files/UploadCards.js";
 import { useTaskFiles } from "./use-task-files.js";
 
 export function AttachmentsSection() {

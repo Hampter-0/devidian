@@ -1,9 +1,9 @@
-import { splitMentions, type Person } from "@devidian/shared";
+import { fileType, splitMentions, type Person } from "@devidian/shared";
 import type { JSONContent } from "@tiptap/core";
 import { useMemo, type ReactNode } from "react";
 import { fileIdOf } from "../../../lib/file-links.js";
 import { isSafeHref } from "./links.js";
-import { parseMarkdown } from "./markdown.js";
+import { parseMarkdown, plainText } from "./markdown.js";
 
 type Mark = NonNullable<JSONContent["marks"]>[number];
 
@@ -58,7 +58,7 @@ function words(text: string, people: Person[]) {
 
 interface Reading {
   people: Person[];
-  // Opens an image; without it only the names of images show, as in an excerpt.
+  // Opens an image or file; without it only their names show, as in an excerpt.
   onImage?: (id: string, name: string) => void;
 }
 
@@ -75,6 +75,21 @@ function TextImage({ node, onImage }: Pick<Reading, "onImage"> & { node: JSONCon
   if (!id || !onImage) {
     return alt;
   }
+  const { kind, label } = fileType(alt);
+  if (kind !== "image") {
+    return (
+      <button
+        type="button"
+        data-file={src}
+        data-label={label}
+        onClick={() => {
+          onImage(id, alt);
+        }}
+      >
+        {alt}
+      </button>
+    );
+  }
   return (
     <button
       type="button"
@@ -87,6 +102,10 @@ function TextImage({ node, onImage }: Pick<Reading, "onImage"> & { node: JSONCon
       <img src={src} alt={alt} />
     </button>
   );
+}
+
+function itemName({ content = [] }: JSONContent) {
+  return content.slice(0, 1).map(plainText).join("").trim();
 }
 
 function Block({ node, people, onImage }: Reading & { node: JSONContent }): ReactNode {
@@ -129,6 +148,19 @@ function Block({ node, people, onImage }: Reading & { node: JSONContent }): Reac
       return <th {...span}>{inside}</th>;
     case "tableCell":
       return <td {...span}>{inside}</td>;
+    case "taskList":
+      return <ul data-type="taskList">{inside}</ul>;
+    case "taskItem": {
+      const checked = node.attrs?.checked === true;
+      return (
+        <li data-checked={checked}>
+          <label>
+            <input type="checkbox" checked={checked} disabled aria-label={itemName(node)} />
+          </label>
+          <div>{inside}</div>
+        </li>
+      );
+    }
     case "orderedList":
       return <ol start={Number(node.attrs?.start ?? 1)}>{inside}</ol>;
     default:

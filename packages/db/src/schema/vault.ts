@@ -5,10 +5,12 @@ import {
   integer,
   pgTable,
   text,
+  timestamp,
   uniqueIndex,
   uuid,
   type AnyPgColumn,
 } from "drizzle-orm/pg-core";
+import { storedFile } from "./attachment.js";
 import { user } from "./auth.js";
 import { id, timestamps } from "./columns.js";
 import { project } from "./project.js";
@@ -64,4 +66,24 @@ export const note = pgTable(
     uniqueIndex("note_title_unique").on(table.vaultId, sql`lower(${table.title})`),
     index().on(table.folderId),
   ],
+);
+
+// A file in the texts of a vault. Notes in it can share one, so it belongs to the vault.
+export const vaultFile = pgTable(
+  "vault_file",
+  {
+    id: id(),
+    vaultId: uuid()
+      .notNull()
+      .references(() => vault.id, { onDelete: "cascade" }),
+    fileId: uuid()
+      .notNull()
+      .references(() => storedFile.id),
+    authorId: uuid().references(() => user.id, { onDelete: "set null" }),
+    name: text().notNull(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    // When it was first seen without a note that shows it.
+    unusedSince: timestamp({ withTimezone: true }),
+  },
+  (table) => [index().on(table.vaultId), index().on(table.fileId)],
 );

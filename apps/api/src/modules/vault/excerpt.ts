@@ -8,7 +8,7 @@ function plain(markdown: string) {
     .replace(/^\|.*\|$/gm, (row) => row.replace(/(?<!\\)\|/g, " "))
     .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
     .replace(/\\([^\p{L}\p{N}\s])/gu, "$1")
-    .replace(/^[ \t]*(?:#{1,6}|[-+*>]|\d+\.)\s+/gm, "")
+    .replace(/^[ \t]*(?:#{1,6}|[-+*>]|\d+\.)\s+(?:\[[ xX]\]\s+)?/gm, "")
     .replace(/\*\*|~~|==|`/g, "")
     .replace(/\s+/g, " ")
     .trim();

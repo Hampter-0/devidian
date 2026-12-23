@@ -1,8 +1,6 @@
-import type { AttachmentPlace } from "@devidian/shared";
 import { useRef, useState } from "react";
 import { getServerConfig } from "../../../lib/server-config.api.js";
 import { uploadFile } from "../../../lib/upload-file.js";
-import { uploadUrl } from "./files.api.js";
 
 export interface UploadedFile {
   id: string;
@@ -12,7 +10,7 @@ export interface UploadedFile {
 
 export interface Upload {
   key: string;
-  taskId: string;
+  ownerId: string;
   name: string;
   progress: number;
   error?: string;
@@ -30,8 +28,9 @@ function messageOf(error: unknown) {
   return "Upload failed";
 }
 
-// Sends files one after the other, so they stay in the order they were picked in.
-export function useUploads(taskId: string, place: AttachmentPlace) {
+// Sends files one after the other, so they stay in the order they were picked in. The owner is what
+// they are added to.
+export function useUploads(ownerId: string, urlFor: (name: string) => string) {
   const [all, setAll] = useState<Upload[]>([]);
   const queue = useRef(Promise.resolve());
 
@@ -62,7 +61,7 @@ export function useUploads(taskId: string, place: AttachmentPlace) {
     const onProgress = (progress: number) => {
       change(key, { progress });
     };
-    const url = uploadUrl(taskId, file.name, place);
+    const url = urlFor(file.name);
     const id = await uploadFile(url, file, { onProgress, signal });
     await onDone({ id, name: file.name, size: file.size });
     drop(key);
@@ -90,15 +89,15 @@ export function useUploads(taskId: string, place: AttachmentPlace) {
   }
 
   return {
-    // The panel can show another task before these are done.
-    uploads: all.filter((upload) => upload.taskId === taskId),
+    // Something else can be open before these are done.
+    uploads: all.filter((upload) => upload.ownerId === ownerId),
     add: (files: File[], onDone: OnDone) => {
       const added = files.map((file) => ({ key: crypto.randomUUID(), file }));
       setAll((current) => [
         ...current,
         ...added.map(({ key, file }) => ({
           key,
-          taskId,
+          ownerId,
           name: file.name,
           progress: 0,
           cancel: () => undefined,

@@ -10,7 +10,6 @@ import {
   taskAttachment,
   taskStory,
   type Database,
-  type SQL,
 } from "@devidian/db";
 import type { Attachment, AttachmentPlace } from "@devidian/shared";
 import { selectAttachments } from "./attachment-rows.js";
@@ -48,23 +47,12 @@ export interface AttachmentsRepository {
   // What the comment or activity line has besides text goes with its last file.
   remove: (attachment: AttachmentRow) => Promise<void>;
   removeDrafts: (before: Date) => Promise<void>;
-  startFile: () => Promise<string>;
-  finishFile: (fileId: string, size: number) => Promise<void>;
-  // Forgets files nothing uses and gives their ids, to take them off the disk.
-  forgetUnused: (which: { id: string } | { before: Date }) => Promise<string[]>;
 }
 
 interface ClaimingComment {
   storyId: string;
   taskId: string;
   authorId: string;
-}
-
-function chosen(which: { id: string } | { before: Date }): SQL {
-  if ("id" in which) {
-    return eq(storedFile.id, which.id);
-  }
-  return lt(storedFile.createdAt, which.before);
 }
 
 export function createAttachmentsRepository(db: Database): AttachmentsRepository {
@@ -168,24 +156,6 @@ export function createAttachmentsRepository(db: Database): AttachmentsRepository
       await db
         .delete(taskAttachment)
         .where(and(eq(taskAttachment.place, "draft"), lt(taskAttachment.createdAt, before)));
-    },
-    startFile: async () => {
-      const [row] = await db.insert(storedFile).values({}).returning({ id: storedFile.id });
-      if (!row) {
-        throw new Error("Could not start the file");
-      }
-      return row.id;
-    },
-    finishFile: async (fileId, size) => {
-      await db.update(storedFile).set({ size }).where(eq(storedFile.id, fileId));
-    },
-    forgetUnused: async (which) => {
-      const used = db.select({ id: taskAttachment.fileId }).from(taskAttachment);
-      const rows = await db
-        .delete(storedFile)
-        .where(and(chosen(which), notInArray(storedFile.id, used)))
-        .returning({ id: storedFile.id });
-      return rows.map((row) => row.id);
     },
   };
 }

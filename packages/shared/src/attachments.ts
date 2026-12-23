@@ -20,11 +20,14 @@ export const attachmentSchema = z.object({
   createdAt: z.iso.datetime(),
 });
 
-export const uploadQuerySchema = z.object({
+export const uploadNameSchema = z.object({
   name: z
     .string()
     .transform((name) => name.replace(/\p{Cc}/gu, "").trim())
     .pipe(z.string().min(1).max(FILE_NAME_MAX)),
+});
+
+export const uploadQuerySchema = uploadNameSchema.extend({
   place: attachmentPlaceSchema.default("task"),
 });
 
@@ -46,6 +49,17 @@ const PATH = /\/api\/attachments\/([0-9a-f-]{36})\/file/g;
 // The images a text shows, by id.
 export function attachmentIdsIn(text: string) {
   return [...new Set([...text.matchAll(PATH)].flatMap((match) => match[1] ?? []))];
+}
+
+const IN_TEXT = /!\[([^\]\n]*)\]\(\/api\/attachments\/([0-9a-f-]{36})\/file\)/g;
+
+// The files a text shows, in order.
+export function filesIn(text: string) {
+  const names = new Map<string, string>();
+  for (const [, name = "", id = ""] of text.matchAll(IN_TEXT)) {
+    names.set(id, name);
+  }
+  return [...names].map(([id, name]) => ({ id, name }));
 }
 
 export function withAttachmentIds(text: string, ids: Map<string, string>) {

@@ -35,6 +35,34 @@
     @apply list-decimal pl-6;
   }
 
+  ul[data-type="taskList"] {
+    @apply list-none pl-0;
+
+    > li {
+      @apply flex gap-2;
+    }
+
+    > li > label {
+      @apply flex h-5.5 shrink-0 items-center;
+    }
+
+    > li > div {
+      @apply min-w-0 flex-1;
+    }
+
+    input {
+      @apply size-4 cursor-pointer accent-obsidian-500;
+    }
+
+    input:disabled {
+      @apply cursor-default;
+    }
+
+    > li[data-checked="true"] > div > p {
+      @apply text-text-muted line-through;
+    }
+  }
+
   a,
   [data-mention] {
     @apply text-obsidian-300;
@@ -98,6 +126,19 @@
   }
 
   img.ProseMirror-selectednode {
+    @apply outline-2 outline-offset-2 outline-obsidian-500;
+  }
+
+  [data-file] {
+    @apply my-1 inline-flex max-w-full cursor-pointer items-center gap-2 rounded-lg border border-border bg-panel-raised px-3 py-2 text-left text-sm font-medium break-all hover:border-text-muted/40;
+  }
+
+  [data-file]::after {
+    @apply shrink-0 text-xs font-normal text-text-muted;
+    content: attr(data-label);
+  }
+
+  [data-file].ProseMirror-selectednode {
     @apply outline-2 outline-offset-2 outline-obsidian-500;
   }
 

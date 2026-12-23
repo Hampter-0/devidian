@@ -223,12 +223,18 @@ export function installFakeApi(initial: Partial<Omit<FakeApiState, "requests">> 
   });
   installFakeUploads((url) => {
     state.requests.push({ url, method: "POST", body: undefined });
-    const task = state.tasks.find(({ id }) => url.includes(id));
-    if (!task || state.uploads === "waiting") {
+    if (state.uploads === "waiting") {
       return undefined;
     }
     if (state.uploads === "failing") {
       return { status: 500, body: {} };
+    }
+    if (url.includes("/vault/files")) {
+      return { status: 201, body: { id: crypto.randomUUID() } };
+    }
+    const task = state.tasks.find(({ id }) => url.includes(id));
+    if (!task) {
+      return undefined;
     }
     return { status: 201, body: { id: fakeFile(state, task, me, url).id } };
   });

@@ -5,7 +5,7 @@ import { useTaskListContext } from "../task-list-context.js";
 import { AttachmentsSection } from "../files/AttachmentsSection.js";
 import { TaskFileDialogs } from "../files/TaskFileDialogs.js";
 import { TaskFilesContext, useOpenTaskFiles } from "../files/use-task-files.js";
-import { useFileDrop } from "../files/use-file-drop.js";
+import { useFileDrop } from "../../../components/ui/files/use-file-drop.js";
 import { useStories } from "../use-stories.js";
 import { useTaskShortcuts } from "../use-task-shortcuts.js";
 import type { TaskActions } from "../use-task-list.js";

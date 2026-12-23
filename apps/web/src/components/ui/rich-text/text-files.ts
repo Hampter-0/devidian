@@ -1,25 +1,27 @@
 import { attachmentPath, fileType } from "@devidian/shared";
 import { Extension, type Editor } from "@tiptap/core";
+import type { Node } from "@tiptap/pm/model";
 import { Plugin } from "@tiptap/pm/state";
 import { fileIdOf } from "../../../lib/file-links.js";
 import { pickFiles } from "../../../lib/pick-files.js";
 import { toMarkdown } from "./markdown.js";
 import { pastedFiles } from "./pasted-files.js";
 
-export interface PlacedImage {
+export interface PlacedFile {
   id: string;
   name: string;
 }
 
-// Puts an uploaded image where it was dropped and gives the whole text; undefined when the
+// Puts an uploaded file where it was dropped and gives the whole text; undefined when the
 // editor is gone by then.
-export type PlaceImage = (image: PlacedImage) => string | undefined;
+export type PlaceFile = (file: PlacedFile) => string | undefined;
 
 // What a text does with files that are put in it.
 export interface TextFilesHandlers {
-  onImages: (files: File[], place: PlaceImage) => void;
-  onFiles: (files: File[]) => void;
-  onOpenImage: (image: PlacedImage) => void;
+  onImages: (files: File[], place: PlaceFile) => void;
+  // A text that doesn't show files itself leaves the place alone.
+  onFiles: (files: File[], place: PlaceFile) => void;
+  onOpenFile: (file: PlacedFile) => void;
 }
 
 interface FilesStorage {
@@ -32,10 +34,19 @@ declare module "@tiptap/core" {
   }
 }
 
-const isImage = ({ name }: File) => fileType(name).kind === "image";
+const isImageName = (name: string) => fileType(name).kind === "image";
+const isImage = ({ name }: File) => isImageName(name);
+
+function fileAt({ type, attrs }: Node): PlacedFile | undefined {
+  const id = fileIdOf(attrs.src);
+  if (type.name !== "image" || !id) {
+    return undefined;
+  }
+  return { id, name: String(attrs.alt) };
+}
 
 // Follows a place in the text while people type on around it.
-function keepPlace(editor: Editor, start: number): PlaceImage {
+function keepPlace(editor: Editor, start: number): PlaceFile {
   let place = start;
   editor.on("transaction", ({ transaction }) => {
     place = transaction.mapping.map(place);
@@ -68,19 +79,20 @@ export function setTextFiles(editor: Editor, handlers: TextFilesHandlers | undef
   }
 }
 
-// Images go in the text, the rest goes with it.
-function take(editor: Editor, files: File[], at = editor.state.selection.from) {
+// Images go in the text; what happens with the rest is up to the text.
+export function takeFiles(editor: Editor, files: File[], at = editor.state.selection.from) {
   const { handlers } = editor.storage.textFiles;
   if (!handlers || files.length === 0) {
     return false;
   }
+  const place = keepPlace(editor, at);
   const images = files.filter(isImage);
   const others = files.filter((file) => !isImage(file));
   if (images.length > 0) {
-    handlers.onImages(images, keepPlace(editor, at));
+    handlers.onImages(images, place);
   }
   if (others.length > 0) {
-    handlers.onFiles(others);
+    handlers.onFiles(others, place);
   }
   return true;
 }
@@ -90,10 +102,10 @@ export function pickTextFiles(editor: Editor, imagesOnly: boolean) {
   pickFiles(
     (files) => {
       if (imagesOnly) {
-        take(editor, files, at);
+        takeFiles(editor, files, at);
         return;
       }
-      editor.storage.textFiles.handlers?.onFiles(files);
+      editor.storage.textFiles.handlers?.onFiles(files, keepPlace(editor, at));
     },
     { imagesOnly },
   );
@@ -108,22 +120,32 @@ export const TextFiles = Extension.create<object, FilesStorage>({
     return [
       new Plugin({
         props: {
-          handlePaste: (_view, event) => take(editor, pastedFiles(event.clipboardData)),
+          handlePaste: (_view, event) => takeFiles(editor, pastedFiles(event.clipboardData)),
           handleDrop: (view, event) => {
             const place = view.posAtCoords({ left: event.clientX, top: event.clientY });
-            const taken = take(editor, [...(event.dataTransfer?.files ?? [])], place?.pos);
+            const taken = takeFiles(editor, [...(event.dataTransfer?.files ?? [])], place?.pos);
             if (taken) {
               event.preventDefault();
             }
             return taken;
           },
-          handleDoubleClickOn: (_view, _pos, { type, attrs }) => {
-            const id = fileIdOf(attrs.src);
-            if (type.name !== "image" || !id) {
+          handleDOMEvents: {
+            click: (_view, event) => {
+              const card = (event.target as Element).closest("[data-file]");
+              const id = fileIdOf(card?.getAttribute("data-file"));
+              if (!card || !id) {
+                return false;
+              }
+              editor.storage.textFiles.handlers?.onOpenFile({ id, name: card.textContent });
+              return true;
+            },
+          },
+          handleDoubleClickOn: (_view, _pos, node) => {
+            const file = fileAt(node);
+            if (!file || !isImageName(file.name)) {
               return false;
             }
-            const { handlers } = editor.storage.textFiles;
-            handlers?.onOpenImage({ id, name: String(attrs.alt) });
+            editor.storage.textFiles.handlers?.onOpenFile(file);
             return true;
           },
         },

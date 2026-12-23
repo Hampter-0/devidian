@@ -4,7 +4,7 @@ import { pickFiles } from "../../../lib/pick-files.js";
 import type { ViewerFile } from "../../../components/ui/files/viewer-file.js";
 import type { Stories } from "../use-stories.js";
 import { deleteAttachment, listAttachments } from "./files.api.js";
-import { useUploads } from "./use-uploads.js";
+import { useTaskUploads } from "./use-task-uploads.js";
 
 interface OpenedFile {
   file: ViewerFile;
@@ -20,7 +20,7 @@ export function useOpenTaskFiles(task: Task, stories: Stories, userId: string) {
   const [all, setAll] = useState<Attachment[]>([]);
   const [viewing, setViewing] = useState<ViewerFile>();
   const [deleting, setDeleting] = useState<Attachment>();
-  const { uploads, add } = useUploads(task.id, "task");
+  const { uploads, add } = useTaskUploads(task.id, "task");
   const { version } = stories;
 
   useEffect(() => {

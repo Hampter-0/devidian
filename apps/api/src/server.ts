@@ -48,14 +48,14 @@ export async function buildServer(
   registerTeamsRoutes(app, services.teams, services.auth);
   registerSessionsRoutes(app, services.sessions, services.auth);
   registerSectionsRoutes(app, services.sections, services.auth);
-  registerVaultRoutes(app, services.vault, services.auth);
+  registerVaultRoutes(app, services);
   registerSprintsRoutes(app, services.sprints, services.auth);
   registerLabelsRoutes(app, services.labels, services.auth);
   registerFieldsRoutes(app, services.fields, services.fieldValues, services.auth);
   registerTasksRoutes(app, services.tasks, services.auth);
   registerTaskExtrasRoutes(app, services, services.auth);
   registerCommentsRoutes(app, services.comments, services.auth);
-  registerAttachmentsRoutes(app, services.attachments, services.fileStorage, services.auth);
+  registerAttachmentsRoutes(app, services);
   registerInboxRoutes(app, services.inbox, services.auth);
   registerNotificationSettingsRoutes(app, services.notificationSettings, services.auth);
   registerTaskRemindersRoutes(app, services.taskReminders, services.auth);

@@ -39,3 +39,21 @@ describe("images in text", () => {
     expect(screen.queryByRole("link")).toBeNull();
   });
 });
+
+describe("other parts of a text to read", () => {
+  it("shows a file as a card that opens", () => {
+    const onImage = vi.fn();
+    render(<RichText text={`![plan.pdf](${attachmentPath(ID)})`} onImage={onImage} />);
+    expect(screen.queryByRole("img")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "plan.pdf" }));
+    expect(onImage).toHaveBeenCalledWith(ID, "plan.pdf");
+  });
+
+  it("shows a checklist that can't be ticked", () => {
+    render(<RichText text={"- [x] Hay\n- [ ] Seeds"} />);
+    expect(screen.getByRole("checkbox", { name: "Hay" })).toHaveProperty("checked", true);
+    const open = screen.getByRole("checkbox", { name: "Seeds" });
+    expect(open).toHaveProperty("checked", false);
+    expect(open).toHaveProperty("disabled", true);
+  });
+});

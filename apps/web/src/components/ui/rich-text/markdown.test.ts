@@ -98,3 +98,52 @@ describe("links to notes", () => {
     expect(toMarkdown(parseMarkdown(markdown))).toBe(markdown);
   });
 });
+
+describe("checklists", () => {
+  it.each([
+    "- [ ] Hay\n- [x] Seeds",
+    "- [ ] Food\n  - [x] Hay\n  - [ ] Seeds\n- [ ] Water",
+    "- [ ] See [[Food]] and **more**",
+    "Before\n\n- [ ] Hay\n\nAfter",
+    "- Hay\n- Seeds\n\n1. One\n2. Two",
+  ])("keeps %j as it is", (markdown) => {
+    expect(toMarkdown(parseMarkdown(markdown))).toBe(markdown);
+  });
+
+  it("keeps an item without words, two lines in one, and brackets that are text", () => {
+    for (const markdown of ["- [ ] ", "- [ ] Hay\n- [ ] \n- [x] Seeds"]) {
+      const once = parseMarkdown(markdown);
+      expect(once.content?.[0]?.type).toBe("taskList");
+      expect(parseMarkdown(toMarkdown(once))).toEqual(once);
+    }
+    const text = (words: string) => ({ type: "text", text: words });
+    const paragraph = (...content: object[]) => ({ type: "paragraph", content });
+    const twoLines = {
+      type: "doc",
+      content: [
+        {
+          type: "taskList",
+          content: [
+            {
+              type: "taskItem",
+              attrs: { checked: true },
+              content: [paragraph(text("Hay"), { type: "hardBreak" }, text("and seeds"))],
+            },
+            { type: "taskItem", attrs: { checked: false }, content: [paragraph(text("Water"))] },
+          ],
+        },
+      ],
+    };
+    expect(parseMarkdown(toMarkdown(twoLines))).toEqual(twoLines);
+    const brackets = {
+      type: "doc",
+      content: [
+        {
+          type: "bulletList",
+          content: [{ type: "listItem", content: [paragraph(text("[ ] not a box"))] }],
+        },
+      ],
+    };
+    expect(parseMarkdown(toMarkdown(brackets)).content?.[0]?.type).toBe("bulletList");
+  });
+});

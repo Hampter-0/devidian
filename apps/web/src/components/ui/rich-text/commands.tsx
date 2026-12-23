@@ -8,6 +8,7 @@ import {
   Image,
   Link,
   List,
+  ListChecks,
   ListOrdered,
   Minus,
   Paperclip,
@@ -42,6 +43,7 @@ export const LISTS: TextCommand[] = [
     group: 2,
     run: (chain) => chain.toggleOrderedList(),
   },
+  { label: "Checklist", icon: <ListChecks />, group: 2, run: (chain) => chain.toggleTaskList() },
 ];
 
 export const BLOCKS: TextCommand[] = [
