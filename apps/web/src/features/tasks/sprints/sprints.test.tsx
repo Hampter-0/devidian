@@ -48,7 +48,7 @@ function setUp() {
   return { api, current, next, feed, clean, wheel };
 }
 
-async function open(path = "/projects/DEV/sprints") {
+async function open(path = "/projects/DEV/sprints?view=planning") {
   renderApp(path);
   await screen.findByRole("heading", { name: "Sprint 1" }, slow);
 }

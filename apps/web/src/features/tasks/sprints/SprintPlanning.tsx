@@ -11,6 +11,7 @@ import type { TaskListContextValue } from "../task-list-context.js";
 import { useTaskDrag } from "../use-task-drag.js";
 import { useTaskView, type TaskViewProps } from "../use-task-view.js";
 import { groupBySprint, plannable, totalsOf, type SprintGroup } from "./sprint-groups.js";
+import type { SprintView } from "./sprint-view.js";
 import { SprintDialogs, type OpenSprintDialog } from "./SprintDialogs.js";
 import { SprintHeading } from "./SprintHeading.js";
 import { SprintToolbar } from "./SprintToolbar.js";
@@ -32,15 +33,16 @@ function emptyText({ sprint }: SprintGroup) {
 
 interface SprintPlanningProps extends TaskViewProps {
   initialSprints: Sprint[];
+  onView: (view: SprintView) => void;
 }
 
 // The project's sprints and its backlog under each other, to plan by dragging tasks between them.
-export function SprintPlanning({ initialSprints, ...props }: SprintPlanningProps) {
+export function SprintPlanning({ initialSprints, onView, ...props }: SprintPlanningProps) {
   const { projectKey, settings } = props;
   const view = useTaskView({ ...props, layout: "sprints" });
   const { list, options, canAdd } = view;
   const { actions } = list;
-  const sprints = useSprints(projectKey, initialSprints, list.refresh);
+  const sprints = useSprints(projectKey, initialSprints, list.refresh, onView);
   const [openedAt] = useState(() => new Date().toISOString());
   const [adding, setAdding] = useState<string>();
   const [dialog, setDialog] = useState<OpenSprintDialog>();
@@ -166,6 +168,8 @@ export function SprintPlanning({ initialSprints, ...props }: SprintPlanningProps
       <SprintToolbar
         view={view}
         settings={settings}
+        idle={!running}
+        onView={onView}
         onAdd={() => {
           startAdding(BACKLOG);
         }}

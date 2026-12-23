@@ -1,15 +1,15 @@
 import type { Sprint } from "@devidian/shared";
 import { Link } from "@tanstack/react-router";
-import { ChevronDown, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { Badge } from "../../../components/ui/Badge.js";
 import { Button } from "../../../components/ui/Button.js";
-import { DropdownMenu } from "../../../components/ui/DropdownMenu.js";
 import { cn } from "../../../lib/cn.js";
 import { todayIsoDate } from "../../../lib/iso-date.js";
 import { estimateLabel } from "../priority-labels.js";
 import type { SprintDialogKind } from "./SprintDialogs.js";
 import { daysLabel, timeLeft } from "./sprint-days.js";
 import type { Totals } from "./sprint-groups.js";
+import { SprintMenu } from "./SprintMenu.js";
 import { SprintProgress } from "./SprintProgress.js";
 
 interface SprintHeadingProps {
@@ -80,9 +80,9 @@ export function SprintHeading(props: SprintHeadingProps) {
                 Complete sprint
               </Button>
               <Link
-                to="/projects/$key/board"
+                to="/projects/$key/sprints"
                 params={{ key: projectKey }}
-                search={{ sprint: "current" }}
+                search={{ view: "board" }}
                 className="inline-flex h-8 items-center rounded-lg px-3 text-sm font-medium text-text-muted hover:bg-panel-raised hover:text-text"
               >
                 Open board
@@ -101,36 +101,7 @@ export function SprintHeading(props: SprintHeadingProps) {
               Start sprint
             </Button>
           )}
-          <DropdownMenu
-            align="end"
-            items={[
-              {
-                label: "Edit sprint",
-                icon: <Pencil />,
-                onSelect: () => {
-                  onDialog("edit");
-                },
-              },
-              {
-                label: "Delete sprint",
-                icon: <Trash2 />,
-                danger: true,
-                onSelect: () => {
-                  onDialog("delete");
-                },
-              },
-            ]}
-            trigger={
-              <Button
-                variant="ghost"
-                size="icon"
-                className="size-8"
-                aria-label={`Actions for ${name}`}
-              >
-                <MoreHorizontal />
-              </Button>
-            }
-          />
+          <SprintMenu name={name} onDialog={onDialog} />
         </div>
       </div>
       {sprint.goal && <p className="pt-1 pl-10.5 text-sm text-text-muted">{sprint.goal}</p>}

@@ -59,6 +59,8 @@ export interface TaskViewProps {
   layout?: Layout;
   // Whether the cards of a project's board show images.
   cardImages?: boolean;
+  // Leaves out more tasks than the settings do.
+  narrow?: (task: Task) => boolean;
   isOpen: (task: Task) => boolean;
   // Reads the view's tasks again; by default its project's or My tasks.
   reload?: () => Promise<Task[]>;
@@ -68,7 +70,7 @@ export interface TaskViewProps {
 
 // What the list, the board and the calendar share: the tasks in their groups, picking, dragging and the open task.
 export function useTaskView(props: TaskViewProps) {
-  const { projectKey, people, others, settings, onOpen, mine = false } = props;
+  const { projectKey, people, others, settings, onOpen, mine = false, narrow = () => true } = props;
   const [query, setQuery] = useState("");
   const options = useListOptions(optionsName(projectKey, mine, props.layout ?? "list"));
   const list = useTaskList(projectKey, {
@@ -114,7 +116,7 @@ export function useTaskView(props: TaskViewProps) {
     labelsOf: fields.labelsOf,
   };
   const filter = { userId: props.userId, today, labels: filterLabels, query };
-  const shown = sortTasks(shownTasks(tasks, settings, filter), settings, order);
+  const shown = sortTasks(shownTasks(tasks, settings, filter).filter(narrow), settings, order);
   const groups = groupTasks(shown, sections.list, settings.sort !== undefined);
   const sorted = groups.flatMap((group) => group.section ?? []);
   const fieldGroups = groupByField(
