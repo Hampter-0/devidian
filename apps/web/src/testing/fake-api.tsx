@@ -26,6 +26,7 @@ import {
   type FakeNotificationSettingsState,
 } from "./fake-notification-settings.js";
 import { fakeFile, installFakeUploads } from "./fake-files.js";
+import { vaultResponse, type FakeVaultState } from "./fake-vault.js";
 import { teamsResponse, type FakeTeamsState } from "./fake-teams.js";
 
 export const testUser: SessionUser = {
@@ -46,6 +47,7 @@ interface FakeApiState
     FakeProjectsState,
     FakeStoriesState,
     FakeInboxState,
+    FakeVaultState,
     FakeNotificationSettingsState {
   setupRequired: boolean;
   signedIn: boolean;
@@ -130,6 +132,7 @@ function respond(state: FakeApiState, url: string, method: string, body: unknown
     inboxResponse(state, url, method, body) ??
     taskExtrasResponse(state, me, url, method, body) ??
     fieldsResponse(state, url, method, body) ??
+    vaultResponse(state, url, method, body) ??
     projectsResponse(state, testUser.id, url, method, body);
   if (members) {
     return members;
@@ -208,6 +211,8 @@ export function installFakeApi(initial: Partial<Omit<FakeApiState, "requests">> 
     stories: {},
     attachments: [],
     notifications: [],
+    folders: [],
+    notes: [],
     ...initial,
   };
   vi.stubGlobal("fetch", (url: string, init: RequestInit = {}) => {

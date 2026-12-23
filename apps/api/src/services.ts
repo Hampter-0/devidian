@@ -58,6 +58,9 @@ import {
   createSectionsService,
   type SectionsService,
 } from "./modules/sections/sections.service.js";
+import { createFoldersRepository } from "./modules/vault/folders.repository.js";
+import { createNotesRepository } from "./modules/vault/notes.repository.js";
+import { createVaultService, type VaultService } from "./modules/vault/vault.service.js";
 import { createSprintsRepository } from "./modules/sprints/sprints.repository.js";
 import { createSprintsService, type SprintsService } from "./modules/sprints/sprints.service.js";
 import { createAssigneesRepository } from "./modules/tasks/assignees.repository.js";
@@ -104,6 +107,7 @@ export interface Services extends NotificationServices {
   sessions: SessionsService;
   sections: SectionsService;
   sprints: SprintsService;
+  vault: VaultService;
   labels: LabelsService;
   tasks: TasksService;
   taskProjects: TaskProjectsService;
@@ -182,6 +186,11 @@ export function createServices(
     teams: createTeamsService(teamsRepository),
     projects: createProjectsService(projectsRepository),
     sections: createSectionsService(projectsRepository, sectionsRepository),
+    vault: createVaultService({
+      projects: projectsRepository,
+      folders: createFoldersRepository(db),
+      notes: createNotesRepository(db),
+    }),
     sprints: createSprintsService(projectsRepository, sprintsRepository),
     labels: createLabelsService(projectsRepository, labelsRepository),
     tasks: createTasksService({

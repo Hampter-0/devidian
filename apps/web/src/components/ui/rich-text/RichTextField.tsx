@@ -7,6 +7,7 @@ import { EmojiChoices } from "../EmojiChoices.js";
 import { CommandList } from "./CommandList.js";
 import { LinkForm } from "./LinkForm.js";
 import { MentionList } from "./MentionList.js";
+import { NoteList } from "./NoteList.js";
 import type { RichTextState } from "./use-rich-text.js";
 import { useSuggestions } from "./use-suggestions.js";
 
@@ -25,16 +26,16 @@ function keepFocus(event: Event) {
   event.preventDefault();
 }
 
-// The text itself, with what opens at the cursor: commands, people, emoji or a link.
+// The text itself, with what opens at the cursor: commands, people, notes, emoji or a link.
 export function RichTextField({ state, people, className }: RichTextFieldProps) {
   const { editor, panel, setPanel } = state;
   const suggestions = useSuggestions(state, people);
-  const { commands, persons, active } = suggestions;
+  const { commands, persons, notes, active } = suggestions;
   const cursor = useMemo(
     () => ({ current: { getBoundingClientRect: () => atCursor(editor) } }),
     [editor],
   );
-  const listing = !panel && commands.length + persons.length > 0;
+  const listing = !panel && commands.length + persons.length + notes.length > 0;
   function close() {
     setPanel(undefined);
   }
@@ -81,6 +82,9 @@ export function RichTextField({ state, people, className }: RichTextFieldProps) 
             )}
             {listing && persons.length > 0 && (
               <MentionList people={persons} active={active} onPick={suggestions.pickPerson} />
+            )}
+            {listing && notes.length > 0 && (
+              <NoteList titles={notes} active={active} onPick={suggestions.pickNote} />
             )}
             {panel === "emoji" && (
               <EmojiChoices

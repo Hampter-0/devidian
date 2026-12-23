@@ -40,6 +40,18 @@
     @apply text-obsidian-300;
   }
 
+  [data-note-link] {
+    @apply cursor-pointer text-obsidian-300 underline decoration-obsidian-300/40 underline-offset-3 hover:decoration-obsidian-300;
+  }
+
+  [data-note-link][data-missing] {
+    @apply opacity-60;
+  }
+
+  [data-bracket] {
+    @apply opacity-40;
+  }
+
   a {
     @apply cursor-pointer hover:underline;
   }

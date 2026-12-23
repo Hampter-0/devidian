@@ -1,0 +1,125 @@
+import { and, eq, ilike, note, or, sql, user, type Database } from "@devidian/db";
+import { renameLinks, type Note, type NoteEntry, type SaveNoteInput } from "@devidian/shared";
+
+export interface NoteText {
+  id: string;
+  title: string;
+  content: string;
+}
+
+interface NewNote {
+  title: string;
+  folderId: string | null;
+  content?: string;
+}
+
+interface NoteChanges {
+  title?: string;
+  folderId?: string | null;
+}
+
+export interface NotesRepository {
+  list: (vaultId: string) => Promise<NoteEntry[]>;
+  find: (vaultId: string, id: string) => Promise<Note | undefined>;
+  // Undefined when the title is taken, as with an update.
+  create: (vaultId: string, input: NewNote, userId: string) => Promise<string | undefined>;
+  titleTaken: (vaultId: string, title: string, exceptId: string) => Promise<boolean>;
+  // A new title also goes in the links of the other notes.
+  update: (vaultId: string, before: Note, changes: NoteChanges) => Promise<void>;
+  // False when someone else saved it in the meantime.
+  save: (vaultId: string, id: string, input: SaveNoteInput, userId: string) => Promise<boolean>;
+  remove: (vaultId: string, id: string) => Promise<boolean>;
+  withLinks: (vaultId: string) => Promise<NoteText[]>;
+  search: (vaultId: string, words: string, limit: number) => Promise<NoteText[]>;
+}
+
+const entry = { id: note.id, title: note.title, folderId: note.folderId };
+const text = { id: note.id, title: note.title, content: note.content };
+const byTitle = sql`lower(${note.title})`;
+
+function pattern(words: string) {
+  return `%${words.replace(/[\\%_]/g, "\\$&")}%`;
+}
+
+export function createNotesRepository(db: Database): NotesRepository {
+  const inVault = (vaultId: string, id: string) => and(eq(note.vaultId, vaultId), eq(note.id, id));
+  const hasLinks = (vaultId: string) => and(eq(note.vaultId, vaultId), ilike(note.content, "%[%"));
+
+  return {
+    list: (vaultId) =>
+      db.select(entry).from(note).where(eq(note.vaultId, vaultId)).orderBy(byTitle),
+    find: async (vaultId, id) => {
+      const [row] = await db
+        .select({
+          ...entry,
+          content: note.content,
+          version: note.version,
+          updatedAt: note.updatedAt,
+          updatedBy: { id: user.id, name: user.name, image: user.image },
+        })
+        .from(note)
+        .leftJoin(user, eq(user.id, note.updatedById))
+        .where(inVault(vaultId, id));
+      return row && { ...row, updatedAt: row.updatedAt.toISOString() };
+    },
+    create: async (vaultId, input, userId) => {
+      const [row] = await db
+        .insert(note)
+        .values({ vaultId, ...input, createdById: userId, updatedById: userId })
+        .onConflictDoNothing()
+        .returning({ id: note.id });
+      return row?.id;
+    },
+    titleTaken: async (vaultId, title, exceptId) => {
+      const [row] = await db
+        .select({ id: note.id })
+        .from(note)
+        .where(and(eq(note.vaultId, vaultId), eq(byTitle, title.toLowerCase())));
+      return row !== undefined && row.id !== exceptId;
+    },
+    update: async (vaultId, before, changes) => {
+      await db.transaction(async (tx) => {
+        await tx
+          .update(note)
+          .set({ ...changes, updatedAt: new Date() })
+          .where(inVault(vaultId, before.id));
+        const { title } = changes;
+        if (title === undefined || title === before.title) {
+          return;
+        }
+        const linking = await tx.select(text).from(note).where(hasLinks(vaultId)).for("update");
+        for (const { id, content } of linking) {
+          const next = renameLinks(content, before.title, title);
+          if (next !== content) {
+            await tx
+              .update(note)
+              .set({ content: next, version: sql`${note.version} + 1`, updatedAt: note.updatedAt })
+              .where(eq(note.id, id));
+          }
+        }
+      });
+    },
+    save: async (vaultId, id, { content, version }, userId) => {
+      const saved = await db
+        .update(note)
+        .set({ content, version: version + 1, updatedById: userId, updatedAt: new Date() })
+        .where(and(inVault(vaultId, id), eq(note.version, version)))
+        .returning({ id: note.id });
+      return saved.length > 0;
+    },
+    remove: async (vaultId, id) => {
+      const removed = await db.delete(note).where(inVault(vaultId, id)).returning({ id: note.id });
+      return removed.length > 0;
+    },
+    withLinks: (vaultId) => db.select(text).from(note).where(hasLinks(vaultId)).orderBy(byTitle),
+    search: (vaultId, words, limit) => {
+      const inTitle = ilike(note.title, pattern(words));
+      return db
+        .select(text)
+        .from(note)
+        .where(and(eq(note.vaultId, vaultId), or(inTitle, ilike(note.content, pattern(words)))))
+        .orderBy(sql`${inTitle} desc`, byTitle)
+        .limit(limit);
+    },
+  };
+}

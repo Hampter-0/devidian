@@ -22,3 +22,4 @@ export { jobRun, notificationPreference, taskReminder } from "./notification-set
 export { label, taskLabel } from "./label.js";
 export { myTaskPlace } from "./my-task.js";
 export { customField, customFieldOption, projectField, taskFieldValue } from "./field.js";
+export { note, vault, vaultFolder } from "./vault.js";
