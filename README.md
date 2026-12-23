@@ -53,7 +53,7 @@ Set `APP_URL` in `.env` to the address people use to reach Devidian (for example
 
 On first start Devidian prints a one-time setup code in its logs (`docker compose -f docker-compose.prod.yml logs devidian`). Open `/setup`, enter the code, and create the workspace and the owner account. Set `SETUP_TOKEN` in `.env` to choose the code yourself. Once setup is done, the wizard is closed for good.
 
-To send emails such as password resets, add your mail server to `.env`:
+To send emails such as password resets, notifications and reminders, add your mail server to `.env`:
 
 ```sh
 SMTP_HOST=mail.example.com

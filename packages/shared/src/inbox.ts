@@ -13,6 +13,7 @@ export const NOTIFICATION_KINDS = [
   "unblocked",
   "field",
   "today",
+  "reminder",
 ] as const;
 export const notificationKindSchema = z.enum(NOTIFICATION_KINDS);
 

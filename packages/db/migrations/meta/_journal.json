@@ -162,6 +162,13 @@
       "when": 1797972270133,
       "tag": "0022_inbox",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1798034358105,
+      "tag": "0023_notification_email",
+      "breakpoints": true
     }
   ]
 }

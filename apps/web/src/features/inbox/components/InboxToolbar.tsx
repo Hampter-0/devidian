@@ -1,5 +1,6 @@
+import { useNavigate } from "@tanstack/react-router";
 import type { InboxSort, Person } from "@devidian/shared";
-import { Archive, ArrowUpDown, MoreHorizontal, Rows3 } from "lucide-react";
+import { Archive, ArrowUpDown, MoreHorizontal, Rows3, Settings } from "lucide-react";
 import { Button } from "../../../components/ui/Button.js";
 import { DropdownMenu } from "../../../components/ui/DropdownMenu.js";
 import type { InboxFilters } from "../inbox-search.js";
@@ -27,6 +28,7 @@ interface InboxToolbarProps {
 
 export function InboxToolbar(props: InboxToolbarProps) {
   const { filters, people, density, onChange, onDensityChange, onArchiveAll } = props;
+  const navigate = useNavigate();
   const sort = filters.sort ?? "newest";
   return (
     <div className="flex flex-wrap items-center gap-1 px-4 pt-3 md:px-8">
@@ -76,7 +78,14 @@ export function InboxToolbar(props: InboxToolbarProps) {
             <MoreHorizontal />
           </Button>
         }
-        items={[{ label: "Archive all notifications", icon: <Archive />, onSelect: onArchiveAll }]}
+        items={[
+          {
+            label: "Manage notifications",
+            icon: <Settings />,
+            onSelect: () => void navigate({ to: "/settings/notifications" }),
+          },
+          { label: "Archive all notifications", icon: <Archive />, onSelect: onArchiveAll },
+        ]}
       />
     </div>
   );

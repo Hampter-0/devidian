@@ -1,27 +1,12 @@
-import type { InboxNotification } from "@devidian/shared";
+import { notificationAction, reminderAction, type InboxNotification } from "@devidian/shared";
 import { dueLabel, plainDate } from "../../lib/due-date.js";
 
-function due(date: string, today: string) {
-  if (date === "") {
-    return "removed the due date";
+export function notificationText({ kind, text, actor, task }: InboxNotification, today: string) {
+  const formatDay = (day: string) => dueLabel(day, today);
+  if (kind === "reminder") {
+    return reminderAction(task ?? { dueDate: null, dueTime: null }, formatDay);
   }
-  return `changed the due date to ${dueLabel(date, today)}`;
-}
-
-const TEXTS: Record<InboxNotification["kind"], (text: string, today: string) => string> = {
-  assigned: () => "assigned this task to you",
-  mentioned: () => "mentioned you",
-  commented: () => "commented",
-  added: () => "added you to this task",
-  due,
-  completed: () => "completed this task",
-  unblocked: () => "finished what this task was waiting for",
-  field: (name) => `changed ${name}`,
-  today: () => "",
-};
-
-export function notificationText({ kind, text, actor }: InboxNotification, today: string) {
-  return `${actor?.name ?? "Someone"} ${TEXTS[kind](text, today)}`;
+  return `${actor?.name ?? "Someone"} ${notificationAction(kind, text, formatDay)}`;
 }
 
 export function notificationTitle({ task, day }: InboxNotification, today: string) {

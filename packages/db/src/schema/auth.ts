@@ -24,6 +24,8 @@ export const user = pgTable("user", {
   mustChangePassword: boolean().notNull().default(false),
   // IANA name such as Europe/Amsterdam; null means follow the browser.
   timezone: text(),
+  // Where their browser last was, for who follows it.
+  browserTimezone: text(),
   twoFactorEnabled: boolean().notNull().default(false),
   ...timestamps(),
 });

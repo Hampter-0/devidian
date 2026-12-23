@@ -9,6 +9,7 @@ import {
   taskFieldValue,
   taskLabel,
   taskProject,
+  taskReminder,
 } from "@devidian/db";
 import type { DuplicatePart } from "@devidian/shared";
 import { numberNewTask } from "../fields/field-numbers.js";
@@ -23,6 +24,8 @@ interface Copying {
   parentId: string | null;
   include: DuplicatePart[];
   userId: string;
+  // Takes along when people want to be reminded.
+  reminders?: boolean;
   // What is different from the source, besides what isn't included.
   changes?: (source: TaskRow) => Partial<NewTask>;
 }
@@ -115,12 +118,23 @@ function replaced(row: typeof taskDependency.$inferSelect, fromId: string, toId:
   return { ...row, blockingId: toId };
 }
 
+async function copyReminders(tx: Writer, fromId: string, taskId: string, { reminders }: Copying) {
+  if (!reminders) {
+    return;
+  }
+  const rows = await tx.select().from(taskReminder).where(eq(taskReminder.taskId, fromId));
+  if (rows.length > 0) {
+    await tx.insert(taskReminder).values(rows.map((row) => ({ ...row, taskId })));
+  }
+}
+
 // Copies a task with what `include` names, its subtasks too.
 export async function copyTree(tx: Writer, source: TaskRow, copying: Copying) {
   const { include } = copying;
   const made = await insertCopy(tx, source, copying);
   await copyPeople(tx, source.id, made.id, include);
   await copyLinks(tx, source.id, made.id, include);
+  await copyReminders(tx, source.id, made.id, copying);
   if (!include.includes("subtasks")) {
     return made;
   }
@@ -134,6 +148,7 @@ export async function copyTree(tx: Writer, source: TaskRow, copying: Copying) {
     const child = await insertCopy(tx, subtask, under);
     await copyPeople(tx, subtask.id, child.id, include);
     await copyLinks(tx, subtask.id, child.id, include);
+    await copyReminders(tx, subtask.id, child.id, copying);
   }
   return made;
 }

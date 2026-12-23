@@ -6,6 +6,8 @@ import {
   inArray,
   isNotNull,
   isNull,
+  lte,
+  min,
   notification,
   sql,
   task,
@@ -29,13 +31,21 @@ export interface NewNotification {
   text?: string;
 }
 
+export interface Recipient {
+  userId: string;
+  inApp: boolean;
+  emailAt: Date | null;
+}
+
 export interface InboxRepository {
   list: (userId: string, query: InboxQuery, limit: number) => Promise<NotificationRow[]>;
   tasks: (ids: string[]) => Promise<Map<string, InboxTask>>;
   // How many unread ones there are per task; the daily lists have none.
   unread: (userId: string) => Promise<{ taskId: string | null; total: number }[]>;
   latest: (userId: string) => Promise<Date | undefined>;
-  add: (userIds: string[], input: NewNotification) => Promise<void>;
+  // When the next bundle of email goes out to those who have one waiting before that time.
+  nextEmails: (userIds: string[], before: Date) => Promise<Map<string, Date>>;
+  add: (recipients: Recipient[], input: NewNotification) => Promise<void>;
   change: (userId: string, ids: string[], changes: NotificationChanges) => Promise<void>;
   // Gives the ids it archived.
   archiveAll: (userId: string) => Promise<string[]>;
@@ -91,6 +101,7 @@ export function createInboxRepository(db: Database): InboxRepository {
     ];
     return and(
       eq(notification.userId, userId),
+      notification.inApp,
       VIEWS[query.view],
       ...filters.filter(([on]) => on).map(([, condition]) => condition),
     );
@@ -106,6 +117,7 @@ export function createInboxRepository(db: Database): InboxRepository {
         .where(
           and(
             eq(notification.userId, userId),
+            notification.inApp,
             isNull(notification.readAt),
             isNull(notification.archivedAt),
           ),
@@ -115,15 +127,30 @@ export function createInboxRepository(db: Database): InboxRepository {
       const [row] = await db
         .select({ at: notification.createdAt })
         .from(notification)
-        .where(eq(notification.userId, userId))
+        .where(and(eq(notification.userId, userId), notification.inApp))
         .orderBy(desc(notification.createdAt))
         .limit(1);
       return row?.at;
     },
-    add: async (userIds, input) => {
-      if (userIds.length === 0) {
+    nextEmails: async (userIds, before) => {
+      const rows = await db
+        .select({ userId: notification.userId, at: min(notification.emailAt) })
+        .from(notification)
+        .where(
+          and(
+            inArray(notification.userId, userIds),
+            lte(notification.emailAt, before),
+            eq(notification.emailTries, 0),
+          ),
+        )
+        .groupBy(notification.userId);
+      return new Map(rows.map(({ userId, at }) => [userId, at ?? before]));
+    },
+    add: async (recipients, input) => {
+      if (recipients.length === 0) {
         return;
       }
+      const userIds = recipients.map(({ userId }) => userId);
       await db.transaction(async (tx) => {
         // Trying out three dates in a row leaves one notification, about the last one.
         if (!input.storyId) {
@@ -141,7 +168,9 @@ export function createInboxRepository(db: Database): InboxRepository {
               ),
             );
         }
-        await tx.insert(notification).values(userIds.map((userId) => ({ ...input, userId })));
+        await tx
+          .insert(notification)
+          .values(recipients.map((recipient) => ({ ...input, ...recipient })));
       });
     },
     change: async (userId, ids, { read, archived, bookmarked }) => {
@@ -155,7 +184,9 @@ export function createInboxRepository(db: Database): InboxRepository {
       const rows = await db
         .update(notification)
         .set({ archivedAt: now })
-        .where(and(eq(notification.userId, userId), isNull(notification.archivedAt)))
+        .where(
+          and(eq(notification.userId, userId), notification.inApp, isNull(notification.archivedAt)),
+        )
         .returning({ id: notification.id });
       return rows.map(({ id }) => id);
     },

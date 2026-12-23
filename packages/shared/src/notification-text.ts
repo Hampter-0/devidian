@@ -1,0 +1,52 @@
+import type { NotificationKind } from "./inbox.js";
+import type { SettingKind } from "./notification-settings.js";
+
+// To put after "emails about".
+export const NOTIFICATION_TOPICS: Record<NotificationKind, string> = {
+  assigned: "tasks you get",
+  mentioned: "mentions",
+  commented: "comments",
+  added: "tasks you are added to",
+  due: "changed due dates",
+  completed: "completed tasks",
+  unblocked: "tasks that can start",
+  field: "changed fields",
+  today: "your tasks for today",
+  reminder: "reminders",
+};
+
+type FormatDay = (isoDate: string) => string;
+
+const ACTIONS: Record<SettingKind, (text: string, formatDay: FormatDay) => string> = {
+  assigned: () => "assigned this task to you",
+  mentioned: () => "mentioned you",
+  commented: () => "commented",
+  added: () => "added you to this task",
+  due: (date, formatDay) => {
+    if (date === "") {
+      return "removed the due date";
+    }
+    return `changed the due date to ${formatDay(date)}`;
+  },
+  completed: () => "completed this task",
+  unblocked: () => "finished what this task was waiting for",
+  field: (name) => `changed ${name}`,
+  today: () => "",
+};
+
+// What someone did, to put after their name.
+export function notificationAction(kind: SettingKind, text: string, formatDay: FormatDay) {
+  return ACTIONS[kind](text, formatDay);
+}
+
+interface Due {
+  dueDate: string | null;
+  dueTime: string | null;
+}
+
+export function reminderAction({ dueDate, dueTime }: Due, formatDay: FormatDay) {
+  if (!dueDate) {
+    return "Reminder";
+  }
+  return `Reminder: due ${formatDay(dueDate)} ${dueTime ?? ""}`.trim();
+}

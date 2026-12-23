@@ -13,9 +13,11 @@ function isTimezone(name: string) {
   }
 }
 
+export const timezoneSchema = z.string().refine(isTimezone, "Pick a time zone");
+
 export const updateProfileSchema = z.object({
   name: z.string().trim().min(1, "Enter your name").max(80),
-  timezone: z.string().refine(isTimezone, "Pick a time zone").nullable(),
+  timezone: timezoneSchema.nullable(),
 });
 
 export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;

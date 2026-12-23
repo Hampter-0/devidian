@@ -1,0 +1,38 @@
+import type { FastifyInstance } from "fastify";
+import type { Services } from "../../services.js";
+
+const MINUTE = 60 * 1000;
+
+function repeat(app: FastifyInstance, name: string, every: number, job: () => Promise<void>) {
+  let running = false;
+  async function run() {
+    // A slow round isn't joined by the next one.
+    if (running) {
+      return;
+    }
+    running = true;
+    try {
+      await job();
+    } catch (error) {
+      app.log.error(error, `could not run the job "${name}"`);
+    }
+    running = false;
+  }
+  const timer = setInterval(() => void run(), every);
+  app.addHook("onClose", (_instance, done) => {
+    clearInterval(timer);
+    done();
+  });
+  void run();
+}
+
+type JobServices = Pick<Services, "dailyTasks" | "reminders" | "notificationMail">;
+
+// Mornings and reminders come at a different time in every time zone, so these look often.
+export function startJobs(app: FastifyInstance, services: JobServices) {
+  repeat(app, "daily tasks", 10 * MINUTE, () => services.dailyTasks.run());
+  repeat(app, "notifications", MINUTE, async () => {
+    await services.reminders.run();
+    await services.notificationMail.run();
+  });
+}

@@ -1,5 +1,5 @@
 import type { InboxNotification, InboxTask, Person } from "@devidian/shared";
-import { Bookmark, CalendarCheck } from "lucide-react";
+import { Bell, Bookmark, CalendarCheck } from "lucide-react";
 import { Avatar } from "../../../components/ui/Avatar.js";
 import { cn } from "../../../lib/cn.js";
 import { timeAgo } from "../../../lib/time-ago.js";
@@ -27,6 +27,13 @@ function ItemIcon({ item }: { item: InboxNotification }) {
     return (
       <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-success/15 text-success">
         <CalendarCheck className="size-4" />
+      </span>
+    );
+  }
+  if (item.kind === "reminder") {
+    return (
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-obsidian-500/20 text-obsidian-300">
+        <Bell className="size-4" />
       </span>
     );
   }
