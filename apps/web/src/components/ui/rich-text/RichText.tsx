@@ -1,6 +1,7 @@
 import { splitMentions, type Person } from "@devidian/shared";
 import type { JSONContent } from "@tiptap/core";
 import { useMemo, type ReactNode } from "react";
+import { fileIdOf } from "../../../lib/file-links.js";
 import { isSafeHref } from "./links.js";
 import { parseMarkdown } from "./markdown.js";
 
@@ -55,12 +56,48 @@ function words(text: string, people: Person[]) {
   });
 }
 
-function Block({ node, people }: { node: JSONContent; people: Person[] }): ReactNode {
+interface Reading {
+  people: Person[];
+  // Opens an image; without it only the names of images show, as in an excerpt.
+  onImage?: (id: string, name: string) => void;
+}
+
+function TextImage({ node, onImage }: Pick<Reading, "onImage"> & { node: JSONContent }) {
+  const { src = "", alt = "" } = (node.attrs ?? {}) as { src?: string; alt?: string };
+  const id = fileIdOf(src);
+  if (!id && isSafeHref(src)) {
+    return (
+      <a href={src} target="_blank" rel="noreferrer">
+        {alt || src}
+      </a>
+    );
+  }
+  if (!id || !onImage) {
+    return alt;
+  }
+  return (
+    <button
+      type="button"
+      aria-label={`Open ${alt}`}
+      className="cursor-zoom-in"
+      onClick={() => {
+        onImage(id, alt);
+      }}
+    >
+      <img src={src} alt={alt} />
+    </button>
+  );
+}
+
+function Block({ node, people, onImage }: Reading & { node: JSONContent }): ReactNode {
   if (node.type === "text") {
     return (node.marks ?? []).reduceRight<ReactNode>(marked, words(node.text ?? "", people));
   }
+  if (node.type === "image") {
+    return <TextImage node={node} onImage={onImage} />;
+  }
   const inside = (node.content ?? []).map((child, index) => (
-    <Block key={index} node={child} people={people} />
+    <Block key={index} node={child} people={people} onImage={onImage} />
   ));
   const level = Number(node.attrs?.level ?? 1);
   const span = {
@@ -100,11 +137,15 @@ function Block({ node, people }: { node: JSONContent; people: Person[] }): React
 }
 
 // Stored rich text, to read. It is built from known parts, so nothing in it can run.
-export function RichText({ text, people = [] }: { text: string; people?: Person[] }) {
+interface RichTextProps extends Partial<Reading> {
+  text: string;
+}
+
+export function RichText({ text, people = [], onImage }: RichTextProps) {
   const content = useMemo(() => parseMarkdown(text), [text]);
   return (
     <div className="rich-text">
-      <Block node={content} people={people} />
+      <Block node={content} people={people} onImage={onImage} />
     </div>
   );
 }

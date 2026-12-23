@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { attachmentSchema, COMMENT_FILES_MAX } from "./attachments.js";
 import { personSchema } from "./people.js";
 import { TASK_TITLE_MAX, taskSchema } from "./tasks.js";
 
@@ -18,6 +19,7 @@ export const STORY_KINDS = [
   "type",
   "approval",
   "merged",
+  "attached",
 ] as const;
 export const storyKindSchema = z.enum(STORY_KINDS);
 
@@ -42,23 +44,35 @@ export const storySchema = z.object({
   parentId: z.string().nullable(),
   pinned: z.boolean(),
   reactions: z.array(reactionSchema),
+  attachments: z.array(attachmentSchema),
 });
 
-export const commentSchema = z.object({
-  text: z.string().trim().min(1, "Write something first").max(COMMENT_MAX),
-});
+const comment = {
+  text: z.string().trim().max(COMMENT_MAX),
+  // Files uploaded for it as a draft.
+  attachmentIds: z.array(z.uuid()).max(COMMENT_FILES_MAX).default([]),
+};
+// Its text can go when it has files.
+export const editCommentSchema = z.object(comment);
 
-export const newCommentSchema = commentSchema.extend({
-  parentId: z.uuid().optional(),
-  // The people it names; they follow the task from then on.
-  mentionIds: z.array(z.uuid()).max(50).default([]),
-});
+export const newCommentSchema = z
+  .object({
+    ...comment,
+    parentId: z.uuid().optional(),
+    // The people it names; they follow the task from then on.
+    mentionIds: z.array(z.uuid()).max(50).default([]),
+  })
+  .refine(
+    ({ text, attachmentIds }) => text !== "" || attachmentIds.length > 0,
+    "Write something first",
+  );
 
 // What a copy takes along from the task it is made of.
 export const DUPLICATE_PARTS = [
   "description",
   "assignees",
   "subtasks",
+  "attachments",
   "labels",
   "collaborators",
   "projects",
@@ -86,6 +100,7 @@ export const taskPageSchema = z.object({ task: taskSchema, subtasks: z.array(tas
 
 export type Story = z.infer<typeof storySchema>;
 export type NewCommentInput = z.input<typeof newCommentSchema>;
+export type EditCommentInput = z.input<typeof editCommentSchema>;
 export type StoryKind = z.infer<typeof storyKindSchema>;
 export type DuplicatePart = z.infer<typeof duplicatePartSchema>;
 export type DuplicateTaskInput = z.infer<typeof duplicateTaskSchema>;

@@ -7,6 +7,8 @@ import {
 } from "@devidian/shared";
 import { useRouter } from "@tanstack/react-router";
 import { useState } from "react";
+import { uploadFile } from "../../lib/upload-file.js";
+import { uploadUrl } from "./files/files.api.js";
 import { createNamedProject } from "./new-project.js";
 import type { ProjectInfo } from "./task-list-context.js";
 import { createTask, updateTask } from "./tasks.api.js";
@@ -129,6 +131,11 @@ export function useTaskExtras(input: TaskExtrasInput) {
       thenRefresh(() => removeDependency(task.id, link)),
     duplicate: (task: Task, copy: DuplicateTaskInput) =>
       thenRefresh(() => duplicateTask(task.id, copy)),
+    addCardImage: (task: Task, file: File) =>
+      thenRefresh(async () => {
+        const cardImage = await uploadFile(uploadUrl(task.id, file.name, "task"), file);
+        await updateTask(task.projectKey, task.number, { cardImage });
+      }),
     merge: (task: Task, intoId: string) => thenRefresh(() => mergeTask(task.id, intoId)),
     // A new task in the same place that names the one it follows.
     followUp: (task: Task) =>

@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
-import { getAuthConfig } from "../features/auth/auth-config.api.js";
+import { getServerConfig } from "../lib/server-config.api.js";
 import { JoinPage } from "../features/members/components/JoinPage.js";
 import { getInvitePreview } from "../features/members/members.api.js";
 
@@ -10,7 +10,7 @@ export const Route = createFileRoute("/join/$token")({
   loader: async ({ params }) => {
     const [invite, authConfig] = await Promise.all([
       getInvitePreview(params.token),
-      getAuthConfig(),
+      getServerConfig(),
     ]);
     return { invite, github: authConfig.github };
   },

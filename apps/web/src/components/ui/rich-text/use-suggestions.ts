@@ -16,7 +16,10 @@ function step(key: string, active: number, count: number) {
 }
 
 // The commands or people that fit what is typed after a / or @.
-export function useSuggestions({ editor, setPanel }: RichTextState, people: Person[]) {
+export function useSuggestions(
+  { editor, setPanel, takesFiles, pickFor }: RichTextState,
+  people: Person[],
+) {
   const trigger = useEditorState({ editor, selector: (state) => triggerAt(state.editor) });
   const [choice, setChoice] = useState({ query: "", index: 0 });
   // The / or @ that Escape closed the list for.
@@ -28,7 +31,7 @@ export function useSuggestions({ editor, setPanel }: RichTextState, people: Pers
   let commands: TextCommand[] = [];
   let persons: Person[] = [];
   if (trigger?.kind === "command" && trigger.from !== dismissed) {
-    commands = matchingCommands(trigger.query);
+    commands = matchingCommands(trigger.query, takesFiles);
   }
   if (trigger?.kind === "mention" && trigger.from !== dismissed) {
     persons = matchingPeople(people, trigger.query).slice(0, PEOPLE_SHOWN);
@@ -50,6 +53,9 @@ export function useSuggestions({ editor, setPanel }: RichTextState, people: Pers
     const chain = replaced();
     (command.run?.(chain) ?? chain).run();
     setPanel(command.opens);
+    if (command.picks) {
+      pickFor(command.picks === "images");
+    }
   }
 
   function pickPerson(person: Person) {

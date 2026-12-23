@@ -4,6 +4,11 @@ import { createLogger, type Logger } from "./config/logger.js";
 import { createAccountRepository } from "./modules/account/account.repository.js";
 import { createAccountService, type AccountService } from "./modules/account/account.service.js";
 import { createAvatars } from "./modules/account/avatar.js";
+import { createAttachmentsRepository } from "./modules/attachments/attachments.repository.js";
+import {
+  createAttachmentsService,
+  type AttachmentsService,
+} from "./modules/attachments/attachments.service.js";
 import { createAuth, type Auth } from "./modules/auth/auth.js";
 import { createAuthEmails } from "./modules/email/auth-emails.js";
 import { createMailer } from "./modules/email/create-mailer.js";
@@ -75,6 +80,7 @@ import {
 import { createMyTasksService, type MyTasksService } from "./modules/my-tasks/my-tasks.service.js";
 import { createTeamsRepository } from "./modules/teams/teams.repository.js";
 import { createTeamsService, type TeamsService } from "./modules/teams/teams.service.js";
+import { createFileStorage, type FileStorage } from "./uploads/file-storage.js";
 import { createImageStorage, type ImageStorage } from "./uploads/image-storage.js";
 import { createWorkspaceRepository } from "./modules/workspace/workspace.repository.js";
 import {
@@ -100,6 +106,8 @@ export interface Services extends NotificationServices {
   taskProjects: TaskProjectsService;
   social: TaskSocialService;
   comments: CommentsService;
+  attachments: AttachmentsService;
+  fileStorage: FileStorage;
   myTasks: MyTasksService;
   fields: FieldsService;
   fieldValues: FieldValuesService;
@@ -114,6 +122,7 @@ export function createServices(
   mailer: Mailer = createMailer(env, logger),
 ): Services {
   const imageStorage = createImageStorage(env.DATA_DIR);
+  const fileStorage = createFileStorage(env.DATA_DIR);
   const accountRepository = createAccountRepository(db);
   const workspace = createWorkspaceService(createWorkspaceRepository(db), imageStorage);
 
@@ -137,6 +146,7 @@ export function createServices(
   const stories = createStoriesRepository(db);
   const access = createTaskAccessRepository(db);
   const socialRepository = createTaskSocialRepository(db);
+  const attachments = createAttachmentsRepository(db);
   const present = createTaskPresenter(projectsRepository, access);
   const notifications = createNotifications(db, { env, logger, mailer, workspace, access });
   const { inbox, dailyTasks, notices } = createInbox(db, {
@@ -204,7 +214,17 @@ export function createServices(
       stories,
       members: membersRepository,
       notices,
+      attachments,
     }),
+    attachments: createAttachmentsService({
+      attachments,
+      storage: fileStorage,
+      access,
+      collaborators: socialRepository.collaborators,
+      notices,
+      maxBytes: env.MAX_UPLOAD_MB * 1024 * 1024,
+    }),
+    fileStorage,
     inbox,
     dailyTasks,
     myTasks: createMyTasksService(

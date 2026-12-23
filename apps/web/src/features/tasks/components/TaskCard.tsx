@@ -14,6 +14,8 @@ import {
 import { CardFieldEditor } from "../fields/CardFieldEditor.js";
 import { CardTitle } from "./CardTitle.js";
 import { CompleteButton } from "../../../components/ui/CompleteButton.js";
+import { cardImageItem } from "./card-image-menu.js";
+import { CardImage } from "./CardImage.js";
 import { CardFooter } from "./CardFooter.js";
 import { CardSubtasks } from "./CardSubtasks.js";
 import { CardProjects } from "./CardProjects.js";
@@ -36,7 +38,8 @@ export function TaskCard({ task, index }: TaskCardProps) {
   const highlighted = isOpen(task) || selection.has(task.id);
   const { editing, card, start, onKeyDown } = useCardEditing();
 
-  const menu = taskMenu(task, context);
+  const [first = [], ...rest] = taskMenu(task, context);
+  const menu = [[cardImageItem(task, context), ...first], ...rest];
 
   return (
     <ContextMenu groups={menu}>
@@ -77,6 +80,7 @@ export function TaskCard({ task, index }: TaskCardProps) {
           dragged && "opacity-40",
         )}
       >
+        <CardImage task={task} />
         <div className="flex items-start gap-2">
           <span className="relative z-10 flex h-5.5 items-center">
             <CompleteButton

@@ -2,6 +2,7 @@ import type { Story } from "@devidian/shared";
 import { MessageCircle, MoreHorizontal } from "lucide-react";
 import { Button } from "../../../components/ui/Button.js";
 import { DropdownMenu, type DropdownMenuItem } from "../../../components/ui/DropdownMenu.js";
+import { useTaskFiles, type TaskFiles } from "../files/use-task-files.js";
 import type { Stories } from "../use-stories.js";
 import { AddReaction } from "./AddReaction.js";
 import { ReactionButton } from "./ReactionButton.js";
@@ -25,12 +26,22 @@ function pinItem(story: Story, stories: Stories): DropdownMenuItem {
   return { label: "Pin to top", onSelect: () => void stories.pin(story, true) };
 }
 
-function menuItems({ story, mine, url, stories, onEdit }: CommentToolbarProps) {
+function menuItems(
+  { story, mine, url, stories, onEdit }: CommentToolbarProps,
+  { askDelete }: TaskFiles,
+): DropdownMenuItem[] {
   const pin = pinItem(story, stories);
   const copy = {
     label: "Copy comment link",
     onSelect: () => void navigator.clipboard.writeText(url),
   };
+  const [file] = story.attachments;
+  if (story.kind === "attached" && file) {
+    const remove = () => {
+      askDelete(file);
+    };
+    return [pin, copy, { label: "Delete attachment", danger: true, onSelect: remove }];
+  }
   if (!mine) {
     return [pin, copy];
   }
@@ -45,6 +56,7 @@ function menuItems({ story, mine, url, stories, onEdit }: CommentToolbarProps) {
 // Shows over a comment under the pointer; a small screen always has the short version.
 export function CommentToolbar(props: CommentToolbarProps) {
   const { story, stories, onReply } = props;
+  const files = useTaskFiles();
   return (
     <div className="absolute -top-0.5 right-0 z-10 flex items-center rounded-lg border-border bg-panel group-hover/comment:opacity-100 has-focus-visible:opacity-100 has-data-[state=open]:opacity-100 md:border md:p-0.5 md:opacity-0">
       <span className="hidden gap-0.5 md:flex">
@@ -67,7 +79,7 @@ export function CommentToolbar(props: CommentToolbarProps) {
       )}
       <DropdownMenu
         align="end"
-        items={menuItems(props)}
+        items={menuItems(props, files)}
         trigger={
           <Button variant="ghost" size="icon" aria-label="Comment actions" className="size-7">
             <MoreHorizontal />

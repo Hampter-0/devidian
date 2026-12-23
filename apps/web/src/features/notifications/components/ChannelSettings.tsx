@@ -16,6 +16,7 @@ const LABELS: Record<SettingKind, [string, string]> = {
   assigned: ["Assigned to you", "Someone gives you a task"],
   mentioned: ["Mentions", "Someone names you in a comment or description"],
   commented: ["Comments", "On tasks you follow"],
+  attached: ["Files added", "On tasks you follow"],
   added: ["Added to a task", "Someone wants you to follow along"],
   due: ["Due date changed", "On tasks you follow"],
   completed: ["Task completed", "A task you follow is done"],

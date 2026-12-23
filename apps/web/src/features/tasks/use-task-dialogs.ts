@@ -1,7 +1,14 @@
 import type { Task } from "@devidian/shared";
 import { useState } from "react";
 
-export type TaskDialogKind = "duplicate" | "share" | "merge" | "make-subtask" | "add-project";
+export type TaskDialogKind =
+  | "duplicate"
+  | "share"
+  | "merge"
+  | "make-subtask"
+  | "add-project"
+  | "card-image-latest"
+  | "card-image-hidden";
 
 interface OpenDialog {
   kind: TaskDialogKind;

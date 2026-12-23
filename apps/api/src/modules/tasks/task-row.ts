@@ -1,5 +1,6 @@
 import { project, task } from "@devidian/db";
 import {
+  CARD_IMAGE_MODES,
   repeatSchema,
   type Approval,
   type Label,
@@ -29,6 +30,7 @@ export const taskColumns = {
   type: task.type,
   approval: task.approval,
   isPublic: task.isPublic,
+  cardImage: task.cardImage,
   priority: task.priority,
   estimate: task.estimate,
   createdById: task.createdById,
@@ -54,6 +56,7 @@ export interface TaskRow {
   type: TaskType;
   approval: Approval;
   isPublic: boolean;
+  cardImage: string;
   priority: TaskPriority;
   estimate: number | null;
   createdById: string | null;
@@ -67,16 +70,28 @@ const NO_EXTRAS: TaskExtras = {
   collaborators: [],
   likes: [],
   commentCount: 0,
+  files: { count: 0, images: [] },
   blockedBy: [],
   blocking: [],
 };
+
+// A chosen image that was deleted since leaves the choice to the board again.
+function cardImageOf({ cardImage }: TaskRow, images: Task["images"]) {
+  if (
+    CARD_IMAGE_MODES.some((mode) => mode === cardImage) ||
+    images.some(({ id }) => id === cardImage)
+  ) {
+    return cardImage;
+  }
+  return "board";
+}
 
 export function toTask(
   row: TaskRow,
   assignees: Person[],
   labels: Label[],
   custom: TaskFields = NO_FIELDS,
-  extras: TaskExtras = NO_EXTRAS,
+  { files, ...extras }: TaskExtras = NO_EXTRAS,
 ): Task {
   return {
     id: row.id,
@@ -104,6 +119,9 @@ export function toTask(
     createdById: row.createdById,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
+    attachmentCount: files.count,
+    images: files.images,
+    cardImage: cardImageOf(row, files.images),
     ...custom,
     ...extras,
   };

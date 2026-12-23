@@ -6,6 +6,7 @@ import {
   taskSchema,
   type DependencyInput,
   type DuplicateTaskInput,
+  type EditCommentInput,
   type NewCommentInput,
   type PlaceTaskInput,
 } from "@devidian/shared";
@@ -80,8 +81,8 @@ export async function addComment(taskId: string, input: NewCommentInput) {
   await apiFetch(`${path(taskId)}/comments`, "POST", input);
 }
 
-export async function editComment(storyId: string, text: string) {
-  await apiFetch(`/api/comments/${storyId}`, "PATCH", { text });
+export async function editComment(storyId: string, input: EditCommentInput) {
+  await apiFetch(`/api/comments/${storyId}`, "PATCH", input);
 }
 
 export async function deleteComment(storyId: string) {

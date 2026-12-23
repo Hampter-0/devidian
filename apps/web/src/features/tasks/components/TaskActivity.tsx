@@ -26,11 +26,12 @@ function orderLabel(newestFirst: boolean) {
   return "Oldest";
 }
 
+// What people put there themselves, rather than what they changed.
+const isSaid = ({ kind }: Story) => kind === "comment" || kind === "attached";
+
 // Replies show under the comment they answer.
 function ordered(stories: Story[], tab: Tab, newestFirst: boolean) {
-  const shown = stories.filter(
-    (story) => !story.parentId && (tab === "all" || story.kind === "comment"),
-  );
+  const shown = stories.filter((story) => !story.parentId && (tab === "all" || isSaid(story)));
   if (newestFirst) {
     return shown.reverse();
   }
@@ -108,7 +109,7 @@ export function TaskActivity({ task, stories }: { task: Task; stories: Stories }
         ))}
         {!newestFirst && created}
         {ordered(stories.stories, tab, newestFirst).map((story) => {
-          if (story.kind === "comment") {
+          if (isSaid(story)) {
             return (
               <CommentThread
                 key={story.id}

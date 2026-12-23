@@ -62,6 +62,8 @@ export const task = pgTable(
     approval: approvalStatus().notNull().default("pending"),
     // Everyone in the workspace can find and open it, whatever project it is in.
     isPublic: boolean().notNull().default(false),
+    // Matches cardImageSchema in @devidian/shared.
+    cardImage: text().notNull().default("board"),
     priority: taskPriority().notNull().default("none"),
     // In points, for planning sprints.
     estimate: integer(),

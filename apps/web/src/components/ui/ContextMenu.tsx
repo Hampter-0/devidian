@@ -1,6 +1,6 @@
 import { Check, ChevronRight } from "lucide-react";
 import { ContextMenu as MenuPrimitive } from "radix-ui";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { cn } from "../../lib/cn.js";
 import { MENU_CONTENT, MENU_ITEM, type DropdownMenuItem } from "./DropdownMenu.js";
 import { usePickAfterClose } from "./use-pick-after-close.js";
@@ -30,7 +30,10 @@ function Item({ item, onPick }: ItemProps) {
         <MenuPrimitive.Portal>
           <MenuPrimitive.SubContent sideOffset={4} className={MENU_CONTENT}>
             {item.items.map((child) => (
-              <Item key={child.label} item={child} onPick={onPick} />
+              <Fragment key={child.id ?? child.label}>
+                {child.separated && <MenuPrimitive.Separator className="my-1 h-px bg-border" />}
+                <Item item={child} onPick={onPick} />
+              </Fragment>
             ))}
           </MenuPrimitive.SubContent>
         </MenuPrimitive.Portal>
@@ -45,7 +48,7 @@ function Item({ item, onPick }: ItemProps) {
       className={cn(MENU_ITEM, item.danger && "text-danger [&_svg]:text-danger")}
     >
       {item.icon}
-      <span className="flex-1">{item.label}</span>
+      <span className="max-w-72 flex-1 truncate">{item.label}</span>
       {item.shortcut && (
         <span aria-hidden className="text-xs text-text-muted">
           {item.shortcut}

@@ -79,7 +79,7 @@ describe("GitHub sign-in", () => {
   it("reports that GitHub is available", async () => {
     const response = await app.inject({ method: "GET", url: "/api/config" });
 
-    expect(response.json<unknown>()).toEqual({ github: true });
+    expect(response.json<unknown>()).toEqual({ github: true, maxUploadMb: 100 });
   });
 
   it("signs in an existing user with the same verified email and links GitHub", async () => {

@@ -19,6 +19,10 @@ const envSchema = z
     WEB_DIST_DIR: z.string().min(1).optional(),
     MIGRATIONS_DIR: z.string().min(1).optional(),
     DATA_DIR: z.string().min(1).default("data"),
+    MAX_UPLOAD_MB: z.preprocess(
+      emptyAsUndefined,
+      z.coerce.number().int().min(1).max(10_000).default(100),
+    ),
     SMTP_HOST: z.preprocess(emptyAsUndefined, z.string().trim().min(1).optional()),
     SMTP_PORT: z.preprocess(
       emptyAsUndefined,

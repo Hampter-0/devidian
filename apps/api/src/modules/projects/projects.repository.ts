@@ -25,6 +25,7 @@ export interface ProjectRow {
   color: string;
   createdById: string | null;
   archived: boolean;
+  cardImages: boolean;
   memberIds: string[];
   teamIds: string[];
   pinned: boolean;
@@ -43,6 +44,7 @@ export interface ProjectChanges {
   name?: string;
   color?: string;
   archived?: boolean;
+  cardImages?: boolean;
 }
 
 export interface ProjectsRepository {
@@ -63,6 +65,7 @@ interface BaseRow {
   color: string;
   createdById: string | null;
   archivedAt: Date | null;
+  cardImages: boolean;
 }
 
 function archivedFilter(archived: boolean) {
@@ -124,6 +127,7 @@ export function createProjectsRepository(db: Database): ProjectsRepository {
         color: project.color,
         createdById: project.createdById,
         archivedAt: project.archivedAt,
+        cardImages: project.cardImages,
       })
       .from(project);
   }

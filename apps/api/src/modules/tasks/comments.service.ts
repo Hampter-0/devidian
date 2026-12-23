@@ -1,4 +1,5 @@
-import type { NewCommentInput, SessionUser, Story } from "@devidian/shared";
+import type { EditCommentInput, NewCommentInput, SessionUser, Story } from "@devidian/shared";
+import type { AttachmentsRepository } from "../attachments/attachments.repository.js";
 import type { TaskNotices } from "../inbox/task-notices.js";
 import type { MembersRepository } from "../members/members.repository.js";
 import type { StoriesRepository } from "./stories.repository.js";
@@ -10,7 +11,7 @@ import type { TaskSocialRepository } from "./task-social.repository.js";
 export interface CommentsService {
   list: (actor: SessionUser, taskId: string) => Promise<Story[] | undefined>;
   add: (actor: SessionUser, taskId: string, input: NewCommentInput) => Promise<boolean>;
-  edit: (actor: SessionUser, storyId: string, text: string) => Promise<boolean>;
+  edit: (actor: SessionUser, storyId: string, input: EditCommentInput) => Promise<boolean>;
   remove: (actor: SessionUser, storyId: string) => Promise<boolean>;
   pin: (actor: SessionUser, storyId: string, pinned: boolean) => Promise<boolean>;
   react: (actor: SessionUser, storyId: string, emoji: string, on: boolean) => Promise<boolean>;
@@ -22,10 +23,11 @@ export interface CommentsParts {
   stories: StoriesRepository;
   members: Pick<MembersRepository, "find">;
   notices: Pick<TaskNotices, "commented" | "mentioned">;
+  attachments: Pick<AttachmentsRepository, "claim" | "list">;
 }
 
 export function createCommentsService(parts: CommentsParts): CommentsService {
-  const { access, social, stories, members, notices } = parts;
+  const { access, social, stories, members, notices, attachments } = parts;
 
   async function sees(actor: SessionUser, taskId: string) {
     return (await access.visible(actor.id, [taskId])).has(taskId);
@@ -39,10 +41,15 @@ export function createCommentsService(parts: CommentsParts): CommentsService {
   // Replies go one level deep, so a reply to a reply joins the same thread.
   async function threadOf(taskId: string, parentId: string) {
     const place = await stories.place(parentId);
-    if (place?.taskId !== taskId) {
+    if (place?.taskId !== taskId || place.kind !== "comment") {
       return undefined;
     }
     return place.parentId ?? parentId;
+  }
+
+  async function hasFiles(taskId: string, storyId: string, added: string[]) {
+    const files = await attachments.list(taskId);
+    return added.length > 0 || files.some((file) => file.storyId === storyId);
   }
 
   return {
@@ -52,7 +59,7 @@ export function createCommentsService(parts: CommentsParts): CommentsService {
       }
       return stories.list(taskId);
     },
-    add: async (actor, taskId, { text, parentId, mentionIds = [] }) => {
+    add: async (actor, taskId, { text, parentId, mentionIds = [], attachmentIds = [] }) => {
       if (!(await sees(actor, taskId))) {
         return false;
       }
@@ -61,6 +68,12 @@ export function createCommentsService(parts: CommentsParts): CommentsService {
         return false;
       }
       const storyId = await stories.add(taskId, actor.id, "comment", text, thread);
+      const comment = { storyId, taskId, authorId: actor.id };
+      const files = await attachments.claim(attachmentIds, comment);
+      if (text === "" && files === 0) {
+        await stories.remove(storyId, actor.id);
+        return false;
+      }
       const mentioned: string[] = [];
       for (const id of new Set([actor.id, ...mentionIds])) {
         if (await members.find(id)) {
@@ -71,11 +84,16 @@ export function createCommentsService(parts: CommentsParts): CommentsService {
       await notices.commented(actor.id, { taskId, storyId, mentioned });
       return true;
     },
-    edit: async (actor, storyId, text) => {
+    edit: async (actor, storyId, { text, attachmentIds = [] }) => {
       const place = await stories.place(storyId);
-      if (!place || !(await stories.edit(storyId, actor.id, text))) {
+      if (!place || (text === "" && !(await hasFiles(place.taskId, storyId, attachmentIds)))) {
         return false;
       }
+      if (!(await stories.edit(storyId, actor.id, text))) {
+        return false;
+      }
+      const comment = { storyId, taskId: place.taskId, authorId: actor.id };
+      await attachments.claim(attachmentIds, comment);
       await notices.mentioned(actor.id, place.taskId, { before: place.text, after: text, storyId });
       return true;
     },

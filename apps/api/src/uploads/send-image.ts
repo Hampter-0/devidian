@@ -3,7 +3,7 @@ import { mimeTypeFor } from "./image-type.js";
 import type { ImageStorage } from "./image-storage.js";
 
 // SVGs can contain scripts; this stops them running if someone opens the file directly.
-const SVG_CSP = "default-src 'none'; style-src 'unsafe-inline'";
+export const SVG_CSP = "default-src 'none'; style-src 'unsafe-inline'";
 
 export async function sendImage(reply: FastifyReply, storage: ImageStorage, fileName: string) {
   const file = await storage.read(fileName);

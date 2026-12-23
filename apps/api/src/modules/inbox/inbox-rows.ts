@@ -6,6 +6,7 @@ import {
   project,
   sql,
   task,
+  taskAttachment,
   taskStory,
   user,
   type Database,
@@ -30,11 +31,19 @@ function orderOf(sort: InboxSort) {
   return [sql`${notification.readAt} is not null`, kindRank, ...newest];
 }
 
+// A comment can be only files, which then speak for it.
+const commentText = sql<string | null>`case
+  when ${taskStory.text} <> '' then ${taskStory.text}
+  else (
+    select string_agg(${taskAttachment.name}, ', ' order by ${taskAttachment.createdAt})
+    from ${taskAttachment} where ${taskAttachment.storyId} = ${taskStory.id}
+  ) end`;
+
 export function selectRows(db: Database, where: SQL | undefined, sort: InboxSort, limit: number) {
   return db
     .select({
       item: notification,
-      comment: taskStory.text,
+      comment: commentText,
       actor: { id: user.id, name: user.name, image: user.image },
     })
     .from(notification)

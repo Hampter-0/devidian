@@ -14,6 +14,7 @@ export const NOTIFICATION_KINDS = [
   "field",
   "today",
   "reminder",
+  "attached",
 ] as const;
 export const notificationKindSchema = z.enum(NOTIFICATION_KINDS);
 

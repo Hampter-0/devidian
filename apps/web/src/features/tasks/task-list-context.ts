@@ -4,6 +4,7 @@ import { nestable } from "./task-view-helpers.js";
 import { dropZone, inLowerHalf, type DragAndDrop, type DropSpot } from "./use-drag-and-drop.js";
 import type { LabelActions } from "./use-labels.js";
 import type { Folding } from "./folding.js";
+import type { CardImages } from "./use-card-images.js";
 import type { SectionActions } from "./use-sections.js";
 import type { Selection } from "./use-selection.js";
 import type { SubtaskRows } from "./use-subtask-rows.js";
@@ -63,6 +64,8 @@ export interface TaskListContextValue {
   fieldsFor: (projectKey: string) => Field[];
   // The fields of all projects the task is in.
   taskFields: (task: Task) => Field[];
+  // Whether cards show images.
+  cardImages: CardImages;
   // Dialogs about one task, such as copying it.
   dialogs: TaskDialogs;
   fields: FieldActions;

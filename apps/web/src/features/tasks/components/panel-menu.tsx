@@ -1,5 +1,5 @@
 import type { Task } from "@devidian/shared";
-import { FolderPlus, Globe, ListTree, Lock, Merge, Printer } from "lucide-react";
+import { FolderPlus, Globe, ListTree, Lock, Merge, Paperclip, Printer } from "lucide-react";
 import type { DropdownMenuItem } from "../../../components/ui/DropdownMenu.js";
 import type { TaskListContextValue } from "../task-list-context.js";
 import { deleteItem, moreItems } from "./task-menu.js";
@@ -20,11 +20,16 @@ function visibilityItem(task: Task, context: TaskListContextValue): DropdownMenu
   };
 }
 
+interface PanelMenuActions {
+  onAddSubtask: () => void;
+  onAddFiles: () => void;
+}
+
 // Everything else you can do with the open task.
 export function panelMenu(
   task: Task,
   context: TaskListContextValue,
-  onAddSubtask: () => void,
+  { onAddSubtask, onAddFiles }: PanelMenuActions,
 ): DropdownMenuItem[] {
   const { dialogs } = context;
   const items: DropdownMenuItem[] = [];
@@ -42,6 +47,7 @@ export function panelMenu(
     );
   }
   items.push(
+    { label: "Add files", icon: <Paperclip />, onSelect: onAddFiles },
     {
       label: "Merge duplicate tasks",
       icon: <Merge />,

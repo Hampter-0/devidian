@@ -15,12 +15,15 @@ import {
   user,
   type Database,
 } from "@devidian/db";
+import { filesByTask, type TaskFiles } from "../attachments/attachment-rows.js";
 import type { Person, Task, TaskLink } from "@devidian/shared";
 
-export type TaskExtras = Pick<
+export interface TaskExtras extends Pick<
   Task,
   "projects" | "collaborators" | "likes" | "commentCount" | "blockedBy" | "blocking"
->;
+> {
+  files: TaskFiles;
+}
 
 function grouped<T>(rows: { taskId: string; item: T }[]) {
   const byTask = new Map<string, T[]>();
@@ -131,11 +134,12 @@ export async function extrasByTask(db: Database, ids: string[]) {
   if (ids.length === 0) {
     return byTask;
   }
-  const [projects, collaborators, likes, comments, blockedBy, blocking] = await Promise.all([
+  const [projects, collaborators, likes, comments, files, blockedBy, blocking] = await Promise.all([
     projectsByTask(db, ids),
     collaboratorsByTask(db, ids),
     likesByTask(db, ids),
     commentsByTask(db, ids),
+    filesByTask(db, ids),
     linksByTask(db, ids, "blockedBy"),
     linksByTask(db, ids, "blocking"),
   ]);
@@ -145,6 +149,7 @@ export async function extrasByTask(db: Database, ids: string[]) {
       collaborators: collaborators.get(id) ?? [],
       likes: likes.get(id) ?? [],
       commentCount: comments.get(id) ?? 0,
+      files: files.get(id) ?? { count: 0, images: [] },
       blockedBy: blockedBy.get(id) ?? [],
       blocking: blocking.get(id) ?? [],
     });

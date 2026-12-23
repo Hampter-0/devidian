@@ -6,6 +6,7 @@ export const NOTIFICATION_TOPICS: Record<NotificationKind, string> = {
   assigned: "tasks you get",
   mentioned: "mentions",
   commented: "comments",
+  attached: "added files",
   added: "tasks you are added to",
   due: "changed due dates",
   completed: "completed tasks",
@@ -21,6 +22,7 @@ const ACTIONS: Record<SettingKind, (text: string, formatDay: FormatDay) => strin
   assigned: () => "assigned this task to you",
   mentioned: () => "mentioned you",
   commented: () => "commented",
+  attached: () => "added a file",
   added: () => "added you to this task",
   due: (date, formatDay) => {
     if (date === "") {

@@ -7,7 +7,7 @@ import { listSessions } from "../../../features/account/sessions.api.js";
 import { ProfileSettings } from "../../../features/account/components/ProfileSettings.js";
 import { TwoFactorSettings } from "../../../features/account/components/TwoFactorSettings.js";
 import { getTwoFactorStatus } from "../../../features/account/two-factor.api.js";
-import { getAuthConfig } from "../../../features/auth/auth-config.api.js";
+import { getServerConfig } from "../../../lib/server-config.api.js";
 import { ConnectedAccounts } from "../../../features/auth/components/ConnectedAccounts.js";
 import { listLinkedAccounts } from "../../../features/auth/github.api.js";
 
@@ -19,7 +19,7 @@ export const Route = createFileRoute("/_app/settings/account")({
   }),
   loader: async () => {
     const [authConfig, accounts, twoFactor, sessions] = await Promise.all([
-      getAuthConfig(),
+      getServerConfig(),
       listLinkedAccounts(),
       getTwoFactorStatus(),
       listSessions(),

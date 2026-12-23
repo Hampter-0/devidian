@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { cardImageSchema } from "./attachments.js";
 import { fieldValueSchema } from "./fields.js";
 import { labelSchema } from "./labels.js";
 import { personSchema } from "./people.js";
@@ -87,6 +88,10 @@ export const taskSchema = z.object({
   // Who likes it, by user id.
   likes: z.array(z.string()),
   commentCount: z.number(),
+  attachmentCount: z.number(),
+  cardImage: cardImageSchema,
+  // Its images, those inside texts too, oldest first.
+  images: z.array(z.object({ id: z.string(), name: z.string() })),
   blockedBy: z.array(taskLinkSchema),
   blocking: z.array(taskLinkSchema),
   priority: taskPrioritySchema,
@@ -132,6 +137,7 @@ export const updateTaskSchema = z
     type: taskTypeSchema,
     approval: approvalSchema,
     isPublic: z.boolean(),
+    cardImage: cardImageSchema,
     priority: taskPrioritySchema,
     estimate,
     sectionId: z.uuid().nullable(),

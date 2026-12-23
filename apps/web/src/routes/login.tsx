@@ -1,6 +1,6 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { z } from "zod";
-import { getAuthConfig } from "../features/auth/auth-config.api.js";
+import { getServerConfig } from "../lib/server-config.api.js";
 import { LoginPage } from "../features/auth/components/LoginPage.js";
 import { getSessionUser } from "../features/auth/session.api.js";
 import { redirectToSetupIfNeeded } from "../features/setup/setup.api.js";
@@ -13,7 +13,7 @@ export const Route = createFileRoute("/login")({
     if (await getSessionUser()) {
       throw redirect({ to: "/" });
     }
-    return { authConfig: await getAuthConfig() };
+    return { authConfig: await getServerConfig() };
   },
   component: LoginRoute,
 });

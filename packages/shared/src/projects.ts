@@ -38,6 +38,8 @@ export const projectSchema = z.object({
   isPrivate: z.boolean(),
   pinned: z.boolean(),
   archived: z.boolean(),
+  // Whether cards on the board show the newest image of their task.
+  cardImages: z.boolean(),
   createdById: z.string().nullable(),
 });
 
@@ -52,6 +54,7 @@ export const updateProjectSchema = z.object({
   name: z.string().trim().min(1, "Enter a project name").max(80).optional(),
   color: projectColorSchema.optional(),
   archived: z.boolean().optional(),
+  cardImages: z.boolean().optional(),
 });
 
 export const projectAccessSchema = z.object(accessFields);

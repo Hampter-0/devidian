@@ -10,6 +10,7 @@ const PARTS: [DuplicatePart, string][] = [
   ["description", "Description"],
   ["assignees", "Assignees"],
   ["subtasks", "Subtasks"],
+  ["attachments", "Attachments"],
   ["labels", "Labels"],
   ["collaborators", "Collaborators"],
   ["projects", "Projects"],

@@ -15,6 +15,7 @@ export {
   taskProject,
   taskStory,
 } from "./task-links.js";
+export { attachmentPlace, storedFile, taskAttachment } from "./attachment.js";
 export { notification, notificationKind } from "./notification.js";
 export { jobRun, notificationPreference, taskReminder } from "./notification-settings.js";
 export { label, taskLabel } from "./label.js";

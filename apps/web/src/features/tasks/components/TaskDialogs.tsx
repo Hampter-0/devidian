@@ -1,5 +1,6 @@
 import { useTaskListContext } from "../task-list-context.js";
 import type { TaskDialogKind } from "../use-task-dialogs.js";
+import { CardImageDialog } from "./CardImageDialog.js";
 import { DuplicateDialog } from "./DuplicateDialog.js";
 import { MakeSubtaskDialog } from "./MakeSubtaskDialog.js";
 import { ShareDialog } from "./ShareDialog.js";
@@ -23,6 +24,12 @@ export function TaskDialogs() {
   const nested = taskFor("make-subtask");
   if (nested) {
     return <MakeSubtaskDialog task={nested} onClose={dialogs.close} />;
+  }
+  for (const mode of ["latest", "hidden"] as const) {
+    const pictured = taskFor(`card-image-${mode}`);
+    if (pictured) {
+      return <CardImageDialog task={pictured} mode={mode} onClose={dialogs.close} />;
+    }
   }
   return null;
 }

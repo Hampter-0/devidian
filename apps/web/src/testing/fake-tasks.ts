@@ -75,6 +75,9 @@ export function fakeTask(
     collaborators: [],
     likes: [],
     commentCount: 0,
+    attachmentCount: 0,
+    cardImage: "board",
+    images: [],
     blockedBy: [],
     blocking: [],
   };

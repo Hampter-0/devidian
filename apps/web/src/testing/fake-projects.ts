@@ -20,6 +20,7 @@ interface ProjectBody {
   key?: string;
   color?: string;
   archived?: boolean;
+  cardImages?: boolean;
   memberIds?: string[];
   teamIds?: string[];
 }
@@ -35,6 +36,7 @@ export function fakeProject(name: string, key: string, changes: Partial<Project>
     isPrivate: false,
     pinned: false,
     archived: false,
+    cardImages: false,
     createdById: null,
     ...changes,
   };
