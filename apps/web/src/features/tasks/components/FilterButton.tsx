@@ -49,7 +49,12 @@ export function FilterButton({
   // Fields added from the menu that have nothing ticked yet.
   const [pending, setPending] = useState<FilterField["id"][]>([]);
   const fields = [
-    ...FILTER_FIELDS.filter((field) => myTasks || !field.myTasksOnly),
+    ...FILTER_FIELDS.filter((field) => {
+      if (field.id === "sprint") {
+        return options.sprints.length > 0 || field.isSet(settings);
+      }
+      return myTasks || !field.myTasksOnly;
+    }),
     ...custom.map(customFilter),
   ];
   const shown = fields.filter((field) => field.isSet(settings) || pending.includes(field.id));
@@ -114,7 +119,12 @@ export function FilterButton({
         </div>
         <div className="space-y-2">
           <p className="text-xs text-text-muted">Quick filters</p>
-          <QuickFilters settings={settings} showMine={!myTasks} onChange={onChange} />
+          <QuickFilters
+            settings={settings}
+            showMine={!myTasks}
+            showSprint={options.sprints.some(({ state }) => state === "active")}
+            onChange={onChange}
+          />
         </div>
         {shown.length > 0 && (
           <div className="space-y-2">

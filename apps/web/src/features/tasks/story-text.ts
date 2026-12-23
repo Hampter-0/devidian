@@ -31,6 +31,12 @@ const TEXTS: Record<EventKind, (text: string) => string> = {
   due,
   project_added: (name) => `added this to ${name}`,
   project_removed: (name) => `removed this from ${name}`,
+  sprint: (name) => {
+    if (name === "") {
+      return "moved this to the backlog";
+    }
+    return `moved this to ${name}`;
+  },
   public: () => "made this task public",
   private: () => "made this task private",
   type: (type) => `converted this to a ${typeName(type)}`,

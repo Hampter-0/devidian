@@ -20,6 +20,7 @@ export const STORY_KINDS = [
   "approval",
   "merged",
   "attached",
+  "sprint",
 ] as const;
 export const storyKindSchema = z.enum(STORY_KINDS);
 

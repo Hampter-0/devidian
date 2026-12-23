@@ -29,6 +29,9 @@ export function changeStories(before: Task, after: Task, input: UpdateTaskInput)
   if (before.dueDate !== after.dueDate) {
     entries.push(["due", after.dueDate ?? ""]);
   }
+  if (before.sprint?.id !== after.sprint?.id) {
+    entries.push(["sprint", after.sprint?.name ?? ""]);
+  }
   if (before.isPublic !== after.isPublic) {
     entries.push(pick(after.isPublic, ["public"], ["private"]));
   }

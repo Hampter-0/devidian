@@ -24,6 +24,8 @@ import {
   optionsName,
   projectsBesides,
   shownTasks,
+  sprintsIn,
+  sprintToAddTo,
   subtasksByParent,
   uniqueByName,
   uniquePeople,
@@ -79,6 +81,7 @@ export function useTaskView(props: TaskViewProps) {
     userId: props.userId,
     reload: props.reload ?? myTasksReload(mine),
     showsOpen: settings.show !== "completed",
+    addTo: sprintToAddTo(settings, mine, sprintsIn(props.initialTasks, mine)),
   });
   const { tasks, sections, labels, labelsFor, failed, actions } = list;
   const otherKeys = Object.keys(others.labels);
@@ -162,6 +165,7 @@ export function useTaskView(props: TaskViewProps) {
     duplicateSection: (section, index) =>
       void copySection(projectKey, list, section, sections.positionAt(index + 1)),
     folding,
+    placeOf: (task) => task.sectionId,
     subtasks: byParent,
     findTask: (id) => tasks.find((task) => task.id === id),
     subtaskRows,
@@ -170,7 +174,7 @@ export function useTaskView(props: TaskViewProps) {
     ordered: (fieldGroups ?? groups).flatMap((group) => group.tasks),
     // Dragging puts tasks in order, which a sort or a grouping would hide.
     canReorder: !settings.sort && !settings.group,
-    columns: visibleColumns(options.hidden, mine, fields.viewFields),
+    columns: visibleColumns(options.hidden, mine, fields.viewFields, props.layout),
     fieldsFor: fields.fields.fieldsFor,
     taskFields: (task) => fields.taskFields(task),
     fields: fields.fields,
@@ -187,6 +191,9 @@ export function useTaskView(props: TaskViewProps) {
   }
   return {
     context,
+    list,
+    tasks,
+    sprints: sprintsIn(tasks, mine),
     groups,
     fieldGroups,
     sorted,

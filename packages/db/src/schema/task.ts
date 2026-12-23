@@ -18,6 +18,7 @@ import { user } from "./auth.js";
 import { id, timestamps } from "./columns.js";
 import { project } from "./project.js";
 import { section } from "./section.js";
+import { sprint } from "./sprint.js";
 
 // Matches taskPrioritySchema in @devidian/shared.
 export const taskPriority = pgEnum("task_priority", ["none", "low", "medium", "high", "urgent"]);
@@ -44,6 +45,8 @@ export const task = pgTable(
     sectionId: uuid().references(() => section.id, { onDelete: "set null" }),
     // A subtask; only one level deep, and it goes when its parent goes.
     parentId: uuid().references((): AnyPgColumn => task.id, { onDelete: "cascade" }),
+    // Tasks without a sprint are in the backlog; subtasks go along with their task.
+    sprintId: uuid().references(() => sprint.id, { onDelete: "set null" }),
     title: text().notNull(),
     description: text().notNull().default(""),
     // A fraction, so a task can move between two others without renumbering the rest.
@@ -71,7 +74,11 @@ export const task = pgTable(
     ...timestamps(),
   },
   // Also serves as the index for listing a project's tasks.
-  (table) => [unique().on(table.projectId, table.number), index().on(table.parentId)],
+  (table) => [
+    unique().on(table.projectId, table.number),
+    index().on(table.parentId),
+    index().on(table.sprintId),
+  ],
 );
 
 export const taskAssignee = pgTable(

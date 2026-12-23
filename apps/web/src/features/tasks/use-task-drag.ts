@@ -13,14 +13,20 @@ interface TaskDragInput {
   byParent: Map<string, Task[]>;
   list: ReturnType<typeof useTaskList>;
   subtaskRows: SubtaskRows;
+  // Where dropped tasks go when the view isn't split in sections.
+  onMove?: (moving: Task[], placeId: string | null, index: number) => void;
 }
 
 // What dropping a task or a section does.
 export function useTaskDrag(input: TaskDragInput) {
-  const { tasks, groups, sorted, byParent, list, subtaskRows } = input;
+  const { tasks, groups, sorted, byParent, list, subtaskRows, onMove } = input;
   const { actions, sections } = list;
   return useDragAndDrop({
     task: (moving, sectionId, index) => {
+      if (onMove) {
+        onMove(moving, sectionId, index);
+        return;
+      }
       const group = groups.find((item) => (item.section?.id ?? null) === sectionId);
       const positions = positionsAt(group?.tasks ?? [], moving, index);
       moving.forEach((task, at) => void actions.move(task, sectionId, positions[at] ?? at));

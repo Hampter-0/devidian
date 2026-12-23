@@ -6,6 +6,7 @@ import { fieldIdOf, type Column } from "../use-list-options.js";
 import { AssigneePicker } from "./AssigneePicker.js";
 import { CollaboratorsCell } from "./CollaboratorsCell.js";
 import { DueDateCell } from "./DueDateCell.js";
+import { EstimatePicker } from "./EstimatePicker.js";
 import { LabelPicker } from "./LabelPicker.js";
 import { PriorityPicker } from "./PriorityPicker.js";
 import { ProjectCell } from "./ProjectCell.js";
@@ -54,6 +55,16 @@ function Cell({ task, column }: { task: Task; column: Column }) {
         taskRef={ref}
         showName
         onChange={(priority) => void actions.update(task, { priority })}
+      />
+    );
+  }
+  if (column === "estimate") {
+    return (
+      <EstimatePicker
+        className="h-full w-full"
+        estimate={task.estimate}
+        taskRef={ref}
+        onChange={(estimate) => void actions.update(task, { estimate })}
       />
     );
   }

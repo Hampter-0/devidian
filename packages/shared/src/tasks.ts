@@ -4,6 +4,7 @@ import { fieldValueSchema } from "./fields.js";
 import { labelSchema } from "./labels.js";
 import { personSchema } from "./people.js";
 import { repeatSchema } from "./repeat.js";
+import { taskSprintSchema } from "./sprints.js";
 
 export const TASK_TITLE_MAX = 500;
 export const TASK_DESCRIPTION_MAX = 50_000;
@@ -84,6 +85,8 @@ export const taskSchema = z.object({
   isPublic: z.boolean(),
   // The projects it is in that you can see, its own first; none for a task without a project.
   projects: z.array(taskProjectSchema),
+  // Null in the backlog and for subtasks, which go along with their task.
+  sprint: taskSprintSchema.nullable(),
   collaborators: z.array(personSchema),
   // Who likes it, by user id.
   likes: z.array(z.string()),
@@ -125,6 +128,8 @@ export const createTaskSchema = z.object({
   sectionId: z.uuid().nullable().optional(),
   parentId: z.uuid().optional(),
   dueDate: z.iso.date().optional(),
+  // "current" is the active sprint, or the backlog when there is none.
+  sprintId: z.union([z.uuid(), z.literal("current")]).optional(),
 });
 
 export const updateTaskSchema = z
@@ -142,6 +147,8 @@ export const updateTaskSchema = z
     priority: taskPrioritySchema,
     estimate,
     sectionId: z.uuid().nullable(),
+    // Null is the backlog.
+    sprintId: z.uuid().nullable(),
     // Null makes a subtask a task of its own again.
     parentId: z.uuid().nullable(),
     position: z.number(),

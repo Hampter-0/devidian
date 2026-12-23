@@ -202,6 +202,7 @@ export function installFakeApi(initial: Partial<Omit<FakeApiState, "requests">> 
     projects: [],
     tasks: [],
     sections: [],
+    sprints: [],
     labels: [],
     fields: [],
     stories: {},

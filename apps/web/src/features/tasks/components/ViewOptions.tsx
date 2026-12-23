@@ -4,6 +4,7 @@ import { Popover } from "radix-ui";
 import { PopoverPanel } from "../../../components/ui/PopoverPanel.js";
 import { Button } from "../../../components/ui/Button.js";
 import { cn } from "../../../lib/cn.js";
+import type { Layout } from "../task-view-helpers.js";
 import {
   builtInColumns,
   fieldColumn,
@@ -17,6 +18,7 @@ const COLUMN_LABELS: Record<ListColumn, string> = {
   due: "Due date",
   collaborators: "Collaborators",
   priority: "Priority",
+  estimate: "Estimate",
   labels: "Labels",
   projects: "Projects",
   visibility: "Task visibility",
@@ -26,7 +28,7 @@ const NOT_ON_CARDS: ListColumn[] = ["visibility", "collaborators"];
 
 interface ViewOptionsProps {
   options: ListOptionsState;
-  board: boolean;
+  layout: Layout;
   myTasks: boolean;
   fields: Field[];
 }
@@ -53,9 +55,10 @@ function titleOf(board: boolean) {
 }
 
 // Which columns the list shows or what is on the board's cards, and whether subtasks start open; kept in this browser.
-export function ViewOptions({ options, board, myTasks, fields }: ViewOptionsProps) {
+export function ViewOptions({ options, layout, myTasks, fields }: ViewOptionsProps) {
   const quiet = useQuietFocusReturn();
-  const columns = builtInColumns(myTasks).filter(
+  const board = layout === "board";
+  const columns = builtInColumns(myTasks, layout === "sprints").filter(
     (column) => !(board && NOT_ON_CARDS.includes(column)),
   );
   return (
@@ -98,15 +101,17 @@ export function ViewOptions({ options, board, myTasks, fields }: ViewOptionsProp
             />
           ))}
         </div>
-        <div className="border-t border-border pt-1">
-          <Toggle
-            label="Hide empty sections"
-            on={options.hideEmpty}
-            onClick={() => {
-              options.setHideEmpty(!options.hideEmpty);
-            }}
-          />
-        </div>
+        {layout !== "sprints" && (
+          <div className="border-t border-border pt-1">
+            <Toggle
+              label="Hide empty sections"
+              on={options.hideEmpty}
+              onClick={() => {
+                options.setHideEmpty(!options.hideEmpty);
+              }}
+            />
+          </div>
+        )}
         {!board && (
           <>
             <p className="border-t border-border px-2.5 pt-2 text-xs text-text-muted">Subtasks</p>

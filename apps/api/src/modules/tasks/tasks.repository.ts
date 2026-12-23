@@ -7,8 +7,11 @@ import { setLabels } from "./task-labels.js";
 import { endPosition, nextNumber } from "./task-numbering.js";
 import { createTaskReader, type TaskReader } from "./task-reader.js";
 
+// With the sprint looked up.
+type NewTaskInput = Omit<CreateTaskInput, "sprintId"> & { sprintId?: string | null };
+
 export interface TasksRepository extends TaskReader {
-  create: (projectId: string, input: CreateTaskInput, createdById: string) => Promise<Task>;
+  create: (projectId: string, input: NewTaskInput, createdById: string) => Promise<Task>;
   update: (
     projectId: string,
     number: number,
@@ -39,7 +42,7 @@ export function createTasksRepository(db: Database): TasksRepository {
 
   return {
     ...reader,
-    create: async (projectId, { title, sectionId, parentId, dueDate }, createdById) => {
+    create: async (projectId, { title, sectionId, parentId, dueDate, sprintId }, createdById) => {
       const number = await db.transaction(async (tx) => {
         const [row] = await tx
           .insert(task)
@@ -49,6 +52,7 @@ export function createTasksRepository(db: Database): TasksRepository {
             sectionId,
             parentId,
             dueDate,
+            sprintId,
             createdById,
             number: await nextNumber(tx, projectId),
             position: await endPosition(tx, projectId),

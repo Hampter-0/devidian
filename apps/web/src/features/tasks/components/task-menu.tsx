@@ -1,4 +1,4 @@
-import type { Section, Task } from "@devidian/shared";
+import type { Section, Sprint, Task } from "@devidian/shared";
 import {
   ArrowRightLeft,
   CircleCheck,
@@ -8,11 +8,13 @@ import {
   Link,
   ListTree,
   Redo2,
+  Rocket,
   SquareArrowOutUpRight,
   Trash2,
 } from "lucide-react";
 import type { ContextMenuGroups } from "../../../components/ui/ContextMenu.js";
 import type { DropdownMenuItem } from "../../../components/ui/DropdownMenu.js";
+import { sprintItems } from "../sprints/sprint-items.js";
 import { TASK_TYPE_LABELS } from "../task-types.js";
 import type { TaskListContextValue } from "../task-list-context.js";
 import type { TaskActions } from "../use-task-list.js";
@@ -130,6 +132,11 @@ export function taskMenu(
   if (sections.list.length > 0 && !task.parentId) {
     const items = sectionItems(task, sections.list, actions, context.looseName);
     first.push({ label: "Move to section", icon: <FolderInput />, items });
+  }
+  if (context.sprints && !task.parentId) {
+    const pick = (sprint: Sprint | null) => void actions.setSprint(task, sprint);
+    const items = sprintItems(context.sprints, pick, task.sprint?.id ?? null);
+    first.push({ label: "Move to sprint", icon: <Rocket />, items });
   }
   return [
     [...first, convert],

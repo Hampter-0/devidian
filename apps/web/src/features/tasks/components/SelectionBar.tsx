@@ -5,6 +5,7 @@ import {
   Circle,
   FolderInput,
   Link,
+  Rocket,
   MoreHorizontal,
   SignalHigh,
   Trash2,
@@ -17,6 +18,7 @@ import { DropdownMenu, type DropdownMenuItem } from "../../../components/ui/Drop
 import { Tooltip } from "../../../components/ui/Tooltip.js";
 import { cn } from "../../../lib/cn.js";
 import { useTaskListContext } from "../task-list-context.js";
+import { sprintItems } from "../sprints/sprint-items.js";
 import { PRIORITY_LABELS } from "../priority-labels.js";
 import { BulkAssignButton } from "./BulkAssignButton.js";
 import { BulkDueDateButton } from "./BulkDueDateButton.js";
@@ -61,7 +63,7 @@ function countLabel(count: number) {
 
 // Floats at the bottom while tasks are picked, with actions for all of them.
 export function SelectionBar() {
-  const { actions, sections, peopleFor, urlOf, selection, ordered, looseName } =
+  const { actions, sections, peopleFor, urlOf, selection, ordered, looseName, sprints } =
     useTaskListContext();
   const picked = ordered.filter((task) => selection.has(task.id));
   if (picked.length === 0) {
@@ -109,6 +111,18 @@ export function SelectionBar() {
           trigger={
             <IconButton label="Move to section">
               <FolderInput />
+            </IconButton>
+          }
+        />
+      )}
+      {sprints && (
+        <DropdownMenu
+          items={sprintItems(sprints, (sprint) => {
+            forAll((task) => actions.setSprint(task, sprint));
+          })}
+          trigger={
+            <IconButton label="Move to sprint">
+              <Rocket />
             </IconButton>
           }
         />

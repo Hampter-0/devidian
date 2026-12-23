@@ -1,4 +1,4 @@
-import { and, eq, isNotNull, sql, task, type Database } from "@devidian/db";
+import { and, eq, isNotNull, isNull, sprint, sql, task, type Database } from "@devidian/db";
 import type { DuplicatePart, DuplicateTaskInput } from "@devidian/shared";
 import { copyTree, type TaskRow } from "./task-copying.js";
 import { shiftedDates, type NextRound } from "./task-dates.js";
@@ -41,6 +41,20 @@ async function positionAbove(tx: Writer, source: TaskRow) {
   return ((above?.position ?? source.position - 1) + source.position) / 2;
 }
 
+// A copy goes along in a sprint that isn't over yet.
+async function copySprint(tx: Writer, source: TaskRow, taskId: string) {
+  if (!source.sprintId || source.parentId) {
+    return;
+  }
+  const [open] = await tx
+    .select({ id: sprint.id })
+    .from(sprint)
+    .where(and(eq(sprint.id, source.sprintId), isNull(sprint.completedAt)));
+  if (open) {
+    await tx.update(task).set({ sprintId: open.id }).where(eq(task.id, taskId));
+  }
+}
+
 export function createTaskCopyRepository(db: Database): TaskCopyRepository {
   return {
     copy: (taskId, { title, include }, userId) =>
@@ -51,6 +65,7 @@ export function createTaskCopyRepository(db: Database): TaskCopyRepository {
         }
         const parentId = parentOf(source, include);
         const made = await copyTree(tx, source, { title, parentId, include, userId });
+        await copySprint(tx, source, made.id);
         await follow(tx, made.id, [userId]);
         return made.number;
       }),

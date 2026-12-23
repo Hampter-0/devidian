@@ -60,7 +60,8 @@ export function TaskCalendar(props: TaskViewProps) {
           stopAdding: () => {
             setAddingOn(undefined);
           },
-          add: (title, day) => actions.add(title, firstAddTarget(groups, myTasks), day),
+          add: (title, day) =>
+            actions.add(title, firstAddTarget(groups, myTasks), { dueDate: day }),
         }}
       >
         <CalendarToolbar

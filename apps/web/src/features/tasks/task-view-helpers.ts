@@ -1,5 +1,5 @@
 import type { ProjectInfo } from "./task-list-context.js";
-import type { Field, Label, Person, Task } from "@devidian/shared";
+import type { Field, Label, Person, Task, TaskSprint } from "@devidian/shared";
 import { listMyTasks } from "./my-tasks.api.js";
 import { builtInColumns, fieldColumn, type Column } from "./use-list-options.js";
 import { matchesView, type FilterContext } from "./task-filters.js";
@@ -39,6 +39,33 @@ export function uniquePeople(people: Person[]) {
   );
 }
 
+function namedSprint({ sprint, projectKey }: Task, myTasks: boolean): TaskSprint[] {
+  if (!sprint) {
+    return [];
+  }
+  if (!myTasks) {
+    return [sprint];
+  }
+  return [{ ...sprint, name: `${sprint.name} (${projectKey})` }];
+}
+
+// The sprints its tasks are in, the current one first. My tasks can have a "Sprint 1" of several projects.
+export function sprintsIn(tasks: Task[], myTasks: boolean) {
+  const sprints = tasks.flatMap((task) => namedSprint(task, myTasks));
+  const unique = [...new Map(sprints.map((sprint) => [sprint.id, sprint])).values()];
+  const rank = ({ state }: TaskSprint) => ["active", "planned", "completed"].indexOf(state);
+  return unique.sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
+}
+
+// A new task goes in the sprint the view is filtered on, so it doesn't disappear at once.
+export function sprintToAddTo({ sprint }: ViewSettings, myTasks: boolean, sprints: TaskSprint[]) {
+  const over = sprints.some(({ id, state }) => id === sprint && state === "completed");
+  if (sprint === "none" || myTasks || over) {
+    return undefined;
+  }
+  return sprint;
+}
+
 export function subtasksByParent(tasks: Task[]) {
   const byParent = new Map<string, Task[]>();
   for (const task of [...tasks].sort((a, b) => a.position - b.position)) {
@@ -67,17 +94,22 @@ export function myTasksReload(mine: boolean) {
 }
 
 // The built-in columns the user shows, then the view's custom fields.
-export function visibleColumns(hidden: string[], myTasks: boolean, fields: Field[]): Column[] {
+export function visibleColumns(
+  hidden: string[],
+  myTasks: boolean,
+  fields: Field[],
+  layout?: Layout,
+): Column[] {
   const columns: Column[] = [
-    ...builtInColumns(myTasks),
+    ...builtInColumns(myTasks, layout === "sprints"),
     ...fields.map((field) => fieldColumn(field.id)),
   ];
   return columns.filter((column) => !hidden.includes(column));
 }
 
-export type Layout = "list" | "board" | "calendar";
+export type Layout = "list" | "board" | "calendar" | "sprints";
 
-// My tasks keeps one set of options; projects each their own, and boards and calendars theirs apart from lists.
+// My tasks keeps one set of options; projects each their own, and the other layouts theirs apart from lists.
 export function optionsName(projectKey: string, myTasks: boolean, layout: Layout) {
   const parts = [projectKey];
   if (myTasks) {

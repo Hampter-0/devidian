@@ -34,6 +34,13 @@ function matchesQuery(task: Task, query: string) {
   return task.title.toLowerCase().includes(needle) || ref.includes(needle);
 }
 
+function isInSprint({ sprint }: Task, wanted: string) {
+  if (wanted === "current") {
+    return sprint?.state === "active";
+  }
+  return (sprint?.id ?? "none") === wanted;
+}
+
 // Each filter only narrows the list when it is set.
 const checks: Check[] = [
   (task, { labels }, context) => !labels || hasLabel(task, labels, context.labels),
@@ -43,6 +50,7 @@ const checks: Check[] = [
   (task, { priorities }) => !priorities || priorities.includes(task.priority),
   (task, { types }) => !types || types.includes(task.type),
   (task, { projects }) => !projects || task.projects.some(({ key }) => projects.includes(key)),
+  (task, { sprint }) => !sprint || isInSprint(task, sprint),
   (task, { start }, context) => !start || isDueIn(task.startDate, start, context.today),
   (task, { due }, context) => !due || isDueIn(task.dueDate, due, context.today),
   (task, { done }, context) => !done || isWithin(task.completedAt, done, context.today),

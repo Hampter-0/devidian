@@ -76,7 +76,7 @@ export function createTaskProjectsRepository(db: Database): TaskProjectsReposito
         for (const item of all) {
           await rememberNumber(tx, item.projectId, item.id, item.number);
           const number = await numberIn(tx, projectId, item.id);
-          const values = { sectionId: null as string | null, projectId, number };
+          const values = { sectionId: null, sprintId: null, projectId, number };
           await tx
             .update(task)
             .set({ ...values, updatedAt: new Date() })

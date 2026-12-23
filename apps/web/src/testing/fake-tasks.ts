@@ -6,6 +6,7 @@ import {
   type Section,
   type Task,
 } from "@devidian/shared";
+import { findSprint, type FakeSprint } from "./fake-sprints.js";
 
 // The key of the test user's own tasks, which belong to no project they see.
 export const PERSONAL_KEY = "ME";
@@ -27,6 +28,7 @@ export interface FakeTasksState {
   tasks: FakeTask[];
   sections: FakeSection[];
   labels: FakeLabel[];
+  sprints: FakeSprint[];
 }
 
 function completedAt(completed: boolean) {
@@ -72,6 +74,7 @@ export function fakeTask(
     isPublic: false,
     // Only the projects besides its own; answers put that one in front.
     projects: [],
+    sprint: null,
     collaborators: [],
     likes: [],
     commentCount: 0,
@@ -118,26 +121,28 @@ function matchesFilter(task: Task, query: string) {
 }
 
 function create(state: FakeTasksState, projectKey: string, body: unknown) {
-  const input = body as Partial<Task> & { title: string };
+  const input = body as Partial<Task> & { title: string; sprintId?: string };
   const { title, sectionId = null, parentId = null, dueDate = null } = input;
   const task = {
     ...fakeTask(projectKey, nextNumber(state.tasks, projectKey), title),
     sectionId,
     parentId,
     dueDate,
+    sprint: findSprint(state, projectKey, input.sprintId),
   };
   state.tasks.push(task);
   return Response.json(shownTask(state, task), { status: 201 });
 }
 
 interface TaskChanges {
+  sprintId?: string | null;
   assigneeIds?: string[];
   labelIds?: string[];
 }
 
 function applyChanges(state: FakeTasksState, task: FakeTask, body: unknown, people: Person[]) {
   const { labels } = state;
-  const { assigneeIds, labelIds, ...changes } = body as TaskChanges & Partial<Task>;
+  const { assigneeIds, labelIds, sprintId, ...changes } = body as TaskChanges & Partial<Task>;
   Object.assign(task, changes, { updatedAt: new Date().toISOString() });
   if (changes.completed !== undefined) {
     task.completedAt = completedAt(changes.completed);
@@ -147,6 +152,9 @@ function applyChanges(state: FakeTasksState, task: FakeTask, body: unknown, peop
     const next = fakeTask(projectKey, nextNumber(state.tasks, projectKey), task.title);
     state.tasks.push({ ...next, repeat, dueDate: nextRepeat(repeat, dueDate, dueDate) });
     task.repeat = null;
+  }
+  if (sprintId !== undefined) {
+    task.sprint = findSprint(state, task.projectKey, sprintId);
   }
   if (labelIds) {
     task.labels = labels

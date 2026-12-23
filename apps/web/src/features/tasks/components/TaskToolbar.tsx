@@ -1,5 +1,7 @@
 import { Plus } from "lucide-react";
 import { Button } from "../../../components/ui/Button.js";
+import { SprintBar } from "../sprints/SprintBar.js";
+import type { Layout } from "../task-view-helpers.js";
 import type { TaskView } from "../use-task-view.js";
 import type { ViewChanges, ViewSettings } from "../view-settings.js";
 import { FilterButton } from "./FilterButton.js";
@@ -12,20 +14,20 @@ import { ViewOptions } from "./ViewOptions.js";
 interface TaskToolbarProps {
   view: TaskView;
   settings: ViewSettings;
-  // The board's options choose what its cards show.
-  board?: boolean;
+  layout: Layout;
   onAdd: () => void;
   onSettingsChange: (changes: ViewChanges) => void;
 }
 
 export function TaskToolbar(props: TaskToolbarProps) {
-  const { view, settings, board = false, onAdd, onSettingsChange } = props;
+  const { view, settings, layout, onAdd, onSettingsChange } = props;
   const { context } = view;
   const myTasks = context.myTasks;
   const filterOptions = {
     people: view.people,
     labels: context.filterLabels,
     projects: view.projects,
+    sprints: view.sprints,
   };
   const menus = { settings, myTasks, fields: context.viewFields, onChange: onSettingsChange };
   return (
@@ -49,13 +51,14 @@ export function TaskToolbar(props: TaskToolbarProps) {
           <GroupMenu {...menus} />
           <ViewOptions
             options={view.options}
-            board={board}
+            layout={layout}
             myTasks={myTasks}
             fields={context.viewFields}
           />
           <TaskSearch query={view.query} onChange={view.setQuery} />
         </div>
       </div>
+      <SprintBar view={view} settings={settings} />
       {view.failed && <SaveFailed />}
     </>
   );

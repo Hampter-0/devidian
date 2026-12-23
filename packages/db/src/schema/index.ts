@@ -4,6 +4,7 @@ export { project, projectMember, projectPin, projectTeam } from "./project.js";
 export { invitationTeam, team, teamMember } from "./team.js";
 export { workspace } from "./workspace.js";
 export { section } from "./section.js";
+export { sprint } from "./sprint.js";
 export { approvalStatus, task, taskAssignee, taskPriority, taskType } from "./task.js";
 export {
   storyKind,

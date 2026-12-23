@@ -25,6 +25,9 @@ function sendUpdated(reply: FastifyReply, result: UpdateTaskResult, successCode 
   if (result === "invalid-section") {
     return reply.code(400).send({ message: "That section isn't in this project" });
   }
+  if (result === "invalid-sprint") {
+    return reply.code(400).send({ message: "That sprint isn't open in this project" });
+  }
   if (result === "invalid-parent") {
     return reply.code(400).send({ message: "That task can't have subtasks" });
   }

@@ -48,6 +48,8 @@ export const viewSettingsSchema = z.object({
   priorities: listOf(taskPrioritySchema),
   types: listOf(taskTypeSchema),
   projects: listOf(z.string()),
+  // A sprint's id, "current" or "none" for the backlog.
+  sprint: z.string().optional().catch(undefined),
   mine: z.boolean().optional().catch(undefined),
   start: oneOf(DUE_RANGES),
   due: oneOf(DUE_RANGES),
@@ -98,6 +100,7 @@ export const CLEARED_FILTERS: ViewChanges = {
   priorities: undefined,
   types: undefined,
   projects: undefined,
+  sprint: undefined,
   mine: undefined,
   start: undefined,
   due: undefined,
