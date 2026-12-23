@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.0](https://github.com/Hampter-0/devidian/compare/v0.2.0...v0.3.0) (2026-12-23)
+
+
+### Features
+
+* add notification emails and reminders ([#54](https://github.com/Hampter-0/devidian/issues/54)) ([fcf140a](https://github.com/Hampter-0/devidian/commit/fcf140aa3b1199251fb45e6b5af6d264463bdc56))
+* add the inbox ([#52](https://github.com/Hampter-0/devidian/issues/52)) ([1c5aa85](https://github.com/Hampter-0/devidian/commit/1c5aa85649352c8db24809e07fee41141f5e3bba))
+
 ## [0.2.0](https://github.com/Hampter-0/devidian/compare/v0.1.0...v0.2.0) (2026-12-22)
 
 
