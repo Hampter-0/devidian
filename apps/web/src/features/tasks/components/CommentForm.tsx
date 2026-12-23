@@ -1,5 +1,5 @@
 import { COMMENT_MAX, type Person } from "@devidian/shared";
-import { ArrowUp, AtSign, Smile } from "lucide-react";
+import { ArrowUp, AtSign, Paperclip, Smile } from "lucide-react";
 import { useState, type KeyboardEvent } from "react";
 import { Button } from "../../../components/ui/Button.js";
 import { FormatBar } from "../../../components/ui/rich-text/FormatBar.js";
@@ -7,6 +7,12 @@ import { FormatButton } from "../../../components/ui/rich-text/FormatButton.js";
 import { RichTextField } from "../../../components/ui/rich-text/RichTextField.js";
 import { useFocusInside } from "../../../components/ui/rich-text/use-focus-inside.js";
 import { useRichText } from "../../../components/ui/rich-text/use-rich-text.js";
+import { DraftFileCards } from "../files/DraftFileCards.js";
+import { useDraftFiles } from "../files/use-draft-files.js";
+import { useFileDrop } from "../files/use-file-drop.js";
+import { useTaskFiles } from "../files/use-task-files.js";
+import { useUploads } from "../files/use-uploads.js";
+import type { WrittenComment } from "../use-stories.js";
 import { cn } from "../../../lib/cn.js";
 
 interface CommentFormProps {
@@ -14,10 +20,12 @@ interface CommentFormProps {
   initial?: string;
   people: Person[];
   // Resolves with whether it was saved.
-  onSave: (text: string) => Promise<boolean>;
+  onSave: (comment: WrittenComment) => Promise<boolean>;
   onDone?: () => void;
   // An existing comment gets Cancel and Save instead of the arrow.
   editing?: boolean;
+  // Files it already has, so its text can be empty.
+  hasFiles?: boolean;
   // Down to one line while someone writes the description above it.
   shrinks?: boolean;
 }
@@ -30,29 +38,48 @@ export function CommentForm(props: CommentFormProps) {
     onSave,
     onDone,
     editing = false,
+    hasFiles = false,
     shrinks = false,
   } = props;
+  const { taskId, open } = useTaskFiles();
+  const drafts = useDraftFiles(taskId);
+  const images = useUploads(taskId, "inline");
   const state = useRichText({
     label,
     placeholder: "Add a comment or mention a teammate with @",
     initial,
     people,
     autoFocus: onDone !== undefined,
+    files: {
+      onImages: (files, place) => {
+        images.add(files, place);
+      },
+      onFiles: drafts.add,
+      onOpenImage: open,
+    },
   });
-  const { editor, text, setPanel } = state;
+  const { editor, text, setPanel, pickFor } = state;
+  // Dropped next to the text, an image goes along as a file.
+  const drop = useFileDrop(drafts.add);
   const focus = useFocusInside();
   const [busy, setBusy] = useState(false);
-  const blocked = busy || text.trim() === "" || text.length > COMMENT_MAX;
+  const uploading = [...drafts.uploads, ...images.uploads].some(({ error }) => !error);
+  const empty = text.trim() === "" && drafts.files.length === 0 && !hasFiles;
+  const blocked = busy || uploading || empty || text.length > COMMENT_MAX;
 
   async function save() {
     if (blocked) {
       return;
     }
     setBusy(true);
-    const saved = await onSave(text.trim());
+    const saved = await onSave({
+      text: text.trim(),
+      attachmentIds: drafts.files.map(({ id }) => id),
+    });
     setBusy(false);
     if (saved) {
       editor.commands.clearContent(true);
+      drafts.clear();
       onDone?.();
     }
   }
@@ -72,7 +99,12 @@ export function CommentForm(props: CommentFormProps) {
   return (
     <form
       {...focus.handlers}
-      className="min-w-0 flex-1 cursor-text rounded-xl border border-text-muted/30 bg-panel transition-colors focus-within:border-text-muted hover:border-text-muted/60 focus-within:hover:border-text-muted"
+      {...drop.handlers}
+      data-takes-files
+      className={cn(
+        "min-w-0 flex-1 cursor-text rounded-xl border border-text-muted/30 bg-panel transition-colors focus-within:border-text-muted hover:border-text-muted/60 focus-within:hover:border-text-muted",
+        drop.over && "border-obsidian-500 hover:border-obsidian-500",
+      )}
       onClick={(event) => {
         if (event.target === event.currentTarget) {
           editor.commands.focus();
@@ -99,12 +131,21 @@ export function CommentForm(props: CommentFormProps) {
           )}
         />
       </div>
+      <DraftFileCards drafts={drafts} images={images.uploads} />
       <div
         className={cn(
           "flex h-13 items-center gap-1 px-3",
           shrinks && "group-has-data-writing/details:hidden",
         )}
       >
+        <FormatButton
+          label="Add files"
+          onClick={() => {
+            pickFor(false);
+          }}
+        >
+          <Paperclip />
+        </FormatButton>
         <FormatButton
           label="Add emoji"
           onClick={() => {

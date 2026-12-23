@@ -11,6 +11,11 @@ import {
 } from "./task-extras.api.js";
 import { usePeople } from "./use-people.js";
 
+export interface WrittenComment {
+  text: string;
+  attachmentIds: string[];
+}
+
 // The task's comments and what happened to it, read again whenever the task changes. The view
 // hears about new and deleted comments, as it shows how many there are.
 export function useStories(task: Task, onCountChange: () => Promise<void>) {
@@ -63,17 +68,23 @@ export function useStories(task: Task, onCountChange: () => Promise<void>) {
   return {
     stories,
     failed,
+    // Changes every time the list is read again.
+    version,
+    save,
+    // Reads the comments and the counts again after a change to the files.
+    refresh: () => save(onCountChange),
     // Everyone a comment can name.
     people,
-    add: (text: string, parentId?: string) =>
+    add: ({ text, attachmentIds }: WrittenComment, parentId?: string) =>
       counted(() =>
         addComment(taskId, {
           text,
+          attachmentIds,
           parentId,
           mentionIds: mentionedIds(plainText(parseMarkdown(text)), people),
         }),
       ),
-    edit: (story: Story, text: string) => save(() => editComment(story.id, text)),
+    edit: (story: Story, comment: WrittenComment) => counted(() => editComment(story.id, comment)),
     remove: (story: Story) => counted(() => deleteComment(story.id)),
     pin: (story: Story, pinned: boolean) => save(() => pinComment(story.id, pinned)),
     react: (story: Story, emoji: string, on: boolean) =>

@@ -1,7 +1,19 @@
-import { and, asc, eq, inArray, storyReaction, taskStory, user, type Database } from "@devidian/db";
+import {
+  and,
+  asc,
+  eq,
+  inArray,
+  storyReaction,
+  taskAttachment,
+  taskStory,
+  user,
+  type Database,
+} from "@devidian/db";
 import type { Story, StoryKind } from "@devidian/shared";
+import { selectAttachments } from "../attachments/attachment-rows.js";
 
 export interface CommentPlace {
+  kind: StoryKind;
   taskId: string;
   text: string;
   parentId: string | null;
@@ -16,7 +28,7 @@ export interface StoriesRepository {
     text?: string,
     parentId?: string,
   ) => Promise<string>;
-  // Where a comment is; nothing when it isn't one.
+  // Where a comment or an added file is; nothing for anything else.
   place: (storyId: string) => Promise<CommentPlace | undefined>;
   // Only your own comments; false when there is none.
   edit: (storyId: string, authorId: string, text: string) => Promise<boolean>;
@@ -68,6 +80,7 @@ export function createStoriesRepository(db: Database): StoriesRepository {
         .where(eq(taskStory.taskId, taskId))
         .orderBy(asc(taskStory.createdAt), asc(taskStory.kind));
       const reactions = await reactionsByStory(rows.map(({ story }) => story.id));
+      const files = await selectAttachments(db, eq(taskAttachment.taskId, taskId));
       return rows.map(({ story, author }) => ({
         id: story.id,
         kind: story.kind,
@@ -78,6 +91,7 @@ export function createStoriesRepository(db: Database): StoriesRepository {
         parentId: story.parentId,
         pinned: story.pinned,
         reactions: reactions.get(story.id) ?? [],
+        attachments: files.filter((file) => file.storyId === story.id),
       }));
     },
     add: async (taskId, authorId, kind, text = "", parentId) => {
@@ -94,11 +108,12 @@ export function createStoriesRepository(db: Database): StoriesRepository {
       const [found] = await db
         .select({
           taskId: taskStory.taskId,
+          kind: taskStory.kind,
           text: taskStory.text,
           parentId: taskStory.parentId,
         })
         .from(taskStory)
-        .where(and(eq(taskStory.id, storyId), eq(taskStory.kind, "comment")));
+        .where(and(eq(taskStory.id, storyId), inArray(taskStory.kind, ["comment", "attached"])));
       return found;
     },
     edit: async (storyId, authorId, text) => {

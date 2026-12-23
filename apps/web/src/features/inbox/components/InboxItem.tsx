@@ -1,5 +1,5 @@
 import type { InboxNotification, InboxTask, Person } from "@devidian/shared";
-import { Bell, Bookmark, CalendarCheck } from "lucide-react";
+import { Bell, Bookmark, CalendarCheck, Paperclip } from "lucide-react";
 import { Avatar } from "../../../components/ui/Avatar.js";
 import { cn } from "../../../lib/cn.js";
 import { timeAgo } from "../../../lib/time-ago.js";
@@ -89,7 +89,15 @@ export function InboxItem(props: InboxItemProps) {
             <time dateTime={item.createdAt}>{timeAgo(item.createdAt)}</time>
           </p>
         </div>
-        {!compact && item.storyId && <CommentExcerpt text={item.text} people={people} />}
+        {!compact && item.kind === "attached" && (
+          <p className="mt-1 flex items-center gap-1.5 text-sm">
+            <Paperclip aria-hidden className="size-3.5 shrink-0 text-text-muted" />
+            <span className="truncate">{item.text}</span>
+          </p>
+        )}
+        {!compact && item.storyId && item.kind !== "attached" && (
+          <CommentExcerpt text={item.text} people={people} />
+        )}
         {item.kind === "today" && (
           <div data-slot="tasks">
             <DayTasks

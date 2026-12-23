@@ -81,6 +81,14 @@
     @apply bg-panel-raised font-medium;
   }
 
+  img {
+    @apply my-1 block max-h-120 max-w-full rounded-lg;
+  }
+
+  img.ProseMirror-selectednode {
+    @apply outline-2 outline-offset-2 outline-obsidian-500;
+  }
+
   .selectedCell {
     @apply bg-obsidian-500/20;
   }

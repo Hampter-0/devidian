@@ -13,6 +13,7 @@ import {
 } from "@devidian/db";
 import type { DuplicatePart } from "@devidian/shared";
 import { numberNewTask } from "../fields/field-numbers.js";
+import { copyFiles } from "./copy-files.js";
 import { follow } from "./task-followers.js";
 import { endPosition, nextNumber, type Writer } from "./task-numbering.js";
 
@@ -44,9 +45,6 @@ async function insertCopy(tx: Writer, source: TaskRow, copying: Copying) {
     type: source.type,
     createdById: userId,
   };
-  if (include.includes("description")) {
-    values.description = source.description;
-  }
   if (include.includes("dates")) {
     values.dueDate = source.dueDate;
     values.startDate = source.startDate;
@@ -134,6 +132,7 @@ export async function copyTree(tx: Writer, source: TaskRow, copying: Copying) {
   const made = await insertCopy(tx, source, copying);
   await copyPeople(tx, source.id, made.id, include);
   await copyLinks(tx, source.id, made.id, include);
+  await copyFiles(tx, source, made.id, include);
   await copyReminders(tx, source.id, made.id, copying);
   if (!include.includes("subtasks")) {
     return made;
@@ -148,6 +147,7 @@ export async function copyTree(tx: Writer, source: TaskRow, copying: Copying) {
     const child = await insertCopy(tx, subtask, under);
     await copyPeople(tx, subtask.id, child.id, include);
     await copyLinks(tx, subtask.id, child.id, include);
+    await copyFiles(tx, subtask, child.id, include);
     await copyReminders(tx, subtask.id, child.id, copying);
   }
   return made;

@@ -41,7 +41,12 @@ export function CommentThread({ task, story, stories, divided }: CommentThreadPr
       )}
     >
       {divided && <span aria-hidden className="mb-2 block h-px bg-border" />}
-      <Comment task={task} story={story} stories={stories} onReply={reply} />
+      <Comment
+        task={task}
+        story={story}
+        stories={stories}
+        onReply={(story.kind === "comment" && reply) || undefined}
+      />
       {(replies.length > 0 || replying) && (
         <div className="mt-2 ml-3 space-y-3 border-l border-border pl-5">
           {replies.map((item) => (
@@ -61,7 +66,7 @@ export function CommentThread({ task, story, stories, divided }: CommentThreadPr
               <CommentForm
                 label="Reply"
                 people={stories.people}
-                onSave={(text) => stories.add(text, story.id)}
+                onSave={(comment) => stories.add(comment, story.id)}
                 onDone={() => {
                   setReplying(false);
                 }}

@@ -2,7 +2,7 @@ import type { SessionUser } from "@devidian/shared";
 import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
 import { render } from "@testing-library/react";
 import { vi } from "vitest";
-import { clearAuthConfigCache } from "../features/auth/auth-config.api.js";
+import { clearServerConfigCache } from "../lib/server-config.api.js";
 import { clearSessionCache } from "../features/auth/session.api.js";
 import { clearUnread } from "../features/inbox/unread.js";
 import { clearSetupStatusCache } from "../features/setup/setup.api.js";
@@ -25,6 +25,7 @@ import {
   notificationSettingsResponse,
   type FakeNotificationSettingsState,
 } from "./fake-notification-settings.js";
+import { fakeFile, installFakeUploads } from "./fake-files.js";
 import { teamsResponse, type FakeTeamsState } from "./fake-teams.js";
 
 export const testUser: SessionUser = {
@@ -50,6 +51,7 @@ interface FakeApiState
   signedIn: boolean;
   role: SessionUser["role"];
   github: boolean;
+  uploads: "working" | "waiting" | "failing";
   workspace: { name: string; logoUrl: string | null };
   requests: { url: string; method: string; body: unknown }[];
 }
@@ -152,7 +154,7 @@ function respond(state: FakeApiState, url: string, method: string, body: unknown
     return workspaceResponse(state, method, body);
   }
   if (route === "GET /api/config") {
-    return Response.json({ github: state.github });
+    return Response.json({ github: state.github, maxUploadMb: 1 });
   }
   if (route === "POST /api/auth/sign-in/social" || route === "POST /api/auth/link-social") {
     return Response.json({
@@ -187,6 +189,7 @@ export function installFakeApi(initial: Partial<Omit<FakeApiState, "requests">> 
     role: "owner",
     mustChangePassword: false,
     github: false,
+    uploads: "working",
     accounts: [{ id: "credential-1", providerId: "credential" }],
     workspace: { name: "Company", logoUrl: null },
     profile: { name: testUser.name, image: null, timezone: null },
@@ -202,6 +205,7 @@ export function installFakeApi(initial: Partial<Omit<FakeApiState, "requests">> 
     labels: [],
     fields: [],
     stories: {},
+    attachments: [],
     notifications: [],
     ...initial,
   };
@@ -211,6 +215,17 @@ export function installFakeApi(initial: Partial<Omit<FakeApiState, "requests">> 
     state.requests.push({ url, method, body });
     return Promise.resolve(respond(state, url, method, body));
   });
+  installFakeUploads((url) => {
+    state.requests.push({ url, method: "POST", body: undefined });
+    const task = state.tasks.find(({ id }) => url.includes(id));
+    if (!task || state.uploads === "waiting") {
+      return undefined;
+    }
+    if (state.uploads === "failing") {
+      return { status: 500, body: {} };
+    }
+    return { status: 201, body: { id: fakeFile(state, task, me, url).id } };
+  });
   return state;
 }
 
@@ -218,7 +233,7 @@ export function renderApp(path: string) {
   clearSessionCache();
   clearSetupStatusCache();
   clearWorkspaceCache();
-  clearAuthConfigCache();
+  clearServerConfigCache();
   clearUnread();
   const router = createAppRouter(createMemoryHistory({ initialEntries: [path] }));
   render(<RouterProvider router={router} />);

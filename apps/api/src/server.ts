@@ -2,6 +2,7 @@ import { fastify } from "fastify";
 import type { Env } from "./config/env.js";
 import { createLogger, type Logger } from "./config/logger.js";
 import { registerAccountRoutes } from "./modules/account/account.routes.js";
+import { registerAttachmentsRoutes } from "./modules/attachments/attachments.routes.js";
 import { registerAuthRoutes } from "./modules/auth/auth.routes.js";
 import { registerConfigRoutes } from "./modules/config/config.routes.js";
 import { registerHealthRoutes } from "./modules/health/health.routes.js";
@@ -50,6 +51,7 @@ export async function buildServer(
   registerTasksRoutes(app, services.tasks, services.auth);
   registerTaskExtrasRoutes(app, services, services.auth);
   registerCommentsRoutes(app, services.comments, services.auth);
+  registerAttachmentsRoutes(app, services.attachments, services.fileStorage, services.auth);
   registerInboxRoutes(app, services.inbox, services.auth);
   registerNotificationSettingsRoutes(app, services.notificationSettings, services.auth);
   registerTaskRemindersRoutes(app, services.taskReminders, services.auth);

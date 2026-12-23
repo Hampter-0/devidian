@@ -27,6 +27,7 @@ export const notificationKind = pgEnum("notification_kind", [
   "field",
   "today",
   "reminder",
+  "attached",
 ]);
 
 // What someone finds in their inbox.

@@ -1,7 +1,15 @@
-import type { NewCommentInput, Person, Story, Task } from "@devidian/shared";
+import { claimFiles, fakeStory, filesOf, type FakeFilesState } from "./fake-files.js";
+import type { EditCommentInput, NewCommentInput, Person, Story, Task } from "@devidian/shared";
 
-export interface FakeStoriesState {
-  stories: Record<string, Story[]>;
+export type FakeStoriesState = FakeFilesState;
+
+// The task's stories with the files that belong to each.
+export function listStories(state: FakeStoriesState, taskId: string) {
+  const files = filesOf(state, taskId);
+  return (state.stories[taskId] ?? []).map((story) => ({
+    ...story,
+    attachments: files.filter((file) => file.storyId === story.id),
+  }));
 }
 
 interface CommentRequest {
@@ -21,17 +29,8 @@ export function addComment(
 ) {
   const { text, parentId = null } = input;
   task.commentCount += 1;
-  const story: Story = {
-    id: crypto.randomUUID(),
-    kind: "comment",
-    text,
-    author,
-    createdAt: new Date().toISOString(),
-    editedAt: null,
-    parentId,
-    pinned: false,
-    reactions: [],
-  };
+  const story = { ...fakeStory("comment", text, author), parentId };
+  claimFiles(state, story.id, input.attachmentIds);
   state.stories[task.id] = [...(state.stories[task.id] ?? []), story];
   return done();
 }
@@ -51,7 +50,9 @@ function changeComment(state: FakeStoriesState, storyId: string, method: string,
     }
     const story = stories.find((item) => item.id === storyId);
     if (story && method === "PATCH") {
-      Object.assign(story, body, { editedAt: new Date().toISOString() });
+      const { text, attachmentIds } = body as EditCommentInput;
+      claimFiles(state, story.id, attachmentIds);
+      Object.assign(story, { text, editedAt: new Date().toISOString() });
     }
   }
   return done();

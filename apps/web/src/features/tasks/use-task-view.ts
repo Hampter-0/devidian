@@ -30,6 +30,7 @@ import {
   visibleColumns,
 } from "./task-view-helpers.js";
 import { useViewFields } from "./fields/use-view-fields.js";
+import { useCardImages } from "./use-card-images.js";
 import { useListOptions } from "./use-list-options.js";
 import type { OtherProjects } from "./other-projects.js";
 import { useTaskDialogs } from "./use-task-dialogs.js";
@@ -53,6 +54,8 @@ export interface TaskViewProps {
   mine?: boolean;
   // The board shows cards; it has its own options.
   board?: boolean;
+  // Whether the cards of a project's board show images.
+  cardImages?: boolean;
   isOpen: (task: Task) => boolean;
   // Reads the view's tasks again; by default its project's or My tasks.
   reload?: () => Promise<Task[]>;
@@ -90,6 +93,11 @@ export function useTaskView(props: TaskViewProps) {
     people: allPeople,
     attempt: list.attempt,
     refresh: list.refresh,
+  });
+  const cardImages = useCardImages({
+    projectKey,
+    initial: props.cardImages,
+    attempt: list.attempt,
   });
   const today = todayIsoDate();
   const projectsOf = projectsBesides(projectKey, tasks);
@@ -140,6 +148,7 @@ export function useTaskView(props: TaskViewProps) {
     projects: list.projects,
     myTasks: mine,
     dialogs,
+    cardImages,
     urlOf: taskUrl,
     shownRef: (task) => {
       if (task.projects.length === 0 && !task.parentId) {

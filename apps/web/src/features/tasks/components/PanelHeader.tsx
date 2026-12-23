@@ -3,6 +3,7 @@ import { Link as LinkIcon, Maximize2, MoreHorizontal, UserPlus, X } from "lucide
 import { Link } from "@tanstack/react-router";
 import { Button } from "../../../components/ui/Button.js";
 import { DropdownMenu } from "../../../components/ui/DropdownMenu.js";
+import { useTaskFiles } from "../files/use-task-files.js";
 import { useTaskListContext } from "../task-list-context.js";
 import { ApprovalButtons } from "./ApprovalButtons.js";
 import { CompleteButton } from "../../../components/ui/CompleteButton.js";
@@ -22,6 +23,7 @@ interface PanelHeaderProps {
 
 export function PanelHeader({ task, page, showsTitle, onAddSubtask, onClose }: PanelHeaderProps) {
   const context = useTaskListContext();
+  const files = useTaskFiles();
   const { actions, dialogs, shownRef, urlOf } = context;
   const ref = taskRef(task.projectKey, task.number);
   function share() {
@@ -82,7 +84,7 @@ export function PanelHeader({ task, page, showsTitle, onAddSubtask, onClose }: P
       )}
       <DropdownMenu
         align="end"
-        items={panelMenu(task, context, onAddSubtask)}
+        items={panelMenu(task, context, { onAddSubtask, onAddFiles: files.pick })}
         trigger={
           <Button variant="ghost" size="icon" aria-label="More actions" title="More actions">
             <MoreHorizontal />

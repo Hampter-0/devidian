@@ -1,4 +1,13 @@
-import { index, integer, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import {
+  boolean,
+  index,
+  integer,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  uuid,
+} from "drizzle-orm/pg-core";
 import { user } from "./auth.js";
 import { id, timestamps } from "./columns.js";
 import { team } from "./team.js";
@@ -15,6 +24,8 @@ export const project = pgTable("project", {
   ownerId: uuid()
     .unique()
     .references(() => user.id, { onDelete: "cascade" }),
+  // Cards on the board show the newest image of their task.
+  cardImages: boolean().notNull().default(false),
   // Highest task number handed out so far; numbers are never reused.
   taskCounter: integer().notNull().default(0),
   ...timestamps(),

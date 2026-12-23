@@ -17,6 +17,7 @@ describe("parseEnv", () => {
       LOG_LEVEL: "info",
       APP_URL: "http://localhost:3000",
       DATA_DIR: "data",
+      MAX_UPLOAD_MB: 100,
       SMTP_PORT: 587,
       ...required,
     });

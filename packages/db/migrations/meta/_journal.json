@@ -169,6 +169,13 @@
       "when": 1798034358105,
       "tag": "0023_notification_email",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1798037606763,
+      "tag": "0024_attachments",
+      "breakpoints": true
     }
   ]
 }

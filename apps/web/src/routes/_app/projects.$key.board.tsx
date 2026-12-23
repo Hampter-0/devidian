@@ -16,7 +16,12 @@ export const Route = createFileRoute("/_app/projects/$key/board")({
   loaderDeps: ({ search }) => ({ show: search.show }),
   // The view keeps its own copy of the tasks, so switching between list and board loads them fresh.
   gcTime: 0,
-  loader: async ({ params, deps }) => loadTaskView(params.key, deps.show, await listProjects()),
+  loader: async ({ params, deps }) => {
+    const projects = await listProjects();
+    const own = projects.find(({ key }) => key === params.key.toUpperCase());
+    const view = await loadTaskView(params.key, deps.show, projects);
+    return { ...view, cardImages: own?.cardImages ?? false };
+  },
   component: ProjectBoard,
 });
 
@@ -25,7 +30,7 @@ function ProjectBoard() {
   const search = Route.useSearch();
   const { show, task } = search;
   const { user, workspace } = Route.useRouteContext();
-  const { tasks, sections, labels, people, fields, others } = Route.useLoaderData();
+  const { tasks, sections, labels, people, fields, others, cardImages } = Route.useLoaderData();
   const navigate = Route.useNavigate();
 
   return (
@@ -40,6 +45,7 @@ function ProjectBoard() {
       initialFields={fields}
       people={people}
       others={others}
+      cardImages={cardImages}
       workspaceName={workspace.name}
       isOpen={(item) => task !== undefined && taskParam(item, key.toUpperCase()) === task}
       onSettingsChange={(changes) =>

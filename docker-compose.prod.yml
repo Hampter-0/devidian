@@ -21,6 +21,7 @@ services:
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
       SMTP_SECURE: ${SMTP_SECURE:-}
       MAIL_FROM: ${MAIL_FROM:-}
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-}
       LOG_LEVEL: ${LOG_LEVEL:-info}
     ports:
       - "${DEVIDIAN_PORT:-3000}:3000"

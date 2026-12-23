@@ -1,4 +1,4 @@
-import { commentSchema, emojiSchema, newCommentSchema } from "@devidian/shared";
+import { editCommentSchema, emojiSchema, newCommentSchema } from "@devidian/shared";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import type { Auth } from "../auth/auth.js";
@@ -42,12 +42,12 @@ export function registerCommentsRoutes(
   });
 
   app.patch<OnComment>("/api/comments/:storyId", options, async (request, reply) => {
-    const body = commentSchema.safeParse(request.body);
+    const body = editCommentSchema.safeParse(request.body);
     if (!body.success) {
       return reply.code(400).send({ message: z.prettifyError(body.error) });
     }
     const { storyId } = request.params;
-    return sendDone(reply, await comments.edit(signedInUser(request), storyId, body.data.text));
+    return sendDone(reply, await comments.edit(signedInUser(request), storyId, body.data));
   });
 
   app.delete<OnComment>("/api/comments/:storyId", options, async (request, reply) =>

@@ -17,6 +17,7 @@ export interface TaskNotices {
   copied: (actorId: string, task: Task) => Promise<void>;
   completed: (actorId: string, taskId: string, except?: string[]) => Promise<void>;
   commented: (actorId: string, comment: CommentNotice) => Promise<void>;
+  attached: (actorId: string, taskId: string, storyId: string) => Promise<void>;
   // Puts the people a text newly names on the task and gives their ids.
   mentioned: (actorId: string, taskId: string, texts: MentionTexts) => Promise<string[]>;
   added: (actorId: string, taskId: string, userId: string) => Promise<void>;
@@ -73,6 +74,10 @@ export function createTaskNotices(parts: TaskNoticesParts): TaskNotices {
       await notify(mentioned, { kind: "mentioned", taskId, actorId, storyId });
       const followers = await followersExcept(taskId, mentioned);
       await notify(followers, { kind: "commented", taskId, actorId, storyId });
+    },
+    attached: async (actorId, taskId, storyId) => {
+      const followers = await recipients.followers(taskId);
+      await notify(followers, { kind: "attached", taskId, actorId, storyId });
     },
     mentioned: async (actorId, taskId, { before, after, storyId }) => {
       if (before === after || !after.includes("@")) {

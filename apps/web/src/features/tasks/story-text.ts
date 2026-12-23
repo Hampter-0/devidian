@@ -36,6 +36,7 @@ const TEXTS: Record<EventKind, (text: string) => string> = {
   type: (type) => `converted this to a ${typeName(type)}`,
   approval: (answer) =>
     `set the approval to ${APPROVAL_LABELS[answer as Task["approval"]].toLowerCase()}`,
+  attached: (name) => `added ${name}`,
   merged: (title) => `merged this into “${title}”`,
 };
 

@@ -17,6 +17,7 @@ const NEXT_ROUND: DuplicatePart[] = [
   "description",
   "assignees",
   "subtasks",
+  "attachments",
   "labels",
   "collaborators",
   "projects",

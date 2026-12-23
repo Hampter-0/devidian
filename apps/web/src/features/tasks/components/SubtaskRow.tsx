@@ -1,6 +1,7 @@
 import { taskRef, type Task } from "@devidian/shared";
 import { ChevronRight } from "lucide-react";
 import { ContextMenu } from "../../../components/ui/ContextMenu.js";
+import { AttachmentCount } from "../files/AttachmentCount.js";
 import { useTaskListContext } from "../task-list-context.js";
 import { AssigneePicker } from "./AssigneePicker.js";
 import { CommentCount } from "./CommentCount.js";
@@ -31,6 +32,7 @@ export function SubtaskRow({ subtask }: { subtask: Task }) {
           onRename={(title) => void actions.update(subtask, { title })}
         />
         <CommentCount count={subtask.commentCount} />
+        <AttachmentCount count={subtask.attachmentCount} />
         <span className="ml-auto flex shrink-0 items-center">
           <DueDateField
             className="h-7 text-xs"

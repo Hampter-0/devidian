@@ -6,7 +6,13 @@ import type {
   PlaceTaskInput,
   TaskLink,
 } from "@devidian/shared";
-import { addComment, commentResponse, type FakeStoriesState } from "./fake-comments.js";
+import {
+  addComment,
+  commentResponse,
+  listStories,
+  type FakeStoriesState,
+} from "./fake-comments.js";
+import { filesOf, removeFile } from "./fake-files.js";
 import type { FakeProjectsState } from "./fake-projects.js";
 import { fakeTask, nextNumber, PERSONAL_KEY, shownTask, type FakeTask } from "./fake-tasks.js";
 
@@ -132,6 +138,9 @@ export function taskExtrasResponse(
   if (area === "comments") {
     return commentResponse(state, me, { id, part, method, body });
   }
+  if (area === "attachments") {
+    return removeFile(state, id);
+  }
   if (area !== "tasks") {
     return undefined;
   }
@@ -166,7 +175,8 @@ export function taskExtrasResponse(
       task.completed = true;
       return done();
     },
-    stories: () => Response.json(state.stories[task.id] ?? []),
+    stories: () => Response.json(listStories(state, task.id)),
+    attachments: () => Response.json(filesOf(state, task.id)),
     comments: () => addComment(state, task, me, body as NewCommentInput),
   };
   return handlers[part ?? ""]?.() ?? missing();

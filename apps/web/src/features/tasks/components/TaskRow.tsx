@@ -1,3 +1,4 @@
+import { AttachmentCount } from "../files/AttachmentCount.js";
 import { taskRef, type Task } from "@devidian/shared";
 import { ChevronRight, GripVertical, MoreHorizontal } from "lucide-react";
 import { Button } from "../../../components/ui/Button.js";
@@ -124,6 +125,7 @@ export function TaskRow({ task, index }: TaskRowProps) {
           <span className="-ml-1 flex shrink-0 items-center">
             <SubtaskCount taskId={task.id} />
             <CommentCount count={task.commentCount} />
+            <AttachmentCount count={task.attachmentCount} />
           </span>
           <span className="ml-auto flex shrink-0 items-center">
             <span className="hidden w-0 items-center overflow-hidden opacity-0 group-hover:w-auto group-hover:opacity-100 has-focus-visible:w-auto has-focus-visible:opacity-100 has-data-[state=open]:w-auto has-data-[state=open]:opacity-100 md:flex">

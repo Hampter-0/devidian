@@ -1,5 +1,6 @@
 import { taskRef, type Task } from "@devidian/shared";
 import { cn } from "../../../lib/cn.js";
+import { AttachmentCount } from "../files/AttachmentCount.js";
 import { useTaskListContext } from "../task-list-context.js";
 import type { Column } from "../use-list-options.js";
 import { AssigneePicker } from "./AssigneePicker.js";
@@ -50,6 +51,7 @@ export function CardFooter({ task, subtasksOpen, onToggleSubtasks }: CardFooterP
       )}
       <SubtaskCount taskId={task.id} open={subtasksOpen} onToggle={onToggleSubtasks} />
       <CommentCount count={task.commentCount} />
+      <AttachmentCount count={task.attachmentCount} />
       {task.estimate !== null && (
         <span className="rounded bg-border px-1.5 text-text-muted tabular-nums">
           {task.estimate}

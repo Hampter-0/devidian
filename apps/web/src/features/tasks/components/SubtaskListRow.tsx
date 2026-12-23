@@ -1,3 +1,4 @@
+import { AttachmentCount } from "../files/AttachmentCount.js";
 import { taskRef, type Task } from "@devidian/shared";
 import { GripVertical } from "lucide-react";
 import { cn } from "../../../lib/cn.js";
@@ -87,6 +88,7 @@ export function SubtaskListRow({ subtask, parent, index }: SubtaskListRowProps) 
             onRename={(title) => void actions.update(subtask, { title })}
           />
           <CommentCount count={subtask.commentCount} />
+          <AttachmentCount count={subtask.attachmentCount} />
         </div>
         <TaskCells task={subtask} />
       </li>

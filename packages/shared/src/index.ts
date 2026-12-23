@@ -132,7 +132,7 @@ export {
 } from "./tasks.js";
 export {
   COMMENT_MAX,
-  commentSchema,
+  editCommentSchema,
   emojiSchema,
   newCommentSchema,
   dependencySchema,
@@ -146,6 +146,7 @@ export {
   type DuplicateTaskInput,
   type Story,
   type StoryKind,
+  type EditCommentInput,
   type NewCommentInput,
   type TaskPage,
 } from "./task-extras.js";
@@ -269,3 +270,20 @@ export {
   type NotificationKind,
   type Unread,
 } from "./inbox.js";
+export {
+  ATTACHMENT_PLACES,
+  attachmentIdsIn,
+  attachmentPath,
+  attachmentPlaceSchema,
+  attachmentSchema,
+  CARD_IMAGE_MODES,
+  cardImageSchema,
+  COMMENT_FILES_MAX,
+  FILE_NAME_MAX,
+  uploadQuerySchema,
+  withAttachmentIds,
+  type Attachment,
+  type AttachmentPlace,
+  type UploadQuery,
+} from "./attachments.js";
+export { fileSize, fileType, type FileKind, type FileType } from "./files.js";

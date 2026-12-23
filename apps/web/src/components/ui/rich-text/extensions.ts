@@ -1,6 +1,7 @@
 import Highlight from "@tiptap/extension-highlight";
 import { TableKit } from "@tiptap/extension-table";
 import StarterKit from "@tiptap/starter-kit";
+import { TextImage } from "./image.js";
 
 // What text can hold. Reading, writing and showing it all go by this list.
 export const RICH_TEXT = [
@@ -11,5 +12,6 @@ export const RICH_TEXT = [
     trailingNode: false,
   }),
   Highlight,
+  TextImage,
   TableKit.configure({ table: { resizable: false } }),
 ];

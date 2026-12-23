@@ -13,11 +13,25 @@ manager.instance.use({
   },
 });
 
+// The parser leaves an image that is a paragraph of its own without that paragraph.
+function withParagraphs(node: JSONContent): JSONContent {
+  if (!node.content || node.type === "paragraph" || node.type === "heading") {
+    return node;
+  }
+  const content = node.content.map((child) => {
+    if (child.type === "image") {
+      return { type: "paragraph", content: [child] };
+    }
+    return withParagraphs(child);
+  });
+  return { ...node, content };
+}
+
 export function parseMarkdown(markdown: string): JSONContent {
   if (markdown.trim() === "") {
     return { type: "doc", content: [{ type: "paragraph" }] };
   }
-  return manager.parse(markdown);
+  return withParagraphs(manager.parse(markdown));
 }
 
 // Stands for a backslash until the text is written, as the writer would escape a real one.

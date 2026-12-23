@@ -138,7 +138,7 @@ describe("a task's panel", () => {
     expect(await screen.findByDisplayValue("Duplicate of Write the setup guide")).toBeDefined();
     const sent = api.requests.find((request) => request.url.endsWith("/duplicate"));
     expect(sent?.body).toMatchObject({
-      include: ["description", "assignees", "subtasks", "projects", "dependencies"],
+      include: ["description", "assignees", "subtasks", "attachments", "projects", "dependencies"],
     });
   });
 
