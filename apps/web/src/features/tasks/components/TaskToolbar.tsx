@@ -1,6 +1,8 @@
 import { Plus } from "lucide-react";
 import { Button } from "../../../components/ui/Button.js";
 import { SprintBar } from "../sprints/SprintBar.js";
+import type { TaskSprint } from "@devidian/shared";
+import type { ReactNode } from "react";
 import type { Layout } from "../task-view-helpers.js";
 import type { TaskView } from "../use-task-view.js";
 import type { ViewChanges, ViewSettings } from "../view-settings.js";
@@ -15,6 +17,10 @@ interface TaskToolbarProps {
   view: TaskView;
   settings: ViewSettings;
   layout: Layout;
+  // Shown before the first button.
+  start?: ReactNode;
+  // The sprints to filter on; by default the ones its tasks are in.
+  sprints?: TaskSprint[];
   onAdd: () => void;
   onSettingsChange: (changes: ViewChanges) => void;
 }
@@ -27,12 +33,13 @@ export function TaskToolbar(props: TaskToolbarProps) {
     people: view.people,
     labels: context.filterLabels,
     projects: view.projects,
-    sprints: view.sprints,
+    sprints: props.sprints ?? view.sprints,
   };
   const menus = { settings, myTasks, fields: context.viewFields, onChange: onSettingsChange };
   return (
     <>
       <div className="flex flex-wrap items-center gap-2 px-6 pb-3 md:px-10">
+        {props.start}
         {view.canAdd && (
           <Button size="sm" onClick={onAdd}>
             <Plus />

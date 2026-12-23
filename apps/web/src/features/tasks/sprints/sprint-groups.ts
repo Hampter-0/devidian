@@ -34,7 +34,7 @@ export function plannable(tasks: Task[], projectKey: string) {
   return tasks.filter((task) => task.projectKey === projectKey && task.parentId === null);
 }
 
-function shows(task: Task, show: ViewSettings["show"]) {
+export function shows(task: Task, show: ViewSettings["show"]) {
   return show === "all" || task.completed === (show === "completed");
 }
 
