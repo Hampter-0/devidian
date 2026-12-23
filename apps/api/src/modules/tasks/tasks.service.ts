@@ -12,6 +12,7 @@ import type { TaskNotices } from "../inbox/task-notices.js";
 import type { LabelsRepository } from "../labels/labels.repository.js";
 import type { ProjectsRepository } from "../projects/projects.repository.js";
 import type { SectionsRepository } from "../sections/sections.repository.js";
+import type { SprintsRepository } from "../sprints/sprints.repository.js";
 import type { AssigneesRepository } from "./assignees.repository.js";
 import type { StoriesRepository } from "./stories.repository.js";
 import type { TaskAccessRepository } from "./task-access.repository.js";
@@ -22,7 +23,8 @@ import { nextRound, withDateRules } from "./task-dates.js";
 import { changeStories } from "./task-stories.js";
 import type { TasksRepository } from "./tasks.repository.js";
 
-export type TaskResult = Task | "not-found" | "invalid-section" | "invalid-parent";
+export type TaskResult =
+  Task | "not-found" | "invalid-section" | "invalid-sprint" | "invalid-parent";
 export type UpdateTaskResult = TaskResult | "invalid-assignee" | "invalid-label";
 
 export interface TasksService {
@@ -49,6 +51,7 @@ export interface TasksParts {
   tasks: TasksRepository;
   assignees: AssigneesRepository;
   sections: Pick<SectionsRepository, "belongsTo">;
+  sprints: Pick<SprintsRepository, "isOpen" | "activeId">;
   labels: Pick<LabelsRepository, "allBelongTo">;
   access: TaskAccessRepository;
   copies: TaskCopyRepository;
@@ -59,7 +62,7 @@ export interface TasksParts {
 
 // Everyone who can open a task can work on it; undefined means not found.
 export function createTasksService(parts: TasksParts): TasksService {
-  const { projects, tasks, assignees, access, copies, stories, present, notices } = parts;
+  const { projects, tasks, assignees, sprints, access, copies, stories, present, notices } = parts;
   const checks = createTaskChecks(parts);
 
   async function projectId(userId: string, key: string) {
@@ -81,8 +84,16 @@ export function createTasksService(parts: TasksParts): TasksService {
     return shown;
   }
 
+  async function sprintFor(id: string, sprintId: CreateTaskInput["sprintId"]) {
+    if (sprintId === "current") {
+      return sprints.activeId(id);
+    }
+    return sprintId;
+  }
+
   async function createIn(id: string, input: CreateTaskInput, actor: SessionUser) {
-    const created = await tasks.create(id, input, actor.id);
+    const sprintId = await sprintFor(id, input.sprintId);
+    const created = await tasks.create(id, { ...input, sprintId }, actor.id);
     return presented(actor, created);
   }
 
@@ -122,7 +133,7 @@ export function createTasksService(parts: TasksParts): TasksService {
         if (!id || !visible.has(input.parentId) || !(await tasks.parentFor(id, input.parentId))) {
           return "invalid-parent";
         }
-        return createIn(id, { ...input, sectionId: null }, actor);
+        return createIn(id, { ...input, sectionId: null, sprintId: undefined }, actor);
       }
       const id = await projectId(actor.id, key);
       if (!id) {
@@ -130,6 +141,9 @@ export function createTasksService(parts: TasksParts): TasksService {
       }
       if (!(await checks.inSection(id, input.sectionId))) {
         return "invalid-section";
+      }
+      if (input.sprintId !== "current" && !(await checks.inSprint(id, input.sprintId))) {
+        return "invalid-sprint";
       }
       return createIn(id, input, actor);
     },
@@ -146,8 +160,13 @@ export function createTasksService(parts: TasksParts): TasksService {
       }
       const assigneeIds = input.assigneeIds && Array.from(new Set(input.assigneeIds));
       const changes = { ...withDateRules(input, before), assigneeIds };
+      // The sprint it was done in is over.
+      if (input.completed === false && before.sprint?.state === "completed") {
+        changes.sprintId ??= null;
+      }
       if (input.parentId) {
         changes.sectionId = null;
+        changes.sprintId = null;
       }
       const after = await tasks.update(id, place.number, changes);
       if (!after) {

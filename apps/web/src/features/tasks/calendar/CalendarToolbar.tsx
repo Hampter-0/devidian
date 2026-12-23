@@ -7,6 +7,7 @@ import { SaveFailed } from "../components/SaveFailed.js";
 import { TaskSearch } from "../components/TaskSearch.js";
 import type { TaskView } from "../use-task-view.js";
 import type { ViewChanges, ViewSettings } from "../view-settings.js";
+import { SprintBar } from "../sprints/SprintBar.js";
 import { CalendarOptions } from "./CalendarOptions.js";
 import { CalendarSteps } from "./CalendarSteps.js";
 import type { CalendarPlace, Zoom } from "./use-calendar-place.js";
@@ -73,6 +74,7 @@ export function CalendarToolbar(props: CalendarToolbarProps) {
               people: view.people,
               labels: context.filterLabels,
               projects: view.projects,
+              sprints: view.sprints,
             }}
             myTasks={myTasks}
             fields={viewFields}
@@ -82,6 +84,7 @@ export function CalendarToolbar(props: CalendarToolbarProps) {
           <TaskSearch query={view.query} onChange={view.setQuery} />
         </div>
       </div>
+      <SprintBar view={view} settings={settings} />
       {view.failed && <SaveFailed />}
     </>
   );

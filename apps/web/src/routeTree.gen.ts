@@ -43,6 +43,7 @@ import { Route as AppProjectsKeyBoardRouteImport } from './routes/_app/projects.
 import { Route as AppProjectsKeyCalendarRouteImport } from './routes/_app/projects.$key.calendar'
 import { Route as AppProjectsKeyListRouteImport } from './routes/_app/projects.$key.list'
 import { Route as AppProjectsKeySettingsRouteImport } from './routes/_app/projects.$key.settings'
+import { Route as AppProjectsKeySprintsRouteImport } from './routes/_app/projects.$key.sprints'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -214,6 +215,11 @@ const AppProjectsKeySettingsRoute = AppProjectsKeySettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => AppProjectsKeyRoute,
 } as any)
+const AppProjectsKeySprintsRoute = AppProjectsKeySprintsRouteImport.update({
+  id: '/sprints',
+  path: '/sprints',
+  getParentRoute: () => AppProjectsKeyRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
@@ -248,6 +254,7 @@ export interface FileRoutesByFullPath {
   '/projects/$key/calendar': typeof AppProjectsKeyCalendarRoute
   '/projects/$key/list': typeof AppProjectsKeyListRoute
   '/projects/$key/settings': typeof AppProjectsKeySettingsRoute
+  '/projects/$key/sprints': typeof AppProjectsKeySprintsRoute
   '/projects/$key/': typeof AppProjectsKeyIndexRoute
 }
 export interface FileRoutesByTo {
@@ -279,6 +286,7 @@ export interface FileRoutesByTo {
   '/projects/$key/calendar': typeof AppProjectsKeyCalendarRoute
   '/projects/$key/list': typeof AppProjectsKeyListRoute
   '/projects/$key/settings': typeof AppProjectsKeySettingsRoute
+  '/projects/$key/sprints': typeof AppProjectsKeySprintsRoute
   '/projects/$key': typeof AppProjectsKeyIndexRoute
 }
 export interface FileRoutesById {
@@ -316,6 +324,7 @@ export interface FileRoutesById {
   '/_app/projects/$key/calendar': typeof AppProjectsKeyCalendarRoute
   '/_app/projects/$key/list': typeof AppProjectsKeyListRoute
   '/_app/projects/$key/settings': typeof AppProjectsKeySettingsRoute
+  '/_app/projects/$key/sprints': typeof AppProjectsKeySprintsRoute
   '/_app/projects/$key/': typeof AppProjectsKeyIndexRoute
 }
 export interface FileRouteTypes {
@@ -353,6 +362,7 @@ export interface FileRouteTypes {
     | '/projects/$key/calendar'
     | '/projects/$key/list'
     | '/projects/$key/settings'
+    | '/projects/$key/sprints'
     | '/projects/$key/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -384,6 +394,7 @@ export interface FileRouteTypes {
     | '/projects/$key/calendar'
     | '/projects/$key/list'
     | '/projects/$key/settings'
+    | '/projects/$key/sprints'
     | '/projects/$key'
   id:
     | '__root__'
@@ -420,6 +431,7 @@ export interface FileRouteTypes {
     | '/_app/projects/$key/calendar'
     | '/_app/projects/$key/list'
     | '/_app/projects/$key/settings'
+    | '/_app/projects/$key/sprints'
     | '/_app/projects/$key/'
   fileRoutesById: FileRoutesById
 }
@@ -674,6 +686,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppProjectsKeySettingsRouteImport
       parentRoute: typeof AppProjectsKeyRoute
     }
+    '/_app/projects/$key/sprints': {
+      id: '/_app/projects/$key/sprints'
+      path: '/sprints'
+      fullPath: '/projects/$key/sprints'
+      preLoaderRoute: typeof AppProjectsKeySprintsRouteImport
+      parentRoute: typeof AppProjectsKeyRoute
+    }
   }
 }
 
@@ -737,6 +756,7 @@ interface AppProjectsKeyRouteChildren {
   AppProjectsKeyCalendarRoute: typeof AppProjectsKeyCalendarRoute
   AppProjectsKeyListRoute: typeof AppProjectsKeyListRoute
   AppProjectsKeySettingsRoute: typeof AppProjectsKeySettingsRoute
+  AppProjectsKeySprintsRoute: typeof AppProjectsKeySprintsRoute
   AppProjectsKeyIndexRoute: typeof AppProjectsKeyIndexRoute
 }
 
@@ -746,6 +766,7 @@ const AppProjectsKeyRouteChildren: AppProjectsKeyRouteChildren = {
   AppProjectsKeyCalendarRoute: AppProjectsKeyCalendarRoute,
   AppProjectsKeyListRoute: AppProjectsKeyListRoute,
   AppProjectsKeySettingsRoute: AppProjectsKeySettingsRoute,
+  AppProjectsKeySprintsRoute: AppProjectsKeySprintsRoute,
   AppProjectsKeyIndexRoute: AppProjectsKeyIndexRoute,
 }
 

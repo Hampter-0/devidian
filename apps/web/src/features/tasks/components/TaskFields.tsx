@@ -5,6 +5,8 @@ import { Button } from "../../../components/ui/Button.js";
 import { NO_DATES } from "../dates/date-changes.js";
 import { useTaskListContext } from "../task-list-context.js";
 import type { TaskActions } from "../use-task-list.js";
+import { SprintPicker } from "../sprints/SprintPicker.js";
+import { useOpenSprints } from "../sprints/use-open-sprints.js";
 import { AssigneePicker } from "./AssigneePicker.js";
 import { DependenciesField } from "./DependenciesField.js";
 import { DueDateField } from "./DueDateField.js";
@@ -35,6 +37,8 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 export function TaskFields({ task, actions }: { task: Task; actions: TaskActions }) {
   const context = useTaskListContext();
   const ref = taskRef(task.projectKey, task.number);
+  const sprints = useOpenSprints(task.projectKey, context.sprints);
+  const showsSprint = !task.parentId && (sprints.length > 0 || task.sprint !== null);
   return (
     <div className="space-y-2">
       <Field label="Assignees">
@@ -92,6 +96,11 @@ export function TaskFields({ task, actions }: { task: Task; actions: TaskActions
           onChange={(priority) => void actions.update(task, { priority })}
         />
       </Field>
+      {showsSprint && (
+        <Field label="Sprint">
+          <SprintPicker task={task} taskRef={ref} sprints={sprints} />
+        </Field>
+      )}
       <Field label="Estimate">
         <EstimatePicker
           className="-ml-1.5 h-8"

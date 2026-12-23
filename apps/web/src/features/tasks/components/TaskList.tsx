@@ -36,6 +36,7 @@ export function TaskList(props: TaskViewProps) {
     <TaskViewFrame view={view} fill className="-mt-4">
       <TaskToolbar
         view={view}
+        layout="list"
         settings={props.settings}
         onSettingsChange={props.onSettingsChange}
         onAdd={() => {

@@ -287,3 +287,20 @@ export {
   type UploadQuery,
 } from "./attachments.js";
 export { fileSize, fileType, type FileKind, type FileType } from "./files.js";
+export {
+  completeSprintSchema,
+  createSprintSchema,
+  endsAfterStart,
+  SPRINT_GOAL_MAX,
+  SPRINT_NAME_MAX,
+  sprintSchema,
+  startSprintSchema,
+  updateSprintSchema,
+  type CompleteSprintInput,
+  type CreateSprintInput,
+  type Sprint,
+  type SprintState,
+  type StartSprintInput,
+  type TaskSprint,
+  type UpdateSprintInput,
+} from "./sprints.js";

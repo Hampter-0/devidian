@@ -1,5 +1,11 @@
-import { TASK_PRIORITIES, type Label, type Person } from "@devidian/shared";
-import { COMPLETION_CHOICES, DAY_CHOICES, DUE_CHOICES, START_CHOICES } from "../filter-choices.js";
+import { TASK_PRIORITIES, type Label, type Person, type TaskSprint } from "@devidian/shared";
+import {
+  COMPLETION_CHOICES,
+  DAY_CHOICES,
+  DUE_CHOICES,
+  SPRINT_CHOICES,
+  START_CHOICES,
+} from "../filter-choices.js";
 import type { FilterField } from "../filter-fields.js";
 import { PRIORITY_LABELS } from "../priority-labels.js";
 import type { ProjectInfo } from "../task-list-context.js";
@@ -13,6 +19,7 @@ export interface FilterOptions {
   people: Person[];
   labels: Label[];
   projects: ProjectInfo[];
+  sprints: TaskSprint[];
 }
 
 export interface FilterControlProps {
@@ -143,6 +150,17 @@ export function FilterControl({ field, settings, options, onChange }: FilterCont
       types: TASK_TYPE_LABELS.map(([type]) => type).filter((type) => picked.includes(type)),
     });
     return <FilterList {...shared} options={types} picked={settings.types} toChanges={toChanges} />;
+  }
+  if (field.id === "sprint") {
+    const sprints = options.sprints.map(({ id, name }) => ({ value: id, label: name }));
+    return (
+      <FilterChoice
+        {...shared}
+        choices={[...SPRINT_CHOICES, ...sprints]}
+        value={settings.sprint}
+        toChanges={(sprint) => ({ sprint })}
+      />
+    );
   }
   if (field.id === "labels") {
     const labels = options.labels.map((item) => ({

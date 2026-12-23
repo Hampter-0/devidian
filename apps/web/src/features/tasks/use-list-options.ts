@@ -6,15 +6,20 @@ export const LIST_COLUMNS = [
   "due",
   "collaborators",
   "priority",
+  "estimate",
   "labels",
   "projects",
   "visibility",
 ] as const;
 export type ListColumn = (typeof LIST_COLUMNS)[number];
 // Everything in My tasks is yours, so it shows who follows along instead of the assignee.
-export function builtInColumns(myTasks: boolean): ListColumn[] {
+// Estimates get a column where sprints are planned.
+export function builtInColumns(myTasks: boolean, sprints = false): ListColumn[] {
   if (myTasks) {
-    return LIST_COLUMNS.filter((column) => column !== "assignees");
+    return LIST_COLUMNS.filter((column) => column !== "assignees" && column !== "estimate");
+  }
+  if (sprints) {
+    return ["assignees", "due", "estimate", "priority", "labels"];
   }
   return ["assignees", "due", "priority", "labels"];
 }

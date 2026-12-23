@@ -29,6 +29,11 @@ export const DAY_CHOICES: { value: DayRange; label: string }[] = [
   { value: "month", label: "In the last month" },
 ];
 
+export const SPRINT_CHOICES = [
+  { value: "current", label: "Current sprint" },
+  { value: "none", label: "Backlog" },
+];
+
 export function choiceLabel<T extends string>(choices: { value: T; label: string }[], value: T) {
   return choices.find((choice) => choice.value === value)?.label ?? value;
 }

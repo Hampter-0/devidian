@@ -67,6 +67,7 @@ export interface TaskRow {
 const NO_FIELDS: TaskFields = { fields: {}, fieldLabels: {} };
 const NO_EXTRAS: TaskExtras = {
   projects: [],
+  sprint: null,
   collaborators: [],
   likes: [],
   commentCount: 0,

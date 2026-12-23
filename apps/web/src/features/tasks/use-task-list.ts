@@ -1,9 +1,11 @@
 import type {
+  CreateTaskInput,
   FieldValue,
   Label,
   PlaceTaskInput,
   Section,
   Task,
+  TaskSprint,
   UpdateTaskInput,
 } from "@devidian/shared";
 import { useState } from "react";
@@ -37,9 +39,13 @@ interface InitialData {
   userId: string;
   // Whether open tasks belong in the view; one of completed tasks leaves them out.
   showsOpen: boolean;
+  // The sprint new tasks go in, by id or "current".
+  addTo?: string;
   // Reads every task of the view again; My tasks reads its own list.
   reload?: () => Promise<Task[]>;
 }
+
+type NewTaskMore = Pick<CreateTaskInput, "dueDate" | "sprintId">;
 
 // Completed tasks stay in view until the list is reloaded, so a misclick is easy to undo.
 // A task that belongs to another project has a place of its own in this view.
@@ -151,9 +157,13 @@ export function useTaskList(projectKey: string, initial: InitialData) {
 
   const actions = {
     ...extras.actions,
-    add: (title: string, sectionId: string | null, dueDate?: string) =>
+    add: (title: string, sectionId: string | null, more: NewTaskMore = {}) =>
       attempt(async () => {
-        const created = await createTask(projectKey, title, { sectionId, dueDate });
+        const created = await createTask(projectKey, title, {
+          sectionId,
+          sprintId: initial.addTo,
+          ...more,
+        });
         setTasks((current) => [...current, created]);
       }),
     addSubtask: (parent: Task, title: string) =>
@@ -168,6 +178,12 @@ export function useTaskList(projectKey: string, initial: InitialData) {
       }),
     // Also turns a subtask back into a task of its own.
     move: moveTo,
+    // Without a sprint it goes to the backlog; a subtask becomes a task of its own.
+    setSprint: (task: Task, sprint: TaskSprint | null, position = task.position) => {
+      const place = { parentId: null, position };
+      const input = { ...place, sprintId: sprint?.id ?? null };
+      return attempt(() => optimistic(task, { ...place, sprint }, input));
+    },
     nest: (task: Task, parent: Task, position = task.position) => {
       const place = { parentId: parent.id, position };
       return attempt(() => optimistic(task, { ...place, sectionId: null }, place));

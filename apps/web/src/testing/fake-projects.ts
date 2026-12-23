@@ -2,6 +2,7 @@ import type { Member, Person, Project } from "@devidian/shared";
 import { fieldValueResponse, projectFieldsResponse, type FakeFieldsState } from "./fake-fields.js";
 import { labelsResponse } from "./fake-labels.js";
 import { sectionsResponse } from "./fake-sections.js";
+import { sprintsResponse } from "./fake-sprints.js";
 import { tasksResponse } from "./fake-tasks.js";
 
 export interface FakeProjectsState extends FakeFieldsState {
@@ -106,6 +107,9 @@ export function projectsResponse(
   }
   if (action === "sections") {
     return sectionsResponse(state, project.key, number, method, body);
+  }
+  if (action === "sprints") {
+    return sprintsResponse(state, project.key, { id: number, action: sub, method, body });
   }
   if (action === "labels") {
     return labelsResponse(state, project.key, number, method, body);

@@ -1,4 +1,11 @@
-import { CalendarArrowUp, CalendarDays, ChevronDown, CircleCheck, UserRound } from "lucide-react";
+import {
+  CalendarArrowUp,
+  CalendarDays,
+  ChevronDown,
+  CircleCheck,
+  Rocket,
+  UserRound,
+} from "lucide-react";
 import { DropdownMenu } from "../../../components/ui/DropdownMenu.js";
 import { CHIP, CHIP_ACTIVE, ToggleChip } from "../../../components/ui/ToggleChip.js";
 import { cn } from "../../../lib/cn.js";
@@ -9,11 +16,12 @@ interface QuickFiltersProps {
   settings: ViewSettings;
   // "Just my tasks" makes no sense in My tasks.
   showMine: boolean;
+  showSprint: boolean;
   onChange: (changes: ViewChanges) => void;
 }
 
 // One click filters that turn off with a second click.
-export function QuickFilters({ settings, showMine, onChange }: QuickFiltersProps) {
+export function QuickFilters({ settings, showMine, showSprint, onChange }: QuickFiltersProps) {
   const completed = settings.show === "completed";
 
   function toggleDue(due: DueRange) {
@@ -30,6 +38,14 @@ export function QuickFilters({ settings, showMine, onChange }: QuickFiltersProps
       return;
     }
     onChange({ show, done: undefined });
+  }
+
+  function toggleSprint() {
+    if (settings.sprint === "current") {
+      onChange({ sprint: undefined });
+      return;
+    }
+    onChange({ sprint: "current" });
   }
 
   return (
@@ -88,6 +104,16 @@ export function QuickFilters({ settings, showMine, onChange }: QuickFiltersProps
           label="Just my tasks"
           onClick={() => {
             onChange({ mine: !settings.mine });
+          }}
+        />
+      )}
+      {showSprint && (
+        <ToggleChip
+          active={settings.sprint === "current"}
+          icon={<Rocket />}
+          label="Current sprint"
+          onClick={() => {
+            toggleSprint();
           }}
         />
       )}

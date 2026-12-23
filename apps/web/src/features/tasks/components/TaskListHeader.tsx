@@ -11,6 +11,7 @@ const TITLES: Record<ListColumn, string> = {
   due: "Due date",
   collaborators: "Collaborators",
   priority: "Priority",
+  estimate: "Estimate",
   labels: "Labels",
   projects: "Projects",
   visibility: "Task visibility",

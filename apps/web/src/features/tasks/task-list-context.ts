@@ -1,4 +1,4 @@
-import type { Field, Label, Person, Section, Task } from "@devidian/shared";
+import type { Field, Label, Person, Section, Sprint, Task } from "@devidian/shared";
 import { createContext, useContext, type DragEvent, type MouseEvent } from "react";
 import { nestable } from "./task-view-helpers.js";
 import { dropZone, inLowerHalf, type DragAndDrop, type DropSpot } from "./use-drag-and-drop.js";
@@ -46,6 +46,10 @@ export interface TaskListContextValue {
   sections: SectionActions;
   duplicateSection: (section: Section, index: number) => void;
   folding: Folding;
+  // The section a task is in, or its sprint where the view shows those.
+  placeOf: (task: Task) => string | null;
+  // Only known where the view shows sprints.
+  sprints?: Sprint[];
   // Every task's subtasks, by the parent's id.
   subtasks: Map<string, Task[]>;
   findTask: (id: string) => Task | undefined;
@@ -139,7 +143,7 @@ export function taskDropSpot(
   if (after && fits && context.subtasks.has(task.id) && context.subtaskRows.isExpanded(task.id)) {
     return { kind: "subtask", parentId: task.id, index: 0 };
   }
-  return { kind: "task", sectionId: task.sectionId, index: index + Number(after) };
+  return { kind: "task", sectionId: context.placeOf(task), index: index + Number(after) };
 }
 
 // The outline on a task that something is being dropped onto.

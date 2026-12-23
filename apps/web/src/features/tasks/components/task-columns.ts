@@ -10,6 +10,7 @@ const COLUMNS: Record<ListColumn, { width: string; from: Screen }> = {
   due: { width: "10rem", from: "sm" },
   collaborators: { width: "9rem", from: "md" },
   priority: { width: "8rem", from: "xl" },
+  estimate: { width: "7rem", from: "md" },
   labels: { width: "11rem", from: "md" },
   projects: { width: "10rem", from: "md" },
   visibility: { width: "9rem", from: "xl" },

@@ -7,6 +7,7 @@ import {
   Flag,
   FolderKanban,
   Pencil,
+  Rocket,
   Shapes,
   Tag,
   UserRound,
@@ -28,6 +29,7 @@ export type FilterFieldId =
   | "done"
   | "priorities"
   | "types"
+  | "sprint"
   | "labels"
   | "projects";
 
@@ -136,6 +138,14 @@ export const FILTER_FIELDS: FilterField[] = [
     icon: <Shapes />,
     isSet: (settings) => settings.types !== undefined,
     clear: { types: undefined },
+  },
+  {
+    id: "sprint",
+    label: "Sprint",
+    icon: <Rocket />,
+    isSet: (settings) => settings.sprint !== undefined,
+    clear: { sprint: undefined },
+    start: { sprint: "current" },
   },
   {
     id: "labels",

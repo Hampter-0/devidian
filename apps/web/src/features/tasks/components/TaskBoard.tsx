@@ -34,7 +34,7 @@ export function TaskBoard(props: TaskViewProps) {
       <TaskToolbar
         view={view}
         settings={props.settings}
-        board
+        layout="board"
         onSettingsChange={props.onSettingsChange}
         onAdd={() => {
           startAdding(firstAddTarget(groups, myTasks));

@@ -58,6 +58,8 @@ import {
   createSectionsService,
   type SectionsService,
 } from "./modules/sections/sections.service.js";
+import { createSprintsRepository } from "./modules/sprints/sprints.repository.js";
+import { createSprintsService, type SprintsService } from "./modules/sprints/sprints.service.js";
 import { createAssigneesRepository } from "./modules/tasks/assignees.repository.js";
 import { createTasksRepository } from "./modules/tasks/tasks.repository.js";
 import { createTasksService, type TasksService } from "./modules/tasks/tasks.service.js";
@@ -101,6 +103,7 @@ export interface Services extends NotificationServices {
   projects: ProjectsService;
   sessions: SessionsService;
   sections: SectionsService;
+  sprints: SprintsService;
   labels: LabelsService;
   tasks: TasksService;
   taskProjects: TaskProjectsService;
@@ -139,6 +142,7 @@ export function createServices(
   const membersRepository = createMembersRepository(db);
   const projectsRepository = createProjectsRepository(db);
   const sectionsRepository = createSectionsRepository(db);
+  const sprintsRepository = createSprintsRepository(db);
   const tasksRepository = createTasksRepository(db);
   const labelsRepository = createLabelsRepository(db);
   const fieldsRepository = createFieldsRepository(db);
@@ -178,12 +182,14 @@ export function createServices(
     teams: createTeamsService(teamsRepository),
     projects: createProjectsService(projectsRepository),
     sections: createSectionsService(projectsRepository, sectionsRepository),
+    sprints: createSprintsService(projectsRepository, sprintsRepository),
     labels: createLabelsService(projectsRepository, labelsRepository),
     tasks: createTasksService({
       projects: projectsRepository,
       tasks: tasksRepository,
       assignees: createAssigneesRepository(db),
       sections: sectionsRepository,
+      sprints: sprintsRepository,
       labels: labelsRepository,
       access,
       copies: createTaskCopyRepository(db),

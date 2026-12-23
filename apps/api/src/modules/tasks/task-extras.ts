@@ -5,6 +5,7 @@ import {
   inArray,
   isNull,
   project,
+  sprint,
   sql,
   task,
   taskCollaborator,
@@ -16,11 +17,12 @@ import {
   type Database,
 } from "@devidian/db";
 import { filesByTask, type TaskFiles } from "../attachments/attachment-rows.js";
-import type { Person, Task, TaskLink } from "@devidian/shared";
+import type { Person, Task, TaskLink, TaskSprint } from "@devidian/shared";
+import { sprintColumns, sprintState } from "../sprints/sprint-row.js";
 
 export interface TaskExtras extends Pick<
   Task,
-  "projects" | "collaborators" | "likes" | "commentCount" | "blockedBy" | "blocking"
+  "projects" | "sprint" | "collaborators" | "likes" | "commentCount" | "blockedBy" | "blocking"
 > {
   files: TaskFiles;
 }
@@ -52,6 +54,20 @@ async function projectsByTask(db: Database, ids: string[]) {
     .where(inArray(taskProject.taskId, ids))
     .orderBy(asc(taskProject.createdAt));
   return grouped([...own, ...linked]);
+}
+
+async function sprintsByTask(db: Database, ids: string[]) {
+  const rows = await db
+    .select({ taskId: task.id, sprint: sprintColumns })
+    .from(task)
+    .innerJoin(sprint, eq(sprint.id, task.sprintId))
+    .where(inArray(task.id, ids));
+  return new Map<string, TaskSprint>(
+    rows.map(({ taskId, sprint: { id, name, startDate, endDate, ...times } }) => [
+      taskId,
+      { id, name, startDate, endDate, state: sprintState(times) },
+    ]),
+  );
 }
 
 async function collaboratorsByTask(db: Database, ids: string[]) {
@@ -134,18 +150,21 @@ export async function extrasByTask(db: Database, ids: string[]) {
   if (ids.length === 0) {
     return byTask;
   }
-  const [projects, collaborators, likes, comments, files, blockedBy, blocking] = await Promise.all([
-    projectsByTask(db, ids),
-    collaboratorsByTask(db, ids),
-    likesByTask(db, ids),
-    commentsByTask(db, ids),
-    filesByTask(db, ids),
-    linksByTask(db, ids, "blockedBy"),
-    linksByTask(db, ids, "blocking"),
-  ]);
+  const [projects, sprints, collaborators, likes, comments, files, blockedBy, blocking] =
+    await Promise.all([
+      projectsByTask(db, ids),
+      sprintsByTask(db, ids),
+      collaboratorsByTask(db, ids),
+      likesByTask(db, ids),
+      commentsByTask(db, ids),
+      filesByTask(db, ids),
+      linksByTask(db, ids, "blockedBy"),
+      linksByTask(db, ids, "blocking"),
+    ]);
   for (const id of ids) {
     byTask.set(id, {
       projects: projects.get(id) ?? [],
+      sprint: sprints.get(id) ?? null,
       collaborators: collaborators.get(id) ?? [],
       likes: likes.get(id) ?? [],
       commentCount: comments.get(id) ?? 0,

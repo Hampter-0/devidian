@@ -2,14 +2,17 @@ import type { Task, UpdateTaskInput } from "@devidian/shared";
 import type { TaskPlace } from "./task-access.repository.js";
 import type { TasksParts } from "./tasks.service.js";
 
-type ChecksParts = Pick<TasksParts, "tasks" | "assignees" | "sections" | "labels" | "access">;
+type ChecksParts = Pick<
+  TasksParts,
+  "tasks" | "assignees" | "sections" | "sprints" | "labels" | "access"
+>;
 
 export type InvalidTask =
-  "invalid-section" | "invalid-assignee" | "invalid-label" | "invalid-parent";
+  "invalid-section" | "invalid-sprint" | "invalid-assignee" | "invalid-label" | "invalid-parent";
 
 // Whether what a task is given belongs to its project.
 export function createTaskChecks(parts: ChecksParts) {
-  const { tasks, assignees, sections, labels, access } = parts;
+  const { tasks, assignees, sections, sprints, labels, access } = parts;
 
   // New people have to be able to see one of the task's projects; the ones it has may stay.
   async function canBeAssigned(assigneeIds: string[] | undefined, before: Task) {
@@ -31,6 +34,14 @@ export function createTaskChecks(parts: ChecksParts) {
     return sections.belongsTo(projectId, sectionId);
   }
 
+  // A completed sprint takes no new tasks; the ones in it can stay.
+  async function inSprint(projectId: string, sprintId: string | null | undefined, before?: Task) {
+    if (!sprintId || sprintId === before?.sprint?.id) {
+      return true;
+    }
+    return sprints.isOpen(projectId, sprintId);
+  }
+
   async function canMoveUnder(id: string, number: number, parentId: string) {
     const [parent, nestable] = await Promise.all([
       tasks.parentFor(id, parentId),
@@ -47,6 +58,9 @@ export function createTaskChecks(parts: ChecksParts) {
     if (!(await inSection(projectId, input.sectionId))) {
       return "invalid-section";
     }
+    if (!(await inSprint(projectId, input.sprintId, before))) {
+      return "invalid-sprint";
+    }
     if (!(await canBeAssigned(input.assigneeIds, before))) {
       return "invalid-assignee";
     }
@@ -59,5 +73,5 @@ export function createTaskChecks(parts: ChecksParts) {
     return undefined;
   }
 
-  return { inSection, problemWith };
+  return { inSection, inSprint, problemWith };
 }
