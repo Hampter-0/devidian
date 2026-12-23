@@ -73,6 +73,7 @@ export function createTaskCopyRepository(db: Database): TaskCopyRepository {
           title,
           parentId,
           include: NEXT_ROUND,
+          reminders: true,
           userId,
           changes,
         });

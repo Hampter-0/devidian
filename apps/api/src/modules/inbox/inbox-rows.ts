@@ -18,7 +18,7 @@ export type NotificationRow = Awaited<ReturnType<typeof selectRows>>[number];
 
 const kindRank = sql`case
   when ${notification.kind} in ('mentioned', 'assigned') then 0
-  when ${notification.kind} in ('today', 'unblocked', 'due') then 1
+  when ${notification.kind} in ('today', 'reminder', 'unblocked', 'due') then 1
   else 2 end`;
 
 // Relevance puts what you haven't read first, and there what asks something of you.

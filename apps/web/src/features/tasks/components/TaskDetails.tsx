@@ -12,6 +12,7 @@ import { AssigneePicker } from "./AssigneePicker.js";
 import { DescriptionField } from "./DescriptionField.js";
 import { DueDateField } from "./DueDateField.js";
 import { EstimatePicker } from "./EstimatePicker.js";
+import { ReminderBell } from "./ReminderBell.js";
 import { PriorityPicker } from "./PriorityPicker.js";
 import { LabelPicker } from "./LabelPicker.js";
 import { ParentLink } from "./ParentLink.js";
@@ -148,6 +149,7 @@ export function TaskDetails({ task, actions, onClose, page = false }: TaskDetail
                 showIcon
                 onChange={(dates) => void actions.update(task, dates)}
               />
+              {task.dueDate && !task.completed && <ReminderBell task={task} taskRef={ref} />}
               {(task.dueDate ?? task.startDate) && (
                 <ClearButton
                   label="Clear due date"

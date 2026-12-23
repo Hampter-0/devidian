@@ -42,6 +42,10 @@ import { createFieldsRepository } from "./modules/fields/fields.repository.js";
 import { createFieldsService, type FieldsService } from "./modules/fields/fields.service.js";
 import { createReferencesRepository } from "./modules/fields/references.repository.js";
 import { createInbox, type Inbox } from "./modules/inbox/create-inbox.js";
+import {
+  createNotifications,
+  type NotificationServices,
+} from "./modules/notifications/create-notifications.js";
 import { createLabelsRepository } from "./modules/labels/labels.repository.js";
 import { createLabelsService, type LabelsService } from "./modules/labels/labels.service.js";
 import { createSectionsRepository } from "./modules/sections/sections.repository.js";
@@ -78,7 +82,7 @@ import {
   type WorkspaceService,
 } from "./modules/workspace/workspace.service.js";
 
-export interface Services {
+export interface Services extends NotificationServices {
   auth: Auth;
   health: HealthService;
   setup: SetupService;
@@ -134,9 +138,11 @@ export function createServices(
   const access = createTaskAccessRepository(db);
   const socialRepository = createTaskSocialRepository(db);
   const present = createTaskPresenter(projectsRepository, access);
+  const notifications = createNotifications(db, { env, logger, mailer, workspace, access });
   const { inbox, dailyTasks, notices } = createInbox(db, {
     access,
     members: membersRepository,
+    people: notifications.people,
     collaborators: socialRepository.collaborators,
   });
   const invites = createInvitesService({
@@ -152,6 +158,7 @@ export function createServices(
   });
 
   return {
+    ...notifications.services,
     auth,
     health: createHealthService(createHealthRepository(db)),
     setup: createSetupService(createSetupRepository(db), env.SETUP_TOKEN ?? generateSetupCode()),

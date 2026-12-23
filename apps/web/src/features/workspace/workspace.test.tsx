@@ -42,7 +42,7 @@ describe("workspace branding", () => {
       const logos = document.querySelectorAll('img[src="/api/workspace/logo/new-logo.png"]');
       expect(logos.length).toBeGreaterThan(0);
     });
-    expect(api.requests.some((request) => request.method === "PUT")).toBe(true);
+    expect(api.requests.some(({ url }) => url === "/api/workspace/logo")).toBe(true);
   });
 
   it("refuses files that are not images before uploading", async () => {
@@ -56,7 +56,7 @@ describe("workspace branding", () => {
     expect((await screen.findByRole("alert")).textContent).toBe(
       "Use a PNG, JPG, WebP or SVG image.",
     );
-    expect(api.requests.some((request) => request.method === "PUT")).toBe(false);
+    expect(api.requests.some(({ url }) => url === "/api/workspace/logo")).toBe(false);
   });
 
   it("hides workspace settings from members", async () => {

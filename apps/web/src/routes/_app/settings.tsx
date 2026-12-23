@@ -10,7 +10,10 @@ export const Route = createFileRoute("/_app/settings")({
 
 function SettingsLayout() {
   const { user } = Route.useRouteContext();
-  const tabs: TabLink[] = [{ to: "/settings/account", label: "Account" }];
+  const tabs: TabLink[] = [
+    { to: "/settings/account", label: "Account" },
+    { to: "/settings/notifications", label: "Notifications" },
+  ];
   if (isAdmin(user)) {
     tabs.push({ to: "/settings/workspace", label: "Workspace" });
   }

@@ -4,6 +4,7 @@ import {
   index,
   pgEnum,
   pgTable,
+  smallint,
   text,
   timestamp,
   unique,
@@ -25,6 +26,7 @@ export const notificationKind = pgEnum("notification_kind", [
   "unblocked",
   "field",
   "today",
+  "reminder",
 ]);
 
 // What someone finds in their inbox.
@@ -50,10 +52,16 @@ export const notification = pgTable(
     readAt: timestamp({ withTimezone: true }),
     archivedAt: timestamp({ withTimezone: true }),
     bookmarked: boolean().notNull().default(false),
+    // Off for who only wants it by email; the row is there to write that email from.
+    inApp: boolean().notNull().default(true),
+    // When it goes out by email; empty when it has been sent or never will be.
+    emailAt: timestamp({ withTimezone: true }),
+    emailTries: smallint().notNull().default(0),
   },
   (table) => [
     index().on(table.userId, table.createdAt),
     index().on(table.taskId),
+    index().on(table.emailAt),
     // One daily list a day, also when two servers make it at once.
     unique().on(table.userId, table.day),
   ],

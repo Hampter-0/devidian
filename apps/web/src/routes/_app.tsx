@@ -3,6 +3,7 @@ import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { getSessionUser } from "../features/auth/session.api.js";
 import { UserMenu } from "../features/auth/components/UserMenu.js";
 import { useUnread, useUnreadUpdates } from "../features/inbox/unread.js";
+import { useReportTimezone } from "../features/notifications/use-report-timezone.js";
 import { listMembers } from "../features/members/members.api.js";
 import { SidebarProjects } from "../features/projects/components/SidebarProjects.js";
 import { listProjects } from "../features/projects/projects.api.js";
@@ -43,6 +44,7 @@ function AppLayout() {
   const { user, workspace } = Route.useRouteContext();
   const { projects, teams, members } = Route.useLoaderData();
   useUnreadUpdates();
+  useReportTimezone(user);
   const { count } = useUnread();
   const people = members.filter((member) => member.id !== user.id);
 
