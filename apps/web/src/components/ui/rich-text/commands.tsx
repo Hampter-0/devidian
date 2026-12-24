@@ -4,6 +4,7 @@ import {
   Code2,
   Heading1,
   Heading2,
+  FileInput,
   Heading3,
   Image,
   Link,
@@ -28,6 +29,8 @@ export interface TextCommand {
   opens?: Panel;
   // Asks for files, in a text that takes them.
   picks?: "images" | "files";
+  // Only for a text that can link to notes.
+  notes?: boolean;
 }
 
 export const LISTS: TextCommand[] = [
@@ -84,12 +87,25 @@ export const COMMANDS: TextCommand[] = [
   { label: "Insert link", icon: <Link />, group: 3, opens: "link" },
   { label: "Image", icon: <Image />, group: 3, picks: "images" },
   { label: "Add files", icon: <Paperclip />, group: 3, picks: "files" },
+  {
+    label: "Embed a note",
+    icon: <FileInput />,
+    group: 3,
+    notes: true,
+    run: (chain) => chain.insertContent("![["),
+  },
   ...BLOCKS,
 ];
 
-export function matchingCommands(query: string, takesFiles: boolean) {
+interface TextAbilities {
+  takesFiles: boolean;
+  linksNotes: boolean;
+}
+
+export function matchingCommands(query: string, { takesFiles, linksNotes }: TextAbilities) {
   const needle = query.toLowerCase();
   return COMMANDS.filter(
-    ({ label, picks }) => (takesFiles || !picks) && label.toLowerCase().includes(needle),
+    ({ label, picks, notes }) =>
+      (takesFiles || !picks) && (linksNotes || !notes) && label.toLowerCase().includes(needle),
   );
 }

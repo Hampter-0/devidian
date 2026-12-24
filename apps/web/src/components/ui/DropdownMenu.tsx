@@ -113,7 +113,7 @@ export function DropdownMenu({
             </>
           )}
           {items.map((item) => (
-            <Fragment key={item.label}>
+            <Fragment key={item.id ?? item.label}>
               {item.separated && <MenuPrimitive.Separator className="my-1 h-px bg-border" />}
               <Item item={item} onPick={pick} />
             </Fragment>

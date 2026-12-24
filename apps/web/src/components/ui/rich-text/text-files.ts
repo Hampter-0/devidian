@@ -130,10 +130,11 @@ export const TextFiles = Extension.create<object, FilesStorage>({
             return taken;
           },
           handleDOMEvents: {
-            click: (_view, event) => {
+            click: (view, event) => {
               const card = (event.target as Element).closest("[data-file]");
               const id = fileIdOf(card?.getAttribute("data-file"));
-              if (!card || !id) {
+              // A card in an embedded note opens from there.
+              if (!card || !id || card.closest(".ProseMirror") !== view.dom) {
                 return false;
               }
               editor.storage.textFiles.handlers?.onOpenFile({ id, name: card.textContent });

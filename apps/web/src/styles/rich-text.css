@@ -146,6 +146,15 @@
     @apply outline-2 outline-offset-2 outline-obsidian-500;
   }
 
+  /* As wide as the line, so the text before and after it goes on lines of its own. */
+  .node-noteEmbed {
+    @apply inline-block w-full align-top whitespace-normal;
+  }
+
+  .node-noteEmbed.ProseMirror-selectednode {
+    @apply rounded-lg outline-2 outline-offset-2 outline-obsidian-500;
+  }
+
   .selectedCell {
     @apply bg-obsidian-500/20;
   }

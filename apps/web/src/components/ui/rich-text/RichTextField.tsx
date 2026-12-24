@@ -36,6 +36,10 @@ export function RichTextField({ state, people, className }: RichTextFieldProps) 
     () => ({ current: { getBoundingClientRect: () => atCursor(editor) } }),
     [editor],
   );
+  let notesLabel = "Notes to link to";
+  if (suggestions.trigger?.embed) {
+    notesLabel = "Notes to embed";
+  }
   const listing = !panel && commands.length + persons.length + notes.length + tags.length > 0;
   function close() {
     setPanel(undefined);
@@ -85,7 +89,12 @@ export function RichTextField({ state, people, className }: RichTextFieldProps) 
               <MentionList people={persons} active={active} onPick={suggestions.pickPerson} />
             )}
             {listing && notes.length > 0 && (
-              <NoteList titles={notes} active={active} onPick={suggestions.pickNote} />
+              <NoteList
+                label={notesLabel}
+                titles={notes}
+                active={active}
+                onPick={suggestions.pickNote}
+              />
             )}
             {listing && tags.length > 0 && (
               <TagList tags={tags} active={active} onPick={suggestions.pickTag} />

@@ -16,6 +16,21 @@ function targetOf(inside: string) {
   return { target: unescaped(inside.slice(0, end)).trim(), rest: inside.slice(end) };
 }
 
+export interface NoteTarget {
+  title: string;
+  // The part of the note it is about; empty for all of it.
+  heading: string;
+  // What it is called here instead of its title.
+  words: string;
+}
+
+// Takes apart what is between the brackets of a link.
+export function noteTarget(inside: string): NoteTarget {
+  const { target, rest } = targetOf(inside);
+  const [, heading = "", words = ""] = /^(?:\\?#(.*?))?(?:\\?\|(.*))?$/.exec(rest) ?? [];
+  return { title: target, heading: unescaped(heading).trim(), words: unescaped(words).trim() };
+}
+
 export function sameTitle(one: string, other: string) {
   return one.toLowerCase() === other.toLowerCase();
 }

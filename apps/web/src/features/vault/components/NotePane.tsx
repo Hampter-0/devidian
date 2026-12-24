@@ -3,12 +3,14 @@ import { useRouter } from "@tanstack/react-router";
 import { useMemo } from "react";
 import { UploadCards } from "../../../components/ui/files/UploadCards.js";
 import { useFileDrop } from "../../../components/ui/files/use-file-drop.js";
+import { EmbedContext, type EmbedProps } from "../../../components/ui/rich-text/embed-context.js";
 import { RichTextField } from "../../../components/ui/rich-text/RichTextField.js";
 import { useRichText } from "../../../components/ui/rich-text/use-rich-text.js";
 import { cn } from "../../../lib/cn.js";
 import { timeAgo } from "../../../lib/time-ago.js";
 import { allTags } from "../tag-tree.js";
 import { isDay } from "../daily-notes.js";
+import { EmbedTrailContext } from "../embed-trail.js";
 import { useFreshTags } from "../use-fresh-tags.js";
 import { useInsertTemplate } from "../use-insert-template.js";
 import { useNoteFiles } from "../use-note-files.js";
@@ -18,6 +20,7 @@ import { useVaultContext } from "../vault-context.js";
 import { updateNote } from "../vault.api.js";
 import { ChangedNotice } from "./ChangedNotice.js";
 import { DayBar } from "./DayBar.js";
+import { EmbeddedNote } from "./EmbeddedNote.js";
 import { NoteBacklinks } from "./NoteBacklinks.js";
 import { NoteComments } from "./NoteComments.js";
 import { NoteFileViewer } from "./NoteFileViewer.js";
@@ -44,6 +47,8 @@ function changedBy({ updatedAt, updatedBy }: OpenNote, edited: boolean) {
   }
   return `Changed ${when.toLowerCase()} by ${updatedBy.name}`;
 }
+
+const renderEmbed = (props: EmbedProps) => <EmbeddedNote {...props} />;
 
 export function NotePane({ note, people, className, onClose, onReload }: NotePaneProps) {
   const router = useRouter();
@@ -78,6 +83,7 @@ export function NotePane({ note, people, className, onClose, onReload }: NotePan
     properties,
     onProperties: saveProperties,
   });
+  const trail = useMemo(() => ({ ids: [note.id], people }), [note.id, people]);
   const drop = useFileDrop(state.addFiles);
   let dropProps = {};
   if (editable) {
@@ -139,11 +145,18 @@ export function NotePane({ note, people, className, onClose, onReload }: NotePan
           {vault.full && isDay(note.title) && <DayBar day={note.title} />}
           <p className="pt-1 pb-4 text-xs text-text-muted">{changedBy(note, edited)}</p>
           <NoteProperties properties={properties} editable={editable} onSave={saveProperties} />
-          <RichTextField
-            state={state}
-            people={people}
-            className={cn("[&_.rich-text]:text-base/7", editable && "[&_.rich-text]:min-h-[45vh]")}
-          />
+          <EmbedContext.Provider value={renderEmbed}>
+            <EmbedTrailContext.Provider value={trail}>
+              <RichTextField
+                state={state}
+                people={people}
+                className={cn(
+                  "[&_.rich-text]:text-base/7",
+                  editable && "[&>div>.rich-text]:min-h-[45vh]",
+                )}
+              />
+            </EmbedTrailContext.Provider>
+          </EmbedContext.Provider>
           {files.uploads.length > 0 && (
             <ul aria-label="Uploads" className="flex flex-wrap gap-2 pt-3">
               <UploadCards uploads={files.uploads} />

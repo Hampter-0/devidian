@@ -66,7 +66,10 @@ export function useSuggestions(
   let notes: string[] = [];
   let tags: string[] = [];
   if (trigger?.kind === "command" && trigger.from !== dismissed) {
-    commands = matchingCommands(trigger.query, takesFiles);
+    commands = matchingCommands(trigger.query, {
+      takesFiles,
+      linksNotes: noteTitles !== undefined,
+    });
   }
   if (trigger?.kind === "mention" && trigger.from !== dismissed) {
     persons = matchingPeople(people, trigger.query).slice(0, PEOPLE_SHOWN);
@@ -105,6 +108,10 @@ export function useSuggestions(
   }
 
   function pickNote(title: string) {
+    if (trigger?.embed) {
+      replaced().insertContent({ type: "noteEmbed", attrs: { title } }).run();
+      return;
+    }
     replaced()
       .insertContent({ type: "text", text: `[[${title}]]` })
       .run();

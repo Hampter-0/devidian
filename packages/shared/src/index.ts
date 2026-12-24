@@ -308,7 +308,15 @@ export {
   type TaskSprint,
   type UpdateSprintInput,
 } from "./sprints.js";
-export { linksTo, noteLinks, renameLinks, sameTitle, type NoteLink } from "./note-links.js";
+export {
+  linksTo,
+  noteLinks,
+  noteTarget,
+  renameLinks,
+  sameTitle,
+  type NoteLink,
+  type NoteTarget,
+} from "./note-links.js";
 export {
   allows,
   SHARE_LEVELS,

@@ -1,0 +1,105 @@
+import { FileText } from "lucide-react";
+import { sameTitle } from "@devidian/shared";
+import { useMemo } from "react";
+import type { EmbedProps } from "../../../components/ui/rich-text/embed-context.js";
+import { headingsIn, partOf } from "../../../components/ui/rich-text/note-part.js";
+import { useEmbedTrail } from "../embed-trail.js";
+import { canFill } from "../rights.js";
+import { useEmbeddedNote } from "../use-embedded-note.js";
+import { useVaultContext } from "../vault-context.js";
+import { EmbeddedText } from "./EmbeddedText.js";
+import { EmbedMenu } from "./EmbedMenu.js";
+
+// Embeds in embeds stop here.
+const DEEPEST = 4;
+
+// A note, or a part of it, inside the text of another.
+export function EmbeddedNote({ title, heading, onHeading, onRemove }: EmbedProps) {
+  const { base, vault, openTitle } = useVaultContext();
+  const { ids } = useEmbedTrail();
+  const id = vault.notes.find((note) => sameTitle(note.title, title))?.id;
+  const repeats = id !== undefined && ids.includes(id);
+  const shown = !repeats && ids.length <= DEEPEST;
+  let wanted: string | undefined;
+  if (shown) {
+    wanted = id;
+  }
+  const { note, failed } = useEmbeddedNote(base, wanted, vault);
+  const content = note?.content;
+  const headings = useMemo(() => headingsIn(content ?? ""), [content]);
+  const text = useMemo(() => {
+    if (content === undefined || heading === "") {
+      return content;
+    }
+    return partOf(content, heading);
+  }, [content, heading]);
+
+  function problem() {
+    if (!id && canFill(vault, null)) {
+      return "This note isn't made yet. Click its name to make it.";
+    }
+    if (!id) {
+      return "There is no note by this name here that you can open.";
+    }
+    if (repeats) {
+      return "This note is already open around this place.";
+    }
+    if (!shown) {
+      return "Click the name to read on.";
+    }
+    if (!note && failed) {
+      return "Could not open this note.";
+    }
+    if (!note) {
+      return "Loading…";
+    }
+    if (text === undefined) {
+      return `There is no part called ${heading} in this note.`;
+    }
+    return undefined;
+  }
+
+  const message = problem();
+  return (
+    <section
+      aria-label={`Embed of ${title}`}
+      className="my-1 rounded-lg border border-border border-l-2 border-l-obsidian-500 bg-panel"
+    >
+      <div className="flex min-h-9 items-center gap-2 px-3 text-sm">
+        <FileText className="size-4 shrink-0 text-text-muted" />
+        <button
+          type="button"
+          data-embed-inside
+          title="Open this note"
+          className="min-w-0 cursor-pointer truncate font-medium hover:underline"
+          onClick={() => void openTitle(title)}
+        >
+          {title}
+          {heading && <span className="text-text-muted"> › {heading.replaceAll("#", " › ")}</span>}
+        </button>
+        {onHeading && (
+          <span data-embed-inside className="ml-auto">
+            <EmbedMenu
+              title={title}
+              heading={heading}
+              headings={headings}
+              onHeading={onHeading}
+              onRemove={onRemove}
+            />
+          </span>
+        )}
+      </div>
+      <div data-embed-inside className="max-h-128 overflow-y-auto px-3 pb-3">
+        {message && <p className="text-sm text-text-muted">{message}</p>}
+        {!message && note && text !== undefined && (
+          <EmbeddedText
+            key={`${String(note.version)}-${heading}`}
+            noteId={note.id}
+            title={title}
+            text={text}
+          />
+        )}
+      </div>
+    </section>
+  );
+}
