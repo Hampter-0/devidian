@@ -27,6 +27,7 @@ import {
 } from "./fake-notification-settings.js";
 import { fakeFile, installFakeUploads } from "./fake-files.js";
 import { vaultResponse, type FakeVaultState } from "./fake-vault.js";
+import { searchResponse } from "./fake-search.js";
 import { teamsResponse, type FakeTeamsState } from "./fake-teams.js";
 
 export const testUser: SessionUser = {
@@ -125,6 +126,7 @@ function respond(state: FakeApiState, url: string, method: string, body: unknown
   const route = `${method} ${url}`;
   const members =
     accountResponse(state, route, body) ??
+    searchResponse(state, url) ??
     notificationSettingsResponse(state, url, method, body) ??
     membersResponse(state, url, method, body) ??
     vaultResponse(state, url, method, body) ??

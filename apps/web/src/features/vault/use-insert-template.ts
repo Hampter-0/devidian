@@ -1,7 +1,7 @@
 import { fillTemplate, joinProperties, type Note, type NoteProperty } from "@devidian/shared";
 import { showProblem } from "../../components/ui/toasts.js";
 import type { RichTextState } from "../../components/ui/rich-text/use-rich-text.js";
-import { localMoment } from "./templates.js";
+import { localMoment } from "../../lib/local-moment.js";
 import { getNote } from "./vault.api.js";
 
 interface OpenText {

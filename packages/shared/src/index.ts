@@ -407,3 +407,14 @@ export {
   type TemplateUse,
   type VaultSettings,
 } from "./note-templates.js";
+export {
+  hasWords,
+  SEARCH_MAX,
+  searchQuerySchema,
+  searchResultsSchema,
+  searchWords,
+  type FoundFile,
+  type FoundNote,
+  type FoundTask,
+  type SearchResults,
+} from "./search.js";

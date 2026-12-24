@@ -16,12 +16,15 @@ interface NewProjectDialogProps {
   teams: Team[];
   // Everyone except yourself; you are always added.
   people: Member[];
+  // When something else than its own button opens it.
+  controls?: { open: boolean; onOpenChange: (open: boolean) => void };
 }
 
-export function NewProjectDialog({ teams, people }: NewProjectDialogProps) {
+export function NewProjectDialog({ teams, people, controls }: NewProjectDialogProps) {
   const router = useRouter();
   const navigate = useNavigate();
-  const [open, setOpen] = useState(false);
+  const [ownOpen, setOwnOpen] = useState(false);
+  const { open, onOpenChange } = controls ?? { open: ownOpen, onOpenChange: setOwnOpen };
   const [key, setKey] = useState("");
   const [keyEdited, setKeyEdited] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -29,7 +32,7 @@ export function NewProjectDialog({ teams, people }: NewProjectDialogProps) {
   const [pending, setPending] = useState(false);
 
   function handleOpenChange(next: boolean) {
-    setOpen(next);
+    onOpenChange(next);
     setKey("");
     setKeyEdited(false);
     setErrors({});
@@ -76,7 +79,7 @@ export function NewProjectDialog({ teams, people }: NewProjectDialogProps) {
     example = key;
   }
 
-  const trigger = (
+  const trigger = !controls && (
     <Button variant="ghost" size="icon" aria-label="New project" className="size-6">
       <Plus />
     </Button>

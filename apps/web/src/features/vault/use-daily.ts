@@ -1,7 +1,7 @@
 import type { VaultSettings } from "@devidian/shared";
 import { useState } from "react";
 import { openDaily, saveVaultSettings } from "./daily.api.js";
-import { localMoment } from "./templates.js";
+import { localMoment } from "../../lib/local-moment.js";
 import { createNote } from "./vault.api.js";
 
 // The template a new note is being made from, and where it goes.

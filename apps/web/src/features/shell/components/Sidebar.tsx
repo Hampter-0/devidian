@@ -4,6 +4,7 @@ import { CheckSquare, Home, Inbox, PanelLeft, Settings, X } from "lucide-react";
 import { Button } from "../../../components/ui/Button.js";
 import { WorkspaceLogo } from "../../../components/ui/WorkspaceLogo.js";
 import { cn } from "../../../lib/cn.js";
+import { SearchButton } from "./SearchButton.js";
 import { SidebarLink } from "./SidebarLink.js";
 import { VaultIcon } from "../../../components/ui/VaultIcon.js";
 
@@ -11,6 +12,7 @@ interface SidebarProps {
   workspace: Workspace;
   collapsed: boolean;
   unread?: number;
+  onSearch?: () => void;
   onToggleCollapsed?: () => void;
   onNavigate?: () => void;
   onClose?: () => void;
@@ -24,6 +26,7 @@ export function Sidebar({
   workspace,
   collapsed,
   unread,
+  onSearch,
   onToggleCollapsed,
   onNavigate,
   onClose,
@@ -56,6 +59,8 @@ export function Sidebar({
           </Button>
         )}
       </div>
+
+      {onSearch && <SearchButton collapsed={collapsed} onClick={onSearch} />}
 
       <nav aria-label="Main" className="flex flex-col gap-0.5">
         <SidebarLink to="/" icon={<Home />} label="Home" {...linkProps} />
