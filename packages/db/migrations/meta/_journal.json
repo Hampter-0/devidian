@@ -232,6 +232,13 @@
       "when": 1798078091537,
       "tag": "0032_vault_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1798126980151,
+      "tag": "0033_project_templates",
+      "breakpoints": true
     }
   ]
 }

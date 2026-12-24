@@ -3,6 +3,7 @@ import {
   eq,
   lt,
   notInArray,
+  projectTemplateFile,
   storedFile,
   taskAttachment,
   vaultFile,
@@ -38,10 +39,16 @@ export function createStoredFiles(
   async function discard(which: Which) {
     const onTasks = db.select({ id: taskAttachment.fileId }).from(taskAttachment);
     const inVaults = db.select({ id: vaultFile.fileId }).from(vaultFile);
+    const inTemplates = db.select({ id: projectTemplateFile.fileId }).from(projectTemplateFile);
     const forgotten = await db
       .delete(storedFile)
       .where(
-        and(chosen(which), notInArray(storedFile.id, onTasks), notInArray(storedFile.id, inVaults)),
+        and(
+          chosen(which),
+          notInArray(storedFile.id, onTasks),
+          notInArray(storedFile.id, inVaults),
+          notInArray(storedFile.id, inTemplates),
+        ),
       )
       .returning({ id: storedFile.id });
     for (const { id } of forgotten) {

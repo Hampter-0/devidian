@@ -5,9 +5,11 @@ import type {
   SessionUser,
   UpdateProjectInput,
 } from "@devidian/shared";
+import type { ProjectTemplatesRepository } from "../project-templates/project-templates.repository.js";
 import type { ProjectRow, ProjectsRepository } from "./projects.repository.js";
 
-export type ProjectResult = Project | "not-found" | "key-taken" | "no-access-left" | "left";
+export type ProjectResult =
+  Project | "not-found" | "no-template" | "key-taken" | "no-access-left" | "left";
 
 export interface ProjectsService {
   list: (actor: SessionUser, archived: boolean) => Promise<Project[]>;
@@ -30,13 +32,26 @@ function canDelete(actor: SessionUser, row: ProjectRow) {
   return row.createdById === actor.id || actor.role === "owner" || actor.role === "admin";
 }
 
-export function createProjectsService(repository: ProjectsRepository): ProjectsService {
+export function createProjectsService(
+  repository: ProjectsRepository,
+  templates: Pick<ProjectTemplatesRepository, "findFor">,
+): ProjectsService {
   async function reload(actor: SessionUser, key: string): Promise<ProjectResult> {
     const row = await repository.findVisible(actor.id, key);
     if (!row) {
       return "not-found";
     }
     return toProject(row);
+  }
+
+  async function sourceOf(actor: SessionUser, { template, name, key }: CreateProjectInput) {
+    const found = template && (await templates.findFor(actor.id, template.id));
+    if (!found) {
+      return undefined;
+    }
+    const { content, files } = found;
+    const words = { project: name, key, startDate: template.startDate, values: template.values };
+    return { content, files, words, actorId: actor.id };
   }
 
   return {
@@ -51,16 +66,17 @@ export function createProjectsService(repository: ProjectsRepository): ProjectsS
       return toProject(row);
     },
 
-    create: async (actor, { memberIds, teamIds, ...fields }) => {
+    create: async (actor, input) => {
+      const { memberIds, teamIds, template, ...fields } = input;
+      const source = await sourceOf(actor, input);
+      if (template && !source) {
+        return "no-template";
+      }
       if (await repository.keyTaken(fields.key)) {
         return "key-taken";
       }
-      await repository.create({
-        ...fields,
-        createdById: actor.id,
-        memberIds: [actor.id, ...memberIds],
-        teamIds,
-      });
+      const access = { memberIds: [actor.id, ...memberIds], teamIds };
+      await repository.create({ ...fields, ...access, createdById: actor.id }, source);
       return reload(actor, fields.key);
     },
 

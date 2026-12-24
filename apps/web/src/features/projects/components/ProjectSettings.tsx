@@ -2,6 +2,7 @@ import type { Member, Project, Team } from "@devidian/shared";
 import type { ReactNode } from "react";
 import { ArchiveProjectButton } from "./ArchiveProjectButton.js";
 import { DeleteProjectDialog } from "./DeleteProjectDialog.js";
+import { SaveTemplateDialog } from "../templates/SaveTemplateDialog.js";
 import { ProjectAccessForm } from "./ProjectAccessForm.js";
 import { ProjectDetailsForm } from "./ProjectDetailsForm.js";
 
@@ -40,6 +41,9 @@ export function ProjectSettings({ project, teams, members, canDelete }: ProjectS
       </Section>
       <Section title="Access" description="Who can see this project.">
         <ProjectAccessForm project={project} teams={teams} members={members} />
+      </Section>
+      <Section title="Template" description="Start other projects with what this one has.">
+        <SaveTemplateDialog project={project} />
       </Section>
       <Section
         title="Archive or delete"

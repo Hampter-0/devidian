@@ -3,11 +3,11 @@ import { useState } from "react";
 import { Alert } from "../../../components/ui/Alert.js";
 import { Button } from "../../../components/ui/Button.js";
 import { ChoiceMenu } from "../../../components/ui/ChoiceMenu.js";
+import { DateField } from "../../../components/ui/DateField.js";
 import { Dialog } from "../../../components/ui/Dialog.js";
 import { FormField } from "../../../components/ui/FormField.js";
 import { addDays, todayIsoDate } from "../../../lib/iso-date.js";
 import { endAfter, suggestedDays, WEEK_CHOICES, weeksOf } from "./sprint-days.js";
-import { SprintDateField } from "./SprintDateField.js";
 import { useDialogAction } from "./use-dialog-action.js";
 import type { SprintActions } from "./use-sprints.js";
 
@@ -89,7 +89,7 @@ export function SprintFormDialog({ mode, sprint, sprints, onClose }: SprintFormD
           }}
         />
         <div className="flex gap-4">
-          <SprintDateField
+          <DateField
             label="First day"
             value={days.startDate}
             onChange={(startDate) => {
@@ -98,7 +98,7 @@ export function SprintFormDialog({ mode, sprint, sprints, onClose }: SprintFormD
               setDays({ startDate, endDate: addDays(startDate, Math.max(0, length)) });
             }}
           />
-          <SprintDateField
+          <DateField
             label="Last day"
             value={days.endDate}
             from={days.startDate}

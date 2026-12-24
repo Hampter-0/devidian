@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { useTemplateSchema } from "./project-templates.js";
 
 // Presets for the colour picker; any other hex colour is allowed too.
 export const PROJECT_COLORS = [
@@ -47,6 +48,7 @@ export const createProjectSchema = z.object({
   name: z.string().trim().min(1, "Enter a project name").max(80),
   key: projectKeySchema,
   color: projectColorSchema,
+  template: useTemplateSchema.optional(),
   ...accessFields,
 });
 

@@ -21,7 +21,9 @@ interface FieldRow {
   notify: boolean;
 }
 
-async function optionsByField(db: Database, fieldIds: string[]) {
+type Reader = Pick<Database, "select">;
+
+async function optionsByField(db: Reader, fieldIds: string[]) {
   const byField = new Map<string, FieldOption[]>();
   if (fieldIds.length === 0) {
     return byField;
@@ -43,7 +45,7 @@ async function optionsByField(db: Database, fieldIds: string[]) {
 }
 
 // Turns stored rows into fields, with their options in order.
-export async function toFields(db: Database, rows: FieldRow[]): Promise<Field[]> {
+export async function toFields(db: Reader, rows: FieldRow[]): Promise<Field[]> {
   const options = await optionsByField(
     db,
     rows.map((row) => row.id),

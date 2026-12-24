@@ -19,6 +19,9 @@ function SettingsLayout() {
   }
   tabs.push({ to: "/settings/members", label: "Members" });
   tabs.push({ to: "/settings/teams", label: "Teams" });
+  if (user.role !== "guest") {
+    tabs.push({ to: "/settings/templates", label: "Templates" });
+  }
 
   return (
     <>
