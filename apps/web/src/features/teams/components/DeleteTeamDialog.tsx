@@ -35,7 +35,7 @@ export function DeleteTeamDialog({ team, open, onOpenChange }: DeleteTeamDialogP
       open={open}
       onOpenChange={onOpenChange}
       title={`Delete ${team.name}?`}
-      description="The people in it stay in the workspace. Projects shared with this team lose access through it."
+      description="The people in it stay in the workspace. Projects shared with this team lose access through it. The team's vault is deleted with every note in it."
       footer={
         <>
           <Button

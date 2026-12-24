@@ -1,4 +1,4 @@
-import type { Folder, Note, NoteMatch, OpenNote, Vault } from "@devidian/shared";
+import type { Folder, Note, NoteMatch, OpenNote, Team, Vault } from "@devidian/shared";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { addUser } from "../../testing/members-fixture.js";
 import { createTestServer } from "../../testing/test-server.js";
@@ -145,5 +145,36 @@ describe("who sees a vault", () => {
     });
     const seen = await call(hampter, "GET", `${PROJECT}/notes/${note.id}`);
     expect(seen.json<OpenNote>().title).toBe("Decisions");
+  });
+
+  it("shares a team's vault with the people in it, also not with an admin", async () => {
+    const admin = await addUser(server, "John Doe", "admin");
+    const { id } = (await call(admin, "POST", "/api/teams", { name: "Care" })).json<Team>();
+    const base = `/api/teams/${id}/vault`;
+    await call(admin, "PUT", `/api/teams/${id}/members`, { userIds: [jane.id] });
+    const note = await addNote("Rota", undefined, base);
+    expect(note.title).toBe("Rota");
+    for (const outsider of [hampter, admin]) {
+      expect((await call(outsider, "GET", base)).statusCode).toBe(404);
+      expect((await call(outsider, "GET", `${base}/notes/${note.id}`)).statusCode).toBe(404);
+    }
+    await call(admin, "PUT", `/api/teams/${id}/members`, { userIds: [hampter.id] });
+    expect((await call(hampter, "GET", base)).json<Vault>().notes).toHaveLength(1);
+    expect((await call(jane, "GET", base)).statusCode).toBe(404);
+    expect((await call(jane, "GET", "/api/teams/care/vault")).statusCode).toBe(404);
+    expect((await call(admin, "DELETE", `/api/teams/${id}`)).statusCode).toBe(204);
+    expect((await call(hampter, "GET", base)).statusCode).toBe(404);
+  });
+
+  it("shares the company's vault with everyone but guests", async () => {
+    const base = "/api/company/vault";
+    const note = await addNote("Holidays", undefined, base);
+    const url = `${base}/notes/${note.id}/content`;
+    const saved = await call(hampter, "PUT", url, { content: "Friday", version: note.version });
+    expect(saved.json<Note>().updatedBy?.name).toBe("Hampter");
+    const guest = await addUser(server, "Guest", "guest");
+    expect((await call(guest, "GET", base)).statusCode).toBe(403);
+    // It is apart from everyone's own vault.
+    expect((await call(jane, "GET", MINE)).json<Vault>().notes).toEqual([]);
   });
 });

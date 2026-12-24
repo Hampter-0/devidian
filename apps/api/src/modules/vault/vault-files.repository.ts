@@ -20,13 +20,15 @@ interface NewVaultFile {
   name: string;
 }
 
-interface VaultFileRow {
+export interface VaultFileRow {
+  vaultId: string;
   fileId: string;
   name: string;
   size: number;
+  // The one place that is set tells whose vault it is in; none is the company's.
   ownerId: string | null;
-  // Null in someone's own vault.
   projectKey: string | null;
+  teamId: string | null;
 }
 
 export interface VaultFilesRepository {
@@ -55,11 +57,13 @@ export function createVaultFilesRepository(db: Database): VaultFilesRepository {
     find: async (id) => {
       const [row] = await db
         .select({
+          vaultId: vaultFile.vaultId,
           fileId: vaultFile.fileId,
           name: vaultFile.name,
           size: storedFile.size,
           ownerId: vault.ownerId,
           projectKey: project.key,
+          teamId: vault.teamId,
         })
         .from(vaultFile)
         .innerJoin(storedFile, eq(storedFile.id, vaultFile.fileId))

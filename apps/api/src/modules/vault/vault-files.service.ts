@@ -1,9 +1,8 @@
 import type { SessionUser } from "@devidian/shared";
 import type { Readable } from "node:stream";
 import type { StoredFiles } from "../../uploads/stored-files.js";
-import type { ProjectsRepository } from "../projects/projects.repository.js";
-import type { VaultFilesRepository } from "./vault-files.repository.js";
-import type { FindVault, VaultScope } from "./vault-home.js";
+import type { VaultFileRow, VaultFilesRepository } from "./vault-files.repository.js";
+import type { FindVault, VaultPlace, VaultScope } from "./vault-home.js";
 
 interface FoundFile {
   fileId: string;
@@ -21,15 +20,27 @@ export interface VaultFilesService {
 
 interface VaultFilesParts {
   vaultOf: FindVault;
-  projects: Pick<ProjectsRepository, "findVisible">;
   vaultFiles: VaultFilesRepository;
   files: StoredFiles;
+}
+
+function placeOf({ ownerId, projectKey, teamId }: VaultFileRow): VaultPlace {
+  if (ownerId !== null) {
+    return { kind: "own" };
+  }
+  if (projectKey !== null) {
+    return { kind: "project", key: projectKey };
+  }
+  if (teamId !== null) {
+    return { kind: "team", id: teamId };
+  }
+  return { kind: "company" };
 }
 
 const DAY = 24 * 60 * 60 * 1000;
 
 export function createVaultFilesService(parts: VaultFilesParts): VaultFilesService {
-  const { vaultOf, projects, vaultFiles, files } = parts;
+  const { vaultOf, vaultFiles, files } = parts;
 
   return {
     upload: async (scope, name, content) => {
@@ -42,14 +53,11 @@ export function createVaultFilesService(parts: VaultFilesParts): VaultFilesServi
     },
     find: async (actor, id) => {
       const found = await vaultFiles.find(id);
-      if (!found || found.ownerId === actor.id) {
-        return found;
-      }
-      if (found.projectKey === null) {
+      const vaultId = found && (await vaultOf({ actor, place: placeOf(found) }));
+      if (vaultId !== found?.vaultId) {
         return undefined;
       }
-      const visible = await projects.findVisible(actor.id, found.projectKey);
-      return visible && found;
+      return found;
     },
     cleanUp: async (now = new Date()) => {
       await vaultFiles.markUnused(now);

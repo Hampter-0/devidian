@@ -127,12 +127,12 @@ function respond(state: FakeApiState, url: string, method: string, body: unknown
     accountResponse(state, route, body) ??
     notificationSettingsResponse(state, url, method, body) ??
     membersResponse(state, url, method, body) ??
+    vaultResponse(state, url, method, body) ??
     teamsResponse(state, url, method, body) ??
     myTasksResponse(state, testUser.id, url, method, body) ??
     inboxResponse(state, url, method, body) ??
     taskExtrasResponse(state, me, url, method, body) ??
     fieldsResponse(state, url, method, body) ??
-    vaultResponse(state, url, method, body) ??
     projectsResponse(state, testUser.id, url, method, body);
   if (members) {
     return members;

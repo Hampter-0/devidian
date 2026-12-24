@@ -85,6 +85,19 @@ describe("files in a vault", () => {
     expect(filesOnDisk()).toBe(1);
   });
 
+  it("shows the files of a team to the team and the company's to everyone", async () => {
+    const owner = await addUser(world, "Hampter", "owner");
+    const made = await world.call(owner, "POST", "/api/teams", { name: "Care" });
+    const { id: teamId } = made.json<{ id: string }>();
+    const { jane } = world;
+    await world.call(owner, "PUT", `/api/teams/${teamId}/members`, { userIds: [jane.id] });
+    const rota = await upload("rota.pdf", `/api/teams/${teamId}/vault`);
+    const rules = await upload("rules.pdf", "/api/company/vault");
+    expect((await open(rota)).statusCode).toBe(200);
+    expect((await open(rota, owner)).statusCode).toBe(404);
+    expect((await open(rules, owner)).statusCode).toBe(200);
+  });
+
   it("wants a name", async () => {
     expect((await send(" ")).statusCode).toBe(400);
   });

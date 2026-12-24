@@ -1,9 +1,10 @@
-import { asc, eq, inArray, sql, team, teamMember, user, type Database } from "@devidian/db";
+import { and, asc, eq, inArray, sql, team, teamMember, user, type Database } from "@devidian/db";
 import type { Team } from "@devidian/shared";
 
 export interface TeamsRepository {
   list: () => Promise<Team[]>;
   find: (id: string) => Promise<Team | undefined>;
+  hasMember: (id: string, userId: string) => Promise<boolean>;
   findIdByName: (name: string) => Promise<string | undefined>;
   create: (name: string) => Promise<string>;
   rename: (id: string, name: string) => Promise<void>;
@@ -50,6 +51,13 @@ export function createTeamsRepository(db: Database): TeamsRepository {
   return {
     list: () => list(),
     find: async (id) => (await list(eq(team.id, id)))[0],
+    hasMember: async (id, userId) => {
+      const rows = await db
+        .select({ id: teamMember.userId })
+        .from(teamMember)
+        .where(and(eq(teamMember.teamId, id), eq(teamMember.userId, userId)));
+      return rows.length > 0;
+    },
     findIdByName: async (name) => {
       const [row] = await db
         .select({ id: team.id })
