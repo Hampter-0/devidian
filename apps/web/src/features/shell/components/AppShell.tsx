@@ -10,12 +10,14 @@ interface AppShellProps {
   children: ReactNode;
   // How much there is to read in the inbox.
   unread?: number;
+  onSearch?: () => void;
   // A render prop so the account menu can adapt to the collapsed sidebar.
   userMenu?: (collapsed: boolean) => ReactNode;
   projects?: (onNavigate?: () => void) => ReactNode;
 }
 
-export function AppShell({ workspace, children, unread, userMenu, projects }: AppShellProps) {
+export function AppShell(props: AppShellProps) {
+  const { workspace, children, unread, onSearch, userMenu, projects } = props;
   const sidebar = useSidebarCollapsed();
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -29,6 +31,7 @@ export function AppShell({ workspace, children, unread, userMenu, projects }: Ap
         workspace={workspace}
         collapsed={sidebar.collapsed}
         unread={unread}
+        onSearch={onSearch}
         onToggleCollapsed={sidebar.toggle}
         userMenu={userMenu?.(sidebar.collapsed)}
         projects={projects}
@@ -43,7 +46,7 @@ export function AppShell({ workspace, children, unread, userMenu, projects }: Ap
         projects={projects}
       />
       <div className="flex min-w-0 flex-1 flex-col">
-        <MobileTopBar workspace={workspace} onOpenMenu={openMobileMenu} />
+        <MobileTopBar workspace={workspace} onOpenMenu={openMobileMenu} onSearch={onSearch} />
         {/* A view such as the board can ask to fill the page exactly instead of scrolling it. */}
         <main className="min-h-0 flex-1 overflow-y-auto pb-10 has-data-fill-page:flex has-data-fill-page:flex-col has-data-fill-page:pb-0">
           {children}

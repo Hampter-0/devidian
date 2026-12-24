@@ -18,6 +18,7 @@ import { registerTaskRemindersRoutes } from "./modules/notifications/task-remind
 import { registerUnsubscribeRoutes } from "./modules/notifications/unsubscribe.routes.js";
 import { registerLabelsRoutes } from "./modules/labels/labels.routes.js";
 import { registerSectionsRoutes } from "./modules/sections/sections.routes.js";
+import { registerSearchRoutes } from "./modules/search/search.routes.js";
 import { registerVaultRoutes } from "./modules/vault/vault.routes.js";
 import { registerSprintsRoutes } from "./modules/sprints/sprints.routes.js";
 import { registerCommentsRoutes } from "./modules/tasks/comments.routes.js";
@@ -49,6 +50,7 @@ export async function buildServer(
   registerSessionsRoutes(app, services.sessions, services.auth);
   registerSectionsRoutes(app, services.sections, services.auth);
   registerVaultRoutes(app, services);
+  registerSearchRoutes(app, services.search, services.auth);
   registerSprintsRoutes(app, services.sprints, services.auth);
   registerLabelsRoutes(app, services.labels, services.auth);
   registerFieldsRoutes(app, services.fields, services.fieldValues, services.auth);

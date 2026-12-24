@@ -58,6 +58,9 @@ import {
   createSectionsService,
   type SectionsService,
 } from "./modules/sections/sections.service.js";
+import { createNoteSearchRepository } from "./modules/search/note-search.repository.js";
+import { createSearchService, type SearchService } from "./modules/search/search.service.js";
+import { createTaskSearchRepository } from "./modules/search/task-search.repository.js";
 import { createFoldersRepository } from "./modules/vault/folders.repository.js";
 import { createHomesRepository } from "./modules/vault/homes.repository.js";
 import { createNoteCommentsRepository } from "./modules/vault/note-comments.repository.js";
@@ -131,6 +134,7 @@ export interface Services extends NotificationServices {
   sessions: SessionsService;
   sections: SectionsService;
   sprints: SprintsService;
+  search: SearchService;
   vault: VaultService;
   vaultFiles: VaultFilesService;
   daily: DailyService;
@@ -254,6 +258,15 @@ export function createServices(
       tags,
       settings,
       notices: noteNotices,
+    }),
+    search: createSearchService({
+      tasks: createTaskSearchRepository(db),
+      notes: createNoteSearchRepository(db),
+      projects: projectsRepository,
+      access,
+      shares,
+      homes,
+      vaultOf,
     }),
     links: createLinksService({ vaultOf, notes }),
     daily: createDailyService({ vaultOf, folders, notes, settings }),
