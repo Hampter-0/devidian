@@ -13,7 +13,7 @@ import {
 import type { Building } from "./build-project.js";
 import { inBatches } from "./in-batches.js";
 
-function fillProperty(property: NoteProperty, words: ProjectWords): NoteProperty {
+function fillProperty(property: NoteProperty, words?: ProjectWords): NoteProperty {
   if (property.type === "text") {
     return { ...property, value: fillVariables(property.value, words).slice(0, PROPERTY_TEXT_MAX) };
   }

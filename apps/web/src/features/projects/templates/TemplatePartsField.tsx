@@ -6,7 +6,7 @@ const PARTS: Record<TemplatePart, { label: string; description: string }> = {
   labels: { label: "Labels", description: "Without them a new project gets the usual ones" },
   fields: { label: "Custom fields", description: "And their values, together with the tasks" },
   tasks: { label: "Tasks", description: "With subtasks and files; finished ones are open again" },
-  dates: { label: "Dates", description: "Counted from the start date of the new project" },
+  dates: { label: "Dates", description: "" },
   assignees: { label: "Assignees", description: "For who can see the new project" },
   notes: { label: "Vault", description: "Notes, folders and the files in them" },
 };
@@ -15,6 +15,8 @@ const WITH_TASKS: TemplatePart[] = ["dates", "assignees"];
 
 interface TemplatePartsFieldProps {
   parts: TemplatePart[];
+  // What happens to the dates.
+  datesHint: string;
   onChange: (parts: TemplatePart[]) => void;
 }
 
@@ -22,7 +24,8 @@ export function chosenParts(parts: TemplatePart[]) {
   return parts.filter((part) => parts.includes("tasks") || !WITH_TASKS.includes(part));
 }
 
-export function TemplatePartsField({ parts, onChange }: TemplatePartsFieldProps) {
+export function TemplatePartsField({ parts, datesHint, onChange }: TemplatePartsFieldProps) {
+  const described = { ...PARTS, dates: { ...PARTS.dates, description: datesHint } };
   const chosen = chosenParts(parts);
 
   function toggle(part: TemplatePart) {
@@ -51,7 +54,7 @@ export function TemplatePartsField({ parts, onChange }: TemplatePartsFieldProps)
             >
               <input
                 type="checkbox"
-                aria-label={PARTS[part].label}
+                aria-label={described[part].label}
                 checked={chosen.includes(part)}
                 disabled={disabled}
                 onChange={() => {
@@ -60,8 +63,8 @@ export function TemplatePartsField({ parts, onChange }: TemplatePartsFieldProps)
                 className="size-4 shrink-0 cursor-pointer accent-obsidian-500 disabled:cursor-not-allowed"
               />
               <span className="min-w-0">
-                <span className="block">{PARTS[part].label}</span>
-                <span className="block text-xs text-text-muted">{PARTS[part].description}</span>
+                <span className="block">{described[part].label}</span>
+                <span className="block text-xs text-text-muted">{described[part].description}</span>
               </span>
             </label>
           );

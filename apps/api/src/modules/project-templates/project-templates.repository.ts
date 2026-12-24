@@ -35,6 +35,8 @@ export interface ProjectTemplatesRepository {
   // The own ones and those for everyone.
   listFor: (userId: string) => Promise<TemplateRow[]>;
   findFor: (userId: string, id: string) => Promise<TemplateRow | undefined>;
+  // What a project has now.
+  read: (projectId: string, parts: TemplatePart[]) => Promise<Snapshot>;
   // Both take what the project has now.
   create: (input: NewTemplate, projectId: string, parts: TemplatePart[]) => Promise<string>;
   refresh: (id: string, projectId: string, parts: TemplatePart[]) => Promise<void>;
@@ -89,6 +91,7 @@ export function createProjectTemplatesRepository(db: Database): ProjectTemplates
   return {
     listFor: (userId) => rows(userId),
     findFor: async (userId, id) => (await rows(userId, id))[0],
+    read: (projectId, parts) => readProject(db, projectId, parts),
     create: async (input, projectId, parts) => {
       const snapshot = await readProject(db, projectId, parts);
       return db.transaction(async (tx) => {

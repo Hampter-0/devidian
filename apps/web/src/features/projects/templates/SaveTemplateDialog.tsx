@@ -103,7 +103,11 @@ export function SaveTemplateDialog({ project }: { project: Project }) {
         {target === NEW && (
           <TemplateDetailsFields defaults={{ name: project.name }} errors={errors} />
         )}
-        <TemplatePartsField parts={parts} onChange={setParts} />
+        <TemplatePartsField
+          datesHint="Counted from the start date of the new project"
+          parts={parts}
+          onChange={setParts}
+        />
         <p className="text-sm text-text-muted">
           Write {"{{project}}"}, {"{{key}}"} or {"{{startdate}}"} in tasks and notes to have it
           filled in. Any other name, such as {"{{client}}"}, is asked for in a new project.
