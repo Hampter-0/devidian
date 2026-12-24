@@ -90,6 +90,11 @@ import {
   type VaultFilesService,
 } from "./modules/vault/vault-files.service.js";
 import { createVaultAccess } from "./modules/vault/vault-access.js";
+import { createTransfersRepository } from "./modules/vault/transfers.repository.js";
+import {
+  createTransfersService,
+  type TransfersService,
+} from "./modules/vault/transfers.service.js";
 import { createFindVault } from "./modules/vault/vault-home.js";
 import { createVaultService, type VaultService } from "./modules/vault/vault.service.js";
 import { createSprintsRepository } from "./modules/sprints/sprints.repository.js";
@@ -142,6 +147,7 @@ export interface Services extends NotificationServices {
   sprints: SprintsService;
   search: SearchService;
   vault: VaultService;
+  transfers: TransfersService;
   vaultFiles: VaultFilesService;
   daily: DailyService;
   links: LinksService;
@@ -275,6 +281,12 @@ export function createServices(
       shares,
       homes,
       vaultOf,
+    }),
+    transfers: createTransfersService({
+      vaultOf,
+      folders,
+      notes,
+      transfers: createTransfersRepository(db),
     }),
     links: createLinksService({ vaultOf, notes }),
     daily: createDailyService({ vaultOf, folders, notes, settings }),

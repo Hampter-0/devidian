@@ -19,6 +19,7 @@ import { NotePane } from "./NotePane.js";
 import { FromTemplateDialog } from "./FromTemplateDialog.js";
 import { RenameTagDialog } from "./RenameTagDialog.js";
 import { ShareDialog } from "./ShareDialog.js";
+import { TransferDialog } from "./TransferDialog.js";
 import { VaultSettingsDialog } from "./VaultSettingsDialog.js";
 import { VaultSidebar } from "./VaultSidebar.js";
 
@@ -145,6 +146,7 @@ export function VaultPage(props: VaultPageProps) {
       {state.picked && <FromTemplateDialog picked={state.picked} />}
       {state.renamingTag && <RenameTagDialog tag={state.renamingTag} />}
       {state.sharing && <ShareDialog subject={state.sharing} />}
+      {state.transferring && <TransferDialog item={state.transferring} />}
       {state.deleting && <DeleteItemDialog item={state.deleting} />}
     </VaultContext.Provider>
   );

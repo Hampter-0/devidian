@@ -441,3 +441,9 @@ export {
   type FoundTask,
   type SearchResults,
 } from "./search.js";
+export {
+  transferredSchema,
+  transferSchema,
+  type Transferred,
+  type TransferInput,
+} from "./vault-transfer.js";

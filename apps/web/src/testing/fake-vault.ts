@@ -12,6 +12,7 @@ import {
   type Share,
   type SharedVault,
   type TemplateUse,
+  type TransferInput,
   type Vault,
   type VaultSettings,
 } from "@devidian/shared";
@@ -223,6 +224,15 @@ function commentsResponse(
   return Response.json(comment, { status: 201 });
 }
 
+// Something that is moved leaves the vault; nothing arrives, as all vaults are the same one here.
+function transferResponse(state: FakeVaultState, id: string, { vaultId, copy }: TransferInput) {
+  if (!copy) {
+    state.notes = state.notes.filter((note) => note.id !== id && note.folderId !== id);
+    state.folders = state.folders.filter((folder) => folder.id !== id);
+  }
+  return Response.json({ vaultId, id });
+}
+
 const VAULT = /^\/api\/(?:vaults\/[\w-]+|(?:company\/|(?:projects|teams)\/[\w-]+\/)?vault)(.*)$/;
 
 export function vaultResponse(state: FakeVaultState, url: string, method: string, body: unknown) {
@@ -266,6 +276,9 @@ export function vaultResponse(state: FakeVaultState, url: string, method: string
       note.content = renameTagIn(note.content, from, to);
     }
     return gone();
+  }
+  if (more[1] === "transfer") {
+    return transferResponse(state, more[0] ?? "", body as TransferInput);
   }
   if (kind === "folders") {
     return folderResponse(state, more[0], method, body);
