@@ -1,5 +1,5 @@
 import { allows, type ShareLevel } from "@devidian/shared";
-import { ArrowLeft, Eye, MoreHorizontal, UserPlus } from "lucide-react";
+import { ArrowLeft, Eye, MoreHorizontal, UserPlus, Waypoints } from "lucide-react";
 import { Button } from "../../../components/ui/Button.js";
 import { DropdownMenu } from "../../../components/ui/DropdownMenu.js";
 import { FormatBar } from "../../../components/ui/rich-text/FormatBar.js";
@@ -35,6 +35,11 @@ export function NoteHeader(props: NoteHeaderProps) {
   const context = useVaultContext();
   const editable = allows(level, "editor");
   const items = itemMenu(context, item);
+  items.unshift({
+    label: "Show in graph",
+    icon: <Waypoints />,
+    onSelect: () => void context.showGraph(item.id),
+  });
   if (editable) {
     items.unshift(...insertItems(context, item.id, onInsert));
   }

@@ -67,6 +67,7 @@ import {
 } from "./modules/vault/note-comments.service.js";
 import { createNotesRepository } from "./modules/vault/notes.repository.js";
 import { createDailyService, type DailyService } from "./modules/vault/daily.service.js";
+import { createLinksService, type LinksService } from "./modules/vault/links.service.js";
 import { createSettingsRepository } from "./modules/vault/settings.repository.js";
 import {
   createPropertiesService,
@@ -133,6 +134,7 @@ export interface Services extends NotificationServices {
   vault: VaultService;
   vaultFiles: VaultFilesService;
   daily: DailyService;
+  links: LinksService;
   properties: PropertiesService;
   sharing: SharingService;
   noteComments: NoteCommentsService;
@@ -253,6 +255,7 @@ export function createServices(
       settings,
       notices: noteNotices,
     }),
+    links: createLinksService({ vaultOf, notes }),
     daily: createDailyService({ vaultOf, folders, notes, settings }),
     properties: createPropertiesService({ vaultOf, notes, tags }),
     sharing: createSharingService({

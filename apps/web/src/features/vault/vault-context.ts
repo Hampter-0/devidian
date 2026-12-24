@@ -6,6 +6,8 @@ import type { VaultState } from "./use-vault.js";
 interface VaultContextValue extends VaultState {
   drag: TreeDrag;
   filter: TagFilter;
+  // Of the whole vault, or around the note with this id.
+  showGraph: (around: string) => Promise<void>;
 }
 
 export const VaultContext = createContext<VaultContextValue | null>(null);

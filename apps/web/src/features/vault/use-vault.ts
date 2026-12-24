@@ -151,11 +151,15 @@ export function useVault({ base, vault, openId, onOpen }: VaultInput) {
       attempt(async () => {
         setRenamingTag(undefined);
         // Leaving the open note saves it, and coming back shows it with the new name.
-        await onOpen(undefined);
+        if (openId) {
+          await onOpen(undefined);
+        }
         try {
           await renameTag(base, { from, to });
         } finally {
-          await onOpen(openId);
+          if (openId) {
+            await onOpen(openId);
+          }
         }
       }),
     remove: (item: TreeItem) =>

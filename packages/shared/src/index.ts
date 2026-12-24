@@ -329,6 +329,7 @@ export {
   searchNotesSchema,
   updateFolderSchema,
   updateNoteSchema,
+  vaultLinksSchema,
   vaultSchema,
   type CreateFolderInput,
   type CreateNoteInput,
@@ -341,6 +342,7 @@ export {
   type UpdateFolderInput,
   type UpdateNoteInput,
   type Vault,
+  type VaultLinks,
 } from "./vault.js";
 export {
   addSharesSchema,
