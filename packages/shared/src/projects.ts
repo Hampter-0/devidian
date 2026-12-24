@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { useTemplateSchema } from "./project-templates.js";
+import { templatePartSchema, useTemplateSchema } from "./project-templates.js";
 
 // Presets for the colour picker; any other hex colour is allowed too.
 export const PROJECT_COLORS = [
@@ -52,6 +52,12 @@ export const createProjectSchema = z.object({
   ...accessFields,
 });
 
+export const duplicateProjectSchema = createProjectSchema.omit({ template: true }).extend({
+  parts: z.array(templatePartSchema),
+  // Moves all dates along with the first one; without it they stay the same.
+  startDate: z.iso.date().optional(),
+});
+
 export const updateProjectSchema = z.object({
   name: z.string().trim().min(1, "Enter a project name").max(80).optional(),
   color: projectColorSchema.optional(),
@@ -82,5 +88,6 @@ export function suggestProjectKey(name: string) {
 
 export type Project = z.infer<typeof projectSchema>;
 export type CreateProjectInput = z.infer<typeof createProjectSchema>;
+export type DuplicateProjectInput = z.infer<typeof duplicateProjectSchema>;
 export type UpdateProjectInput = z.infer<typeof updateProjectSchema>;
 export type ProjectAccessInput = z.infer<typeof projectAccessSchema>;

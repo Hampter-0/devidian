@@ -52,7 +52,7 @@ export interface ProjectsRepository {
   listVisible: (userId: string, archived: boolean) => Promise<ProjectRow[]>;
   findVisible: (userId: string, key: string) => Promise<ProjectRow | undefined>;
   keyTaken: (key: string) => Promise<boolean>;
-  create: (input: NewProject, template?: ProjectSource) => Promise<void>;
+  create: (input: NewProject, source?: ProjectSource) => Promise<void>;
   update: (id: string, changes: ProjectChanges) => Promise<void>;
   setAccess: (id: string, access: ProjectAccess) => Promise<void>;
   setPinned: (id: string, userId: string, pinned: boolean) => Promise<void>;
@@ -162,13 +162,13 @@ export function createProjectsRepository(db: Database): ProjectsRepository {
       const [row] = await db.select({ id: project.id }).from(project).where(eq(project.key, key));
       return row !== undefined;
     },
-    create: async ({ memberIds, teamIds, ...fields }, template) => {
+    create: async ({ memberIds, teamIds, ...fields }, source) => {
       await db.transaction(async (tx) => {
         const [row] = await tx.insert(project).values(fields).returning({ id: project.id });
         const projectId = row?.id ?? "";
         await writeAccess(tx, projectId, { memberIds, teamIds });
-        if (template) {
-          await buildProject(tx, projectId, template);
+        if (source) {
+          await buildProject(tx, projectId, source);
           return;
         }
         await tx.insert(label).values(DEFAULT_LABELS.map((preset) => ({ projectId, ...preset })));

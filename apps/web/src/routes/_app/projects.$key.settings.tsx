@@ -16,6 +16,12 @@ function ProjectSettingsPage() {
   const canDelete = project.createdById === user.id || isAdmin(user);
 
   return (
-    <ProjectSettings project={project} teams={teams} members={members} canDelete={canDelete} />
+    <ProjectSettings
+      project={project}
+      teams={teams}
+      members={members}
+      userId={user.id}
+      canDelete={canDelete}
+    />
   );
 }

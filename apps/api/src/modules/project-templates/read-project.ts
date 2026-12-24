@@ -60,9 +60,10 @@ export function readProject(db: Database, projectId: string, parts: TemplatePart
       }
       if (parts.includes("tasks")) {
         const source = { projectId, sectionIds, fields: content.fields, parts };
-        const { tasks, waits, files } = await readTasks(tx, source);
+        const { tasks, waits, files, first } = await readTasks(tx, source);
         Object.assign(content, { tasks, waits });
         snapshot.files.push(...files);
+        snapshot.firstDay = first;
       }
       const notes = parts.includes("notes") && (await readVault(tx, projectId));
       if (notes) {

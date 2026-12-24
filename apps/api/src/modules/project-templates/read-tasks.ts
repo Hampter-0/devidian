@@ -77,6 +77,21 @@ function filesOf({ id, description }: TaskRow, files: FileRow[]) {
     });
 }
 
+// A date in a field only counts when no task has one of its own.
+function firstDate(rows: TaskRow[], values: Links["values"], fields: Field[]) {
+  const [first] = rows.flatMap((row) => [row.startDate ?? [], row.dueDate ?? []].flat()).sort();
+  const dates = new Set(fields.filter(({ type }) => type === "date").map(({ id }) => id));
+  const [inField] = values
+    .flatMap(({ fieldId, value }) => {
+      if (!dates.has(fieldId) || typeof value !== "string") {
+        return [];
+      }
+      return [value];
+    })
+    .sort();
+  return first ?? inField;
+}
+
 function dayFrom(first: string | undefined, date: string | null) {
   if (first === undefined || date === null) {
     return null;
@@ -129,7 +144,7 @@ export async function readTasks(tx: Writer, source: TaskSource) {
   }
   let first: string | undefined;
   if (source.parts.includes("dates")) {
-    [first] = rows.flatMap((row) => [row.startDate ?? [], row.dueDate ?? []].flat()).sort();
+    first = firstDate(rows, links.values, source.fields);
   }
   const files: TemplateFile[] = [];
   const tasks = rows.map((row): TemplateTask => {
@@ -154,5 +169,5 @@ export async function readTasks(tx: Writer, source: TaskSource) {
   });
   const ids = new Set(rows.map(({ id }) => id));
   const waits = links.waits.filter(({ blockingId }) => ids.has(blockingId));
-  return { tasks, waits, files };
+  return { tasks, waits, files, first };
 }

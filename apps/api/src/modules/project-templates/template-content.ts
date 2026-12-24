@@ -73,6 +73,8 @@ export interface TemplateFile {
 export interface Snapshot {
   content: TemplateContent;
   files: TemplateFile[];
+  // The date its days count from, when it was just read from a project.
+  firstDay?: string;
 }
 
 export function emptyContent(

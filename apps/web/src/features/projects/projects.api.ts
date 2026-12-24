@@ -1,6 +1,7 @@
 import {
   projectSchema,
   type CreateProjectInput,
+  type DuplicateProjectInput,
   type ProjectAccessInput,
   type UpdateProjectInput,
 } from "@devidian/shared";
@@ -29,6 +30,11 @@ export async function getProject(key: string) {
 
 export async function createProject(input: CreateProjectInput) {
   const response = await apiFetch("/api/projects", "POST", input);
+  return projectSchema.parse(await response.json());
+}
+
+export async function duplicateProject(key: string, input: DuplicateProjectInput) {
+  const response = await apiFetch(`${path(key)}/duplicate`, "POST", input);
   return projectSchema.parse(await response.json());
 }
 

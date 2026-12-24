@@ -1,4 +1,9 @@
-import { createProjectSchema, projectAccessSchema, updateProjectSchema } from "@devidian/shared";
+import {
+  createProjectSchema,
+  duplicateProjectSchema,
+  projectAccessSchema,
+  updateProjectSchema,
+} from "@devidian/shared";
 import type { FastifyInstance, FastifyReply } from "fastify";
 import { z } from "zod";
 import type { Auth } from "../auth/auth.js";
@@ -57,6 +62,15 @@ export function registerProjectsRoutes(
   app.get<KeyParams>("/api/projects/:key", membersOnly, async (request, reply) => {
     const project = await projects.get(signedInUser(request), request.params.key);
     return sendProject(reply, project ?? "not-found");
+  });
+
+  app.post<KeyParams>("/api/projects/:key/duplicate", membersOnly, async (request, reply) => {
+    const body = duplicateProjectSchema.safeParse(request.body);
+    if (!body.success) {
+      return invalid(reply, body.error);
+    }
+    const result = await projects.duplicate(signedInUser(request), request.params.key, body.data);
+    return sendProject(reply, result, 201);
   });
 
   app.patch<KeyParams>("/api/projects/:key", membersOnly, async (request, reply) => {

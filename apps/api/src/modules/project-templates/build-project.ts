@@ -19,7 +19,10 @@ export interface Building extends Snapshot {
   tx: Writer;
   projectId: string;
   actorId: string;
-  words: ProjectWords;
+  // The date its days count from now.
+  startDate: string;
+  // What goes in place of the variables; without it they stay.
+  words?: ProjectWords;
   // Who can see the new project.
   people: Set<string>;
   // From what something was called in the template to its id in the new project.
@@ -70,9 +73,9 @@ async function writeLabels({ tx, projectId, content }: Building) {
   return new Map(rows.map(({ id, name }) => [name, id]));
 }
 
-export type ProjectSource = Snapshot & Pick<Building, "actorId" | "words">;
+export type ProjectSource = Snapshot & Pick<Building, "actorId" | "startDate" | "words">;
 
-// Copies everything of a template into a project that has nothing yet.
+// Copies everything of a template or another project into a project that has nothing yet.
 export async function buildProject(tx: Writer, projectId: string, source: ProjectSource) {
   const people = await peopleOf(tx, projectId);
   const building: Building = { ...source, tx, projectId, people, ids: new Map() };

@@ -37,7 +37,7 @@ function cardImageOf({ cardImage }: TemplateTask, ids: Map<string, string>) {
 }
 
 function taskRows(building: Building, sectionIds: string[]) {
-  const { content, projectId, actorId, ids, words } = building;
+  const { content, projectId, actorId, ids, startDate, words } = building;
   // Without the gaps that deleted tasks left.
   const numbers = content.tasks.map(({ number }) => number).sort((a, b) => a - b);
   const rows = content.tasks.map((source, index) => ({
@@ -49,8 +49,8 @@ function taskRows(building: Building, sectionIds: string[]) {
     title: fillVariables(source.title, words).slice(0, TASK_TITLE_MAX),
     description: withAttachmentIds(fillVariables(source.description, words), ids),
     position: index + 1,
-    startDate: dayOn(words.startDate, source.startDay),
-    dueDate: dayOn(words.startDate, source.dueDay),
+    startDate: dayOn(startDate, source.startDay),
+    dueDate: dayOn(startDate, source.dueDay),
     startTime: source.startTime,
     dueTime: source.dueTime,
     repeat: source.repeat,

@@ -1,7 +1,7 @@
 import { shiftDay, type Field } from "@devidian/shared";
 import type { Building } from "./build-project.js";
 
-type ValueContext = Pick<Building, "ids" | "people" | "words">;
+type ValueContext = Pick<Building, "ids" | "people" | "startDate">;
 
 const texts = (value: unknown) =>
   [value].flat().filter((item): item is string => typeof item === "string");
@@ -20,7 +20,7 @@ function pointsTo({ type, config }: Field, id: string, { ids, people }: ValueCon
 // The value a task gets in the new project; undefined when nothing is left of it.
 export function newValue(field: Field, value: unknown, context: ValueContext) {
   if (field.type === "date" && typeof value === "number") {
-    return shiftDay(context.words.startDate, value);
+    return shiftDay(context.startDate, value);
   }
   if (field.type === "single_select") {
     return texts(value).flatMap((id) => pointsTo(field, id, context))[0];

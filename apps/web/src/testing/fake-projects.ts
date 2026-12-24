@@ -97,6 +97,9 @@ export function projectsResponse(
   if (!project) {
     return Response.json({ message: "Project not found" }, { status: 404 });
   }
+  if (action === "duplicate") {
+    return create(state, userId, body as ProjectBody);
+  }
   if (method === "DELETE" && action === undefined) {
     state.projects = state.projects.filter((p) => p !== project);
     return new Response(null, { status: 204 });

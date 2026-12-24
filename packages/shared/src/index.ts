@@ -66,6 +66,7 @@ export {
 export {
   PROJECT_COLORS,
   createProjectSchema,
+  duplicateProjectSchema,
   projectAccessSchema,
   projectColorSchema,
   projectKeySchema,
@@ -73,6 +74,7 @@ export {
   suggestProjectKey,
   updateProjectSchema,
   type CreateProjectInput,
+  type DuplicateProjectInput,
   type Project,
   type ProjectAccessInput,
   type UpdateProjectInput,

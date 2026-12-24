@@ -1,8 +1,9 @@
 import type { Member, Project, Team } from "@devidian/shared";
 import type { ReactNode } from "react";
 import { ArchiveProjectButton } from "./ArchiveProjectButton.js";
-import { DeleteProjectDialog } from "./DeleteProjectDialog.js";
 import { SaveTemplateDialog } from "../templates/SaveTemplateDialog.js";
+import { DeleteProjectDialog } from "./DeleteProjectDialog.js";
+import { DuplicateProjectDialog } from "./DuplicateProjectDialog.js";
 import { ProjectAccessForm } from "./ProjectAccessForm.js";
 import { ProjectDetailsForm } from "./ProjectDetailsForm.js";
 
@@ -10,6 +11,7 @@ interface ProjectSettingsProps {
   project: Project;
   teams: Team[];
   members: Member[];
+  userId: string;
   canDelete: boolean;
 }
 
@@ -33,7 +35,9 @@ function Section({
   );
 }
 
-export function ProjectSettings({ project, teams, members, canDelete }: ProjectSettingsProps) {
+export function ProjectSettings(props: ProjectSettingsProps) {
+  const { project, teams, members, userId, canDelete } = props;
+  const others = members.filter(({ id }) => id !== userId);
   return (
     <div className="max-w-xl space-y-8 px-6 md:px-10">
       <Section title="Details" description={`The key ${project.key} can't be changed.`}>
@@ -42,8 +46,11 @@ export function ProjectSettings({ project, teams, members, canDelete }: ProjectS
       <Section title="Access" description="Who can see this project.">
         <ProjectAccessForm project={project} teams={teams} members={members} />
       </Section>
-      <Section title="Template" description="Start other projects with what this one has.">
-        <SaveTemplateDialog project={project} />
+      <Section title="Copy" description="Start other projects with what this one has.">
+        <div className="flex flex-wrap gap-2">
+          <DuplicateProjectDialog project={project} teams={teams} people={others} />
+          <SaveTemplateDialog project={project} />
+        </div>
       </Section>
       <Section
         title="Archive or delete"

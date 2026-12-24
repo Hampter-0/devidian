@@ -101,11 +101,15 @@ function valueOf(name: string, format: string | undefined, words: ProjectWords) 
   return named?.[1].trim();
 }
 
+// Without words the text stays as it is.
 export function fillVariables(
   text: string,
-  words: ProjectWords,
+  words: ProjectWords | undefined,
   change = (value: string) => value,
 ) {
+  if (!words) {
+    return text;
+  }
   return text.replace(VARIABLE, (whole, name: string, format?: string) => {
     const value = valueOf(name, format, words);
     if (!value) {
@@ -115,12 +119,12 @@ export function fillVariables(
   });
 }
 
-export function fillTitle(title: string, words: ProjectWords) {
+export function fillTitle(title: string, words: ProjectWords | undefined) {
   return noteTitleFrom(fillVariables(title, words));
 }
 
 // A [[link]] gets the words the way the title of the note it goes to gets them.
-export function fillMarkdown(markdown: string, words: ProjectWords) {
+export function fillMarkdown(markdown: string, words: ProjectWords | undefined) {
   let filled = "";
   let done = 0;
   for (const { from, to } of noteLinks(markdown)) {
