@@ -218,6 +218,7 @@ export function installFakeApi(initial: Partial<Omit<FakeApiState, "requests">> 
       home: { kind: "own", id: testUser.id, name: testUser.name },
       full: true,
       level: "editor",
+      settings: { templatesFolderId: null, dailyFolderId: null, dailyTemplateId: null },
     },
     shares: [],
     comments: [],

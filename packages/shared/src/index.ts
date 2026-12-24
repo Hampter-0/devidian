@@ -387,3 +387,13 @@ export {
   uniqueTags,
   type RenameTagInput,
 } from "./note-tags.js";
+export {
+  fillTemplate,
+  joinProperties,
+  localMomentSchema,
+  vaultSettingsSchema,
+  type LocalMoment,
+  type TemplateWords,
+  type TemplateUse,
+  type VaultSettings,
+} from "./note-templates.js";

@@ -23,7 +23,7 @@ function sharedNote(level: ShareLevel) {
   const food = { ...fakeNote("Food", "Hay, see [[Secret]]"), level };
   const api = installFakeApi({
     notes: [food],
-    vaultInfo: { id: "vault-2", home: theirs, full: false, level: null },
+    vaultInfo: { id: "vault-2", home: theirs, full: false, level: null, settings: null },
     comments: [{ ...fakeComment("Yum", "Hampter"), canEdit: false, canDelete: false }],
   });
   renderApp(`/vault/shared/vault-2?note=${food.id}`);
@@ -71,14 +71,17 @@ describe("sharing", () => {
     fireEvent.click(await screen.findByRole("menuitem", { name: "Share" }));
     const dialog = await screen.findByRole("dialog", { name: "Share Cage" });
     fireEvent.click(within(dialog).getByRole("button", { name: "Close" }));
-    fireEvent.click(await screen.findByRole("button", { name: "Share this vault" }));
+    openMenu("Vault actions");
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Share this vault" }));
     expect(await screen.findByRole("dialog", { name: "Share this vault" })).toBeDefined();
     cleanup();
 
     api.vaultInfo.home = { kind: "company", id: null, name: "Workspace" };
     renderApp("/vault/company");
     await screen.findByRole("button", { name: "Cage" }, slow);
-    expect(screen.queryByRole("button", { name: "Share this vault" })).toBeNull();
+    openMenu("Vault actions");
+    await screen.findByRole("menuitem", { name: "Daily notes and templates" });
+    expect(screen.queryByRole("menuitem", { name: "Share this vault" })).toBeNull();
   });
 });
 
@@ -87,7 +90,7 @@ describe("what is shared with you", () => {
     const food = fakeNote("Food");
     installFakeApi({
       notes: [food],
-      vaultInfo: { id: "vault-2", home: theirs, full: false, level: null },
+      vaultInfo: { id: "vault-2", home: theirs, full: false, level: null, settings: null },
       sharedVaults: [
         {
           id: "vault-2",

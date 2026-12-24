@@ -33,6 +33,11 @@ export const vault = pgTable(
       .unique()
       .references(() => team.id, { onDelete: "cascade" }),
     isCompany: boolean().notNull().default(false),
+    templatesFolderId: uuid().references((): AnyPgColumn => vaultFolder.id, {
+      onDelete: "set null",
+    }),
+    dailyFolderId: uuid().references((): AnyPgColumn => vaultFolder.id, { onDelete: "set null" }),
+    dailyTemplateId: uuid().references((): AnyPgColumn => note.id, { onDelete: "set null" }),
     ...timestamps(),
   },
   (table) => [

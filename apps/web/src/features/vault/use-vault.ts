@@ -4,6 +4,7 @@ import { useState } from "react";
 import { showProblem } from "../../components/ui/toasts.js";
 import { ApiError } from "../../lib/api.js";
 import { renameTag } from "./properties.api.js";
+import { useDaily } from "./use-daily.js";
 import { useOpenFolders } from "./use-open-folders.js";
 import {
   createFolder,
@@ -67,6 +68,15 @@ export function useVault({ base, vault, openId, onOpen }: VaultInput) {
     });
   }
 
+  const daily = useDaily({
+    base,
+    attempt,
+    onMade: ({ id, folderId }) => {
+      folders.open(idsTo(folderId));
+      return onOpen(id);
+    },
+  });
+
   function holdsOpenNote(item: TreeItem) {
     if (item.kind === "note") {
       return item.id === openId;
@@ -87,6 +97,7 @@ export function useVault({ base, vault, openId, onOpen }: VaultInput) {
     setDeleting,
     sharing,
     setSharing,
+    ...daily,
     renamingTag,
     setRenamingTag,
     open,

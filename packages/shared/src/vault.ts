@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { knownPropertySchema, notePropertiesSchema } from "./note-properties.js";
+import { templateUseSchema, vaultSettingsSchema } from "./note-templates.js";
 import { personSchema } from "./people.js";
 
 export const NOTE_TITLE_MAX = 200;
@@ -50,6 +51,8 @@ export const vaultSchema = z.object({
   notes: z.array(noteEntrySchema.extend({ tags: z.array(z.string()) })),
   // What the properties of these notes are called.
   properties: z.array(knownPropertySchema),
+  // Null when only parts are shared with you.
+  settings: vaultSettingsSchema.nullable(),
 });
 
 export const noteSchema = noteEntrySchema.extend({
@@ -91,6 +94,7 @@ const place = z.uuid().nullable();
 export const createNoteSchema = z.object({
   title: noteTitleSchema.optional(),
   folderId: place.default(null),
+  template: templateUseSchema.optional(),
 });
 
 export const updateNoteSchema = z.object({

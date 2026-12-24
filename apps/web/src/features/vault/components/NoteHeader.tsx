@@ -8,6 +8,7 @@ import { itemMenu } from "../item-menu.js";
 import type { SaveState } from "../note-saver.js";
 import { canShare } from "../rights.js";
 import { subjectOf } from "../share.api.js";
+import { insertItems } from "../template-menu.js";
 import { useVaultContext } from "../vault-context.js";
 import type { TreeItem } from "../vault-tree.js";
 import { SaveStatus } from "./SaveStatus.js";
@@ -18,6 +19,7 @@ interface NoteHeaderProps {
   text: RichTextState;
   saveState: SaveState;
   onRetry: () => void;
+  onInsert: (templateId: string) => void;
   onClose: () => void;
 }
 
@@ -29,9 +31,13 @@ function readingLabel(level: ShareLevel) {
 }
 
 export function NoteHeader(props: NoteHeaderProps) {
-  const { item, level, text, saveState, onRetry, onClose } = props;
+  const { item, level, text, saveState, onRetry, onInsert, onClose } = props;
   const context = useVaultContext();
   const editable = allows(level, "editor");
+  const items = itemMenu(context, item);
+  if (editable) {
+    items.unshift(...insertItems(context, item.id, onInsert));
+  }
   return (
     <div className="flex min-h-12 items-center gap-1 border-b border-border px-3 py-1.5">
       <Button
@@ -68,7 +74,7 @@ export function NoteHeader(props: NoteHeaderProps) {
         )}
         <DropdownMenu
           align="end"
-          items={itemMenu(context, item)}
+          items={items}
           trigger={
             <Button variant="ghost" size="icon" className="size-8" aria-label="Note actions">
               <MoreHorizontal />

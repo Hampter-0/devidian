@@ -5,6 +5,7 @@ import {
   vaultSchema,
   type CreateFolderInput,
   type SaveNoteInput,
+  type TemplateUse,
   type UpdateFolderInput,
   type UpdateNoteInput,
 } from "@devidian/shared";
@@ -49,7 +50,13 @@ export async function searchNotes(base: string, words: string) {
   return z.array(noteMatchSchema).parse(await response.json());
 }
 
-export async function createNote(base: string, input: { title?: string; folderId: string | null }) {
+interface NewNote {
+  title?: string;
+  folderId: string | null;
+  template?: TemplateUse;
+}
+
+export async function createNote(base: string, input: NewNote) {
   const response = await apiFetch(`${base}/notes`, "POST", input);
   return noteSchema.parse(await response.json());
 }

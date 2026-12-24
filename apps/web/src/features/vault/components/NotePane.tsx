@@ -8,13 +8,16 @@ import { useRichText } from "../../../components/ui/rich-text/use-rich-text.js";
 import { cn } from "../../../lib/cn.js";
 import { timeAgo } from "../../../lib/time-ago.js";
 import { allTags } from "../tag-tree.js";
+import { isDay } from "../daily-notes.js";
 import { useFreshTags } from "../use-fresh-tags.js";
+import { useInsertTemplate } from "../use-insert-template.js";
 import { useNoteFiles } from "../use-note-files.js";
 import { useNoteProperties } from "../use-note-properties.js";
 import { useNoteSaver } from "../use-note-saver.js";
 import { useVaultContext } from "../vault-context.js";
 import { updateNote } from "../vault.api.js";
 import { ChangedNotice } from "./ChangedNotice.js";
+import { DayBar } from "./DayBar.js";
 import { NoteBacklinks } from "./NoteBacklinks.js";
 import { NoteComments } from "./NoteComments.js";
 import { NoteFileViewer } from "./NoteFileViewer.js";
@@ -68,6 +71,13 @@ export function NotePane({ note, people, className, onClose, onReload }: NotePan
   });
   const { saver, state: saveState, edited } = useNoteSaver(base, note, state.text, files.uploading);
   useFreshTags({ noteId: note.id, text: state.text, properties, saved: saveState === "saved" });
+  const insertTemplate = useInsertTemplate({
+    base,
+    note,
+    text: state,
+    properties,
+    onProperties: saveProperties,
+  });
   const drop = useFileDrop(state.addFiles);
   let dropProps = {};
   if (editable) {
@@ -97,6 +107,7 @@ export function NotePane({ note, people, className, onClose, onReload }: NotePan
         text={state}
         saveState={saveState}
         onRetry={() => void saver.flush()}
+        onInsert={(id) => void insertTemplate(id)}
         onClose={onClose}
       />
       <div
@@ -125,6 +136,7 @@ export function NotePane({ note, people, className, onClose, onReload }: NotePan
             />
           )}
           {!editable && <h2 className="text-2xl font-semibold tracking-tight">{note.title}</h2>}
+          {vault.full && isDay(note.title) && <DayBar day={note.title} />}
           <p className="pt-1 pb-4 text-xs text-text-muted">{changedBy(note, edited)}</p>
           <NoteProperties properties={properties} editable={editable} onSave={saveProperties} />
           <RichTextField
