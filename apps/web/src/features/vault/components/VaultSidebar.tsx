@@ -1,19 +1,18 @@
-import { FilePlus2, FolderPlus, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { useState } from "react";
 import { Alert } from "../../../components/ui/Alert.js";
-import { Button } from "../../../components/ui/Button.js";
-import { Tooltip } from "../../../components/ui/Tooltip.js";
 import { cn } from "../../../lib/cn.js";
 import { useNoteSearch } from "../use-note-search.js";
 import { useVaultContext } from "../vault-context.js";
 import { NoteMatches } from "./NoteMatches.js";
 import { TreeLevel } from "./TreeLevel.js";
+import { VaultActions } from "./VaultActions.js";
 
 const NOTHING = "px-2 py-1.5 text-sm text-text-muted";
 
 // The vault's folders and notes, or what a search finds in them.
 export function VaultSidebar({ className }: { className?: string }) {
-  const { base, vault, failure, drag, open, addNote, addFolder } = useVaultContext();
+  const { base, vault, failure, drag, open } = useVaultContext();
   const [query, setQuery] = useState("");
   const found = useNoteSearch(base, query);
   const searching = query.trim() !== "";
@@ -41,28 +40,7 @@ export function VaultSidebar({ className }: { className?: string }) {
             className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-text-muted"
           />
         </div>
-        <Tooltip content="New note">
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label="New note"
-            className="size-8"
-            onClick={() => void addNote(null)}
-          >
-            <FilePlus2 />
-          </Button>
-        </Tooltip>
-        <Tooltip content="New folder">
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label="New folder"
-            className="size-8"
-            onClick={() => void addFolder(null)}
-          >
-            <FolderPlus />
-          </Button>
-        </Tooltip>
+        <VaultActions />
       </div>
       {failure && (
         <div className="px-3 pb-3">

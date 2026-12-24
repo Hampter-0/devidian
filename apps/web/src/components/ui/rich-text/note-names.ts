@@ -23,14 +23,17 @@ declare module "@tiptap/core" {
 
 const titlesKey = new PluginKey<Set<string>>("noteNames");
 
-function attributes(title: string, titles: Set<string>): Record<string, string> {
+function attributes(title: string, titles: Set<string>, canMake: boolean): Record<string, string> {
   if (titles.has(title.toLowerCase())) {
     return { "data-note-link": title };
+  }
+  if (!canMake) {
+    return { "data-note-link": title, "data-missing": "" };
   }
   return { "data-note-link": title, "data-missing": "", title: "Click to make this note" };
 }
 
-function linksIn(doc: Node, titles: Set<string>) {
+function linksIn(doc: Node, titles: Set<string>, canMake: boolean) {
   const found: Decoration[] = [];
   doc.descendants((node, position, parent) => {
     const isCode =
@@ -41,7 +44,7 @@ function linksIn(doc: Node, titles: Set<string>) {
     for (const { target, from, to } of noteLinks(node.text)) {
       const [start, end] = [position + from, position + to];
       found.push(
-        Decoration.inline(start, end, attributes(target, titles)),
+        Decoration.inline(start, end, attributes(target, titles, canMake)),
         Decoration.inline(start, start + 2, { "data-bracket": "" }),
         Decoration.inline(end - 2, end, { "data-bracket": "" }),
       );
@@ -81,7 +84,7 @@ export const NoteNames = Extension.create<object, NotesStorage>({
             if (!editor.storage.noteNames.onOpen) {
               return DecorationSet.empty;
             }
-            return linksIn(state.doc, titlesKey.getState(state) ?? new Set());
+            return linksIn(state.doc, titlesKey.getState(state) ?? new Set(), editor.isEditable);
           },
           handleClick: (_view, _position, event) => {
             const link = (event.target as Element).closest("[data-note-link]");

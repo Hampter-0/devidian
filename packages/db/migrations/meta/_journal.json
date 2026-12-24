@@ -204,6 +204,13 @@
       "when": 1798069318616,
       "tag": "0028_shared_vaults",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1798071324803,
+      "tag": "0029_vault_sharing",
+      "breakpoints": true
     }
   ]
 }

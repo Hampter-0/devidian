@@ -15,6 +15,11 @@ import { ApiError, apiFetch } from "../../lib/api.js";
 export const MY_VAULT = "/api/vault";
 export const COMPANY_VAULT = "/api/company/vault";
 
+// Any vault, also one that is only shared with you.
+export function vaultById(id: string) {
+  return `/api/vaults/${encodeURIComponent(id)}`;
+}
+
 export function teamVault(teamId: string) {
   return `/api/teams/${encodeURIComponent(teamId)}/vault`;
 }

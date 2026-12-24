@@ -308,6 +308,12 @@ export {
 } from "./sprints.js";
 export { linksTo, noteLinks, renameLinks, sameTitle, type NoteLink } from "./note-links.js";
 export {
+  allows,
+  SHARE_LEVELS,
+  shareLevelSchema,
+  vaultHomeSchema,
+  type ShareLevel,
+  type VaultHome,
   createFolderSchema,
   createNoteSchema,
   folderSchema,
@@ -334,3 +340,18 @@ export {
   type UpdateNoteInput,
   type Vault,
 } from "./vault.js";
+export {
+  addSharesSchema,
+  changeShareSchema,
+  NOTE_COMMENT_MAX,
+  noteCommentSchema,
+  sharedVaultSchema,
+  shareSchema,
+  shareTargetSchema,
+  writeNoteCommentSchema,
+  type AddSharesInput,
+  type NoteComment,
+  type Share,
+  type SharedVault,
+  type ShareTarget,
+} from "./vault-sharing.js";

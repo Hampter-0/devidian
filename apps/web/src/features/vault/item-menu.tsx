@@ -1,12 +1,24 @@
-import { Copy, FilePlus2, FolderInput, FolderPlus, Pencil, Trash2 } from "lucide-react";
+import {
+  Copy,
+  FilePlus2,
+  FolderInput,
+  FolderPlus,
+  Link,
+  Pencil,
+  Trash2,
+  UserPlus,
+} from "lucide-react";
 import type { DropdownMenuItem } from "../../components/ui/DropdownMenu.js";
+import { canChange, canFill, canMoveTo, canShare } from "./rights.js";
+import { subjectOf } from "./share.api.js";
 import type { VaultState } from "./use-vault.js";
-import { canGoIn, pathName, type TreeItem } from "./vault-tree.js";
+import { copyVaultLink } from "./vault-link.js";
+import { pathName, type TreeItem } from "./vault-tree.js";
 
 function moveItems(state: VaultState, item: TreeItem): DropdownMenuItem[] {
   const { folders } = state.vault;
   const places = folders
-    .filter((folder) => canGoIn(folders, item, folder.id))
+    .filter((folder) => canMoveTo(state.vault, item, folder.id))
     .map(({ id }) => ({ id, label: pathName(folders, id) }))
     .sort((a, b) => a.label.localeCompare(b.label));
   const targets = places.map(({ id, label }) => ({
@@ -14,7 +26,7 @@ function moveItems(state: VaultState, item: TreeItem): DropdownMenuItem[] {
     label,
     onSelect: () => void state.move(item, id),
   }));
-  if (!canGoIn(folders, item, null)) {
+  if (!canMoveTo(state.vault, item, null)) {
     return targets;
   }
   const top = { id: "top", label: "Top of the vault", onSelect: () => void state.move(item, null) };
@@ -24,8 +36,9 @@ function moveItems(state: VaultState, item: TreeItem): DropdownMenuItem[] {
 // What you can do with a note or folder in the tree.
 export function itemMenu(state: VaultState, item: TreeItem): DropdownMenuItem[] {
   const isFolder = item.kind === "folder";
+  const { vault } = state;
   const items: DropdownMenuItem[] = [];
-  if (isFolder) {
+  if (isFolder && canFill(vault, item.id)) {
     items.push(
       {
         label: "New note",
@@ -39,18 +52,20 @@ export function itemMenu(state: VaultState, item: TreeItem): DropdownMenuItem[] 
       },
     );
   }
-  items.push({
-    label: "Rename",
-    icon: <Pencil />,
-    onSelect: () => {
-      if (isFolder) {
-        state.setRenaming(item.id);
-        return;
-      }
-      void state.renameNote(item.id);
-    },
-  });
-  if (!isFolder) {
+  if (canChange(vault, item)) {
+    items.push({
+      label: "Rename",
+      icon: <Pencil />,
+      onSelect: () => {
+        if (isFolder) {
+          state.setRenaming(item.id);
+          return;
+        }
+        void state.renameNote(item.id);
+      },
+    });
+  }
+  if (!isFolder && canFill(vault, item.parentId)) {
     items.push({
       label: "Duplicate",
       icon: <Copy />,
@@ -60,6 +75,23 @@ export function itemMenu(state: VaultState, item: TreeItem): DropdownMenuItem[] 
   const places = moveItems(state, item);
   if (places.length > 0) {
     items.push({ label: "Move to", icon: <FolderInput />, items: places });
+  }
+  if (canShare(vault)) {
+    items.push({
+      label: "Share",
+      icon: <UserPlus />,
+      onSelect: () => {
+        state.setSharing(subjectOf(item));
+      },
+    });
+  }
+  items.push({
+    label: "Copy link",
+    icon: <Link />,
+    onSelect: () => void copyVaultLink(vault.id, subjectOf(item)),
+  });
+  if (!canFill(vault, item.parentId)) {
+    return items;
   }
   items.push({
     label: "Delete",

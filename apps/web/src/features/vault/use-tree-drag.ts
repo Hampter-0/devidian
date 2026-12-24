@@ -1,10 +1,11 @@
-import type { Folder } from "@devidian/shared";
+import type { Vault } from "@devidian/shared";
 import { useState, type DragEvent } from "react";
-import { canGoIn, type TreeItem } from "./vault-tree.js";
+import { canFill, canMoveTo } from "./rights.js";
+import type { TreeItem } from "./vault-tree.js";
 
 // Drags notes and folders into another folder, or to the top of the vault.
 export function useTreeDrag(
-  folders: Folder[],
+  vault: Vault,
   onMove: (item: TreeItem, folderId: string | null) => void,
 ) {
   const [dragging, setDragging] = useState<TreeItem>();
@@ -18,7 +19,7 @@ export function useTreeDrag(
   return {
     isOver: (folderId: string | null) => dragging !== undefined && over === folderId,
     source: (item: TreeItem) => ({
-      draggable: true,
+      draggable: canFill(vault, item.parentId),
       onDragStart: (event: DragEvent) => {
         event.stopPropagation();
         event.dataTransfer.effectAllowed = "move";
@@ -33,7 +34,7 @@ export function useTreeDrag(
           return;
         }
         event.stopPropagation();
-        if (!canGoIn(folders, dragging, folderId)) {
+        if (!canMoveTo(vault, dragging, folderId)) {
           setOver(undefined);
           return;
         }
@@ -46,7 +47,7 @@ export function useTreeDrag(
         }
         event.stopPropagation();
         event.preventDefault();
-        if (canGoIn(folders, dragging, folderId)) {
+        if (canMoveTo(vault, dragging, folderId)) {
           onMove(dragging, folderId);
         }
         stop();

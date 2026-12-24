@@ -213,6 +213,15 @@ export function installFakeApi(initial: Partial<Omit<FakeApiState, "requests">> 
     notifications: [],
     folders: [],
     notes: [],
+    vaultInfo: {
+      id: "vault-1",
+      home: { kind: "own", id: testUser.id, name: testUser.name },
+      full: true,
+      level: "editor",
+    },
+    shares: [],
+    comments: [],
+    sharedVaults: [],
     ...initial,
   };
   vi.stubGlobal("fetch", (url: string, init: RequestInit = {}) => {
