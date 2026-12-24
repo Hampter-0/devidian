@@ -2,9 +2,9 @@ import type { Editor } from "@tiptap/react";
 import { mentionQuery } from "./mentions.js";
 
 export interface Trigger {
-  kind: "command" | "mention" | "note";
+  kind: "command" | "mention" | "note" | "tag";
   query: string;
-  // Where the /, @ or [[ itself is.
+  // Where the /, @, # or [[ itself is.
   from: number;
 }
 
@@ -20,8 +20,21 @@ function noteQuery(before: string, after: string) {
   return /\[\[([^[\]|#\n]*)$/.exec(before)?.[1];
 }
 
-// The /, @ or [[ being typed right before the cursor, if any. In code they are just characters.
-export function triggerAt(editor: Editor, linksNotes = false): Trigger | null {
+// A # alone can still become a heading, and inside a tag nothing is being typed.
+function tagQuery(before: string, after: string) {
+  if (/^[\p{L}\p{N}_/-]/u.test(after)) {
+    return undefined;
+  }
+  return /(?:^|\s)#([\p{L}\p{N}_/-]+)$/u.exec(before)?.[1];
+}
+
+interface Triggers {
+  notes: boolean;
+  tags: boolean;
+}
+
+// The /, @, # or [[ being typed right before the cursor, if any. In code they are just characters.
+export function triggerAt(editor: Editor, { notes, tags }: Triggers): Trigger | null {
   const { $from, empty, from } = editor.state.selection;
   if (!empty || !editor.isFocused || editor.isActive("code") || editor.isActive("codeBlock")) {
     return null;
@@ -34,8 +47,12 @@ export function triggerAt(editor: Editor, linksNotes = false): Trigger | null {
     "\n",
   );
   const note = noteQuery(before, after);
-  if (linksNotes && note !== undefined) {
+  if (notes && note !== undefined) {
     return { kind: "note", query: note, from: from - note.length - 2 };
+  }
+  const tag = tagQuery(before, after);
+  if (tags && tag !== undefined) {
+    return { kind: "tag", query: tag, from: from - tag.length - 1 };
   }
   const command = commandQuery(before);
   if (command !== undefined) {

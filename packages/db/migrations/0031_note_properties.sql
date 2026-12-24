@@ -1,0 +1,1 @@
+ALTER TABLE "note" ADD COLUMN "properties" jsonb DEFAULT '[]'::jsonb NOT NULL;

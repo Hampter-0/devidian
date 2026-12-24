@@ -218,6 +218,13 @@
       "when": 1798074720998,
       "tag": "0030_note_notifications",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1798075921972,
+      "tag": "0031_note_properties",
+      "breakpoints": true
     }
   ]
 }

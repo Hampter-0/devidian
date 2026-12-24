@@ -357,3 +357,33 @@ export {
   type SharedVault,
   type ShareTarget,
 } from "./vault-sharing.js";
+export {
+  emptyProperty,
+  knownPropertySchema,
+  notePropertiesSchema,
+  notePropertySchema,
+  PROPERTIES_MAX,
+  PROPERTY_TEXT_MAX,
+  PROPERTY_TYPES,
+  propertyNameSchema,
+  propertyTags,
+  savePropertiesSchema,
+  TAGS,
+  tagsOf,
+  withType,
+  type KnownProperty,
+  type NoteProperty,
+  type PropertyType,
+  type SavePropertiesInput,
+} from "./note-properties.js";
+export {
+  isUnderTag,
+  renamedTag,
+  renameTagIn,
+  renameTagSchema,
+  sameTag,
+  tagPlaces,
+  tagSchema,
+  uniqueTags,
+  type RenameTagInput,
+} from "./note-tags.js";

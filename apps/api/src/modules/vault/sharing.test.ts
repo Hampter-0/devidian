@@ -81,7 +81,9 @@ describe("a shared note", () => {
 
     const vault = await seen();
     expect(vault).toMatchObject({ full: false, level: null, folders: [] });
-    expect(vault.notes).toEqual([{ id: food.id, title: "Food", folderId: null, level: "viewer" }]);
+    expect(vault.notes).toEqual([
+      { id: food.id, title: "Food", folderId: null, level: "viewer", tags: [] },
+    ]);
     const opened = (await call(hampter, "GET", `${shared}/notes/${food.id}`)).json<OpenNote>();
     expect(opened).toMatchObject({ content: "Hay", folderId: null, backlinks: [] });
     const found = await call(hampter, "GET", `${shared}/search?q=hay`);
@@ -146,7 +148,7 @@ describe("a shared folder", () => {
       { id: inner.id, name: "Food", parentId: null, level: "editor" },
     ]);
     expect(vault.notes).toEqual([
-      { id: hay.id, title: "Hay", folderId: inner.id, level: "editor" },
+      { id: hay.id, title: "Hay", folderId: inner.id, level: "editor", tags: [] },
     ]);
 
     const into = { folderId: inner.id };

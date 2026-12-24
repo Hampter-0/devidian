@@ -1,4 +1,4 @@
-import { allows, type OpenNote, type Person } from "@devidian/shared";
+import { allows, propertyTags, type OpenNote, type Person } from "@devidian/shared";
 import { useRouter } from "@tanstack/react-router";
 import { useMemo } from "react";
 import { UploadCards } from "../../../components/ui/files/UploadCards.js";
@@ -7,7 +7,10 @@ import { RichTextField } from "../../../components/ui/rich-text/RichTextField.js
 import { useRichText } from "../../../components/ui/rich-text/use-rich-text.js";
 import { cn } from "../../../lib/cn.js";
 import { timeAgo } from "../../../lib/time-ago.js";
+import { allTags } from "../tag-tree.js";
+import { useFreshTags } from "../use-fresh-tags.js";
 import { useNoteFiles } from "../use-note-files.js";
+import { useNoteProperties } from "../use-note-properties.js";
 import { useNoteSaver } from "../use-note-saver.js";
 import { useVaultContext } from "../vault-context.js";
 import { updateNote } from "../vault.api.js";
@@ -16,11 +19,13 @@ import { NoteBacklinks } from "./NoteBacklinks.js";
 import { NoteComments } from "./NoteComments.js";
 import { NoteFileViewer } from "./NoteFileViewer.js";
 import { NoteHeader } from "./NoteHeader.js";
+import { NoteProperties } from "./NoteProperties.js";
 import { NoteTitle } from "./NoteTitle.js";
 
 interface NotePaneProps {
   note: OpenNote;
   people: Person[];
+  className?: string;
   onClose: () => void;
   // Shows the note as it is on the server.
   onReload: () => Promise<void>;
@@ -37,12 +42,17 @@ function changedBy({ updatedAt, updatedBy }: OpenNote, edited: boolean) {
   return `Changed ${when.toLowerCase()} by ${updatedBy.name}`;
 }
 
-export function NotePane({ note, people, onClose, onReload }: NotePaneProps) {
+export function NotePane({ note, people, className, onClose, onReload }: NotePaneProps) {
   const router = useRouter();
-  const { base, vault, fresh, open, openTitle } = useVaultContext();
+  const { base, vault, fresh, filter, open, openTitle } = useVaultContext();
   const titles = useMemo(
     () => vault.notes.filter(({ id }) => id !== note.id).map(({ title }) => title),
     [vault.notes, note.id],
+  );
+  const { properties, save: saveProperties } = useNoteProperties(base, note);
+  const known = useMemo(
+    () => [...allTags(vault.notes.filter(({ id }) => id !== note.id)), ...propertyTags(properties)],
+    [vault.notes, note.id, properties],
   );
   const editable = allows(note.level, "editor");
   const files = useNoteFiles(base, note.id);
@@ -54,8 +64,10 @@ export function NotePane({ note, people, onClose, onReload }: NotePaneProps) {
     people,
     files: files.handlers,
     notes: { titles, onOpen: (title) => void openTitle(title) },
+    tags: { known, onOpen: filter.showTag },
   });
   const { saver, state: saveState, edited } = useNoteSaver(base, note, state.text, files.uploading);
+  useFreshTags({ noteId: note.id, text: state.text, properties, saved: saveState === "saved" });
   const drop = useFileDrop(state.addFiles);
   let dropProps = {};
   if (editable) {
@@ -75,7 +87,10 @@ export function NotePane({ note, people, onClose, onReload }: NotePaneProps) {
   }
 
   return (
-    <article aria-label={note.title} className="flex min-h-0 min-w-0 flex-1 flex-col">
+    <article
+      aria-label={note.title}
+      className={cn("flex min-h-0 min-w-0 flex-1 flex-col", className)}
+    >
       <NoteHeader
         item={item}
         level={note.level}
@@ -110,7 +125,8 @@ export function NotePane({ note, people, onClose, onReload }: NotePaneProps) {
             />
           )}
           {!editable && <h2 className="text-2xl font-semibold tracking-tight">{note.title}</h2>}
-          <p className="pt-1 pb-5 text-xs text-text-muted">{changedBy(note, edited)}</p>
+          <p className="pt-1 pb-4 text-xs text-text-muted">{changedBy(note, edited)}</p>
+          <NoteProperties properties={properties} editable={editable} onSave={saveProperties} />
           <RichTextField
             state={state}
             people={people}

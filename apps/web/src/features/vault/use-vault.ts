@@ -3,6 +3,7 @@ import { useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import { showProblem } from "../../components/ui/toasts.js";
 import { ApiError } from "../../lib/api.js";
+import { renameTag } from "./properties.api.js";
 import { useOpenFolders } from "./use-open-folders.js";
 import {
   createFolder,
@@ -33,6 +34,7 @@ export function useVault({ base, vault, openId, onOpen }: VaultInput) {
   const [fresh, setFresh] = useState<string>();
   const [deleting, setDeleting] = useState<TreeItem>();
   const [sharing, setSharing] = useState<ShareSubject>();
+  const [renamingTag, setRenamingTag] = useState<string>();
   const idsTo = (folderId: string | null) => pathTo(vault.folders, folderId).map(({ id }) => id);
   const folderOf = (noteId: string | undefined) =>
     vault.notes.find(({ id }) => id === noteId)?.folderId ?? null;
@@ -85,6 +87,8 @@ export function useVault({ base, vault, openId, onOpen }: VaultInput) {
     setDeleting,
     sharing,
     setSharing,
+    renamingTag,
+    setRenamingTag,
     open,
     addNote,
     // Follows a link; without a note by that name it makes one.
@@ -131,6 +135,17 @@ export function useVault({ base, vault, openId, onOpen }: VaultInput) {
           await updateNote(base, item.id, { folderId });
         }
         folders.open(idsTo(folderId));
+      }),
+    renameTag: (from: string, to: string) =>
+      attempt(async () => {
+        setRenamingTag(undefined);
+        // Leaving the open note saves it, and coming back shows it with the new name.
+        await onOpen(undefined);
+        try {
+          await renameTag(base, { from, to });
+        } finally {
+          await onOpen(openId);
+        }
       }),
     remove: (item: TreeItem) =>
       attempt(async () => {

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { knownPropertySchema, notePropertiesSchema } from "./note-properties.js";
 import { personSchema } from "./people.js";
 
 export const NOTE_TITLE_MAX = 200;
@@ -46,12 +47,15 @@ export const vaultSchema = z.object({
   // What you can do at the top; null when only parts are shared with you.
   level: shareLevelSchema.nullable(),
   folders: z.array(folderSchema),
-  notes: z.array(noteEntrySchema),
+  notes: z.array(noteEntrySchema.extend({ tags: z.array(z.string()) })),
+  // What the properties of these notes are called.
+  properties: z.array(knownPropertySchema),
 });
 
 export const noteSchema = noteEntrySchema.extend({
   // Markdown.
   content: z.string(),
+  properties: notePropertiesSchema,
   // Goes up when the content changes, so nobody overwrites what they haven't seen.
   version: z.number().int(),
   updatedAt: z.iso.datetime(),

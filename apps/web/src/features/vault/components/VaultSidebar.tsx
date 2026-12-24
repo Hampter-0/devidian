@@ -1,21 +1,22 @@
 import { Search } from "lucide-react";
-import { useState } from "react";
 import { Alert } from "../../../components/ui/Alert.js";
 import { cn } from "../../../lib/cn.js";
 import { useNoteSearch } from "../use-note-search.js";
 import { useVaultContext } from "../vault-context.js";
 import { NoteMatches } from "./NoteMatches.js";
 import { TreeLevel } from "./TreeLevel.js";
+import { TaggedNotes } from "./TaggedNotes.js";
+import { TagSection } from "./TagSection.js";
 import { VaultActions } from "./VaultActions.js";
 
 const NOTHING = "px-2 py-1.5 text-sm text-text-muted";
 
 // The vault's folders and notes, or what a search finds in them.
 export function VaultSidebar({ className }: { className?: string }) {
-  const { base, vault, failure, drag, open } = useVaultContext();
-  const [query, setQuery] = useState("");
+  const { base, vault, failure, drag, filter, open } = useVaultContext();
+  const { query, setQuery, tag } = filter;
+  const searching = query.trim() !== "" && !tag;
   const found = useNoteSearch(base, query);
-  const searching = query.trim() !== "";
   const empty = vault.notes.length + vault.folders.length === 0;
   return (
     <section
@@ -60,7 +61,12 @@ export function VaultSidebar({ className }: { className?: string }) {
           {found && !found.matches && <p className={NOTHING}>Could not search. Try again.</p>}
         </div>
       )}
-      {!searching && (
+      {!searching && tag && (
+        <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-6">
+          <TaggedNotes tag={tag} />
+        </div>
+      )}
+      {!searching && !tag && (
         <div
           {...drag.target(null)}
           className={cn(
@@ -70,6 +76,7 @@ export function VaultSidebar({ className }: { className?: string }) {
         >
           {empty && <p className={NOTHING}>No notes yet.</p>}
           <TreeLevel folderId={null} depth={0} />
+          <TagSection />
         </div>
       )}
     </section>
