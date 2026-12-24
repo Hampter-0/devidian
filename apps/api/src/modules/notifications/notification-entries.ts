@@ -5,10 +5,11 @@ import {
   shiftDay,
   taskRef,
   type InboxTask,
+  type InboxVaultItem,
   type NotificationKind,
 } from "@devidian/shared";
 import type { NotificationEntry } from "../email/templates/notifications.js";
-import type { NotificationRow } from "../inbox/inbox-rows.js";
+import { vaultItemOf, type NotificationRow } from "../inbox/inbox-rows.js";
 
 const EXCERPT = 400;
 
@@ -47,7 +48,21 @@ function dueLine({ dueDate, dueTime }: InboxTask, formatDay: (day: string) => st
   return `due ${formatDay(dueDate ?? "")} ${dueTime ?? ""}`.trim();
 }
 
-export function entryMaker(appUrl: string, today: string, tasks: Map<string, InboxTask>) {
+// Sends who belongs to the vault on to its own page.
+function vaultUrl(appUrl: string, { vaultId, kind, id }: InboxVaultItem) {
+  const url = `${appUrl}/vault/shared/${vaultId}`;
+  if (kind === "note") {
+    return `${url}?note=${id}`;
+  }
+  return url;
+}
+
+export function entryMaker(
+  appUrl: string,
+  today: string,
+  tasks: Map<string, InboxTask>,
+  vaultItems: Map<string, InboxVaultItem>,
+) {
   const formatDay = dayFormatter(today);
   const urlOf = (task: InboxTask) => `${appUrl}/tasks/${taskRef(task.projectKey, task.number)}`;
 
@@ -70,8 +85,26 @@ export function entryMaker(appUrl: string, today: string, tasks: Map<string, Inb
     ];
   }
 
+  function vaultEntry({ item, comment, actor }: NotificationRow): NotificationEntry[] {
+    const about = vaultItemOf(item, vaultItems);
+    if (!about || item.kind === "reminder") {
+      return [];
+    }
+    const action = notificationAction(item.kind, item.text, formatDay);
+    const entry = { title: about.name, line: `${actor?.name ?? "Someone"} ${action}` };
+    const url = vaultUrl(appUrl, about);
+    if (comment === null || item.noteCommentId === null) {
+      return [{ ...entry, url }];
+    }
+    return [{ ...entry, excerpt: plain(comment), url: `${url}#comment-${item.noteCommentId}` }];
+  }
+
   // Nothing for a task that is gone, or for a reminder of one that is done.
-  return ({ item, comment, actor }: NotificationRow): NotificationEntry[] => {
+  return (row: NotificationRow): NotificationEntry[] => {
+    const { item, comment, actor } = row;
+    if (item.vaultId) {
+      return vaultEntry(row);
+    }
     if (item.kind === "today") {
       return dayEntry(item.dayTaskIds ?? []);
     }

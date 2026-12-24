@@ -73,6 +73,7 @@ import {
   createVaultFilesService,
   type VaultFilesService,
 } from "./modules/vault/vault-files.service.js";
+import { createVaultAccess } from "./modules/vault/vault-access.js";
 import { createFindVault } from "./modules/vault/vault-home.js";
 import { createVaultService, type VaultService } from "./modules/vault/vault.service.js";
 import { createSprintsRepository } from "./modules/sprints/sprints.repository.js";
@@ -187,12 +188,27 @@ export function createServices(
     shares,
   });
   const present = createTaskPresenter(projectsRepository, access);
-  const notifications = createNotifications(db, { env, logger, mailer, workspace, access });
-  const { inbox, dailyTasks, notices } = createInbox(db, {
+  const vaultAccess = createVaultAccess({
+    vaultOf,
+    homes,
+    folders,
+    notes,
+    members: membersRepository,
+  });
+  const notifications = createNotifications(db, {
+    env,
+    logger,
+    mailer,
+    workspace,
+    access,
+    vaultAccess,
+  });
+  const { inbox, dailyTasks, notices, noteNotices } = createInbox(db, {
     access,
     members: membersRepository,
     people: notifications.people,
     collaborators: socialRepository.collaborators,
+    vaultAccess,
   });
   const invites = createInvitesService({
     invites: invitesRepository,
@@ -217,7 +233,7 @@ export function createServices(
     teams: createTeamsService(teamsRepository),
     projects: createProjectsService(projectsRepository),
     sections: createSectionsService(projectsRepository, sectionsRepository),
-    vault: createVaultService({ vaultOf, homes, folders, notes }),
+    vault: createVaultService({ vaultOf, homes, folders, notes, notices: noteNotices }),
     sharing: createSharingService({
       vaultOf,
       homes,
@@ -226,11 +242,13 @@ export function createServices(
       shares,
       members: membersRepository,
       teams: teamsRepository,
+      notices: noteNotices,
     }),
     noteComments: createNoteCommentsService({
       vaultOf,
       notes,
       comments: createNoteCommentsRepository(db),
+      notices: noteNotices,
     }),
     vaultFiles: createVaultFilesService({
       vaultOf,

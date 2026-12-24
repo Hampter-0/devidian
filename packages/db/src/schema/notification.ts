@@ -14,6 +14,8 @@ import { user } from "./auth.js";
 import { id } from "./columns.js";
 import { taskStory } from "./task-links.js";
 import { task } from "./task.js";
+import { noteComment } from "./vault-sharing.js";
+import { note, vault, vaultFolder } from "./vault.js";
 
 // Matches notificationKindSchema in @devidian/shared.
 export const notificationKind = pgEnum("notification_kind", [
@@ -28,6 +30,7 @@ export const notificationKind = pgEnum("notification_kind", [
   "today",
   "reminder",
   "attached",
+  "shared",
 ]);
 
 // What someone finds in their inbox.
@@ -39,12 +42,17 @@ export const notification = pgTable(
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
     kind: notificationKind().notNull(),
-    // Empty for the daily list, which names several tasks.
+    // Empty for something in a vault, and for the daily list, which names several tasks.
     taskId: uuid().references(() => task.id, { onDelete: "cascade" }),
     actorId: uuid().references(() => user.id, { onDelete: "set null" }),
     // The comment it is about.
     storyId: uuid().references(() => taskStory.id, { onDelete: "cascade" }),
-    // The new due date or the changed field.
+    // For what happens in a vault instead of a task: always the vault, and the note or folder.
+    vaultId: uuid().references(() => vault.id, { onDelete: "cascade" }),
+    folderId: uuid().references(() => vaultFolder.id, { onDelete: "cascade" }),
+    noteId: uuid().references(() => note.id, { onDelete: "cascade" }),
+    noteCommentId: uuid().references(() => noteComment.id, { onDelete: "cascade" }),
+    // The new due date, the changed field or what was shared.
     text: text().notNull().default(""),
     // Only for the daily list: its day and the tasks that were due.
     day: date({ mode: "string" }),
@@ -62,6 +70,8 @@ export const notification = pgTable(
   (table) => [
     index().on(table.userId, table.createdAt),
     index().on(table.taskId),
+    index().on(table.vaultId),
+    index().on(table.noteId),
     index().on(table.emailAt),
     // One daily list a day, also when two servers make it at once.
     unique().on(table.userId, table.day),

@@ -1,4 +1,4 @@
-import type { InboxNotification, InboxTask, Person } from "@devidian/shared";
+import type { InboxNotification, InboxTask, InboxVaultItem, Person } from "@devidian/shared";
 import { Bell, Bookmark, CalendarCheck, Paperclip } from "lucide-react";
 import { Avatar } from "../../../components/ui/Avatar.js";
 import { cn } from "../../../lib/cn.js";
@@ -18,6 +18,7 @@ export interface InboxItemProps {
   today: string;
   selected: boolean;
   onOpen: (item: InboxNotification, task: InboxTask) => void;
+  onOpenVaultItem: (item: InboxNotification, vaultItem: InboxVaultItem) => void;
   onToggleTask: (task: InboxTask) => void;
   onArchived: (item: InboxNotification) => void;
 }
@@ -56,10 +57,22 @@ function Marks({ item }: { item: InboxNotification }) {
 }
 
 export function InboxItem(props: InboxItemProps) {
-  const { item, inbox, density, people, today, selected, onOpen, onToggleTask, onArchived } = props;
+  const { item, inbox, density, people, today, selected } = props;
+  const { onOpen, onOpenVaultItem, onToggleTask, onArchived } = props;
   const compact = density === "compact";
-  const { task } = item;
+  const { task, vaultItem } = item;
+  const openable = task !== null || vaultItem !== null;
+  const hasComment = item.storyId !== null || item.noteCommentId !== null;
   const title = notificationTitle(item, today);
+
+  function open() {
+    if (task) {
+      onOpen(item, task);
+    }
+    if (vaultItem) {
+      onOpenVaultItem(item, vaultItem);
+    }
+  }
 
   return (
     <li
@@ -70,13 +83,11 @@ export function InboxItem(props: InboxItemProps) {
         selected && "bg-obsidian-500/15 hover:bg-obsidian-500/15",
       )}
     >
-      {task && (
+      {openable && (
         <button
           type="button"
           aria-label={`Open ${title}`}
-          onClick={() => {
-            onOpen(item, task);
-          }}
+          onClick={open}
           className="absolute inset-0 cursor-pointer rounded-lg"
         />
       )}
@@ -85,7 +96,7 @@ export function InboxItem(props: InboxItemProps) {
         <div className={cn(compact && "flex min-h-8 flex-wrap items-center gap-x-2")}>
           <p className={cn("truncate text-sm", !item.read && "font-semibold")}>{title}</p>
           <p className="truncate text-xs/5 text-text-muted">
-            {task && `${notificationText(item, today)} · `}
+            {openable && `${notificationText(item, today)} · `}
             <time dateTime={item.createdAt}>{timeAgo(item.createdAt)}</time>
           </p>
         </div>
@@ -95,7 +106,7 @@ export function InboxItem(props: InboxItemProps) {
             <span className="truncate">{item.text}</span>
           </p>
         )}
-        {!compact && item.storyId && item.kind !== "attached" && (
+        {!compact && hasComment && item.kind !== "attached" && (
           <CommentExcerpt text={item.text} people={people} />
         )}
         {item.kind === "today" && (

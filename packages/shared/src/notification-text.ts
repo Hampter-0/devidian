@@ -12,6 +12,7 @@ export const NOTIFICATION_TOPICS: Record<NotificationKind, string> = {
   completed: "completed tasks",
   unblocked: "tasks that can start",
   field: "changed fields",
+  shared: "what is shared with you",
   today: "your tasks for today",
   reminder: "reminders",
 };
@@ -33,6 +34,7 @@ const ACTIONS: Record<SettingKind, (text: string, formatDay: FormatDay) => strin
   completed: () => "completed this task",
   unblocked: () => "finished what this task was waiting for",
   field: (name) => `changed ${name}`,
+  shared: (what) => `shared this ${what} with you`,
   today: () => "",
 };
 

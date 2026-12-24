@@ -1,4 +1,5 @@
 import { allows, type NoteComment } from "@devidian/shared";
+import type { NoteNotices } from "../inbox/note-notices.js";
 import type { NoteCommentsRepository, StoredComment } from "./note-comments.repository.js";
 import type { NotesRepository } from "./notes.repository.js";
 import type { FindVault, VaultScope } from "./vault-home.js";
@@ -21,10 +22,11 @@ interface NoteCommentsParts {
   vaultOf: FindVault;
   notes: Pick<NotesRepository, "find">;
   comments: NoteCommentsRepository;
+  notices: Pick<NoteNotices, "commented" | "mentioned">;
 }
 
 export function createNoteCommentsService(parts: NoteCommentsParts): NoteCommentsService {
-  const { vaultOf, notes, comments } = parts;
+  const { vaultOf, notes, comments, notices } = parts;
 
   async function enter(scope: VaultScope, noteId: string) {
     const room = await vaultOf(scope);
@@ -38,7 +40,7 @@ export function createNoteCommentsService(parts: NoteCommentsParts): NoteComment
       const mine = comment.author?.id === scope.actor.id;
       return { ...comment, canEdit: mine && mayWrite, canDelete: mine || room.full };
     };
-    return { mayWrite, show };
+    return { mayWrite, show, ref: { vaultId: room.vaultId, noteId } };
   }
 
   async function read(
@@ -66,7 +68,9 @@ export function createNoteCommentsService(parts: NoteCommentsParts): NoteComment
       if (!at.mayWrite) {
         return "forbidden";
       }
-      return read(at, noteId, await comments.add(noteId, scope.actor.id, text));
+      const id = await comments.add(noteId, scope.actor.id, text);
+      await notices.commented(scope.actor.id, at.ref, id, text);
+      return read(at, noteId, id);
     },
     edit: async (scope, noteId, id, text) => {
       const at = await enter(scope, noteId);
@@ -78,6 +82,8 @@ export function createNoteCommentsService(parts: NoteCommentsParts): NoteComment
         return "forbidden";
       }
       await comments.edit(id, text);
+      const texts = { before: comment.text, after: text, commentId: id };
+      await notices.mentioned(scope.actor.id, at.ref, texts);
       return read(at, noteId, id);
     },
     remove: async (scope, noteId, id) => {

@@ -15,6 +15,7 @@ export const NOTIFICATION_KINDS = [
   "today",
   "reminder",
   "attached",
+  "shared",
 ] as const;
 export const notificationKindSchema = z.enum(NOTIFICATION_KINDS);
 
@@ -23,16 +24,25 @@ export const inboxTaskSchema = taskLinkSchema.extend({
   dueTime: timeOfDaySchema.nullable(),
 });
 
+export const inboxVaultItemSchema = z.object({
+  vaultId: z.string(),
+  kind: z.enum(["note", "folder", "vault"]),
+  id: z.string(),
+  name: z.string(),
+});
+
 export const notificationSchema = z.object({
   id: z.string(),
   kind: notificationKindSchema,
-  // Null for the daily list.
+  // One of the two; both are null for the daily list.
   task: inboxTaskSchema.nullable(),
+  vaultItem: inboxVaultItemSchema.nullable(),
   // Who did it; null when nobody did or the account is gone.
   actor: personSchema.nullable(),
-  // The comment, the new due date, or the field that changed.
+  // The comment, the new due date, the field that changed, or what was shared.
   text: z.string(),
   storyId: z.string().nullable(),
+  noteCommentId: z.string().nullable(),
   // The day of the daily list, and its tasks.
   day: z.iso.date().nullable(),
   tasks: z.array(inboxTaskSchema),
@@ -88,6 +98,7 @@ export const archivedAllSchema = z.object({ ids });
 export type NotificationKind = z.infer<typeof notificationKindSchema>;
 export type InboxNotification = z.infer<typeof notificationSchema>;
 export type InboxTask = z.infer<typeof inboxTaskSchema>;
+export type InboxVaultItem = z.infer<typeof inboxVaultItemSchema>;
 export type InboxView = z.infer<typeof inboxViewSchema>;
 export type InboxSort = z.infer<typeof inboxSortSchema>;
 export type InboxQuery = z.infer<typeof inboxQuerySchema>;

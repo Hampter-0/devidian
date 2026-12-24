@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { installFakeApi, renderApp, slow, testUser } from "../../testing/fake-api.js";
 import { fakeNotification } from "../../testing/fake-inbox.js";
 import { fakeProject } from "../../testing/fake-projects.js";
+import { fakeComment, fakeNote } from "../../testing/fake-vault.js";
 import { fakeTask } from "../../testing/fake-tasks.js";
 import { addDays, todayIsoDate } from "../../lib/iso-date.js";
 import { groupByDay } from "./day-groups.js";
@@ -109,6 +110,40 @@ describe("the inbox", () => {
     await waitFor(() => {
       expect(api.tasks[1]?.completed).toBe(true);
     });
+  });
+});
+
+describe("a notification about a note", () => {
+  it("opens the note at the comment and marks it read", async () => {
+    const note = fakeNote("Cage plans", "A bigger wheel");
+    const comment = fakeComment("What do you think, @Jane Doe?", "John Doe");
+    const vaultItem = { vaultId: "v1", kind: "note" as const, id: note.id, name: note.title };
+    api = installFakeApi({
+      notes: [note],
+      comments: [comment],
+      notifications: [
+        fakeNotification("mentioned", null, {
+          vaultItem,
+          text: comment.text,
+          noteCommentId: comment.id,
+        }),
+        fakeNotification("shared", null, { vaultItem, text: "note" }),
+      ],
+    });
+    const router = renderApp("/inbox");
+    const [mention] = await screen.findAllByRole("button", { name: "Open Cage plans" }, slow);
+    expect(screen.getByText(/John Doe mentioned you/)).toBeDefined();
+    expect(screen.getByText(/What do you think/)).toBeDefined();
+    expect(screen.getByText(/John Doe shared this note with you/)).toBeDefined();
+
+    fireEvent.click(mention ?? document.body);
+    expect(await screen.findByRole("article", { name: "Cage plans" }, slow)).toBeDefined();
+    expect(router.state.location.search).toMatchObject({ note: note.id });
+    expect(router.state.location.hash).toBe(`comment-${comment.id}`);
+    expect((await screen.findByText(/What do you think/)).closest("li")?.id).toBe(
+      `comment-${comment.id}`,
+    );
+    expect(api.notifications.map(({ read }) => read)).toEqual([true, false]);
   });
 });
 

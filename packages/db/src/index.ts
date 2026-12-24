@@ -19,6 +19,7 @@ export {
   sql,
   type SQL,
 } from "drizzle-orm";
+export { union } from "drizzle-orm/pg-core";
 export { createDatabase } from "./client.js";
 export type { Database } from "./client.js";
 export { defaultMigrationsFolder } from "./migrate.js";

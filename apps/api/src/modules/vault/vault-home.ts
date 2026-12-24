@@ -17,7 +17,7 @@ export type VaultPlace =
 
 // Whose vault someone asks for.
 export interface VaultScope {
-  actor: SessionUser;
+  actor: Pick<SessionUser, "id">;
   place: VaultPlace;
 }
 
@@ -49,7 +49,7 @@ export function createFindVault(parts: VaultHomeParts): FindVault {
 
   // The home this person belongs to.
   async function homeFor(
-    actor: SessionUser,
+    actor: VaultScope["actor"],
     place: Exclude<VaultPlace, { kind: "vault" }>,
   ): Promise<HomeKey | undefined> {
     if (place.kind === "own") {
@@ -69,14 +69,14 @@ export function createFindVault(parts: VaultHomeParts): FindVault {
     return project && { projectId: project.id };
   }
 
-  async function belongsTo(actor: SessionUser, home: VaultHome) {
+  async function belongsTo(actor: VaultScope["actor"], home: VaultHome) {
     if (home.kind === "own") {
       return home.id === actor.id;
     }
     return (await homeFor(actor, placeOf(home))) !== undefined;
   }
 
-  async function findById(actor: SessionUser, vaultId: string) {
+  async function findById(actor: VaultScope["actor"], vaultId: string) {
     const home = uuid.safeParse(vaultId).success && (await homes.find(vaultId));
     if (!home) {
       return undefined;

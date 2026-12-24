@@ -2,6 +2,7 @@ import {
   desc,
   inArray,
   eq,
+  noteComment,
   notification,
   project,
   sql,
@@ -12,14 +13,15 @@ import {
   type Database,
   type SQL,
 } from "@devidian/db";
-import type { InboxNotification, InboxSort, InboxTask } from "@devidian/shared";
+import type { InboxNotification, InboxSort, InboxTask, InboxVaultItem } from "@devidian/shared";
+import { refKey, type VaultRef } from "../vault/vault-access.js";
 import { linkColumns, toLink } from "../tasks/task-extras.js";
 
 export type NotificationRow = Awaited<ReturnType<typeof selectRows>>[number];
 
 const kindRank = sql`case
   when ${notification.kind} in ('mentioned', 'assigned') then 0
-  when ${notification.kind} in ('today', 'reminder', 'unblocked', 'due') then 1
+  when ${notification.kind} in ('today', 'reminder', 'unblocked', 'due', 'shared') then 1
   else 2 end`;
 
 // Relevance puts what you haven't read first, and there what asks something of you.
@@ -33,6 +35,7 @@ function orderOf(sort: InboxSort) {
 
 // A comment can be only files, which then speak for it.
 const commentText = sql<string | null>`case
+  when ${notification.noteCommentId} is not null then ${noteComment.text}
   when ${taskStory.text} <> '' then ${taskStory.text}
   else (
     select string_agg(${taskAttachment.name}, ', ' order by ${taskAttachment.createdAt})
@@ -48,6 +51,7 @@ export function selectRows(db: Database, where: SQL | undefined, sort: InboxSort
     })
     .from(notification)
     .leftJoin(taskStory, eq(taskStory.id, notification.storyId))
+    .leftJoin(noteComment, eq(noteComment.id, notification.noteCommentId))
     .leftJoin(user, eq(user.id, notification.actorId))
     .where(where)
     .orderBy(...orderOf(sort))
@@ -56,6 +60,21 @@ export function selectRows(db: Database, where: SQL | undefined, sort: InboxSort
 
 export function taskIdsOf({ item }: NotificationRow) {
   return [item.taskId ?? [], item.dayTaskIds ?? []].flat();
+}
+
+type VaultColumns = Pick<NotificationRow["item"], "vaultId" | "folderId" | "noteId">;
+
+export function vaultRefsOf({ vaultId, folderId, noteId }: VaultColumns): VaultRef[] {
+  if (!vaultId) {
+    return [];
+  }
+  return [{ vaultId, folderId, noteId }];
+}
+
+// What a notification is about, when they can still open it.
+export function vaultItemOf(item: VaultColumns, vaultItems: Map<string, InboxVaultItem>) {
+  const [ref] = vaultRefsOf(item);
+  return (ref && vaultItems.get(refKey(ref))) ?? null;
 }
 
 export async function inboxTasks(db: Database, ids: string[]) {
@@ -75,14 +94,17 @@ export async function inboxTasks(db: Database, ids: string[]) {
 export function toNotification(
   { item, comment, actor }: NotificationRow,
   tasks: Map<string, InboxTask>,
+  vaultItems: Map<string, InboxVaultItem>,
 ): InboxNotification {
   return {
     id: item.id,
     kind: item.kind,
     task: tasks.get(item.taskId ?? "") ?? null,
+    vaultItem: vaultItemOf(item, vaultItems),
     actor,
     text: comment ?? item.text,
     storyId: item.storyId,
+    noteCommentId: item.noteCommentId,
     day: item.day,
     tasks: (item.dayTaskIds ?? []).flatMap((id) => tasks.get(id) ?? []),
     createdAt: item.createdAt.toISOString(),

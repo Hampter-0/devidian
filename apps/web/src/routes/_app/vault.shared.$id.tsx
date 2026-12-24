@@ -13,13 +13,13 @@ export const Route = createFileRoute("/_app/vault/shared/$id")({
   loaderDeps: ({ search }) => ({ note: search.note }),
   // An open note keeps its own text, so coming back loads it fresh.
   gcTime: 0,
-  loader: async ({ params, deps }) => {
+  loader: async ({ params, deps, location }) => {
     const [data, members] = await Promise.all([
       loadVault(vaultById(params.id), deps.note).catch(orNotFound),
       listMembers(),
     ]);
     if (data.vault.full) {
-      throw toOwnPage(data.vault.home, deps);
+      throw toOwnPage(data.vault.home, deps, location.hash);
     }
     return { ...data, people: peopleOf(members) };
   },
@@ -33,17 +33,17 @@ function orNotFound(error: unknown): never {
   throw error;
 }
 
-function toOwnPage({ kind, id }: VaultHome, search: { note?: string | undefined }) {
+function toOwnPage({ kind, id }: VaultHome, search: { note?: string | undefined }, hash: string) {
   if (kind === "project") {
-    return redirect({ to: "/projects/$key/vault", params: { key: id ?? "" }, search });
+    return redirect({ to: "/projects/$key/vault", params: { key: id ?? "" }, search, hash });
   }
   if (kind === "team") {
-    return redirect({ to: "/vault/teams/$id", params: { id: id ?? "" }, search });
+    return redirect({ to: "/vault/teams/$id", params: { id: id ?? "" }, search, hash });
   }
   if (kind === "company") {
-    return redirect({ to: "/vault/company", search });
+    return redirect({ to: "/vault/company", search, hash });
   }
-  return redirect({ to: "/vault", search });
+  return redirect({ to: "/vault", search, hash });
 }
 
 function SharedVault() {

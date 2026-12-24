@@ -1,9 +1,14 @@
-import { inboxViewSchema, taskRef } from "@devidian/shared";
+import {
+  inboxViewSchema,
+  taskRef,
+  type InboxNotification,
+  type InboxVaultItem,
+} from "@devidian/shared";
 import { createFileRoute, getRouteApi, notFound } from "@tanstack/react-router";
 import { InboxPage } from "../../features/inbox/components/InboxPage.js";
 import { inboxFilterSchema, inboxSearchSchema } from "../../features/inbox/inbox-search.js";
 import { listProjects } from "../../features/projects/projects.api.js";
-import { commentAnchor } from "../../features/tasks/comment-anchor.js";
+import { commentAnchor } from "../../lib/comment-anchor.js";
 import { OpenTask } from "../../features/tasks/components/OpenTask.js";
 import { loadTaskPage, reloadTaskPage } from "../../features/tasks/task-page-route.js";
 import { updateTask } from "../../features/tasks/tasks.api.js";
@@ -45,6 +50,20 @@ function Inbox() {
     void navigate({ search: (prev) => ({ ...prev, task: ref, item }), hash });
   }
 
+  // Who belongs to the vault is sent on to its own page.
+  function openVaultItem({ noteCommentId }: InboxNotification, vaultItem: InboxVaultItem) {
+    let note: string | undefined;
+    if (vaultItem.kind === "note") {
+      note = vaultItem.id;
+    }
+    void navigate({
+      to: "/vault/shared/$id",
+      params: { id: vaultItem.vaultId },
+      search: { note },
+      hash: (noteCommentId && commentAnchor(noteCommentId)) ?? "",
+    });
+  }
+
   return (
     <>
       <InboxPage
@@ -61,6 +80,7 @@ function Inbox() {
           const hash = item.storyId && commentAnchor(item.storyId);
           openTask(taskRef(task.projectKey, task.number), item.id, hash ?? "");
         }}
+        onOpenVaultItem={openVaultItem}
         onCloseTask={() => {
           openTask(undefined, undefined);
         }}

@@ -1,24 +1,31 @@
 import type { SettingKind } from "@devidian/shared";
 import type { NotificationPeople } from "../notifications/notification-people.js";
 import type { TaskAccessRepository } from "../tasks/task-access.repository.js";
+import type { VaultAccess } from "../vault/vault-access.js";
 import type { InboxRepository, NewNotification } from "./inbox.repository.js";
 
-export interface TaskEvent extends NewNotification {
-  kind: SettingKind;
-}
+export type NotifiedEvent = NewNotification & { kind: SettingKind };
 
-// Tells these people about something, except who did it and who can't open the task.
-export type Notify = (userIds: string[], event: TaskEvent) => Promise<void>;
+// Tells these people about something, except who did it and who can't open it.
+export type Notify = (userIds: string[], event: NotifiedEvent) => Promise<void>;
 
 // What asks something of you is mailed at once; the rest waits a while to come in one email.
-const AT_ONCE: SettingKind[] = ["assigned", "mentioned", "today"];
+const AT_ONCE: SettingKind[] = ["assigned", "mentioned", "shared", "today"];
 const BUNDLED_FOR = 15 * 60 * 1000;
 
 export function createNotifier(
   inbox: Pick<InboxRepository, "add" | "nextEmails">,
   access: Pick<TaskAccessRepository, "visible">,
   people: Pick<NotificationPeople, "of">,
+  vaultAccess: VaultAccess,
 ): Notify {
+  async function canOpen(userId: string, event: NotifiedEvent) {
+    if ("taskId" in event) {
+      return (await access.visible(userId, [event.taskId])).has(event.taskId);
+    }
+    return (await vaultAccess.visible(userId, [event])).size > 0;
+  }
+
   async function emailTimes(userIds: string[], kind: SettingKind) {
     const now = new Date();
     if (AT_ONCE.includes(kind)) {
@@ -31,9 +38,7 @@ export function createNotifier(
 
   return async (userIds, event) => {
     const others = [...new Set(userIds)].filter((id) => id !== event.actorId);
-    const seen = await Promise.all(
-      others.map(async (id) => (await access.visible(id, [event.taskId])).has(event.taskId)),
-    );
+    const seen = await Promise.all(others.map((id) => canOpen(id, event)));
     const told = (await people.of(others.filter((_, index) => seen[index]))).map((person) => ({
       userId: person.id,
       ...person.channels(person.settings.channels[event.kind]),

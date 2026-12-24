@@ -2,8 +2,9 @@ import type { NotificationKind } from "@devidian/shared";
 import type { Mailer } from "../email/mailer.js";
 import type { EmailBrand } from "../email/templates/layout.js";
 import { notificationsEmail, type NotificationEntry } from "../email/templates/notifications.js";
-import { taskIdsOf, type NotificationRow } from "../inbox/inbox-rows.js";
+import { taskIdsOf, vaultRefsOf, type NotificationRow } from "../inbox/inbox-rows.js";
 import type { TaskAccessRepository } from "../tasks/task-access.repository.js";
+import type { VaultAccess } from "../vault/vault-access.js";
 import { clockIn } from "./clock.js";
 import { entryMaker, stopLabel } from "./notification-entries.js";
 import type { NotificationMailRepository } from "./notification-mail.repository.js";
@@ -20,6 +21,7 @@ interface NotificationMailParts {
   repository: NotificationMailRepository;
   people: NotificationPeople;
   access: Pick<TaskAccessRepository, "visible">;
+  vaultAccess: VaultAccess;
   mailer: Mailer;
   brand: () => Promise<EmailBrand>;
   unsubscribe: Pick<Unsubscribe, "token">;
@@ -48,13 +50,17 @@ function isStillWanted({ item }: NotificationRow, { settings }: NotifiedPerson) 
 export function createNotificationMailService(
   parts: NotificationMailParts,
 ): NotificationMailService {
-  const { repository, people, access, mailer, unsubscribe } = parts;
+  const { repository, people, access, vaultAccess, mailer, unsubscribe } = parts;
 
   async function send(person: NotifiedPerson, rows: NotificationRow[], today: string) {
     const visible = await access.visible(person.id, rows.flatMap(taskIdsOf));
     const tasks = await repository.tasks([...visible]);
+    const vaultItems = await vaultAccess.visible(
+      person.id,
+      rows.flatMap(({ item }) => vaultRefsOf(item)),
+    );
     const brand = await parts.brand();
-    const toEntries = entryMaker(brand.appUrl, today, tasks);
+    const toEntries = entryMaker(brand.appUrl, today, tasks, vaultItems);
     const made = rows.map((row) => ({ kind: row.item.kind, entries: toEntries(row) }));
     const shown = made.filter(({ entries }) => entries.length > 0);
     if (shown.length === 0) {

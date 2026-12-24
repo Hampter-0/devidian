@@ -6,6 +6,7 @@ import type {
   ShareLevel,
   ShareTarget,
 } from "@devidian/shared";
+import type { NoteNotices } from "../inbox/note-notices.js";
 import type { MembersRepository } from "../members/members.repository.js";
 import type { TeamsRepository } from "../teams/teams.repository.js";
 import type { FoldersRepository } from "./folders.repository.js";
@@ -32,11 +33,12 @@ interface SharingParts {
   notes: Pick<NotesRepository, "list">;
   shares: SharesRepository;
   members: Pick<MembersRepository, "find">;
-  teams: Pick<TeamsRepository, "existingIds">;
+  teams: Pick<TeamsRepository, "list">;
+  notices: Pick<NoteNotices, "shared">;
 }
 
 export function createSharingService(parts: SharingParts): SharingService {
-  const { vaultOf, homes, folders, notes, shares, members, teams } = parts;
+  const { vaultOf, homes, folders, notes, shares, members, teams, notices } = parts;
 
   // The whole company is already in its own vault, so there is nobody to share that with.
   async function shareable(scope: VaultScope) {
@@ -120,23 +122,21 @@ export function createSharingService(parts: SharingParts): SharingService {
       if (home.kind === "own") {
         ownerId = home.id;
       }
-      const share = {
-        vaultId,
-        folderId: target.folderId ?? null,
-        noteId: target.noteId ?? null,
-        level,
-        createdById: scope.actor.id,
-      };
+      const ref = { vaultId, folderId: target.folderId ?? null, noteId: target.noteId ?? null };
+      const share = { ...ref, level, createdById: scope.actor.id };
       const readers = await people(personIds, ownerId);
-      const sharedTeams = await teams.existingIds([...new Set(teamIds)]);
+      const sharedTeams = (await teams.list()).filter(({ id }) => teamIds.includes(id));
       const added = [
         ...readers.map((userId) => ({ userId, teamId: null })),
-        ...sharedTeams.map((teamId) => ({ userId: null, teamId })),
+        ...sharedTeams.map(({ id }) => ({ userId: null, teamId: id })),
       ];
       if (added.length === 0) {
         return false;
       }
-      await shares.put(added.map((reader) => ({ ...share, ...reader })));
+      const told = [...readers, ...sharedTeams.flatMap(({ memberIds }) => memberIds)];
+      await notices.shared(scope.actor.id, ref, told, () =>
+        shares.put(added.map((reader) => ({ ...share, ...reader }))),
+      );
       return true;
     },
     setLevel: async (scope, id, level) => {

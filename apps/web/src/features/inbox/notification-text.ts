@@ -9,9 +9,12 @@ export function notificationText({ kind, text, actor, task }: InboxNotification,
   return `${actor?.name ?? "Someone"} ${notificationAction(kind, text, formatDay)}`;
 }
 
-export function notificationTitle({ task, day }: InboxNotification, today: string) {
+export function notificationTitle({ task, vaultItem, day }: InboxNotification, today: string) {
   if (task) {
     return task.title;
+  }
+  if (vaultItem) {
+    return vaultItem.name;
   }
   if (!day || day === today) {
     return "Your tasks for today";
