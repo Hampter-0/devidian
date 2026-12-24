@@ -6,6 +6,8 @@ export interface Trigger {
   query: string;
   // Where the /, @, # or [[ itself is.
   from: number;
+  // For a [[ with a ! before it, which shows the note itself.
+  embed?: boolean;
 }
 
 function commandQuery(text: string) {
@@ -48,7 +50,11 @@ export function triggerAt(editor: Editor, { notes, tags }: Triggers): Trigger | 
   );
   const note = noteQuery(before, after);
   if (notes && note !== undefined) {
-    return { kind: "note", query: note, from: from - note.length - 2 };
+    const start = from - note.length - 2;
+    if (before.at(-note.length - 3) === "!") {
+      return { kind: "note", query: note, from: start - 1, embed: true };
+    }
+    return { kind: "note", query: note, from: start };
   }
   const tag = tagQuery(before, after);
   if (tags && tag !== undefined) {

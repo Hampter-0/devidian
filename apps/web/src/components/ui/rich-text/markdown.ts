@@ -1,6 +1,7 @@
 import type { JSONContent } from "@tiptap/core";
 import { MarkdownManager } from "@tiptap/markdown";
 import { RICH_TEXT } from "./extensions.js";
+import { embedText } from "./note-embed.js";
 
 // Rich text is stored as markdown, where a single line break stays one.
 const manager = new MarkdownManager({ extensions: RICH_TEXT, markedOptions: { breaks: true } });
@@ -27,11 +28,26 @@ function withParagraphs(node: JSONContent): JSONContent {
   return { ...node, content };
 }
 
-export function parseMarkdown(markdown: string): JSONContent {
+// In a text that can't show other notes, an embed is just what was typed.
+function withoutEmbeds(node: JSONContent): JSONContent {
+  if (node.type === "noteEmbed") {
+    return { type: "text", text: embedText(node.attrs) };
+  }
+  if (!node.content) {
+    return node;
+  }
+  return { ...node, content: node.content.map(withoutEmbeds) };
+}
+
+export function parseMarkdown(markdown: string, { embeds = false } = {}): JSONContent {
   if (markdown.trim() === "") {
     return { type: "doc", content: [{ type: "paragraph" }] };
   }
-  return withParagraphs(manager.parse(markdown));
+  const content = withParagraphs(manager.parse(markdown));
+  if (embeds) {
+    return content;
+  }
+  return withoutEmbeds(content);
 }
 
 // Stands for a backslash until the text is written, as the writer would escape a real one.

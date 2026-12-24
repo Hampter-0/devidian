@@ -44,6 +44,7 @@ export type Panel = "emoji" | "link";
 export function useRichText(options: RichTextOptions) {
   const { label, placeholder, initial, people, autoFocus = false, files, notes } = options;
   const { readOnly = false, tags } = options;
+  const embeds = notes !== undefined;
   const [panel, setPanel] = useState<Panel>();
   const [text, setText] = useState(initial);
   const extensions = useMemo(
@@ -66,7 +67,7 @@ export function useRichText(options: RichTextOptions) {
   );
   const editor = useEditor({
     extensions,
-    content: parseMarkdown(initial),
+    content: parseMarkdown(initial, { embeds }),
     autofocus: focusPlace(autoFocus),
     editable: !readOnly,
     editorProps: {
@@ -113,7 +114,7 @@ export function useRichText(options: RichTextOptions) {
       editor
         .chain()
         .focus()
-        .insertContent(parseMarkdown(markdown).content ?? [])
+        .insertContent(parseMarkdown(markdown, { embeds }).content ?? [])
         .run();
     },
     // For files that are dropped next to the text; they go at its end.

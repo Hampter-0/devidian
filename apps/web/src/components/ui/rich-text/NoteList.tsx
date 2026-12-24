@@ -2,15 +2,16 @@ import { FileText } from "lucide-react";
 import { cn } from "../../../lib/cn.js";
 
 interface NoteListProps {
+  label: string;
   titles: string[];
   active: number;
   onPick: (title: string) => void;
 }
 
 // The notes a [[ can turn into; the text keeps the focus.
-export function NoteList({ titles, active, onPick }: NoteListProps) {
+export function NoteList({ label, titles, active, onPick }: NoteListProps) {
   return (
-    <ul role="listbox" aria-label="Notes to link to" className="p-1">
+    <ul role="listbox" aria-label={label} className="p-1">
       {titles.map((title, index) => (
         <li
           key={title}

@@ -3,6 +3,7 @@ import { TableKit } from "@tiptap/extension-table";
 import StarterKit from "@tiptap/starter-kit";
 import { CHECKLIST } from "./checklist.js";
 import { TextImage } from "./image.js";
+import { NoteEmbed } from "./note-embed.js";
 
 // What text can hold. Reading, writing and showing it all go by this list.
 export const RICH_TEXT = [
@@ -14,6 +15,7 @@ export const RICH_TEXT = [
   }),
   Highlight,
   TextImage,
+  NoteEmbed,
   ...CHECKLIST,
   TableKit.configure({ table: { resizable: false } }),
 ];
