@@ -9,6 +9,8 @@ describe("fileType", () => {
   it("goes by the end of the name", () => {
     expect(fileType("hampter.PNG")).toMatchObject({ kind: "image", mimeType: "image/png" });
     expect(fileType("manual.v2.pdf").kind).toBe("pdf");
+    expect(fileType("costs.xlsx").kind).toBe("sheet");
+    expect(fileType("seeds.csv")).toMatchObject({ kind: "sheet", mimeType: "text/plain" });
     expect(fileType("photos.zip").label).toBe("ZIP file");
     expect(fileType("cage.stl").label).toBe("STL file");
     expect(fileType("README").label).toBe("File");
