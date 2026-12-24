@@ -1,3 +1,4 @@
+import { attachmentPath } from "@devidian/shared";
 import { act, cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import type { Editor } from "@tiptap/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -100,6 +101,31 @@ describe("an embedded note", () => {
     await waitFor(() => {
       expect(plan.content).toBe("![[Food]]![[Food]]");
     }, slow);
+  });
+
+  it("can be pasted", async () => {
+    const { plan, text } = await openPlan("");
+    fireEvent.paste(text, {
+      clipboardData: {
+        files: [],
+        types: ["text/plain"],
+        getData: (kind: string) => ({ "text/plain": "See ![[Food]] now" })[kind] ?? "",
+      },
+    });
+    expect(await (await embed("Food")).findByText("All of it", undefined, slow)).toBeDefined();
+    await waitFor(() => {
+      expect(plan.content).toBe("See ![[Food]] now");
+    }, slow);
+  });
+
+  it("opens the files in it", async () => {
+    const id = "00000000-0000-4000-8000-000000000001";
+    const files = `![cage.png](${attachmentPath(id)}) ![plan.pdf](${attachmentPath(id)})`;
+    await openPlan("![[Cage]]", fakeNote("Cage", files));
+    const cage = await embed("Cage");
+    expect(await cage.findByRole("img", { name: "cage.png" }, slow)).toBeDefined();
+    fireEvent.click(cage.getByText("plan.pdf"));
+    expect(await screen.findAllByRole("dialog")).toHaveLength(1);
   });
 
   it("doesn't go round in circles", async () => {
