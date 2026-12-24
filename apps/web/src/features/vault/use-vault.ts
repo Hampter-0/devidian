@@ -5,6 +5,7 @@ import { showProblem } from "../../components/ui/toasts.js";
 import { ApiError } from "../../lib/api.js";
 import { renameTag } from "./properties.api.js";
 import { useDaily } from "./use-daily.js";
+import { useTransfer } from "./use-transfer.js";
 import { useOpenFolders } from "./use-open-folders.js";
 import {
   createFolder,
@@ -84,6 +85,15 @@ export function useVault({ base, vault, openId, onOpen }: VaultInput) {
     return isInside(vault.folders, folderOf(openId), item.id);
   }
 
+  // Leaving the note first saves it, which it can't be once it is gone.
+  async function leave(item: TreeItem) {
+    if (holdsOpenNote(item)) {
+      await onOpen(undefined);
+    }
+  }
+
+  const transfers = useTransfer({ base, attempt, leave });
+
   return {
     base,
     vault,
@@ -98,6 +108,7 @@ export function useVault({ base, vault, openId, onOpen }: VaultInput) {
     sharing,
     setSharing,
     ...daily,
+    ...transfers,
     renamingTag,
     setRenamingTag,
     open,
@@ -165,10 +176,7 @@ export function useVault({ base, vault, openId, onOpen }: VaultInput) {
     remove: (item: TreeItem) =>
       attempt(async () => {
         setDeleting(undefined);
-        // Leaving the note first saves it, which it can't be once it is gone.
-        if (holdsOpenNote(item)) {
-          await onOpen(undefined);
-        }
+        await leave(item);
         if (item.kind === "folder") {
           await deleteFolder(base, item.id);
         } else {

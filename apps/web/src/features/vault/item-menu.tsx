@@ -1,4 +1,5 @@
 import {
+  ArrowRightLeft,
   Copy,
   FilePlus2,
   FolderInput,
@@ -78,6 +79,13 @@ export function itemMenu(state: VaultState, item: TreeItem): DropdownMenuItem[] 
   if (places.length > 0) {
     items.push({ label: "Move to", icon: <FolderInput />, items: places });
   }
+  items.push({
+    label: "To another vault",
+    icon: <ArrowRightLeft />,
+    onSelect: () => {
+      state.setTransferring(item);
+    },
+  });
   if (canShare(vault)) {
     items.push({
       label: "Share",

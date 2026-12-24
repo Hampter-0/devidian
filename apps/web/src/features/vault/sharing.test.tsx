@@ -120,7 +120,7 @@ describe("what is shared with you", () => {
     openMenu("Note actions");
     await screen.findByRole("menuitem", { name: "Copy link" });
     const items = screen.getAllByRole("menuitem").map((item) => item.textContent);
-    expect(items).toEqual(["Show in graph", "Copy link"]);
+    expect(items).toEqual(["Show in graph", "To another vault", "Copy link"]);
     fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
 
     // A link to a note they can't see makes nothing.

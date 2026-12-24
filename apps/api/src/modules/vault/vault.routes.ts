@@ -23,6 +23,8 @@ import { registerProperties } from "./properties.routes.js";
 import type { PropertiesService } from "./properties.service.js";
 import { registerSharing } from "./sharing.routes.js";
 import type { SharingService } from "./sharing.service.js";
+import { registerTransfers } from "./transfers.routes.js";
+import type { TransfersService } from "./transfers.service.js";
 import {
   idIsValid,
   parsed,
@@ -41,6 +43,7 @@ interface VaultRoutesParts {
   links: LinksService;
   properties: PropertiesService;
   sharing: SharingService;
+  transfers: TransfersService;
   noteComments: NoteCommentsService;
   vaultFiles: VaultFilesService;
   files: StoredFiles;
@@ -153,6 +156,7 @@ export function registerVaultRoutes(app: FastifyInstance, parts: VaultRoutesPart
     registerDaily(app, base, scopeOf, parts);
     registerProperties(app, base, scopeOf, parts);
     registerSharing(app, base, scopeOf, parts);
+    registerTransfers(app, base, scopeOf, parts);
     registerNoteComments(app, base, scopeOf, parts);
   }
 

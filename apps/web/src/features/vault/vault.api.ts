@@ -2,16 +2,19 @@ import {
   noteMatchSchema,
   noteSchema,
   openNoteSchema,
+  transferredSchema,
   vaultLinksSchema,
   vaultSchema,
   type CreateFolderInput,
   type SaveNoteInput,
   type TemplateUse,
+  type TransferInput,
   type UpdateFolderInput,
   type UpdateNoteInput,
 } from "@devidian/shared";
 import { z } from "zod";
 import { ApiError, apiFetch } from "../../lib/api.js";
+import type { TreeItem } from "./vault-tree.js";
 
 // Where each vault is on the server.
 export const MY_VAULT = "/api/vault";
@@ -100,4 +103,13 @@ export async function updateFolder(base: string, id: string, changes: UpdateFold
 
 export async function deleteFolder(base: string, id: string) {
   await apiFetch(`${base}/folders/${id}`, "DELETE");
+}
+
+export async function transferItem(
+  base: string,
+  { kind, id }: Pick<TreeItem, "kind" | "id">,
+  input: TransferInput,
+) {
+  const response = await apiFetch(`${base}/${kind}s/${id}/transfer`, "POST", input);
+  return transferredSchema.parse(await response.json());
 }
