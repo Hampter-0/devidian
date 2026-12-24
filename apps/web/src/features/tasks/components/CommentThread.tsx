@@ -3,7 +3,7 @@ import { X } from "lucide-react";
 import { useState } from "react";
 import { Button } from "../../../components/ui/Button.js";
 import { cn } from "../../../lib/cn.js";
-import { commentAnchor } from "../comment-anchor.js";
+import { commentAnchor, isLinkedComment } from "../../../lib/comment-anchor.js";
 import type { Stories } from "../use-stories.js";
 import { Comment } from "./Comment.js";
 import { CommentForm } from "./CommentForm.js";
@@ -21,8 +21,6 @@ function bringIntoView(box: HTMLElement | null) {
   box?.scrollIntoView({ block: "nearest" });
 }
 
-const isLinked = (story: Story) => window.location.hash === `#${commentAnchor(story.id)}`;
-
 // A comment with the replies under it.
 export function CommentThread({ task, story, stories, divided }: CommentThreadProps) {
   const [replying, setReplying] = useState(false);
@@ -35,7 +33,7 @@ export function CommentThread({ task, story, stories, divided }: CommentThreadPr
       id={commentAnchor(story.id)}
       className={cn(
         "relative -mx-5 scroll-my-4 px-5 py-2",
-        isLinked(story) && "bg-obsidian-500/15",
+        isLinkedComment(story.id) && "bg-obsidian-500/15",
         story.pinned &&
           "before:absolute before:inset-y-0 before:left-0 before:w-0.75 before:bg-warning/40",
       )}
@@ -55,7 +53,7 @@ export function CommentThread({ task, story, stories, divided }: CommentThreadPr
               id={commentAnchor(item.id)}
               className={cn(
                 "scroll-my-4",
-                isLinked(item) && "-mx-2 rounded bg-obsidian-500/15 px-2",
+                isLinkedComment(item.id) && "-mx-2 rounded bg-obsidian-500/15 px-2",
               )}
             >
               <Comment task={task} story={item} stories={stories} onReply={reply} />

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { RichText } from "../../../components/ui/rich-text/RichText.js";
 import { Avatar } from "../../../components/ui/Avatar.js";
 import { timeAgo } from "../../../lib/time-ago.js";
-import { commentAnchor } from "../comment-anchor.js";
+import { commentAnchor } from "../../../lib/comment-anchor.js";
 import { StoryFile } from "../files/StoryFile.js";
 import { useTaskFiles } from "../files/use-task-files.js";
 import { useTaskListContext } from "../task-list-context.js";

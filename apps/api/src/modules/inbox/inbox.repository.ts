@@ -21,14 +21,21 @@ import type {
   NotificationChanges,
   NotificationKind,
 } from "@devidian/shared";
+import { isAbout, isAboutComment, type Subject } from "./inbox-subject.js";
 import { inboxTasks, selectRows, type NotificationRow } from "./inbox-rows.js";
 
-export interface NewNotification {
+export type NewNotification = Subject & {
   kind: NotificationKind;
-  taskId: string;
   actorId: string;
-  storyId?: string;
   text?: string;
+};
+
+interface UnreadRow {
+  taskId: string | null;
+  vaultId: string | null;
+  folderId: string | null;
+  noteId: string | null;
+  total: number;
 }
 
 export interface Recipient {
@@ -40,8 +47,8 @@ export interface Recipient {
 export interface InboxRepository {
   list: (userId: string, query: InboxQuery, limit: number) => Promise<NotificationRow[]>;
   tasks: (ids: string[]) => Promise<Map<string, InboxTask>>;
-  // How many unread ones there are per task; the daily lists have none.
-  unread: (userId: string) => Promise<{ taskId: string | null; total: number }[]>;
+  // How many unread ones there are per thing they are about; the daily lists have none.
+  unread: (userId: string) => Promise<UnreadRow[]>;
   latest: (userId: string) => Promise<Date | undefined>;
   // When the next bundle of email goes out to those who have one waiting before that time.
   nextEmails: (userIds: string[], before: Date) => Promise<Map<string, Date>>;
@@ -50,6 +57,13 @@ export interface InboxRepository {
   // Gives the ids it archived.
   archiveAll: (userId: string) => Promise<string[]>;
 }
+
+const about = {
+  taskId: notification.taskId,
+  vaultId: notification.vaultId,
+  folderId: notification.folderId,
+  noteId: notification.noteId,
+};
 
 const VIEWS: Record<InboxView, ReturnType<typeof and>> = {
   activity: isNull(notification.archivedAt),
@@ -112,7 +126,7 @@ export function createInboxRepository(db: Database): InboxRepository {
     tasks: (ids) => inboxTasks(db, ids),
     unread: (userId) =>
       db
-        .select({ taskId: notification.taskId, total: sql<number>`count(*)::int` })
+        .select({ ...about, total: sql<number>`count(*)::int` })
         .from(notification)
         .where(
           and(
@@ -122,7 +136,7 @@ export function createInboxRepository(db: Database): InboxRepository {
             isNull(notification.archivedAt),
           ),
         )
-        .groupBy(notification.taskId),
+        .groupBy(...Object.values(about)),
     latest: async (userId) => {
       const [row] = await db
         .select({ at: notification.createdAt })
@@ -153,13 +167,13 @@ export function createInboxRepository(db: Database): InboxRepository {
       const userIds = recipients.map(({ userId }) => userId);
       await db.transaction(async (tx) => {
         // Trying out three dates in a row leaves one notification, about the last one.
-        if (!input.storyId) {
+        if (!isAboutComment(input)) {
           await tx
             .delete(notification)
             .where(
               and(
                 inArray(notification.userId, userIds),
-                eq(notification.taskId, input.taskId),
+                isAbout(input),
                 eq(notification.actorId, input.actorId),
                 eq(notification.kind, input.kind),
                 isNull(notification.readAt),

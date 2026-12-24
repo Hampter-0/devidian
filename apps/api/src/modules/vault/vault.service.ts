@@ -9,6 +9,7 @@ import {
   type UpdateNoteInput,
   type Vault,
 } from "@devidian/shared";
+import type { NoteNotices } from "../inbox/note-notices.js";
 import { excerptAround } from "./excerpt.js";
 import type { FoldersRepository } from "./folders.repository.js";
 import type { HomesRepository } from "./homes.repository.js";
@@ -35,11 +36,14 @@ interface VaultParts {
   homes: Pick<HomesRepository, "find">;
   folders: FoldersRepository;
   notes: NotesRepository;
+  notices: Pick<NoteNotices, "mentioned">;
 }
 
 const MATCHES = 50;
 
-export function createVaultService({ vaultOf, homes, folders, notes }: VaultParts): VaultService {
+export function createVaultService(parts: VaultParts): VaultService {
+  const { vaultOf, homes, folders, notes, notices } = parts;
+
   async function read(room: VaultRoom, id: string): Promise<Note | VaultProblem> {
     const found = await notes.find(room.vaultId, id);
     return (found && viewNote(room, found)[0]) ?? "not-found";
@@ -184,6 +188,10 @@ export function createVaultService({ vaultOf, homes, folders, notes }: VaultPart
       const now = await read(at.room, id);
       if (!saved && now !== "not-found") {
         return "changed";
+      }
+      if (saved) {
+        const texts = { before: at.stored.content, after: input.content };
+        await notices.mentioned(scope.actor.id, { vaultId: at.room.vaultId, noteId: id }, texts);
       }
       return now;
     },

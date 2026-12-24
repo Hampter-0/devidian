@@ -19,7 +19,7 @@ const EMPTY: Record<InboxView, { icon: ReactNode; title: string; description: st
   activity: {
     icon: <InboxIcon />,
     title: "You're all caught up",
-    description: "What happens to your tasks and the ones you follow shows up here.",
+    description: "What happens to your tasks and notes, and to what you follow, shows up here.",
   },
   bookmarks: {
     icon: <Bookmark />,

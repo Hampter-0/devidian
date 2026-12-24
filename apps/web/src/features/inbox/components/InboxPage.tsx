@@ -1,4 +1,10 @@
-import type { InboxNotification, InboxTask, InboxView, Person } from "@devidian/shared";
+import type {
+  InboxNotification,
+  InboxTask,
+  InboxVaultItem,
+  InboxView,
+  Person,
+} from "@devidian/shared";
 import { cn } from "../../../lib/cn.js";
 import { todayIsoDate } from "../../../lib/iso-date.js";
 import { filterCount, type InboxFilters } from "../inbox-search.js";
@@ -16,6 +22,7 @@ interface InboxPageProps {
   besideTask: boolean;
   onFiltersChange: (changes: InboxFilters) => void;
   onOpen: (item: InboxNotification, task: InboxTask) => void;
+  onOpenVaultItem: (item: InboxNotification, vaultItem: InboxVaultItem) => void;
   onCloseTask: () => void;
   onCompleteTask: (task: InboxTask, completed: boolean) => Promise<unknown>;
 }
@@ -24,6 +31,12 @@ export function InboxPage(props: InboxPageProps) {
   const { view, filters, people, selectedId, besideTask, onOpen, onCompleteTask } = props;
   const inbox = useInbox(view, filters);
   const { density, setDensity } = useDensity();
+
+  function markRead(item: InboxNotification) {
+    if (!item.read) {
+      void inbox.change(item, { read: true });
+    }
+  }
 
   return (
     <div className={cn(besideTask && "lg:pr-[36rem]")}>
@@ -46,10 +59,12 @@ export function InboxPage(props: InboxPageProps) {
           people={people}
           today={todayIsoDate()}
           onOpen={(item, task) => {
-            if (!item.read) {
-              void inbox.change(item, { read: true });
-            }
+            markRead(item);
             onOpen(item, task);
+          }}
+          onOpenVaultItem={(item, vaultItem) => {
+            markRead(item);
+            props.onOpenVaultItem(item, vaultItem);
           }}
           onToggleTask={(task) =>
             void inbox.completeTask(task, (completed) => onCompleteTask(task, completed))

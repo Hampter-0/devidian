@@ -4,6 +4,7 @@ import type { Logger } from "../../config/logger.js";
 import { emailBrand } from "../email/email-brand.js";
 import type { Mailer } from "../email/mailer.js";
 import type { TaskAccessRepository } from "../tasks/task-access.repository.js";
+import type { VaultAccess } from "../vault/vault-access.js";
 import type { WorkspaceService } from "../workspace/workspace.service.js";
 import { createNotificationMailRepository } from "./notification-mail.repository.js";
 import { createNotificationMailService } from "./notification-mail.service.js";
@@ -21,10 +22,11 @@ interface NotificationsParts {
   mailer: Mailer;
   workspace: WorkspaceService;
   access: TaskAccessRepository;
+  vaultAccess: VaultAccess;
 }
 
 export function createNotifications(db: Database, parts: NotificationsParts) {
-  const { env, logger, mailer, workspace, access } = parts;
+  const { env, logger, mailer, workspace, access, vaultAccess } = parts;
   // In development emails without a server end up in the log.
   const mail = env.SMTP_HOST !== undefined || env.NODE_ENV !== "production";
   const settingsRepository = createNotificationSettingsRepository(db);
@@ -48,6 +50,7 @@ export function createNotifications(db: Database, parts: NotificationsParts) {
         repository: createNotificationMailRepository(db),
         people,
         access,
+        vaultAccess,
         mailer,
         unsubscribe,
         brand: () => emailBrand(workspace, env),

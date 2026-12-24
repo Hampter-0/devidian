@@ -14,14 +14,15 @@ interface ChannelSettingsProps {
 
 const LABELS: Record<SettingKind, [string, string]> = {
   assigned: ["Assigned to you", "Someone gives you a task"],
-  mentioned: ["Mentions", "Someone names you in a comment or description"],
-  commented: ["Comments", "On tasks you follow"],
+  mentioned: ["Mentions", "Someone names you in a comment, description or note"],
+  commented: ["Comments", "On tasks you follow, your notes and notes you commented on"],
   attached: ["Files added", "On tasks you follow"],
   added: ["Added to a task", "Someone wants you to follow along"],
   due: ["Due date changed", "On tasks you follow"],
   completed: ["Task completed", "A task you follow is done"],
   unblocked: ["Ready to start", "Nothing blocks your task anymore"],
   field: ["Field changed", "For fields that notify collaborators"],
+  shared: ["Shared with you", "Someone shares a note, folder or vault"],
   today: ["Your tasks for today", "One list every morning, with what is overdue"],
 };
 

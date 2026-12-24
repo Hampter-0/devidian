@@ -13,6 +13,7 @@ export const SETTING_KINDS = [
   "completed",
   "unblocked",
   "field",
+  "shared",
   "today",
 ] as const satisfies NotificationKind[];
 export const settingKindSchema = z.enum(SETTING_KINDS);
@@ -121,6 +122,7 @@ export const DEFAULT_NOTIFICATION_SETTINGS: NotificationSettings = {
     completed: appOnly,
     unblocked: both,
     field: appOnly,
+    shared: both,
     today: appOnly,
   },
   reminders: [

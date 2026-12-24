@@ -211,6 +211,13 @@
       "when": 1798071324803,
       "tag": "0029_vault_sharing",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1798074720998,
+      "tag": "0030_note_notifications",
+      "breakpoints": true
     }
   ]
 }
