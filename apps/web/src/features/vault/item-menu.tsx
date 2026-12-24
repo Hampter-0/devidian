@@ -11,6 +11,7 @@ import {
 import type { DropdownMenuItem } from "../../components/ui/DropdownMenu.js";
 import { canChange, canFill, canMoveTo, canShare } from "./rights.js";
 import { subjectOf } from "./share.api.js";
+import { templateItems } from "./template-menu.js";
 import type { VaultState } from "./use-vault.js";
 import { copyVaultLink } from "./vault-link.js";
 import { pathName, type TreeItem } from "./vault-tree.js";
@@ -45,6 +46,7 @@ export function itemMenu(state: VaultState, item: TreeItem): DropdownMenuItem[] 
         icon: <FilePlus2 />,
         onSelect: () => void state.addNote(item.id),
       },
+      ...templateItems(state, item.id),
       {
         label: "New folder",
         icon: <FolderPlus />,

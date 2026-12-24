@@ -66,6 +66,8 @@ import {
   type NoteCommentsService,
 } from "./modules/vault/note-comments.service.js";
 import { createNotesRepository } from "./modules/vault/notes.repository.js";
+import { createDailyService, type DailyService } from "./modules/vault/daily.service.js";
+import { createSettingsRepository } from "./modules/vault/settings.repository.js";
 import {
   createPropertiesService,
   type PropertiesService,
@@ -130,6 +132,7 @@ export interface Services extends NotificationServices {
   sprints: SprintsService;
   vault: VaultService;
   vaultFiles: VaultFilesService;
+  daily: DailyService;
   properties: PropertiesService;
   sharing: SharingService;
   noteComments: NoteCommentsService;
@@ -187,6 +190,7 @@ export function createServices(
   const notes = createNotesRepository(db);
   const shares = createSharesRepository(db);
   const tags = createTagsRepository(db);
+  const settings = createSettingsRepository(db);
   const vaultOf = createFindVault({
     projects: projectsRepository,
     teams: teamsRepository,
@@ -240,7 +244,16 @@ export function createServices(
     teams: createTeamsService(teamsRepository),
     projects: createProjectsService(projectsRepository),
     sections: createSectionsService(projectsRepository, sectionsRepository),
-    vault: createVaultService({ vaultOf, homes, folders, notes, tags, notices: noteNotices }),
+    vault: createVaultService({
+      vaultOf,
+      homes,
+      folders,
+      notes,
+      tags,
+      settings,
+      notices: noteNotices,
+    }),
+    daily: createDailyService({ vaultOf, folders, notes, settings }),
     properties: createPropertiesService({ vaultOf, notes, tags }),
     sharing: createSharingService({
       vaultOf,

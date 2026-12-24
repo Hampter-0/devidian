@@ -225,6 +225,13 @@
       "when": 1798075921972,
       "tag": "0031_note_properties",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1798078091537,
+      "tag": "0032_vault_settings",
+      "breakpoints": true
     }
   ]
 }

@@ -14,6 +14,8 @@ import type { Auth } from "../auth/auth.js";
 import { requireRole, signedInUser } from "../auth/require-role.js";
 import type { VaultFilesService } from "./vault-files.service.js";
 import type { NoteCommentsService } from "./note-comments.service.js";
+import { registerDaily } from "./daily.routes.js";
+import type { DailyService } from "./daily.service.js";
 import { registerNoteComments } from "./note-comments.routes.js";
 import { registerProperties } from "./properties.routes.js";
 import type { PropertiesService } from "./properties.service.js";
@@ -33,6 +35,7 @@ import type { VaultService } from "./vault.service.js";
 
 interface VaultRoutesParts {
   vault: VaultService;
+  daily: DailyService;
   properties: PropertiesService;
   sharing: SharingService;
   noteComments: NoteCommentsService;
@@ -143,6 +146,7 @@ export function registerVaultRoutes(app: FastifyInstance, parts: VaultRoutesPart
   for (const [base, placeOf] of places) {
     const scopeOf = scopeReader(placeOf);
     registerVault(app, base, scopeOf, parts);
+    registerDaily(app, base, scopeOf, parts);
     registerProperties(app, base, scopeOf, parts);
     registerSharing(app, base, scopeOf, parts);
     registerNoteComments(app, base, scopeOf, parts);

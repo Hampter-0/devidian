@@ -28,7 +28,7 @@ export function VaultSidebar({ className }: { className?: string }) {
           <Search className="size-4 shrink-0 text-text-muted" />
           <input
             aria-label="Search notes"
-            placeholder="Search notes"
+            placeholder="Search"
             value={query}
             onChange={(event) => {
               setQuery(event.target.value);

@@ -1,4 +1,5 @@
 import {
+  fillTemplate,
   linksTo,
   renameTagIn,
   tagsOf,
@@ -9,7 +10,9 @@ import {
   type NoteComment,
   type Share,
   type SharedVault,
+  type TemplateUse,
   type Vault,
+  type VaultSettings,
 } from "@devidian/shared";
 
 export type FakeNote = Omit<Note, "updatedAt" | "updatedBy">;
@@ -129,8 +132,17 @@ function noteResponse(
   body: unknown,
 ) {
   if (id === undefined) {
-    const { title = "Untitled", folderId } = body as Partial<FakeNote>;
-    return add(state, fakeNote(title, "", folderId));
+    const input = body as Partial<FakeNote> & { template?: TemplateUse };
+    const { title = "Untitled", folderId, template } = input;
+    if (taken(state, title)) {
+      return Response.json({ message: "There is already a note with this name" }, { status: 409 });
+    }
+    const made = fakeNote(title, "", folderId);
+    const source = state.notes.find((item) => item.id === template?.id);
+    if (source && template) {
+      Object.assign(made, fillTemplate(source, { ...template, title }));
+    }
+    return add(state, made);
   }
   const note = state.notes.find((item) => item.id === id);
   if (!note) {
@@ -228,6 +240,18 @@ export function vaultResponse(state: FakeVaultState, url: string, method: string
       `${title} ${content}`.toLowerCase().includes(words),
     );
     return Response.json(matching(found));
+  }
+  if (kind === "settings") {
+    state.vaultInfo.settings = body as VaultSettings;
+    return gone();
+  }
+  if (kind === "daily") {
+    const { day } = body as { day: string };
+    const found = state.notes.find(({ title }) => title === day);
+    if (found) {
+      return Response.json(shown(found));
+    }
+    return add(state, fakeNote(day, "", state.vaultInfo.settings?.dailyFolderId));
   }
   if (kind === "tags") {
     const { from, to } = body as { from: string; to: string };

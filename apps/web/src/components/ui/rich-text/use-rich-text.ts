@@ -108,6 +108,14 @@ export function useRichText(options: RichTextOptions) {
     noteTitles: titles,
     knownTags: tags?.known,
     takesFiles: files !== undefined,
+    // Adds markdown at the cursor.
+    insert: (markdown: string) => {
+      editor
+        .chain()
+        .focus()
+        .insertContent(parseMarkdown(markdown).content ?? [])
+        .run();
+    },
     // For files that are dropped next to the text; they go at its end.
     addFiles: (picked: File[]) => {
       takeFiles(editor, picked, editor.state.doc.content.size);
