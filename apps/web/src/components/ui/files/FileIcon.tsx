@@ -1,5 +1,13 @@
 import { fileType, type FileKind } from "@devidian/shared";
-import { File, FileAudio, FileImage, FileText, FileVideo, type LucideIcon } from "lucide-react";
+import {
+  File,
+  FileAudio,
+  FileImage,
+  FileSpreadsheet,
+  FileText,
+  FileVideo,
+  type LucideIcon,
+} from "lucide-react";
 import { cn } from "../../../lib/cn.js";
 
 const LOOKS: Record<FileKind, [LucideIcon, string]> = {
@@ -8,6 +16,8 @@ const LOOKS: Record<FileKind, [LucideIcon, string]> = {
   video: [FileVideo, "bg-obsidian-500"],
   audio: [FileAudio, "bg-warning"],
   text: [FileText, "bg-sky-500"],
+  markdown: [FileText, "bg-sky-500"],
+  sheet: [FileSpreadsheet, "bg-emerald-600"],
   other: [File, "bg-text-muted/60"],
 };
 

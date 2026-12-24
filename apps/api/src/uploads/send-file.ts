@@ -25,8 +25,8 @@ function disposition(name: string, download: boolean) {
 }
 
 function contentType(name: string) {
-  const { kind, mimeType } = fileType(name);
-  if (kind === "text") {
+  const { mimeType } = fileType(name);
+  if (mimeType === "text/plain") {
     return `${mimeType}; charset=utf-8`;
   }
   return mimeType;

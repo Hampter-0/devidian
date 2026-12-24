@@ -1,4 +1,5 @@
-export type FileKind = "image" | "pdf" | "video" | "audio" | "text" | "other";
+export type FileKind =
+  "image" | "pdf" | "video" | "audio" | "text" | "markdown" | "sheet" | "other";
 
 export interface FileType {
   kind: FileKind;
@@ -12,6 +13,9 @@ const video = (mimeType: string): FileType => ({ kind: "video", mimeType, label:
 const audio = (mimeType: string): FileType => ({ kind: "audio", mimeType, label: "Audio" });
 // Code and markup are shown as they are written, so nobody can upload a page that runs.
 const text = (label: string): FileType => ({ kind: "text", mimeType: "text/plain", label });
+const XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+const sheet = (mimeType: string, label: string): FileType => ({ kind: "sheet", mimeType, label });
+const markdown: FileType = { kind: "markdown", mimeType: "text/plain", label: "Markdown" };
 const other = (label: string): FileType => ({
   kind: "other",
   mimeType: "application/octet-stream",
@@ -38,8 +42,10 @@ const TYPES: Record<string, FileType> = {
   ogg: audio("audio/ogg"),
   txt: text("Text file"),
   log: text("Text file"),
-  md: text("Markdown"),
-  csv: text("CSV"),
+  md: markdown,
+  markdown,
+  csv: sheet("text/plain", "CSV"),
+  tsv: sheet("text/plain", "TSV"),
   json: text("JSON"),
   xml: text("XML"),
   yml: text("YAML"),
@@ -53,7 +59,8 @@ const TYPES: Record<string, FileType> = {
   doc: other("Word document"),
   docx: other("Word document"),
   xls: other("Spreadsheet"),
-  xlsx: other("Spreadsheet"),
+  xlsx: sheet(XLSX, "Spreadsheet"),
+  xlsm: sheet(XLSX, "Spreadsheet"),
   ppt: other("Presentation"),
   pptx: other("Presentation"),
   zip: other("ZIP file"),
