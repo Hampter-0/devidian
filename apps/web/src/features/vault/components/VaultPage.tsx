@@ -1,16 +1,18 @@
-import type { OpenNote, Person, Vault } from "@devidian/shared";
+import type { OpenNote, Person, Vault, VaultLinks } from "@devidian/shared";
 import { useRouter } from "@tanstack/react-router";
-import { FilePlus2 } from "lucide-react";
+import { FilePlus2, Waypoints } from "lucide-react";
 import { useState } from "react";
 import { Button } from "../../../components/ui/Button.js";
 import { EmptyState } from "../../../components/ui/EmptyState.js";
 import { VaultIcon } from "../../../components/ui/VaultIcon.js";
 import { cn } from "../../../lib/cn.js";
+import { GraphPane } from "../graph/GraphPane.js";
 import { canFill } from "../rights.js";
 import { useTagFilter } from "../use-tag-filter.js";
 import { useTreeDrag } from "../use-tree-drag.js";
 import { useVault } from "../use-vault.js";
 import { getNote } from "../vault.api.js";
+import { WHOLE_VAULT } from "../vault-route.js";
 import { VaultContext } from "../vault-context.js";
 import { DeleteItemDialog } from "./DeleteItemDialog.js";
 import { NotePane } from "./NotePane.js";
@@ -27,7 +29,10 @@ interface VaultPageProps {
   // The address names a note that isn't there.
   missing: boolean;
   people: Person[];
+  // Shown instead of a note.
+  graph: { around: string; links: VaultLinks } | undefined;
   onOpen: (id: string | undefined) => Promise<void>;
+  onGraph: (around: string) => Promise<void>;
   className?: string;
 }
 
@@ -61,7 +66,7 @@ function paneKey(note: OpenNote, reloaded: OpenNote | undefined) {
 
 // The tree of notes with the open one next to it; phones show one of the two.
 export function VaultPage(props: VaultPageProps) {
-  const { base, vault, note, missing, people, onOpen, className } = props;
+  const { base, vault, note, missing, people, graph, onOpen, onGraph, className } = props;
   const router = useRouter();
   const state = useVault({ base, vault, openId: note?.id, onOpen });
   const drag = useTreeDrag(vault, (item, folderId) => void state.move(item, folderId));
@@ -69,6 +74,10 @@ export function VaultPage(props: VaultPageProps) {
   const open = (id: string) => {
     filter.showNote();
     return state.open(id);
+  };
+  const showGraph = (around: string) => {
+    filter.showNote();
+    return onGraph(around);
   };
   const canAdd = canFill(vault, null);
   // The note as it was fetched again; an open note keeps its own text until this changes.
@@ -80,9 +89,11 @@ export function VaultPage(props: VaultPageProps) {
   }
 
   return (
-    <VaultContext.Provider value={{ ...state, open, drag, filter }}>
+    <VaultContext.Provider value={{ ...state, open, drag, filter, showGraph }}>
       <div data-fill-page className={cn("flex min-h-0 flex-1 border-border", className)}>
-        <VaultSidebar className={cn("flex", note && !filter.listFirst && "hidden md:flex")} />
+        <VaultSidebar
+          className={cn("flex", (note ?? graph) && !filter.listFirst && "hidden md:flex")}
+        />
         {note && (
           <NotePane
             key={paneKey(note, reloaded)}
@@ -93,19 +104,38 @@ export function VaultPage(props: VaultPageProps) {
             onReload={() => reload(note.id)}
           />
         )}
-        {!note && (
+        {graph && (
+          <GraphPane
+            {...graph}
+            className={cn(filter.listFirst && "hidden md:flex")}
+            onClose={() => void onOpen(undefined)}
+          />
+        )}
+        {!note && !graph && (
           <div className={cn("min-w-0 flex-1 pt-10", !missing && "hidden md:block")}>
             <EmptyState
               icon={<VaultIcon />}
               title={emptyTitle(missing)}
               description={emptyDescription(canAdd)}
               action={
-                canAdd && (
-                  <Button size="sm" onClick={() => void state.addNote(null)}>
-                    <FilePlus2 />
-                    New note
-                  </Button>
-                )
+                <div className="flex gap-2">
+                  {canAdd && (
+                    <Button size="sm" onClick={() => void state.addNote(null)}>
+                      <FilePlus2 />
+                      New note
+                    </Button>
+                  )}
+                  {vault.notes.length > 0 && (
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => void showGraph(WHOLE_VAULT)}
+                    >
+                      <Waypoints />
+                      Open graph
+                    </Button>
+                  )}
+                </div>
               }
             />
           </div>

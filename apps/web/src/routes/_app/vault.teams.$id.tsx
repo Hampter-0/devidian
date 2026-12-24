@@ -9,7 +9,7 @@ import { teamVault } from "../../features/vault/vault.api.js";
 export const Route = createFileRoute("/_app/vault/teams/$id")({
   staticData: { title: "Team vault" },
   validateSearch: vaultSearch,
-  loaderDeps: ({ search }) => ({ note: search.note }),
+  loaderDeps: ({ search }) => search,
   // An open note keeps its own text, so coming back loads it fresh.
   gcTime: 0,
   loader: async ({ context, params, deps }) => {
@@ -17,10 +17,7 @@ export const Route = createFileRoute("/_app/vault/teams/$id")({
     if (!team?.memberIds.includes(context.user.id)) {
       throw notFound();
     }
-    const [data, members] = await Promise.all([
-      loadVault(teamVault(team.id), deps.note),
-      listMembers(),
-    ]);
+    const [data, members] = await Promise.all([loadVault(teamVault(team.id), deps), listMembers()]);
     return { ...data, people: peopleOf(members, team.memberIds) };
   },
   component: TeamVault,
@@ -36,6 +33,7 @@ function TeamVault() {
       key={id}
       base={teamVault(id)}
       onOpen={(note) => navigate({ search: { note } })}
+      onGraph={(graph) => navigate({ search: { graph } })}
     />
   );
 }

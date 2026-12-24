@@ -2,6 +2,7 @@ import {
   noteMatchSchema,
   noteSchema,
   openNoteSchema,
+  vaultLinksSchema,
   vaultSchema,
   type CreateFolderInput,
   type SaveNoteInput,
@@ -48,6 +49,10 @@ export async function getNote(base: string, id: string) {
 export async function searchNotes(base: string, words: string) {
   const response = await apiFetch(`${base}/search?q=${encodeURIComponent(words)}`);
   return z.array(noteMatchSchema).parse(await response.json());
+}
+
+export async function getLinks(base: string) {
+  return vaultLinksSchema.parse(await (await apiFetch(`${base}/links`)).json());
 }
 
 interface NewNote {

@@ -8,11 +8,11 @@ import { COMPANY_VAULT } from "../../features/vault/vault.api.js";
 export const Route = createFileRoute("/_app/vault/company")({
   staticData: { title: "Workspace vault" },
   validateSearch: vaultSearch,
-  loaderDeps: ({ search }) => ({ note: search.note }),
+  loaderDeps: ({ search }) => search,
   // An open note keeps its own text, so coming back loads it fresh.
   gcTime: 0,
   loader: async ({ deps }) => {
-    const [data, members] = await Promise.all([loadVault(COMPANY_VAULT, deps.note), listMembers()]);
+    const [data, members] = await Promise.all([loadVault(COMPANY_VAULT, deps), listMembers()]);
     return { ...data, people: peopleOf(members) };
   },
   component: CompanyVault,
@@ -22,6 +22,11 @@ function CompanyVault() {
   const data = Route.useLoaderData();
   const navigate = Route.useNavigate();
   return (
-    <VaultPage {...data} base={COMPANY_VAULT} onOpen={(note) => navigate({ search: { note } })} />
+    <VaultPage
+      {...data}
+      base={COMPANY_VAULT}
+      onOpen={(note) => navigate({ search: { note } })}
+      onGraph={(graph) => navigate({ search: { graph } })}
+    />
   );
 }

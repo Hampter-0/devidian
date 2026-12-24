@@ -5,6 +5,7 @@ import {
   MoreHorizontal,
   SlidersHorizontal,
   UserPlus,
+  Waypoints,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button } from "../../../components/ui/Button.js";
@@ -13,6 +14,7 @@ import { Tooltip } from "../../../components/ui/Tooltip.js";
 import { todayIsoDate } from "../../../lib/iso-date.js";
 import { canFill, canShare } from "../rights.js";
 import { templateItems } from "../template-menu.js";
+import { WHOLE_VAULT } from "../vault-route.js";
 import { useVaultContext } from "../vault-context.js";
 
 interface ActionProps {
@@ -33,8 +35,16 @@ function Action({ label, onClick, children }: ActionProps) {
 
 function MoreActions() {
   const context = useVaultContext();
-  const items: DropdownMenuItem[] = templateItems(context, null);
-  if (canShare(context.vault)) {
+  const { vault } = context;
+  const items: DropdownMenuItem[] = [
+    {
+      label: "Open graph",
+      icon: <Waypoints />,
+      onSelect: () => void context.showGraph(WHOLE_VAULT),
+    },
+    ...templateItems(context, null),
+  ];
+  if (canShare(vault)) {
     items.push({
       label: "Share this vault",
       icon: <UserPlus />,
@@ -43,13 +53,15 @@ function MoreActions() {
       },
     });
   }
-  items.push({
-    label: "Daily notes and templates",
-    icon: <SlidersHorizontal />,
-    onSelect: () => {
-      context.setConfiguring(true);
-    },
-  });
+  if (vault.full) {
+    items.push({
+      label: "Daily notes and templates",
+      icon: <SlidersHorizontal />,
+      onSelect: () => {
+        context.setConfiguring(true);
+      },
+    });
+  }
   return (
     <DropdownMenu
       align="end"
@@ -79,13 +91,11 @@ export function VaultActions() {
         </>
       )}
       {vault.full && (
-        <>
-          <Action label="Today's note" onClick={() => void openDay(todayIsoDate())}>
-            <CalendarDays />
-          </Action>
-          <MoreActions />
-        </>
+        <Action label="Today's note" onClick={() => void openDay(todayIsoDate())}>
+          <CalendarDays />
+        </Action>
       )}
+      <MoreActions />
     </>
   );
 }

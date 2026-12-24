@@ -13,3 +13,14 @@ class StillResizeObserver implements ResizeObserver {
 
 globalThis.ResizeObserver = StillResizeObserver;
 Element.prototype.scrollIntoView = () => undefined;
+
+// jsdom has no media queries or captured pointers. Without motion a graph is placed at once.
+window.matchMedia = (media) =>
+  Object.assign(new EventTarget(), {
+    media,
+    matches: media.includes("reduced-motion"),
+    onchange: null,
+    addListener: () => undefined,
+    removeListener: () => undefined,
+  });
+Element.prototype.setPointerCapture = () => undefined;

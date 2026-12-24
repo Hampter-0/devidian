@@ -77,6 +77,15 @@ export const openNoteSchema = noteSchema.extend({
   backlinks: z.array(noteMatchSchema),
 });
 
+// The links between the notes of a vault, each once.
+export const vaultLinksSchema = z.array(
+  z.object({
+    from: z.string(),
+    // A title, as the note it names doesn't have to be there.
+    to: z.string(),
+  }),
+);
+
 // These would break a [[link]] to the note.
 const LINK_CHARACTERS = /[[\]|#\\`\n]/;
 
@@ -119,6 +128,7 @@ export type NoteEntry = z.infer<typeof noteEntrySchema>;
 export type Vault = z.infer<typeof vaultSchema>;
 export type Note = z.infer<typeof noteSchema>;
 export type NoteMatch = z.infer<typeof noteMatchSchema>;
+export type VaultLinks = z.infer<typeof vaultLinksSchema>;
 export type OpenNote = z.infer<typeof openNoteSchema>;
 export type CreateNoteInput = z.infer<typeof createNoteSchema>;
 export type UpdateNoteInput = z.infer<typeof updateNoteSchema>;

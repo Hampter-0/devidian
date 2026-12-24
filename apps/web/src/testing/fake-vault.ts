@@ -1,6 +1,7 @@
 import {
   fillTemplate,
   linksTo,
+  noteLinks,
   renameTagIn,
   tagsOf,
   renameLinks,
@@ -240,6 +241,12 @@ export function vaultResponse(state: FakeVaultState, url: string, method: string
       `${title} ${content}`.toLowerCase().includes(words),
     );
     return Response.json(matching(found));
+  }
+  if (kind === "links") {
+    const links = state.notes.flatMap(({ id, content }) =>
+      noteLinks(content).map(({ target }) => ({ from: id, to: target })),
+    );
+    return Response.json(links);
   }
   if (kind === "settings") {
     state.vaultInfo.settings = body as VaultSettings;

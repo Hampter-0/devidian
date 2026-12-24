@@ -3,19 +3,19 @@ import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { listMembers } from "../../features/members/members.api.js";
 import { VaultPage } from "../../features/vault/components/VaultPage.js";
 import { peopleOf } from "../../features/vault/vault-people.js";
-import { loadVault, vaultSearch } from "../../features/vault/vault-route.js";
+import { loadVault, vaultSearch, type VaultSearch } from "../../features/vault/vault-route.js";
 import { vaultById } from "../../features/vault/vault.api.js";
 import { ApiError } from "../../lib/api.js";
 
 export const Route = createFileRoute("/_app/vault/shared/$id")({
   staticData: { title: "Shared vault" },
   validateSearch: vaultSearch,
-  loaderDeps: ({ search }) => ({ note: search.note }),
+  loaderDeps: ({ search }) => search,
   // An open note keeps its own text, so coming back loads it fresh.
   gcTime: 0,
   loader: async ({ params, deps, location }) => {
     const [data, members] = await Promise.all([
-      loadVault(vaultById(params.id), deps.note).catch(orNotFound),
+      loadVault(vaultById(params.id), deps).catch(orNotFound),
       listMembers(),
     ]);
     if (data.vault.full) {
@@ -33,7 +33,7 @@ function orNotFound(error: unknown): never {
   throw error;
 }
 
-function toOwnPage({ kind, id }: VaultHome, search: { note?: string | undefined }, hash: string) {
+function toOwnPage({ kind, id }: VaultHome, search: VaultSearch, hash: string) {
   if (kind === "project") {
     return redirect({ to: "/projects/$key/vault", params: { key: id ?? "" }, search, hash });
   }
@@ -56,6 +56,7 @@ function SharedVault() {
       key={id}
       base={vaultById(id)}
       onOpen={(note) => navigate({ search: { note } })}
+      onGraph={(graph) => navigate({ search: { graph } })}
     />
   );
 }
