@@ -1,4 +1,4 @@
-import type { Person } from "@devidian/shared";
+import { sameTag, tagPlaces, uniqueTags, type Person } from "@devidian/shared";
 import { useEditorState } from "@tiptap/react";
 import { useState, type KeyboardEvent } from "react";
 import { matchingCommands, type TextCommand } from "./commands.js";
@@ -7,16 +7,31 @@ import { triggerAt } from "./trigger.js";
 import type { RichTextState } from "./use-rich-text.js";
 
 const PEOPLE_SHOWN = 6;
-const NOTES_SHOWN = 8;
+const NAMES_SHOWN = 8;
 
-// Titles that start with what is typed come first.
-function matchingTitles(titles: string[], query: string) {
+// Names that start with what is typed come first.
+function matchingNames(names: string[], query: string) {
   const needle = query.trim().toLowerCase();
-  const starts = (title: string) => Number(title.toLowerCase().startsWith(needle));
-  return titles
-    .filter((title) => title.toLowerCase().includes(needle))
+  const starts = (name: string) => Number(name.toLowerCase().startsWith(needle));
+  return names
+    .filter((name) => name.toLowerCase().includes(needle))
     .sort((a, b) => starts(b) - starts(a))
-    .slice(0, NOTES_SHOWN);
+    .slice(0, NAMES_SHOWN);
+}
+
+// Nothing for a tag that is all there, so Enter goes on to the next line.
+function matchingTags(tags: string[], query: string) {
+  if (tags.some((tag) => sameTag(tag, query))) {
+    return [];
+  }
+  return matchingNames(tags, query);
+}
+
+// The tags in the text, without the one being typed.
+function otherTags(text: string, query: string) {
+  const tags = tagPlaces(text).map(({ tag }) => tag);
+  const typed = tags.findIndex((tag) => sameTag(tag, query));
+  return tags.filter((_, index) => index !== typed);
 }
 
 function step(key: string, active: number, count: number) {
@@ -26,17 +41,21 @@ function step(key: string, active: number, count: number) {
   return (active + count - 1) % count;
 }
 
-// The commands, people or notes that fit what is typed after a /, @ or [[.
+// The commands, people, tags or notes that fit what is typed after a /, @, # or [[.
 export function useSuggestions(
-  { editor, setPanel, takesFiles, pickFor, noteTitles }: RichTextState,
+  { editor, setPanel, takesFiles, pickFor, noteTitles, knownTags, text }: RichTextState,
   people: Person[],
 ) {
   const trigger = useEditorState({
     editor,
-    selector: (state) => triggerAt(state.editor, noteTitles !== undefined),
+    selector: (state) =>
+      triggerAt(state.editor, {
+        notes: noteTitles !== undefined,
+        tags: knownTags !== undefined,
+      }),
   });
   const [choice, setChoice] = useState({ query: "", index: 0 });
-  // The /, @ or [[ that Escape closed the list for.
+  // The /, @, # or [[ that Escape closed the list for.
   const [dismissed, setDismissed] = useState<number>();
   if (dismissed !== undefined && trigger?.from !== dismissed) {
     setDismissed(undefined);
@@ -45,6 +64,7 @@ export function useSuggestions(
   let commands: TextCommand[] = [];
   let persons: Person[] = [];
   let notes: string[] = [];
+  let tags: string[] = [];
   if (trigger?.kind === "command" && trigger.from !== dismissed) {
     commands = matchingCommands(trigger.query, takesFiles);
   }
@@ -52,9 +72,13 @@ export function useSuggestions(
     persons = matchingPeople(people, trigger.query).slice(0, PEOPLE_SHOWN);
   }
   if (trigger?.kind === "note" && trigger.from !== dismissed) {
-    notes = matchingTitles(noteTitles ?? [], trigger.query);
+    notes = matchingNames(noteTitles ?? [], trigger.query);
   }
-  const count = commands.length + persons.length + notes.length;
+  if (trigger?.kind === "tag" && trigger.from !== dismissed) {
+    const all = uniqueTags([...(knownTags ?? []), ...otherTags(text, trigger.query)]);
+    tags = matchingTags(all, trigger.query);
+  }
+  const count = commands.length + persons.length + notes.length + tags.length;
   let active = 0;
   if (choice.query === trigger?.query && choice.index < count) {
     active = choice.index;
@@ -86,8 +110,18 @@ export function useSuggestions(
       .run();
   }
 
+  function pickTag(tag: string) {
+    replaced()
+      .insertContent({ type: "text", text: `#${tag} ` })
+      .run();
+  }
+
   function pick() {
     const [command, person, title] = [commands[active], persons[active], notes[active]];
+    const tag = tags[active];
+    if (tag) {
+      pickTag(tag);
+    }
     if (title) {
       pickNote(title);
     }
@@ -128,10 +162,12 @@ export function useSuggestions(
     commands,
     persons,
     notes,
+    tags,
     active,
     pickCommand,
     pickPerson,
     pickNote,
+    pickTag,
     handleKey,
   };
 }

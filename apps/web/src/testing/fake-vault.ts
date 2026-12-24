@@ -1,5 +1,7 @@
 import {
   linksTo,
+  renameTagIn,
+  tagsOf,
   renameLinks,
   type AddSharesInput,
   type Folder,
@@ -17,14 +19,22 @@ export interface FakeVaultState {
   folders: Folder[];
   notes: FakeNote[];
   // Whose vault it is and what you may do in it.
-  vaultInfo: Omit<Vault, "folders" | "notes">;
+  vaultInfo: Omit<Vault, "folders" | "notes" | "properties">;
   shares: Share[];
   comments: NoteComment[];
   sharedVaults: SharedVault[];
 }
 
 export function fakeNote(title: string, content = "", folderId: string | null = null): FakeNote {
-  return { id: crypto.randomUUID(), title, content, folderId, version: 1, level: "editor" };
+  return {
+    id: crypto.randomUUID(),
+    title,
+    content,
+    folderId,
+    properties: [],
+    version: 1,
+    level: "editor",
+  };
 }
 
 export function fakeFolder(name: string, parentId: string | null = null): Folder {
@@ -129,6 +139,9 @@ function noteResponse(
   if (action === "content") {
     return save(note, body as FakeNote);
   }
+  if (action === "properties") {
+    return Response.json(shown(Object.assign(note, { properties: (body as Note).properties })));
+  }
   if (action === "duplicate") {
     return add(state, fakeNote(`${note.title} copy`, note.content, note.folderId));
   }
@@ -216,6 +229,13 @@ export function vaultResponse(state: FakeVaultState, url: string, method: string
     );
     return Response.json(matching(found));
   }
+  if (kind === "tags") {
+    const { from, to } = body as { from: string; to: string };
+    for (const note of state.notes) {
+      note.content = renameTagIn(note.content, from, to);
+    }
+    return gone();
+  }
   if (kind === "folders") {
     return folderResponse(state, more[0], method, body);
   }
@@ -228,5 +248,12 @@ export function vaultResponse(state: FakeVaultState, url: string, method: string
   if (kind === "notes") {
     return noteResponse(state, more, method, body);
   }
-  return Response.json({ ...state.vaultInfo, folders: state.folders, notes: state.notes });
+  return Response.json({
+    ...state.vaultInfo,
+    folders: state.folders,
+    notes: state.notes.map((note) => ({ ...note, tags: tagsOf(note.content, note.properties) })),
+    properties: state.notes
+      .flatMap(({ properties }) => properties)
+      .filter(({ type }) => type !== "tags"),
+  });
 }

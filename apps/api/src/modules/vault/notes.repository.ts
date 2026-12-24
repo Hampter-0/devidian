@@ -1,5 +1,10 @@
 import { and, eq, ilike, note, or, sql, user, type Database } from "@devidian/db";
-import { renameLinks, type SaveNoteInput } from "@devidian/shared";
+import {
+  notePropertiesSchema,
+  renameLinks,
+  type NoteProperty,
+  type SaveNoteInput,
+} from "@devidian/shared";
 import type { StoredEntry, StoredNote } from "./vault-view.js";
 
 export interface NoteText extends StoredEntry {
@@ -10,6 +15,7 @@ interface NewNote {
   title: string;
   folderId: string | null;
   content?: string;
+  properties?: NoteProperty[];
 }
 
 interface NoteChanges {
@@ -52,6 +58,7 @@ export function createNotesRepository(db: Database): NotesRepository {
         .select({
           ...entry,
           content: note.content,
+          properties: note.properties,
           version: note.version,
           updatedAt: note.updatedAt,
           updatedBy: { id: user.id, name: user.name, image: user.image },
@@ -59,7 +66,11 @@ export function createNotesRepository(db: Database): NotesRepository {
         .from(note)
         .leftJoin(user, eq(user.id, note.updatedById))
         .where(inVault(vaultId, id));
-      return row && { ...row, updatedAt: row.updatedAt.toISOString() };
+      if (!row) {
+        return undefined;
+      }
+      const properties = notePropertiesSchema.parse(row.properties);
+      return { ...row, properties, updatedAt: row.updatedAt.toISOString() };
     },
     create: async (vaultId, input, userId) => {
       const [row] = await db
@@ -113,10 +124,16 @@ export function createNotesRepository(db: Database): NotesRepository {
     withLinks: (vaultId) => db.select(text).from(note).where(hasLinks(vaultId)).orderBy(byTitle),
     search: (vaultId, words) => {
       const inTitle = ilike(note.title, pattern(words));
+      const inProperties = sql`jsonb_path_query_array(${note.properties}, '$[*].value')::text ilike ${pattern(words)}`;
       return db
         .select(text)
         .from(note)
-        .where(and(eq(note.vaultId, vaultId), or(inTitle, ilike(note.content, pattern(words)))))
+        .where(
+          and(
+            eq(note.vaultId, vaultId),
+            or(inTitle, ilike(note.content, pattern(words)), inProperties),
+          ),
+        )
         .orderBy(sql`${inTitle} desc`, byTitle);
     },
   };

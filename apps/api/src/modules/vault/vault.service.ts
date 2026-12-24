@@ -17,6 +17,8 @@ import type { NotesRepository } from "./notes.repository.js";
 import type { FindVault, VaultScope } from "./vault-home.js";
 import { createFolderActions, type FolderActions } from "./folder-actions.js";
 import { canHold, mayFill, mayMove, type VaultProblem } from "./vault-rules.js";
+import type { TagsRepository } from "./tags.repository.js";
+import { tagsAndNames } from "./vault-tags.js";
 import type { VaultRoom } from "./vault-room.js";
 import { viewFolder, viewNote } from "./vault-view.js";
 
@@ -36,13 +38,14 @@ interface VaultParts {
   homes: Pick<HomesRepository, "find">;
   folders: FoldersRepository;
   notes: NotesRepository;
+  tags: Pick<TagsRepository, "list">;
   notices: Pick<NoteNotices, "mentioned">;
 }
 
 const MATCHES = 50;
 
 export function createVaultService(parts: VaultParts): VaultService {
-  const { vaultOf, homes, folders, notes, notices } = parts;
+  const { vaultOf, homes, folders, notes, tags, notices } = parts;
 
   async function read(room: VaultRoom, id: string): Promise<Note | VaultProblem> {
     const found = await notes.find(room.vaultId, id);
@@ -85,17 +88,24 @@ export function createVaultService(parts: VaultParts): VaultService {
       if (!home) {
         return "not-found";
       }
-      const [allFolders, allNotes] = await Promise.all([
+      const [allFolders, allNotes, tagged] = await Promise.all([
         folders.list(room.vaultId),
         notes.list(room.vaultId),
+        tags.list(room.vaultId),
       ]);
+      const { tagsById, properties } = tagsAndNames(
+        tagged.filter((note) => room.levelOf(note) !== undefined),
+      );
       return {
         id: room.vaultId,
         home,
         full: room.full,
         level: room.levelIn(null) ?? null,
         folders: allFolders.flatMap((folder) => viewFolder(room, folder)),
-        notes: allNotes.flatMap((note) => viewNote(room, note)),
+        notes: allNotes.flatMap((note) =>
+          viewNote(room, { ...note, tags: tagsById.get(note.id) ?? [] }),
+        ),
+        properties,
       };
     },
     open: async (scope, id) => {
@@ -151,12 +161,12 @@ export function createVaultService(parts: VaultParts): VaultService {
       if (!at) {
         return "not-found";
       }
-      const { folderId, content, title: original } = at.stored;
+      const { folderId, content, properties, title: original } = at.stored;
       if (!mayFill(at.room, folderId)) {
         return "forbidden";
       }
       const title = await freeTitle(at.room.vaultId, `${original.slice(0, 180)} copy`);
-      return make(at.room, { title, folderId, content }, scope.actor.id);
+      return make(at.room, { title, folderId, content, properties }, scope.actor.id);
     },
     update: async (scope, id, input) => {
       const at = await enterNote(scope, id);

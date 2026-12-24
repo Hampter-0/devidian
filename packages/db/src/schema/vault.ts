@@ -4,6 +4,7 @@ import {
   check,
   index,
   integer,
+  jsonb,
   pgTable,
   text,
   timestamp,
@@ -70,6 +71,8 @@ export const note = pgTable(
     title: text().notNull(),
     // Markdown.
     content: text().notNull().default(""),
+    // Matches notePropertiesSchema in @devidian/shared.
+    properties: jsonb().notNull().default([]),
     version: integer().notNull().default(1),
     createdById: uuid().references(() => user.id, { onDelete: "set null" }),
     updatedById: uuid().references(() => user.id, { onDelete: "set null" }),

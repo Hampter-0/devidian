@@ -7,12 +7,14 @@ import { EmptyState } from "../../../components/ui/EmptyState.js";
 import { VaultIcon } from "../../../components/ui/VaultIcon.js";
 import { cn } from "../../../lib/cn.js";
 import { canFill } from "../rights.js";
+import { useTagFilter } from "../use-tag-filter.js";
 import { useTreeDrag } from "../use-tree-drag.js";
 import { useVault } from "../use-vault.js";
 import { getNote } from "../vault.api.js";
 import { VaultContext } from "../vault-context.js";
 import { DeleteItemDialog } from "./DeleteItemDialog.js";
 import { NotePane } from "./NotePane.js";
+import { RenameTagDialog } from "./RenameTagDialog.js";
 import { ShareDialog } from "./ShareDialog.js";
 import { VaultSidebar } from "./VaultSidebar.js";
 
@@ -61,6 +63,11 @@ export function VaultPage(props: VaultPageProps) {
   const router = useRouter();
   const state = useVault({ base, vault, openId: note?.id, onOpen });
   const drag = useTreeDrag(vault, (item, folderId) => void state.move(item, folderId));
+  const filter = useTagFilter();
+  const open = (id: string) => {
+    filter.showNote();
+    return state.open(id);
+  };
   const canAdd = canFill(vault, null);
   // The note as it was fetched again; an open note keeps its own text until this changes.
   const [reloaded, setReloaded] = useState<OpenNote>();
@@ -71,14 +78,15 @@ export function VaultPage(props: VaultPageProps) {
   }
 
   return (
-    <VaultContext.Provider value={{ ...state, drag }}>
+    <VaultContext.Provider value={{ ...state, open, drag, filter }}>
       <div data-fill-page className={cn("flex min-h-0 flex-1 border-border", className)}>
-        <VaultSidebar className={cn("flex", note && "hidden md:flex")} />
+        <VaultSidebar className={cn("flex", note && !filter.listFirst && "hidden md:flex")} />
         {note && (
           <NotePane
             key={paneKey(note, reloaded)}
             note={newest(note, reloaded)}
             people={people}
+            className={cn(filter.listFirst && "hidden md:flex")}
             onClose={() => void onOpen(undefined)}
             onReload={() => reload(note.id)}
           />
@@ -101,6 +109,7 @@ export function VaultPage(props: VaultPageProps) {
           </div>
         )}
       </div>
+      {state.renamingTag && <RenameTagDialog tag={state.renamingTag} />}
       {state.sharing && <ShareDialog subject={state.sharing} />}
       {state.deleting && <DeleteItemDialog item={state.deleting} />}
     </VaultContext.Provider>

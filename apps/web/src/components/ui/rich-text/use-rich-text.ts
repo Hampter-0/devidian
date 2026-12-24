@@ -6,6 +6,7 @@ import { RICH_TEXT } from "./extensions.js";
 import { parseMarkdown, toMarkdown } from "./markdown.js";
 import { MentionNames, mentionPeople } from "./mention-names.js";
 import { NoteNames, setLinkedNotes, setNoteTitles, type LinkedNotes } from "./note-names.js";
+import { setTextTags, TagNames, type TextTags } from "./tag-names.js";
 import {
   pickTextFiles,
   setTextFiles,
@@ -25,6 +26,8 @@ interface RichTextOptions {
   files?: TextFilesHandlers;
   // Left out for a text that can't link to notes.
   notes?: LinkedNotes;
+  // Left out for a text without tags.
+  tags?: TextTags;
 }
 
 function focusPlace(autoFocus: boolean) {
@@ -40,7 +43,7 @@ export type Panel = "emoji" | "link";
 // An editor for markdown, and what is open at its cursor.
 export function useRichText(options: RichTextOptions) {
   const { label, placeholder, initial, people, autoFocus = false, files, notes } = options;
-  const { readOnly = false } = options;
+  const { readOnly = false, tags } = options;
   const [panel, setPanel] = useState<Panel>();
   const [text, setText] = useState(initial);
   const extensions = useMemo(
@@ -48,6 +51,7 @@ export function useRichText(options: RichTextOptions) {
       ...RICH_TEXT,
       MentionNames,
       NoteNames,
+      TagNames,
       TextFiles,
       Placeholder.configure({
         placeholder: ({ editor }) => {
@@ -86,6 +90,7 @@ export function useRichText(options: RichTextOptions) {
   useEffect(() => {
     setTextFiles(editor, files);
     setLinkedNotes(editor, notes);
+    setTextTags(editor, tags);
   });
 
   const titles = notes?.titles;
@@ -101,6 +106,7 @@ export function useRichText(options: RichTextOptions) {
     panel,
     setPanel,
     noteTitles: titles,
+    knownTags: tags?.known,
     takesFiles: files !== undefined,
     // For files that are dropped next to the text; they go at its end.
     addFiles: (picked: File[]) => {
