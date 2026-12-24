@@ -6,6 +6,7 @@ import {
   CheckSquare,
   Home,
   Inbox,
+  LayoutTemplate,
   Share2,
   UserRound,
   Users,
@@ -43,6 +44,7 @@ export function searchPages({ workspaceName, isAdmin, teams }: PagesInput) {
     page("/settings/notifications", "Notifications", <Bell />, "settings email reminders"),
     page("/settings/members", "Members", <Users />, "settings people invite"),
     page("/settings/teams", "Teams", <UsersRound />, "settings"),
+    page("/settings/templates", "Templates", <LayoutTemplate />, "settings project"),
   ];
   if (isAdmin) {
     pages.push(page("/settings/workspace", "Workspace", <Building2 />, "settings name logo"));

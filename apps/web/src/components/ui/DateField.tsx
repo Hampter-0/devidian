@@ -1,21 +1,21 @@
 import { CalendarDays } from "lucide-react";
 import { Popover } from "radix-ui";
 import { useState } from "react";
-import { Button } from "../../../components/ui/Button.js";
-import { Calendar } from "../../../components/ui/Calendar.js";
-import { PopoverPanel } from "../../../components/ui/PopoverPanel.js";
-import { plainDate } from "../../../lib/due-date.js";
-import { todayIsoDate } from "../../../lib/iso-date.js";
+import { Button } from "./Button.js";
+import { Calendar } from "./Calendar.js";
+import { PopoverPanel } from "./PopoverPanel.js";
+import { plainDate } from "../../lib/due-date.js";
+import { todayIsoDate } from "../../lib/iso-date.js";
 
-interface SprintDateFieldProps {
+interface DateFieldProps {
   label: string;
   value: string;
-  // The first day of the sprint, to show the whole range.
+  // The first day of a range that ends here, to show all of it.
   from?: string;
   onChange: (day: string) => void;
 }
 
-export function SprintDateField({ label, value, from, onChange }: SprintDateFieldProps) {
+export function DateField({ label, value, from, onChange }: DateFieldProps) {
   const [open, setOpen] = useState(false);
   const today = todayIsoDate();
   const shown = plainDate(value, today);

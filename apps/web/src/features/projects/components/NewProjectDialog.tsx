@@ -8,7 +8,10 @@ import { Dialog } from "../../../components/ui/Dialog.js";
 import { FormField } from "../../../components/ui/FormField.js";
 import { ApiError } from "../../../lib/api.js";
 import { fieldErrors, formValues, type FieldErrors } from "../../../lib/form.js";
+import { todayIsoDate } from "../../../lib/iso-date.js";
 import { createProject } from "../projects.api.js";
+import { TemplateFields, variableValues } from "../templates/TemplateFields.js";
+import { useTemplates } from "../templates/use-templates.js";
 import { ColorPicker } from "./ColorPicker.js";
 import { ProjectAccessFields } from "./ProjectAccessFields.js";
 
@@ -16,15 +19,22 @@ interface NewProjectDialogProps {
   teams: Team[];
   // Everyone except yourself; you are always added.
   people: Member[];
+  // The template to start with.
+  templateId?: string;
   // When something else than its own button opens it.
   controls?: { open: boolean; onOpenChange: (open: boolean) => void };
 }
 
-export function NewProjectDialog({ teams, people, controls }: NewProjectDialogProps) {
+export function NewProjectDialog(props: NewProjectDialogProps) {
+  const { teams, people, templateId = "", controls } = props;
   const router = useRouter();
   const navigate = useNavigate();
   const [ownOpen, setOwnOpen] = useState(false);
   const { open, onOpenChange } = controls ?? { open: ownOpen, onOpenChange: setOwnOpen };
+  const templates = useTemplates(open);
+  const [chosen, setChosen] = useState(templateId);
+  const template = templates.find(({ id }) => id === chosen);
+  const [startDate, setStartDate] = useState(todayIsoDate);
   const [key, setKey] = useState("");
   const [keyEdited, setKeyEdited] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -33,6 +43,8 @@ export function NewProjectDialog({ teams, people, controls }: NewProjectDialogPr
 
   function handleOpenChange(next: boolean) {
     onOpenChange(next);
+    setChosen(templateId);
+    setStartDate(todayIsoDate());
     setKey("");
     setKeyEdited(false);
     setErrors({});
@@ -53,7 +65,12 @@ export function NewProjectDialog({ teams, people, controls }: NewProjectDialogPr
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const values = formValues(event.currentTarget, ["teamIds", "memberIds"]);
-    const parsed = createProjectSchema.safeParse(values);
+    const use = template && {
+      id: template.id,
+      startDate,
+      values: variableValues(event.currentTarget),
+    };
+    const parsed = createProjectSchema.safeParse({ ...values, template: use });
     if (!parsed.success) {
       setErrors(fieldErrors(parsed.error));
       return;
@@ -105,7 +122,14 @@ export function NewProjectDialog({ teams, people, controls }: NewProjectDialogPr
           hint={`Tasks will be numbered ${example}-1, ${example}-2, ...`}
           error={errors.key}
         />
-        <ColorPicker />
+        <TemplateFields
+          templates={templates}
+          template={template}
+          startDate={startDate}
+          onTemplate={setChosen}
+          onStartDate={setStartDate}
+        />
+        <ColorPicker key={template?.id} defaultValue={template?.color} />
         <ProjectAccessFields teams={teams} people={people} />
         {failed && <Alert>Could not create the project. Try again.</Alert>}
         <Button type="submit" className="w-full" disabled={pending}>

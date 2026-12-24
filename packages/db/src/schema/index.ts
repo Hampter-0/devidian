@@ -24,3 +24,4 @@ export { myTaskPlace } from "./my-task.js";
 export { customField, customFieldOption, projectField, taskFieldValue } from "./field.js";
 export { note, vault, vaultFile, vaultFolder } from "./vault.js";
 export { noteComment, shareLevel, vaultShare } from "./vault-sharing.js";
+export { projectTemplate, projectTemplateFile } from "./project-template.js";

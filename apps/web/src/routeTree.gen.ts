@@ -35,6 +35,7 @@ import { Route as AppSettingsAccountRouteImport } from './routes/_app/settings/a
 import { Route as AppSettingsMembersRouteImport } from './routes/_app/settings/members'
 import { Route as AppSettingsNotificationsRouteImport } from './routes/_app/settings/notifications'
 import { Route as AppSettingsTeamsRouteImport } from './routes/_app/settings/teams'
+import { Route as AppSettingsTemplatesRouteImport } from './routes/_app/settings/templates'
 import { Route as AppSettingsWorkspaceRouteImport } from './routes/_app/settings/workspace'
 import { Route as AppTasksRefRouteImport } from './routes/_app/tasks.$ref'
 import { Route as AppVaultIndexRouteImport } from './routes/_app/vault.index'
@@ -181,6 +182,11 @@ const AppSettingsTeamsRoute = AppSettingsTeamsRouteImport.update({
   path: '/teams',
   getParentRoute: () => AppSettingsRoute,
 } as any)
+const AppSettingsTemplatesRoute = AppSettingsTemplatesRouteImport.update({
+  id: '/templates',
+  path: '/templates',
+  getParentRoute: () => AppSettingsRoute,
+} as any)
 const AppSettingsWorkspaceRoute = AppSettingsWorkspaceRouteImport.update({
   id: '/workspace',
   path: '/workspace',
@@ -280,6 +286,7 @@ export interface FileRoutesByFullPath {
   '/settings/members': typeof AppSettingsMembersRoute
   '/settings/notifications': typeof AppSettingsNotificationsRoute
   '/settings/teams': typeof AppSettingsTeamsRoute
+  '/settings/templates': typeof AppSettingsTemplatesRoute
   '/settings/workspace': typeof AppSettingsWorkspaceRoute
   '/tasks/$ref': typeof AppTasksRefRoute
   '/vault/company': typeof AppVaultCompanyRoute
@@ -317,6 +324,7 @@ export interface FileRoutesByTo {
   '/settings/members': typeof AppSettingsMembersRoute
   '/settings/notifications': typeof AppSettingsNotificationsRoute
   '/settings/teams': typeof AppSettingsTeamsRoute
+  '/settings/templates': typeof AppSettingsTemplatesRoute
   '/settings/workspace': typeof AppSettingsWorkspaceRoute
   '/tasks/$ref': typeof AppTasksRefRoute
   '/vault/company': typeof AppVaultCompanyRoute
@@ -361,6 +369,7 @@ export interface FileRoutesById {
   '/_app/settings/members': typeof AppSettingsMembersRoute
   '/_app/settings/notifications': typeof AppSettingsNotificationsRoute
   '/_app/settings/teams': typeof AppSettingsTeamsRoute
+  '/_app/settings/templates': typeof AppSettingsTemplatesRoute
   '/_app/settings/workspace': typeof AppSettingsWorkspaceRoute
   '/_app/tasks/$ref': typeof AppTasksRefRoute
   '/_app/vault/company': typeof AppVaultCompanyRoute
@@ -405,6 +414,7 @@ export interface FileRouteTypes {
     | '/settings/members'
     | '/settings/notifications'
     | '/settings/teams'
+    | '/settings/templates'
     | '/settings/workspace'
     | '/tasks/$ref'
     | '/vault/company'
@@ -442,6 +452,7 @@ export interface FileRouteTypes {
     | '/settings/members'
     | '/settings/notifications'
     | '/settings/teams'
+    | '/settings/templates'
     | '/settings/workspace'
     | '/tasks/$ref'
     | '/vault/company'
@@ -485,6 +496,7 @@ export interface FileRouteTypes {
     | '/_app/settings/members'
     | '/_app/settings/notifications'
     | '/_app/settings/teams'
+    | '/_app/settings/templates'
     | '/_app/settings/workspace'
     | '/_app/tasks/$ref'
     | '/_app/vault/company'
@@ -700,6 +712,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsTeamsRouteImport
       parentRoute: typeof AppSettingsRoute
     }
+    '/_app/settings/templates': {
+      id: '/_app/settings/templates'
+      path: '/templates'
+      fullPath: '/settings/templates'
+      preLoaderRoute: typeof AppSettingsTemplatesRouteImport
+      parentRoute: typeof AppSettingsRoute
+    }
     '/_app/settings/workspace': {
       id: '/_app/settings/workspace'
       path: '/workspace'
@@ -845,6 +864,7 @@ interface AppSettingsRouteChildren {
   AppSettingsMembersRoute: typeof AppSettingsMembersRoute
   AppSettingsNotificationsRoute: typeof AppSettingsNotificationsRoute
   AppSettingsTeamsRoute: typeof AppSettingsTeamsRoute
+  AppSettingsTemplatesRoute: typeof AppSettingsTemplatesRoute
   AppSettingsWorkspaceRoute: typeof AppSettingsWorkspaceRoute
   AppSettingsIndexRoute: typeof AppSettingsIndexRoute
 }
@@ -854,6 +874,7 @@ const AppSettingsRouteChildren: AppSettingsRouteChildren = {
   AppSettingsMembersRoute: AppSettingsMembersRoute,
   AppSettingsNotificationsRoute: AppSettingsNotificationsRoute,
   AppSettingsTeamsRoute: AppSettingsTeamsRoute,
+  AppSettingsTemplatesRoute: AppSettingsTemplatesRoute,
   AppSettingsWorkspaceRoute: AppSettingsWorkspaceRoute,
   AppSettingsIndexRoute: AppSettingsIndexRoute,
 }

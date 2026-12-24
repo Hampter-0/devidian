@@ -16,6 +16,7 @@ import { fakeTwoFactorState, twoFactorChallenge } from "./fake-two-factor.js";
 import { fakeMembersState, membersResponse, type FakeMembersState } from "./fake-members.js";
 import { fieldsResponse } from "./fake-fields.js";
 import { myTasksResponse } from "./fake-my-tasks.js";
+import { templatesResponse, type FakeTemplatesState } from "./fake-templates.js";
 import { projectsResponse, type FakeProjectsState } from "./fake-projects.js";
 import type { FakeStoriesState } from "./fake-comments.js";
 import { taskExtrasResponse } from "./fake-task-extras.js";
@@ -46,6 +47,7 @@ interface FakeApiState
     FakeMembersState,
     FakeTeamsState,
     FakeProjectsState,
+    FakeTemplatesState,
     FakeStoriesState,
     FakeInboxState,
     FakeVaultState,
@@ -135,6 +137,7 @@ function respond(state: FakeApiState, url: string, method: string, body: unknown
     inboxResponse(state, url, method, body) ??
     taskExtrasResponse(state, me, url, method, body) ??
     fieldsResponse(state, url, method, body) ??
+    templatesResponse(state, me, url, method, body) ??
     projectsResponse(state, testUser.id, url, method, body);
   if (members) {
     return members;
@@ -205,6 +208,7 @@ export function installFakeApi(initial: Partial<Omit<FakeApiState, "requests">> 
     ...fakeNotificationSettingsState(),
     teams: [],
     projects: [],
+    templates: [],
     tasks: [],
     sections: [],
     sprints: [],

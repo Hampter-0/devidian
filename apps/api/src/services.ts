@@ -25,6 +25,11 @@ import { createHealthService, type HealthService } from "./modules/health/health
 import { generateSetupCode } from "./modules/setup/setup-code.js";
 import { createSetupRepository } from "./modules/setup/setup.repository.js";
 import { createSetupService, type SetupService } from "./modules/setup/setup.service.js";
+import { createProjectTemplatesRepository } from "./modules/project-templates/project-templates.repository.js";
+import {
+  createProjectTemplatesService,
+  type ProjectTemplatesService,
+} from "./modules/project-templates/project-templates.service.js";
 import { createProjectsRepository } from "./modules/projects/projects.repository.js";
 import {
   createProjectsService,
@@ -131,6 +136,7 @@ export interface Services extends NotificationServices {
   account: AccountService;
   teams: TeamsService;
   projects: ProjectsService;
+  projectTemplates: ProjectTemplatesService;
   sessions: SessionsService;
   sections: SectionsService;
   sprints: SprintsService;
@@ -181,6 +187,7 @@ export function createServices(
   );
   const membersRepository = createMembersRepository(db);
   const projectsRepository = createProjectsRepository(db);
+  const templatesRepository = createProjectTemplatesRepository(db);
   const sectionsRepository = createSectionsRepository(db);
   const sprintsRepository = createSprintsRepository(db);
   const tasksRepository = createTasksRepository(db);
@@ -248,7 +255,8 @@ export function createServices(
     imageStorage,
     members: createMembersService(membersRepository, teamsRepository, auth),
     teams: createTeamsService(teamsRepository),
-    projects: createProjectsService(projectsRepository),
+    projects: createProjectsService(projectsRepository, templatesRepository),
+    projectTemplates: createProjectTemplatesService(templatesRepository, projectsRepository),
     sections: createSectionsService(projectsRepository, sectionsRepository),
     vault: createVaultService({
       vaultOf,

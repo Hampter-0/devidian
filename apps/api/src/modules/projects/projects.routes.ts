@@ -15,6 +15,9 @@ function sendProject(reply: FastifyReply, result: ProjectResult, successCode = 2
   if (result === "not-found") {
     return reply.code(404).send({ message: "Project not found" });
   }
+  if (result === "no-template") {
+    return reply.code(404).send({ message: "Template not found" });
+  }
   if (result === "key-taken") {
     return reply.code(409).send({ message: "Another project already uses this key" });
   }

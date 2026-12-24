@@ -96,6 +96,12 @@ export const noteTitleSchema = z
   .max(NOTE_TITLE_MAX, `Keep it under ${String(NOTE_TITLE_MAX)} characters`)
   .refine((title) => !LINK_CHARACTERS.test(title), "A name can't have [ ] | # \\ or ` in it");
 
+// Makes a title of any text.
+export function noteTitleFrom(text: string) {
+  const title = text.replace(new RegExp(LINK_CHARACTERS, "g"), " ").replace(/\s+/g, " ");
+  return title.trim().slice(0, NOTE_TITLE_MAX).trim() || "Untitled";
+}
+
 const folderName = z.string().trim().min(1).max(NOTE_TITLE_MAX);
 const place = z.uuid().nullable();
 
