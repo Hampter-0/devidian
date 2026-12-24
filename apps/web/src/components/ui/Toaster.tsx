@@ -1,4 +1,4 @@
-import { CircleCheck, X } from "lucide-react";
+import { CircleAlert, CircleCheck, X } from "lucide-react";
 import { dismissToast, useToasts } from "./toasts.js";
 
 // Shows the toasts; the root route renders one.
@@ -14,7 +14,8 @@ export function Toaster() {
           key={toast.id}
           className="pointer-events-auto flex min-w-72 items-center gap-3 rounded-xl border border-border bg-panel-raised py-3 pr-2 pl-4 text-sm font-medium shadow-xl shadow-black/40 transition duration-200 starting:translate-y-3 starting:opacity-0"
         >
-          <CircleCheck className="size-5 shrink-0 text-success" />
+          {toast.isProblem && <CircleAlert className="size-5 shrink-0 text-warning" />}
+          {!toast.isProblem && <CircleCheck className="size-5 shrink-0 text-success" />}
           <span className="flex-1">{toast.message}</span>
           {toast.action && (
             <button

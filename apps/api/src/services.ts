@@ -59,7 +59,15 @@ import {
   type SectionsService,
 } from "./modules/sections/sections.service.js";
 import { createFoldersRepository } from "./modules/vault/folders.repository.js";
+import { createHomesRepository } from "./modules/vault/homes.repository.js";
+import { createNoteCommentsRepository } from "./modules/vault/note-comments.repository.js";
+import {
+  createNoteCommentsService,
+  type NoteCommentsService,
+} from "./modules/vault/note-comments.service.js";
 import { createNotesRepository } from "./modules/vault/notes.repository.js";
+import { createSharesRepository } from "./modules/vault/shares.repository.js";
+import { createSharingService, type SharingService } from "./modules/vault/sharing.service.js";
 import { createVaultFilesRepository } from "./modules/vault/vault-files.repository.js";
 import {
   createVaultFilesService,
@@ -116,6 +124,8 @@ export interface Services extends NotificationServices {
   sprints: SprintsService;
   vault: VaultService;
   vaultFiles: VaultFilesService;
+  sharing: SharingService;
+  noteComments: NoteCommentsService;
   labels: LabelsService;
   tasks: TasksService;
   taskProjects: TaskProjectsService;
@@ -166,10 +176,15 @@ export function createServices(
   const socialRepository = createTaskSocialRepository(db);
   const attachments = createAttachmentsRepository(db);
   const folders = createFoldersRepository(db);
+  const homes = createHomesRepository(db);
+  const notes = createNotesRepository(db);
+  const shares = createSharesRepository(db);
   const vaultOf = createFindVault({
     projects: projectsRepository,
     teams: teamsRepository,
+    homes,
     folders,
+    shares,
   });
   const present = createTaskPresenter(projectsRepository, access);
   const notifications = createNotifications(db, { env, logger, mailer, workspace, access });
@@ -202,14 +217,25 @@ export function createServices(
     teams: createTeamsService(teamsRepository),
     projects: createProjectsService(projectsRepository),
     sections: createSectionsService(projectsRepository, sectionsRepository),
-    vault: createVaultService({
+    vault: createVaultService({ vaultOf, homes, folders, notes }),
+    sharing: createSharingService({
       vaultOf,
+      homes,
       folders,
-      notes: createNotesRepository(db),
+      notes,
+      shares,
+      members: membersRepository,
+      teams: teamsRepository,
+    }),
+    noteComments: createNoteCommentsService({
+      vaultOf,
+      notes,
+      comments: createNoteCommentsRepository(db),
     }),
     vaultFiles: createVaultFilesService({
       vaultOf,
       vaultFiles: createVaultFilesRepository(db),
+      notes,
       files,
     }),
     sprints: createSprintsService(projectsRepository, sprintsRepository),

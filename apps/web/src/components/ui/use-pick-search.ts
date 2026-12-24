@@ -1,26 +1,31 @@
-import type { Person } from "@devidian/shared";
 import { useState, type KeyboardEvent } from "react";
-import type { Colleague } from "./task-extras.api.js";
-import { usePeople } from "./use-people.js";
 
 const SHOWN = 6;
 
-interface PeopleSearch {
-  picked: Person[];
-  without?: Person[] | undefined;
-  onAdd: (person: Colleague) => void;
-  onRemove: (person: Person) => void;
+export interface PickOption {
+  id: string;
+  name: string;
+  image?: string | null;
+  // Shown after the name, and found by as well.
+  detail?: string;
 }
 
-// Finds people by name or email while you type, with the keys to pick one or drop the last.
-export function usePeopleSearch({ picked, without = [], onAdd, onRemove }: PeopleSearch) {
-  const people = usePeople();
+interface PickSearch<Option> {
+  options: Option[];
+  picked: PickOption[];
+  onAdd: (option: Option) => void;
+  onRemove: (option: PickOption) => void;
+}
+
+// Finds options by name while you type, with the keys to pick one or drop the last.
+export function usePickSearch<Option extends PickOption>(search: PickSearch<Option>) {
+  const { options, picked, onAdd, onRemove } = search;
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const needle = query.trim().toLowerCase();
-  const matches = people
-    .filter(({ id }) => ![...picked, ...without].some((person) => person.id === id))
-    .filter(({ name, email }) => `${name} ${email}`.toLowerCase().includes(needle))
+  const matches = options
+    .filter(({ id }) => !picked.some((option) => option.id === id))
+    .filter(({ name, detail = "" }) => `${name} ${detail}`.toLowerCase().includes(needle))
     .slice(0, SHOWN);
 
   function type(text: string) {
@@ -28,8 +33,8 @@ export function usePeopleSearch({ picked, without = [], onAdd, onRemove }: Peopl
     setActive(0);
   }
 
-  function pick(person: Colleague) {
-    onAdd(person);
+  function pick(option: Option) {
+    onAdd(option);
     type("");
   }
 
@@ -47,7 +52,7 @@ export function usePeopleSearch({ picked, without = [], onAdd, onRemove }: Peopl
       }
       return;
     }
-    const person = matches[active];
+    const option = matches[active];
     const keys: Record<string, () => void> = {
       ArrowDown: () => {
         setActive(Math.min(active + 1, matches.length - 1));
@@ -56,8 +61,8 @@ export function usePeopleSearch({ picked, without = [], onAdd, onRemove }: Peopl
         setActive(Math.max(active - 1, 0));
       },
       Enter: () => {
-        if (person) {
-          pick(person);
+        if (option) {
+          pick(option);
         }
       },
       Escape: () => {

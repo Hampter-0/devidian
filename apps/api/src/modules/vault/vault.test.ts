@@ -120,7 +120,7 @@ describe("folders", () => {
     expect((await call(jane, "PATCH", url, { parentId: outer.id })).statusCode).toBe(400);
     expect((await call(jane, "PATCH", url, { name: "Home" })).json<Folder>().name).toBe("Home");
     expect((await call(jane, "DELETE", url)).statusCode).toBe(204);
-    expect((await call(jane, "GET", MINE)).json<Vault>()).toEqual({ folders: [], notes: [] });
+    expect((await call(jane, "GET", MINE)).json<Vault>()).toMatchObject({ folders: [], notes: [] });
   });
 });
 

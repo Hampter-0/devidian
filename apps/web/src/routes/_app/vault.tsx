@@ -16,7 +16,10 @@ function whoSees(routeId: string | undefined) {
   if (routeId === "/_app/vault/teams/$id") {
     return "Notes everyone in this team can see and change.";
   }
-  return "Notes only you can see.";
+  if (routeId?.startsWith("/_app/vault/shared")) {
+    return "Notes others share with you.";
+  }
+  return "Your own notes, and who you share them with.";
 }
 
 function VaultsLayout() {
@@ -24,16 +27,21 @@ function VaultsLayout() {
   const teams = Route.useLoaderData();
   // Changes along with the page, where the address is ahead of it.
   const [page] = useChildMatches();
+  let description = whoSees(page?.routeId);
+  if (page?.routeId === "/_app/vault/shared/$id" && page.loaderData) {
+    description = `Shared with you from the vault of ${page.loaderData.vault.home.name}.`;
+  }
   const tabs: TabLink[] = [
     { to: "/vault", label: "My vault", exact: true },
     { to: "/vault/company", label: workspace.name },
     ...teams
       .filter(({ memberIds }) => memberIds.includes(user.id))
       .map(({ id, name }) => ({ to: "/vault/teams/$id" as const, params: { id }, label: name })),
+    { to: "/vault/shared", label: "Shared with me" },
   ];
   return (
     <>
-      <PageHeader title="Vaults" description={whoSees(page?.routeId)} />
+      <PageHeader title="Vaults" description={description} />
       <TabLinks label="Vaults" tabs={tabs} />
       <Outlet />
     </>

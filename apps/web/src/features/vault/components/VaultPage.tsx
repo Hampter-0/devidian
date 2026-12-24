@@ -6,12 +6,14 @@ import { Button } from "../../../components/ui/Button.js";
 import { EmptyState } from "../../../components/ui/EmptyState.js";
 import { VaultIcon } from "../../../components/ui/VaultIcon.js";
 import { cn } from "../../../lib/cn.js";
+import { canFill } from "../rights.js";
 import { useTreeDrag } from "../use-tree-drag.js";
 import { useVault } from "../use-vault.js";
 import { getNote } from "../vault.api.js";
 import { VaultContext } from "../vault-context.js";
 import { DeleteItemDialog } from "./DeleteItemDialog.js";
 import { NotePane } from "./NotePane.js";
+import { ShareDialog } from "./ShareDialog.js";
 import { VaultSidebar } from "./VaultSidebar.js";
 
 interface VaultPageProps {
@@ -30,6 +32,13 @@ function emptyTitle(missing: boolean) {
     return "This note isn't here any more";
   }
   return "No note open";
+}
+
+function emptyDescription(canAdd: boolean) {
+  if (canAdd) {
+    return "Pick a note on the left, or start a new one.";
+  }
+  return "Pick a note on the left.";
 }
 
 function newest(note: OpenNote, reloaded: OpenNote | undefined) {
@@ -51,7 +60,8 @@ export function VaultPage(props: VaultPageProps) {
   const { base, vault, note, missing, people, onOpen, className } = props;
   const router = useRouter();
   const state = useVault({ base, vault, openId: note?.id, onOpen });
-  const drag = useTreeDrag(vault.folders, (item, folderId) => void state.move(item, folderId));
+  const drag = useTreeDrag(vault, (item, folderId) => void state.move(item, folderId));
+  const canAdd = canFill(vault, null);
   // The note as it was fetched again; an open note keeps its own text until this changes.
   const [reloaded, setReloaded] = useState<OpenNote>();
 
@@ -78,17 +88,20 @@ export function VaultPage(props: VaultPageProps) {
             <EmptyState
               icon={<VaultIcon />}
               title={emptyTitle(missing)}
-              description="Pick a note on the left, or start a new one."
+              description={emptyDescription(canAdd)}
               action={
-                <Button size="sm" onClick={() => void state.addNote(null)}>
-                  <FilePlus2 />
-                  New note
-                </Button>
+                canAdd && (
+                  <Button size="sm" onClick={() => void state.addNote(null)}>
+                    <FilePlus2 />
+                    New note
+                  </Button>
+                )
               }
             />
           </div>
         )}
       </div>
+      {state.sharing && <ShareDialog subject={state.sharing} />}
       {state.deleting && <DeleteItemDialog item={state.deleting} />}
     </VaultContext.Provider>
   );

@@ -1,4 +1,14 @@
-import { linksTo, renameLinks, type Folder, type Note } from "@devidian/shared";
+import {
+  linksTo,
+  renameLinks,
+  type AddSharesInput,
+  type Folder,
+  type Note,
+  type NoteComment,
+  type Share,
+  type SharedVault,
+  type Vault,
+} from "@devidian/shared";
 
 export type FakeNote = Omit<Note, "updatedAt" | "updatedBy">;
 
@@ -6,14 +16,31 @@ export type FakeNote = Omit<Note, "updatedAt" | "updatedBy">;
 export interface FakeVaultState {
   folders: Folder[];
   notes: FakeNote[];
+  // Whose vault it is and what you may do in it.
+  vaultInfo: Omit<Vault, "folders" | "notes">;
+  shares: Share[];
+  comments: NoteComment[];
+  sharedVaults: SharedVault[];
 }
 
 export function fakeNote(title: string, content = "", folderId: string | null = null): FakeNote {
-  return { id: crypto.randomUUID(), title, content, folderId, version: 1 };
+  return { id: crypto.randomUUID(), title, content, folderId, version: 1, level: "editor" };
 }
 
 export function fakeFolder(name: string, parentId: string | null = null): Folder {
-  return { id: crypto.randomUUID(), name, parentId };
+  return { id: crypto.randomUUID(), name, parentId, level: "editor" };
+}
+
+export function fakeComment(text: string, author = "Jane Doe"): NoteComment {
+  return {
+    id: crypto.randomUUID(),
+    author: { id: crypto.randomUUID(), name: author, image: null },
+    text,
+    createdAt: new Date().toISOString(),
+    editedAt: null,
+    canEdit: true,
+    canDelete: true,
+  };
 }
 
 function shown(note: FakeNote): Note {
@@ -118,8 +145,65 @@ function noteResponse(
   return Response.json({ ...shown(note), backlinks: matching(linking) });
 }
 
+function sharesResponse(
+  state: FakeVaultState,
+  id: string | undefined,
+  method: string,
+  body: unknown,
+) {
+  if (method === "GET") {
+    return Response.json(state.shares);
+  }
+  if (method === "POST") {
+    const { personIds, teamIds, level } = body as AddSharesInput;
+    for (const person of personIds) {
+      const share = { id: crypto.randomUUID(), level, team: null, via: null };
+      state.shares.push({ ...share, person: { id: person, name: "Hampter", image: null } });
+    }
+    for (const team of teamIds) {
+      const share = { id: crypto.randomUUID(), level, person: null, via: null };
+      state.shares.push({ ...share, team: { id: team, name: "Care" } });
+    }
+    return gone();
+  }
+  if (method === "DELETE") {
+    state.shares = state.shares.filter((share) => share.id !== id);
+    return gone();
+  }
+  Object.assign(state.shares.find((share) => share.id === id) ?? {}, body);
+  return gone();
+}
+
+function commentsResponse(
+  state: FakeVaultState,
+  id: string | undefined,
+  method: string,
+  body: unknown,
+) {
+  if (method === "GET") {
+    return Response.json(state.comments);
+  }
+  if (method === "DELETE") {
+    state.comments = state.comments.filter((comment) => comment.id !== id);
+    return gone();
+  }
+  const { text } = body as { text: string };
+  if (method === "PATCH") {
+    const comment = state.comments.find((item) => item.id === id);
+    return Response.json(Object.assign(comment ?? {}, { text }));
+  }
+  const comment = fakeComment(text);
+  state.comments.push(comment);
+  return Response.json(comment, { status: 201 });
+}
+
+const VAULT = /^\/api\/(?:vaults\/[\w-]+|(?:company\/|(?:projects|teams)\/[\w-]+\/)?vault)(.*)$/;
+
 export function vaultResponse(state: FakeVaultState, url: string, method: string, body: unknown) {
-  const [, rest] = /^\/api\/(?:company\/|(?:projects|teams)\/[\w-]+\/)?vault(.*)$/.exec(url) ?? [];
+  const [, rest] = VAULT.exec(url) ?? [];
+  if (url === "/api/shared-with-me") {
+    return Response.json(state.sharedVaults);
+  }
   if (rest === undefined) {
     return undefined;
   }
@@ -135,8 +219,14 @@ export function vaultResponse(state: FakeVaultState, url: string, method: string
   if (kind === "folders") {
     return folderResponse(state, more[0], method, body);
   }
+  if (kind === "shares") {
+    return sharesResponse(state, more[0], method, body);
+  }
+  if (more[1] === "comments") {
+    return commentsResponse(state, more[2], method, body);
+  }
   if (kind === "notes") {
     return noteResponse(state, more, method, body);
   }
-  return Response.json({ folders: state.folders, notes: state.notes });
+  return Response.json({ ...state.vaultInfo, folders: state.folders, notes: state.notes });
 }

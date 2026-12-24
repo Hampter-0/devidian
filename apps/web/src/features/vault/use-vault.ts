@@ -1,6 +1,7 @@
 import { sameTitle, type Vault } from "@devidian/shared";
 import { useRouter } from "@tanstack/react-router";
 import { useState } from "react";
+import { showProblem } from "../../components/ui/toasts.js";
 import { ApiError } from "../../lib/api.js";
 import { useOpenFolders } from "./use-open-folders.js";
 import {
@@ -12,6 +13,8 @@ import {
   updateFolder,
   updateNote,
 } from "./vault.api.js";
+import { canFill } from "./rights.js";
+import type { ShareSubject } from "./share.api.js";
 import { isInside, pathTo, type TreeItem } from "./vault-tree.js";
 
 interface VaultInput {
@@ -29,6 +32,7 @@ export function useVault({ base, vault, openId, onOpen }: VaultInput) {
   const [renaming, setRenaming] = useState<string>();
   const [fresh, setFresh] = useState<string>();
   const [deleting, setDeleting] = useState<TreeItem>();
+  const [sharing, setSharing] = useState<ShareSubject>();
   const idsTo = (folderId: string | null) => pathTo(vault.folders, folderId).map(({ id }) => id);
   const folderOf = (noteId: string | undefined) =>
     vault.notes.find(({ id }) => id === noteId)?.folderId ?? null;
@@ -79,6 +83,8 @@ export function useVault({ base, vault, openId, onOpen }: VaultInput) {
     fresh,
     deleting,
     setDeleting,
+    sharing,
+    setSharing,
     open,
     addNote,
     // Follows a link; without a note by that name it makes one.
@@ -86,6 +92,10 @@ export function useVault({ base, vault, openId, onOpen }: VaultInput) {
       const found = vault.notes.find((note) => sameTitle(note.title, title));
       if (found) {
         return open(found.id);
+      }
+      if (!canFill(vault, folderOf(openId))) {
+        showProblem(`There is no note called ${title} here that you can open.`);
+        return Promise.resolve();
       }
       return addNote(folderOf(openId), title);
     },

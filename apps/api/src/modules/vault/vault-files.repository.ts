@@ -5,10 +5,8 @@ import {
   isNull,
   lt,
   note,
-  project,
   sql,
   storedFile,
-  vault,
   vaultFile,
   type Database,
 } from "@devidian/db";
@@ -22,18 +20,18 @@ interface NewVaultFile {
 
 export interface VaultFileRow {
   vaultId: string;
+  id: string;
   fileId: string;
   name: string;
   size: number;
-  // The one place that is set tells whose vault it is in; none is the company's.
-  ownerId: string | null;
-  projectKey: string | null;
-  teamId: string | null;
+  authorId: string | null;
 }
 
 export interface VaultFilesRepository {
   add: (file: NewVaultFile) => Promise<string>;
   find: (id: string) => Promise<VaultFileRow | undefined>;
+  // The notes that show the file.
+  shownIn: (file: VaultFileRow) => Promise<{ id: string; folderId: string | null }[]>;
   // Notes which files no note shows any more, and which are back.
   markUnused: (now: Date) => Promise<void>;
   removeUnused: (since: Date) => Promise<void>;
@@ -57,21 +55,23 @@ export function createVaultFilesRepository(db: Database): VaultFilesRepository {
     find: async (id) => {
       const [row] = await db
         .select({
+          id: vaultFile.id,
           vaultId: vaultFile.vaultId,
           fileId: vaultFile.fileId,
           name: vaultFile.name,
           size: storedFile.size,
-          ownerId: vault.ownerId,
-          projectKey: project.key,
-          teamId: vault.teamId,
+          authorId: vaultFile.authorId,
         })
         .from(vaultFile)
         .innerJoin(storedFile, eq(storedFile.id, vaultFile.fileId))
-        .innerJoin(vault, eq(vault.id, vaultFile.vaultId))
-        .leftJoin(project, eq(project.id, vault.projectId))
         .where(eq(vaultFile.id, id));
       return row;
     },
+    shownIn: ({ id, vaultId }) =>
+      db
+        .select({ id: note.id, folderId: note.folderId })
+        .from(note)
+        .where(and(eq(note.vaultId, vaultId), sql`position(${id}::text in ${note.content}) > 0`)),
     markUnused: async (now) => {
       await db
         .update(vaultFile)

@@ -4,20 +4,47 @@ import { personSchema } from "./people.js";
 export const NOTE_TITLE_MAX = 200;
 export const NOTE_CONTENT_MAX = 500_000;
 
+// From the least to the most.
+export const SHARE_LEVELS = ["viewer", "commenter", "editor"] as const;
+export const shareLevelSchema = z.enum(SHARE_LEVELS);
+
+export function allows(level: ShareLevel | null | undefined, needed: ShareLevel) {
+  if (!level) {
+    return false;
+  }
+  return SHARE_LEVELS.indexOf(level) >= SHARE_LEVELS.indexOf(needed);
+}
+
+// Whose vault it is.
+export const vaultHomeSchema = z.object({
+  kind: z.enum(["own", "company", "project", "team"]),
+  // The id of the person or team, or the key of the project.
+  id: z.string().nullable(),
+  name: z.string(),
+});
+
 export const folderSchema = z.object({
   id: z.string(),
   name: z.string(),
   // Null at the top of the vault.
   parentId: z.string().nullable(),
+  level: shareLevelSchema,
 });
 
 export const noteEntrySchema = z.object({
   id: z.string(),
   title: z.string(),
   folderId: z.string().nullable(),
+  level: shareLevelSchema,
 });
 
 export const vaultSchema = z.object({
+  id: z.string(),
+  home: vaultHomeSchema,
+  // Whether you belong to it, instead of seeing what is shared with you.
+  full: z.boolean(),
+  // What you can do at the top; null when only parts are shared with you.
+  level: shareLevelSchema.nullable(),
   folders: z.array(folderSchema),
   notes: z.array(noteEntrySchema),
 });
@@ -77,6 +104,8 @@ export const createFolderSchema = z.object({ name: folderName, parentId: place.d
 export const updateFolderSchema = z.object({ name: folderName, parentId: place }).partial();
 export const searchNotesSchema = z.object({ q: z.string().trim().min(1).max(200) });
 
+export type ShareLevel = z.infer<typeof shareLevelSchema>;
+export type VaultHome = z.infer<typeof vaultHomeSchema>;
 export type Folder = z.infer<typeof folderSchema>;
 export type NoteEntry = z.infer<typeof noteEntrySchema>;
 export type Vault = z.infer<typeof vaultSchema>;

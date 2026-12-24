@@ -20,6 +20,7 @@ interface RichTextOptions {
   initial: string;
   people: Person[];
   autoFocus?: boolean;
+  readOnly?: boolean;
   // Left out for a text that takes no files.
   files?: TextFilesHandlers;
   // Left out for a text that can't link to notes.
@@ -39,6 +40,7 @@ export type Panel = "emoji" | "link";
 // An editor for markdown, and what is open at its cursor.
 export function useRichText(options: RichTextOptions) {
   const { label, placeholder, initial, people, autoFocus = false, files, notes } = options;
+  const { readOnly = false } = options;
   const [panel, setPanel] = useState<Panel>();
   const [text, setText] = useState(initial);
   const extensions = useMemo(
@@ -62,10 +64,12 @@ export function useRichText(options: RichTextOptions) {
     extensions,
     content: parseMarkdown(initial),
     autofocus: focusPlace(autoFocus),
+    editable: !readOnly,
     editorProps: {
       attributes: {
         role: "textbox",
         "aria-multiline": "true",
+        "aria-readonly": String(readOnly),
         "aria-label": label,
         class: "rich-text",
       },

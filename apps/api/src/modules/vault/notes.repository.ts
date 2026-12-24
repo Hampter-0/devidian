@@ -1,9 +1,8 @@
 import { and, eq, ilike, note, or, sql, user, type Database } from "@devidian/db";
-import { renameLinks, type Note, type NoteEntry, type SaveNoteInput } from "@devidian/shared";
+import { renameLinks, type SaveNoteInput } from "@devidian/shared";
+import type { StoredEntry, StoredNote } from "./vault-view.js";
 
-export interface NoteText {
-  id: string;
-  title: string;
+export interface NoteText extends StoredEntry {
   content: string;
 }
 
@@ -19,22 +18,22 @@ interface NoteChanges {
 }
 
 export interface NotesRepository {
-  list: (vaultId: string) => Promise<NoteEntry[]>;
-  find: (vaultId: string, id: string) => Promise<Note | undefined>;
+  list: (vaultId: string) => Promise<StoredEntry[]>;
+  find: (vaultId: string, id: string) => Promise<StoredNote | undefined>;
   // Undefined when the title is taken, as with an update.
   create: (vaultId: string, input: NewNote, userId: string) => Promise<string | undefined>;
   titleTaken: (vaultId: string, title: string, exceptId: string) => Promise<boolean>;
   // A new title also goes in the links of the other notes.
-  update: (vaultId: string, before: Note, changes: NoteChanges) => Promise<void>;
+  update: (vaultId: string, before: StoredNote, changes: NoteChanges) => Promise<void>;
   // False when someone else saved it in the meantime.
   save: (vaultId: string, id: string, input: SaveNoteInput, userId: string) => Promise<boolean>;
   remove: (vaultId: string, id: string) => Promise<boolean>;
   withLinks: (vaultId: string) => Promise<NoteText[]>;
-  search: (vaultId: string, words: string, limit: number) => Promise<NoteText[]>;
+  search: (vaultId: string, words: string) => Promise<NoteText[]>;
 }
 
 const entry = { id: note.id, title: note.title, folderId: note.folderId };
-const text = { id: note.id, title: note.title, content: note.content };
+const text = { ...entry, content: note.content };
 const byTitle = sql`lower(${note.title})`;
 
 function pattern(words: string) {
@@ -112,14 +111,13 @@ export function createNotesRepository(db: Database): NotesRepository {
       return removed.length > 0;
     },
     withLinks: (vaultId) => db.select(text).from(note).where(hasLinks(vaultId)).orderBy(byTitle),
-    search: (vaultId, words, limit) => {
+    search: (vaultId, words) => {
       const inTitle = ilike(note.title, pattern(words));
       return db
         .select(text)
         .from(note)
         .where(and(eq(note.vaultId, vaultId), or(inTitle, ilike(note.content, pattern(words)))))
-        .orderBy(sql`${inTitle} desc`, byTitle)
-        .limit(limit);
+        .orderBy(sql`${inTitle} desc`, byTitle);
     },
   };
 }

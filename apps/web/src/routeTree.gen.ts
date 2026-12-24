@@ -47,6 +47,8 @@ import { Route as AppProjectsKeyListRouteImport } from './routes/_app/projects.$
 import { Route as AppProjectsKeySettingsRouteImport } from './routes/_app/projects.$key.settings'
 import { Route as AppProjectsKeySprintsRouteImport } from './routes/_app/projects.$key.sprints'
 import { Route as AppProjectsKeyVaultRouteImport } from './routes/_app/projects.$key.vault'
+import { Route as AppVaultSharedIndexRouteImport } from './routes/_app/vault.shared.index'
+import { Route as AppVaultSharedIdRouteImport } from './routes/_app/vault.shared.$id'
 import { Route as AppVaultTeamsIdRouteImport } from './routes/_app/vault.teams.$id'
 
 const AppRoute = AppRouteImport.update({
@@ -239,6 +241,16 @@ const AppProjectsKeyVaultRoute = AppProjectsKeyVaultRouteImport.update({
   path: '/vault',
   getParentRoute: () => AppProjectsKeyRoute,
 } as any)
+const AppVaultSharedIndexRoute = AppVaultSharedIndexRouteImport.update({
+  id: '/shared/',
+  path: '/shared/',
+  getParentRoute: () => AppVaultRoute,
+} as any)
+const AppVaultSharedIdRoute = AppVaultSharedIdRouteImport.update({
+  id: '/shared/$id',
+  path: '/shared/$id',
+  getParentRoute: () => AppVaultRoute,
+} as any)
 const AppVaultTeamsIdRoute = AppVaultTeamsIdRouteImport.update({
   id: '/teams/$id',
   path: '/teams/$id',
@@ -282,8 +294,10 @@ export interface FileRoutesByFullPath {
   '/projects/$key/settings': typeof AppProjectsKeySettingsRoute
   '/projects/$key/sprints': typeof AppProjectsKeySprintsRoute
   '/projects/$key/vault': typeof AppProjectsKeyVaultRoute
+  '/vault/shared/$id': typeof AppVaultSharedIdRoute
   '/vault/teams/$id': typeof AppVaultTeamsIdRoute
   '/projects/$key/': typeof AppProjectsKeyIndexRoute
+  '/vault/shared/': typeof AppVaultSharedIndexRoute
 }
 export interface FileRoutesByTo {
   '/choose-password': typeof ChoosePasswordRoute
@@ -317,8 +331,10 @@ export interface FileRoutesByTo {
   '/projects/$key/settings': typeof AppProjectsKeySettingsRoute
   '/projects/$key/sprints': typeof AppProjectsKeySprintsRoute
   '/projects/$key/vault': typeof AppProjectsKeyVaultRoute
+  '/vault/shared/$id': typeof AppVaultSharedIdRoute
   '/vault/teams/$id': typeof AppVaultTeamsIdRoute
   '/projects/$key': typeof AppProjectsKeyIndexRoute
+  '/vault/shared': typeof AppVaultSharedIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -359,8 +375,10 @@ export interface FileRoutesById {
   '/_app/projects/$key/settings': typeof AppProjectsKeySettingsRoute
   '/_app/projects/$key/sprints': typeof AppProjectsKeySprintsRoute
   '/_app/projects/$key/vault': typeof AppProjectsKeyVaultRoute
+  '/_app/vault/shared/$id': typeof AppVaultSharedIdRoute
   '/_app/vault/teams/$id': typeof AppVaultTeamsIdRoute
   '/_app/projects/$key/': typeof AppProjectsKeyIndexRoute
+  '/_app/vault/shared/': typeof AppVaultSharedIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -401,8 +419,10 @@ export interface FileRouteTypes {
     | '/projects/$key/settings'
     | '/projects/$key/sprints'
     | '/projects/$key/vault'
+    | '/vault/shared/$id'
     | '/vault/teams/$id'
     | '/projects/$key/'
+    | '/vault/shared/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/choose-password'
@@ -436,8 +456,10 @@ export interface FileRouteTypes {
     | '/projects/$key/settings'
     | '/projects/$key/sprints'
     | '/projects/$key/vault'
+    | '/vault/shared/$id'
     | '/vault/teams/$id'
     | '/projects/$key'
+    | '/vault/shared'
   id:
     | '__root__'
     | '/_app'
@@ -477,8 +499,10 @@ export interface FileRouteTypes {
     | '/_app/projects/$key/settings'
     | '/_app/projects/$key/sprints'
     | '/_app/projects/$key/vault'
+    | '/_app/vault/shared/$id'
     | '/_app/vault/teams/$id'
     | '/_app/projects/$key/'
+    | '/_app/vault/shared/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -760,6 +784,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppProjectsKeyVaultRouteImport
       parentRoute: typeof AppProjectsKeyRoute
     }
+    '/_app/vault/shared/': {
+      id: '/_app/vault/shared/'
+      path: '/shared'
+      fullPath: '/vault/shared/'
+      preLoaderRoute: typeof AppVaultSharedIndexRouteImport
+      parentRoute: typeof AppVaultRoute
+    }
+    '/_app/vault/shared/$id': {
+      id: '/_app/vault/shared/$id'
+      path: '/shared/$id'
+      fullPath: '/vault/shared/$id'
+      preLoaderRoute: typeof AppVaultSharedIdRouteImport
+      parentRoute: typeof AppVaultRoute
+    }
     '/_app/vault/teams/$id': {
       id: '/_app/vault/teams/$id'
       path: '/teams/$id'
@@ -827,13 +865,17 @@ const AppSettingsRouteWithChildren = AppSettingsRoute._addFileChildren(
 interface AppVaultRouteChildren {
   AppVaultCompanyRoute: typeof AppVaultCompanyRoute
   AppVaultIndexRoute: typeof AppVaultIndexRoute
+  AppVaultSharedIdRoute: typeof AppVaultSharedIdRoute
   AppVaultTeamsIdRoute: typeof AppVaultTeamsIdRoute
+  AppVaultSharedIndexRoute: typeof AppVaultSharedIndexRoute
 }
 
 const AppVaultRouteChildren: AppVaultRouteChildren = {
   AppVaultCompanyRoute: AppVaultCompanyRoute,
   AppVaultIndexRoute: AppVaultIndexRoute,
+  AppVaultSharedIdRoute: AppVaultSharedIdRoute,
   AppVaultTeamsIdRoute: AppVaultTeamsIdRoute,
+  AppVaultSharedIndexRoute: AppVaultSharedIndexRoute,
 }
 
 const AppVaultRouteWithChildren = AppVaultRoute._addFileChildren(

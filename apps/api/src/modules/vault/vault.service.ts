@@ -1,24 +1,25 @@
 import {
+  allows,
   linksTo,
-  type CreateFolderInput,
   type CreateNoteInput,
-  type Folder,
   type Note,
   type NoteMatch,
   type OpenNote,
   type SaveNoteInput,
-  type UpdateFolderInput,
   type UpdateNoteInput,
   type Vault,
 } from "@devidian/shared";
 import { excerptAround } from "./excerpt.js";
 import type { FoldersRepository } from "./folders.repository.js";
+import type { HomesRepository } from "./homes.repository.js";
 import type { NotesRepository } from "./notes.repository.js";
 import type { FindVault, VaultScope } from "./vault-home.js";
+import { createFolderActions, type FolderActions } from "./folder-actions.js";
+import { canHold, mayFill, mayMove, type VaultProblem } from "./vault-rules.js";
+import type { VaultRoom } from "./vault-room.js";
+import { viewFolder, viewNote } from "./vault-view.js";
 
-export type VaultProblem = "not-found" | "title-taken" | "changed" | "invalid-folder";
-
-export interface VaultService {
+export interface VaultService extends FolderActions {
   list: (scope: VaultScope) => Promise<Vault | VaultProblem>;
   open: (scope: VaultScope, id: string) => Promise<OpenNote | VaultProblem>;
   search: (scope: VaultScope, words: string) => Promise<NoteMatch[] | VaultProblem>;
@@ -26,27 +27,29 @@ export interface VaultService {
   duplicate: (scope: VaultScope, id: string) => Promise<Note | VaultProblem>;
   update: (scope: VaultScope, id: string, input: UpdateNoteInput) => Promise<Note | VaultProblem>;
   save: (scope: VaultScope, id: string, input: SaveNoteInput) => Promise<Note | VaultProblem>;
-  remove: (scope: VaultScope, id: string) => Promise<boolean>;
-  createFolder: (scope: VaultScope, input: CreateFolderInput) => Promise<Folder | VaultProblem>;
-  updateFolder: (
-    scope: VaultScope,
-    id: string,
-    input: UpdateFolderInput,
-  ) => Promise<Folder | VaultProblem>;
-  removeFolder: (scope: VaultScope, id: string) => Promise<boolean>;
+  remove: (scope: VaultScope, id: string) => Promise<VaultProblem | undefined>;
 }
 
 interface VaultParts {
   vaultOf: FindVault;
+  homes: Pick<HomesRepository, "find">;
   folders: FoldersRepository;
   notes: NotesRepository;
 }
 
 const MATCHES = 50;
 
-export function createVaultService({ vaultOf, folders, notes }: VaultParts): VaultService {
-  async function read(vaultId: string, id: string): Promise<Note | VaultProblem> {
-    return (await notes.find(vaultId, id)) ?? "not-found";
+export function createVaultService({ vaultOf, homes, folders, notes }: VaultParts): VaultService {
+  async function read(room: VaultRoom, id: string): Promise<Note | VaultProblem> {
+    const found = await notes.find(room.vaultId, id);
+    return (found && viewNote(room, found)[0]) ?? "not-found";
+  }
+
+  async function enterNote(scope: VaultScope, id: string) {
+    const room = await vaultOf(scope);
+    const stored = room && (await notes.find(room.vaultId, id));
+    const level = stored && room.levelOf(stored);
+    return level && { room, stored, level };
   }
 
   // "Untitled", or "Untitled 2" when that is taken, and so on.
@@ -59,152 +62,142 @@ export function createVaultService({ vaultOf, folders, notes }: VaultParts): Vau
     return title;
   }
 
-  // A folder can't go into itself or a folder in it.
-  async function canHold(vaultId: string, folderId: string | null | undefined, moving?: string) {
-    if (!folderId) {
-      return true;
-    }
-    const byId = new Map((await folders.list(vaultId)).map((folder) => [folder.id, folder]));
-    const seen = new Set<string>();
-    let at = byId.get(folderId);
-    const exists = at !== undefined;
-    while (at && !seen.has(at.id)) {
-      if (at.id === moving) {
-        return false;
-      }
-      seen.add(at.id);
-      at = byId.get(at.parentId ?? "");
-    }
-    return exists;
-  }
-
   async function make(
-    vaultId: string,
+    room: VaultRoom,
     input: Parameters<NotesRepository["create"]>[1],
     by: string,
   ) {
-    const id = await notes.create(vaultId, input, by);
+    const id = await notes.create(room.vaultId, input, by);
     if (!id) {
       return "title-taken";
     }
-    return read(vaultId, id);
+    return read(room, id);
   }
 
   return {
     list: async (scope) => {
-      const vaultId = await vaultOf(scope);
-      if (!vaultId) {
+      const room = await vaultOf(scope);
+      const home = room && (await homes.find(room.vaultId));
+      if (!home) {
         return "not-found";
       }
       const [allFolders, allNotes] = await Promise.all([
-        folders.list(vaultId),
-        notes.list(vaultId),
+        folders.list(room.vaultId),
+        notes.list(room.vaultId),
       ]);
-      return { folders: allFolders, notes: allNotes };
+      return {
+        id: room.vaultId,
+        home,
+        full: room.full,
+        level: room.levelIn(null) ?? null,
+        folders: allFolders.flatMap((folder) => viewFolder(room, folder)),
+        notes: allNotes.flatMap((note) => viewNote(room, note)),
+      };
     },
     open: async (scope, id) => {
-      const vaultId = await vaultOf(scope);
-      const found = vaultId && (await notes.find(vaultId, id));
-      if (!found) {
+      const at = await enterNote(scope, id);
+      if (!at) {
         return "not-found";
       }
-      const linking = (await notes.withLinks(vaultId)).filter(
-        (other) => other.id !== id && linksTo(other.content, found.title),
+      const { room, stored } = at;
+      const linking = (await notes.withLinks(room.vaultId)).filter(
+        (other) =>
+          other.id !== id &&
+          room.levelOf(other) !== undefined &&
+          linksTo(other.content, stored.title),
       );
       const backlinks = linking.map(({ id: from, title, content }) => ({
         id: from,
         title,
-        excerpt: excerptAround(content, `[[${found.title}`),
+        excerpt: excerptAround(content, `[[${stored.title}`),
       }));
-      return { ...found, backlinks };
+      const note = await read(room, id);
+      if (typeof note === "string") {
+        return note;
+      }
+      return { ...note, backlinks };
     },
     search: async (scope, words) => {
-      const vaultId = await vaultOf(scope);
-      if (!vaultId) {
+      const room = await vaultOf(scope);
+      if (!room) {
         return "not-found";
       }
-      const found = await notes.search(vaultId, words, MATCHES);
-      return found.map(({ id, title, content }) => ({
-        id,
-        title,
-        excerpt: excerptAround(content, words),
-      }));
+      const found = await notes.search(room.vaultId, words);
+      return found
+        .filter((note) => room.levelOf(note) !== undefined)
+        .slice(0, MATCHES)
+        .map(({ id, title, content }) => ({ id, title, excerpt: excerptAround(content, words) }));
     },
     create: async (scope, { title, folderId }) => {
-      const vaultId = await vaultOf(scope);
-      if (!vaultId) {
+      const room = await vaultOf(scope);
+      if (!room) {
         return "not-found";
       }
-      if (!(await canHold(vaultId, folderId))) {
+      if (!(await canHold(folders, room.vaultId, folderId))) {
         return "invalid-folder";
       }
-      const name = title ?? (await freeTitle(vaultId, "Untitled"));
-      return make(vaultId, { title: name, folderId }, scope.actor.id);
+      if (!mayFill(room, folderId)) {
+        return "forbidden";
+      }
+      const name = title ?? (await freeTitle(room.vaultId, "Untitled"));
+      return make(room, { title: name, folderId }, scope.actor.id);
     },
     duplicate: async (scope, id) => {
-      const vaultId = await vaultOf(scope);
-      const found = vaultId && (await notes.find(vaultId, id));
-      if (!found) {
+      const at = await enterNote(scope, id);
+      if (!at) {
         return "not-found";
       }
-      const { folderId, content } = found;
-      const title = await freeTitle(vaultId, `${found.title.slice(0, 180)} copy`);
-      return make(vaultId, { title, folderId, content }, scope.actor.id);
+      const { folderId, content, title: original } = at.stored;
+      if (!mayFill(at.room, folderId)) {
+        return "forbidden";
+      }
+      const title = await freeTitle(at.room.vaultId, `${original.slice(0, 180)} copy`);
+      return make(at.room, { title, folderId, content }, scope.actor.id);
     },
     update: async (scope, id, input) => {
-      const vaultId = await vaultOf(scope);
-      const before = vaultId && (await notes.find(vaultId, id));
-      if (!before) {
+      const at = await enterNote(scope, id);
+      if (!at) {
         return "not-found";
       }
-      if (!(await canHold(vaultId, input.folderId))) {
+      const { room, stored, level } = at;
+      if (!(await canHold(folders, room.vaultId, input.folderId))) {
         return "invalid-folder";
       }
-      if (input.title && (await notes.titleTaken(vaultId, input.title, id))) {
+      if (!allows(level, "editor") || !mayMove(room, stored.folderId, input.folderId)) {
+        return "forbidden";
+      }
+      if (input.title && (await notes.titleTaken(room.vaultId, input.title, id))) {
         return "title-taken";
       }
-      await notes.update(vaultId, before, input);
-      return read(vaultId, id);
+      await notes.update(room.vaultId, stored, input);
+      return read(room, id);
     },
     save: async (scope, id, input) => {
-      const vaultId = await vaultOf(scope);
-      if (!vaultId) {
+      const at = await enterNote(scope, id);
+      if (!at) {
         return "not-found";
       }
-      const saved = await notes.save(vaultId, id, input, scope.actor.id);
-      const now = await read(vaultId, id);
+      if (!allows(at.level, "editor")) {
+        return "forbidden";
+      }
+      const saved = await notes.save(at.room.vaultId, id, input, scope.actor.id);
+      const now = await read(at.room, id);
       if (!saved && now !== "not-found") {
         return "changed";
       }
       return now;
     },
     remove: async (scope, id) => {
-      const vaultId = await vaultOf(scope);
-      return vaultId !== undefined && notes.remove(vaultId, id);
-    },
-    createFolder: async (scope, input) => {
-      const vaultId = await vaultOf(scope);
-      if (!vaultId) {
+      const at = await enterNote(scope, id);
+      if (!at) {
         return "not-found";
       }
-      if (!(await canHold(vaultId, input.parentId))) {
-        return "invalid-folder";
+      if (!mayFill(at.room, at.stored.folderId)) {
+        return "forbidden";
       }
-      return (await folders.create(vaultId, input)) ?? "not-found";
+      await notes.remove(at.room.vaultId, id);
+      return undefined;
     },
-    updateFolder: async (scope, id, input) => {
-      const vaultId = await vaultOf(scope);
-      if (!vaultId) {
-        return "not-found";
-      }
-      if (!(await canHold(vaultId, input.parentId, id))) {
-        return "invalid-folder";
-      }
-      return (await folders.update(vaultId, id, input)) ?? "not-found";
-    },
-    removeFolder: async (scope, id) => {
-      const vaultId = await vaultOf(scope);
-      return vaultId !== undefined && folders.remove(vaultId, id);
-    },
+    ...createFolderActions({ vaultOf, folders }),
   };
 }
