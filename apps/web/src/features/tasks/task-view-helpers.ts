@@ -107,7 +107,7 @@ export function visibleColumns(
   return columns.filter((column) => !hidden.includes(column));
 }
 
-export type Layout = "list" | "board" | "calendar" | "sprints";
+export type Layout = "list" | "board" | "calendar" | "timeline" | "sprints";
 
 // My tasks keeps one set of options; projects each their own, and the other layouts theirs apart from lists.
 export function optionsName(projectKey: string, myTasks: boolean, layout: Layout) {

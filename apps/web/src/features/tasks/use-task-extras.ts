@@ -137,6 +137,29 @@ export function useTaskExtras(input: TaskExtrasInput) {
         await updateTask(task.projectKey, task.number, { cardImage });
       }),
     merge: (task: Task, intoId: string) => thenRefresh(() => mergeTask(task.id, intoId)),
+    // For several tasks at once, in list order.
+    moveAllToProject: (tasks: Task[], from: string, to: string) =>
+      thenRefresh(async () => {
+        for (const { id } of tasks) {
+          await putInProject(id, to);
+          await takeFromProject(id, from);
+        }
+      }),
+    chain: (tasks: Task[]) =>
+      thenRefresh(async () => {
+        for (const [index, task] of tasks.entries()) {
+          const before = tasks[index - 1];
+          if (before && task.blockedBy.every(({ id }) => id !== before.id)) {
+            await addDependency(task.id, { otherId: before.id, kind: "blockedBy" });
+          }
+        }
+      }),
+    mergeAll: (tasks: Task[], intoId: string) =>
+      thenRefresh(async () => {
+        for (const { id } of tasks) {
+          await mergeTask(id, intoId);
+        }
+      }),
     // A new task in the same place that names the one it follows.
     followUp: (task: Task) =>
       thenRefresh(async () => {

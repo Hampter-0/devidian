@@ -50,6 +50,9 @@ type CalendarLook = z.infer<typeof calendarSchema>;
 
 const CALENDAR: CalendarLook = { zoom: "month", weekends: true, spans: true, color: "" };
 
+export const TIMELINE_ZOOMS = ["weeks", "months", "quarters"] as const;
+export type TimelineZoom = (typeof TIMELINE_ZOOMS)[number];
+
 const optionsSchema = z.object({
   hidden: z.array(z.string()).catch([]),
   subtasksExpanded: z.boolean().catch(false),
@@ -57,6 +60,7 @@ const optionsSchema = z.object({
   folded: z.array(z.string()).catch([]),
   hideEmpty: z.boolean().catch(false),
   calendar: calendarSchema.catch(CALENDAR),
+  timelineZoom: z.enum(TIMELINE_ZOOMS).catch("weeks"),
 });
 export type ListOptions = z.infer<typeof optionsSchema>;
 
@@ -66,6 +70,7 @@ const DEFAULTS: ListOptions = {
   folded: [],
   hideEmpty: false,
   calendar: CALENDAR,
+  timelineZoom: "weeks",
 };
 
 function read(key: string): ListOptions {
@@ -111,6 +116,9 @@ export function useListOptions(name: string) {
     },
     setHideEmpty: (hideEmpty: boolean) => {
       change({ hideEmpty });
+    },
+    setTimelineZoom: (timelineZoom: TimelineZoom) => {
+      change({ timelineZoom });
     },
     setCalendar: (calendar: Partial<CalendarLook>) => {
       change({ calendar: { ...options.calendar, ...calendar } });
