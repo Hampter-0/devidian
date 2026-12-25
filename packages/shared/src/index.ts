@@ -265,7 +265,12 @@ export {
   type SettingKind,
   type TaskReminders,
 } from "./notification-settings.js";
-export { NOTIFICATION_TOPICS, notificationAction, reminderAction } from "./notification-text.js";
+export {
+  NOTIFICATION_TOPICS,
+  notificationAction,
+  reminderAction,
+  sprintAction,
+} from "./notification-text.js";
 export { mentionedIds, splitMentions } from "./mentions.js";
 export {
   archivedAllSchema,
@@ -287,6 +292,7 @@ export {
   type InboxPage,
   type InboxQuery,
   type InboxSort,
+  type InboxSprint,
   type InboxTask,
   type InboxVaultItem,
   type InboxView,

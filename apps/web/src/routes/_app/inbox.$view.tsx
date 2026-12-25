@@ -81,6 +81,9 @@ function Inbox() {
           openTask(taskRef(task.projectKey, task.number), item.id, hash ?? "");
         }}
         onOpenVaultItem={openVaultItem}
+        onOpenSprint={({ projectKey }) =>
+          void navigate({ to: "/projects/$key/sprints", params: { key: projectKey } })
+        }
         onCloseTask={() => {
           openTask(undefined, undefined);
         }}

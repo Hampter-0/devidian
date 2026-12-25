@@ -15,6 +15,7 @@ export const SETTING_KINDS = [
   "field",
   "shared",
   "today",
+  "sprint",
 ] as const satisfies NotificationKind[];
 export const settingKindSchema = z.enum(SETTING_KINDS);
 
@@ -124,6 +125,7 @@ export const DEFAULT_NOTIFICATION_SETTINGS: NotificationSettings = {
     field: appOnly,
     shared: both,
     today: appOnly,
+    sprint: both,
   },
   reminders: [
     { amount: 1, unit: "days", after: false, ...both },

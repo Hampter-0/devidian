@@ -3,6 +3,7 @@ import type { Mailer } from "../email/mailer.js";
 import type { EmailBrand } from "../email/templates/layout.js";
 import { notificationsEmail, type NotificationEntry } from "../email/templates/notifications.js";
 import { taskIdsOf, vaultRefsOf, type NotificationRow } from "../inbox/inbox-rows.js";
+import type { SprintEndsRepository } from "../sprints/sprint-ends.repository.js";
 import type { TaskAccessRepository } from "../tasks/task-access.repository.js";
 import type { VaultAccess } from "../vault/vault-access.js";
 import { clockIn } from "./clock.js";
@@ -22,6 +23,7 @@ interface NotificationMailParts {
   people: NotificationPeople;
   access: Pick<TaskAccessRepository, "visible">;
   vaultAccess: VaultAccess;
+  sprints: Pick<SprintEndsRepository, "visible">;
   mailer: Mailer;
   brand: () => Promise<EmailBrand>;
   unsubscribe: Pick<Unsubscribe, "token">;
@@ -50,7 +52,7 @@ function isStillWanted({ item }: NotificationRow, { settings }: NotifiedPerson) 
 export function createNotificationMailService(
   parts: NotificationMailParts,
 ): NotificationMailService {
-  const { repository, people, access, vaultAccess, mailer, unsubscribe } = parts;
+  const { repository, people, access, vaultAccess, sprints, mailer, unsubscribe } = parts;
 
   async function send(person: NotifiedPerson, rows: NotificationRow[], today: string) {
     const visible = await access.visible(person.id, rows.flatMap(taskIdsOf));
@@ -59,8 +61,13 @@ export function createNotificationMailService(
       person.id,
       rows.flatMap(({ item }) => vaultRefsOf(item)),
     );
+    const seenSprints = await sprints.visible(
+      person.id,
+      rows.flatMap(({ item }) => item.sprintId ?? []),
+    );
     const brand = await parts.brand();
-    const toEntries = entryMaker(brand.appUrl, today, tasks, vaultItems);
+    const seen = { tasks, vaultItems, sprints: seenSprints };
+    const toEntries = entryMaker(brand.appUrl, today, seen);
     const made = rows.map((row) => ({ kind: row.item.kind, entries: toEntries(row) }));
     const shown = made.filter(({ entries }) => entries.length > 0);
     if (shown.length === 0) {

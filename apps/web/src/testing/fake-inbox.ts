@@ -16,6 +16,7 @@ export function fakeNotification(
     kind,
     task: link,
     vaultItem: null,
+    sprint: null,
     actor: { id: crypto.randomUUID(), name: "John Doe", image: null },
     text: "",
     storyId: null,

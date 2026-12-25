@@ -147,6 +147,36 @@ describe("a notification about a note", () => {
   });
 });
 
+it("tells that a sprint ends and opens it", async () => {
+  const sprint = {
+    id: crypto.randomUUID(),
+    name: "Sprint 4",
+    endDate: addDays(today, 1),
+    state: "active" as const,
+    projectKey: "DEV",
+    projectName: "Devidian",
+    openTasks: 3,
+  };
+  const late = { ...sprint, name: "Sprint 3", endDate: addDays(today, -1), openTasks: 1 };
+  const done = { ...sprint, name: "Sprint 2", state: "completed" as const };
+  api.notifications = [sprint, late, done].map((one) =>
+    fakeNotification("sprint", null, { actor: null, sprint: one }),
+  );
+  const router = renderApp("/inbox");
+  const open = await screen.findByRole("button", { name: "Open Sprint 4 in Devidian" }, slow);
+  expect(item("Open Sprint 4 in Devidian").getByText(/Ends tomorrow, 3 open tasks/)).toBeDefined();
+  expect(
+    item("Open Sprint 3 in Devidian").getByText(/Ran past its last day, 1 open task/),
+  ).toBeDefined();
+  expect(item("Open Sprint 2 in Devidian").getByText(/This sprint is completed/)).toBeDefined();
+
+  fireEvent.click(open);
+  await waitFor(() => {
+    expect(router.state.location.pathname).toBe("/projects/DEV/sprints");
+  });
+  expect(api.notifications.map(({ read }) => read)).toEqual([true, false, false]);
+});
+
 it("groups by how long ago it was", () => {
   const at = (days: number) =>
     fakeNotification("completed", task, {

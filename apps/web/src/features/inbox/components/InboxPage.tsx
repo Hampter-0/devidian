@@ -1,5 +1,6 @@
 import type {
   InboxNotification,
+  InboxSprint,
   InboxTask,
   InboxVaultItem,
   InboxView,
@@ -23,6 +24,7 @@ interface InboxPageProps {
   onFiltersChange: (changes: InboxFilters) => void;
   onOpen: (item: InboxNotification, task: InboxTask) => void;
   onOpenVaultItem: (item: InboxNotification, vaultItem: InboxVaultItem) => void;
+  onOpenSprint: (sprint: InboxSprint) => void;
   onCloseTask: () => void;
   onCompleteTask: (task: InboxTask, completed: boolean) => Promise<unknown>;
 }
@@ -65,6 +67,10 @@ export function InboxPage(props: InboxPageProps) {
           onOpenVaultItem={(item, vaultItem) => {
             markRead(item);
             props.onOpenVaultItem(item, vaultItem);
+          }}
+          onOpenSprint={(item, sprint) => {
+            markRead(item);
+            props.onOpenSprint(sprint);
           }}
           onToggleTask={(task) =>
             void inbox.completeTask(task, (completed) => onCompleteTask(task, completed))

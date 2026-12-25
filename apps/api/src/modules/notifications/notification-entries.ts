@@ -3,7 +3,9 @@ import {
   notificationAction,
   reminderAction,
   shiftDay,
+  sprintAction,
   taskRef,
+  type InboxSprint,
   type InboxTask,
   type InboxVaultItem,
   type NotificationKind,
@@ -57,12 +59,14 @@ function vaultUrl(appUrl: string, { vaultId, kind, id }: InboxVaultItem) {
   return url;
 }
 
-export function entryMaker(
-  appUrl: string,
-  today: string,
-  tasks: Map<string, InboxTask>,
-  vaultItems: Map<string, InboxVaultItem>,
-) {
+// What someone can still open of what their notifications are about.
+interface Seen {
+  tasks: Map<string, InboxTask>;
+  vaultItems: Map<string, InboxVaultItem>;
+  sprints: Map<string, InboxSprint>;
+}
+
+export function entryMaker(appUrl: string, today: string, { tasks, vaultItems, sprints }: Seen) {
   const formatDay = dayFormatter(today);
   const urlOf = (task: InboxTask) => `${appUrl}/tasks/${taskRef(task.projectKey, task.number)}`;
 
@@ -99,11 +103,29 @@ export function entryMaker(
     return [{ ...entry, excerpt: plain(comment), url: `${url}#comment-${item.noteCommentId}` }];
   }
 
+  // Nothing for one that was completed before the email went out.
+  function sprintEntry(id: string): NotificationEntry[] {
+    const sprint = sprints.get(id);
+    if (sprint?.state !== "active") {
+      return [];
+    }
+    return [
+      {
+        title: `${sprint.name} in ${sprint.projectName}`,
+        line: sprintAction(sprint, today, formatDay),
+        url: `${appUrl}/projects/${sprint.projectKey}/sprints`,
+      },
+    ];
+  }
+
   // Nothing for a task that is gone, or for a reminder of one that is done.
   return (row: NotificationRow): NotificationEntry[] => {
     const { item, comment, actor } = row;
     if (item.vaultId) {
       return vaultEntry(row);
+    }
+    if (item.sprintId) {
+      return sprintEntry(item.sprintId);
     }
     if (item.kind === "today") {
       return dayEntry(item.dayTaskIds ?? []);

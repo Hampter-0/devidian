@@ -13,7 +13,13 @@ import {
   type Database,
   type SQL,
 } from "@devidian/db";
-import type { InboxNotification, InboxSort, InboxTask, InboxVaultItem } from "@devidian/shared";
+import type {
+  InboxNotification,
+  InboxSort,
+  InboxSprint,
+  InboxTask,
+  InboxVaultItem,
+} from "@devidian/shared";
 import { refKey, type VaultRef } from "../vault/vault-access.js";
 import { linkColumns, toLink } from "../tasks/task-extras.js";
 
@@ -21,7 +27,7 @@ export type NotificationRow = Awaited<ReturnType<typeof selectRows>>[number];
 
 const kindRank = sql`case
   when ${notification.kind} in ('mentioned', 'assigned') then 0
-  when ${notification.kind} in ('today', 'reminder', 'unblocked', 'due', 'shared') then 1
+  when ${notification.kind} in ('today', 'reminder', 'unblocked', 'due', 'shared', 'sprint') then 1
   else 2 end`;
 
 // Relevance puts what you haven't read first, and there what asks something of you.
@@ -95,12 +101,14 @@ export function toNotification(
   { item, comment, actor }: NotificationRow,
   tasks: Map<string, InboxTask>,
   vaultItems: Map<string, InboxVaultItem>,
+  sprints: Map<string, InboxSprint>,
 ): InboxNotification {
   return {
     id: item.id,
     kind: item.kind,
     task: tasks.get(item.taskId ?? "") ?? null,
     vaultItem: vaultItemOf(item, vaultItems),
+    sprint: sprints.get(item.sprintId ?? "") ?? null,
     actor,
     text: comment ?? item.text,
     storyId: item.storyId,

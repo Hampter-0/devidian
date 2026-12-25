@@ -2,6 +2,7 @@ import { shiftDay, type ReminderMoment } from "@devidian/shared";
 import type { TaskAccessRepository } from "../tasks/task-access.repository.js";
 import { clockIn } from "./clock.js";
 import type { NotificationPeople, NotifiedPerson } from "./notification-people.js";
+import type { SprintReminders } from "./sprint-reminders.js";
 import { daysFromDue, reminderAt } from "./reminder-times.js";
 import type { NewReminder, RemindersRepository, ReminderTask } from "./reminders.repository.js";
 
@@ -16,12 +17,15 @@ interface Planned extends ReminderTask {
   moments: ReminderMoment[];
 }
 
+type TaskReminder = NewReminder & { about: { taskId: string } };
+
 const keyOf = ({ userId, taskId }: ReminderTask) => `${userId} ${taskId}`;
 
 export function createRemindersService(
   reminders: RemindersRepository,
   people: NotificationPeople,
   access: Pick<TaskAccessRepository, "visible">,
+  sprintReminders: SprintReminders,
 ): RemindersService {
   async function planned(everyone: Map<string, NotifiedPerson>, now: Date): Promise<Planned[]> {
     const days = [...everyone.values()].flatMap(({ settings }) =>
@@ -60,18 +64,18 @@ export function createRemindersService(
     if (email) {
       emailAt = now;
     }
-    return [{ taskId: item.taskId, userId: person.id, inApp: app, emailAt }];
+    return [{ about: { taskId: item.taskId }, userId: person.id, inApp: app, emailAt }];
   }
 
-  async function onlyVisible(found: NewReminder[]) {
-    const shown: NewReminder[] = [];
+  async function onlyVisible(found: TaskReminder[]) {
+    const shown: TaskReminder[] = [];
     for (const userId of new Set(found.map((reminder) => reminder.userId))) {
       const mine = found.filter((reminder) => reminder.userId === userId);
       const visible = await access.visible(
         userId,
-        mine.map(({ taskId }) => taskId),
+        mine.map(({ about }) => about.taskId),
       );
-      shown.push(...mine.filter(({ taskId }) => visible.has(taskId)));
+      shown.push(...mine.filter(({ about }) => visible.has(about.taskId)));
     }
     return shown;
   }
@@ -93,7 +97,8 @@ export function createRemindersService(
         }
         return reminderFor(item, person, since, now);
       });
-      await reminders.finish(last, now, await onlyVisible(found));
+      const ending = await sprintReminders(everyone, since, now);
+      await reminders.finish(last, now, [...(await onlyVisible(found)), ...ending]);
     },
   };
 }
