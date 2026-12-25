@@ -7,6 +7,8 @@ export interface Email {
   html: string;
   text: string;
   headers?: Record<string, string>;
+  // An invitation, or what became of one.
+  calendar?: { method: "REQUEST" | "CANCEL"; content: string };
 }
 
 export interface Mailer {
@@ -32,8 +34,8 @@ export function smtpTransportOptions({ host, port, secure, user, password }: Smt
 export function createSmtpMailer(settings: SmtpSettings, from: string): Mailer {
   const transport = createTransport(smtpTransportOptions(settings));
   return {
-    send: async (email) => {
-      await transport.sendMail({ from, ...email });
+    send: async ({ calendar, ...email }) => {
+      await transport.sendMail({ from, ...email, icalEvent: calendar });
     },
   };
 }

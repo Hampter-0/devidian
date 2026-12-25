@@ -124,6 +124,10 @@ export function entryMaker(appUrl: string, today: string, { tasks, vaultItems, s
     if (item.vaultId) {
       return vaultEntry(row);
     }
+    // Meetings have an email of their own, with the invitation.
+    if (item.kind === "meeting") {
+      return [];
+    }
     if (item.sprintId) {
       return sprintEntry(item.sprintId);
     }

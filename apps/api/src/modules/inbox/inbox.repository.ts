@@ -36,6 +36,7 @@ interface UnreadRow {
   folderId: string | null;
   noteId: string | null;
   sprintId: string | null;
+  meetingId: string | null;
   total: number;
 }
 
@@ -65,6 +66,7 @@ const about = {
   folderId: notification.folderId,
   noteId: notification.noteId,
   sprintId: notification.sprintId,
+  meetingId: notification.meetingId,
 };
 
 const VIEWS: Record<InboxView, ReturnType<typeof and>> = {

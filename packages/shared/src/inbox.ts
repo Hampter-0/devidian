@@ -18,6 +18,7 @@ export const NOTIFICATION_KINDS = [
   "attached",
   "shared",
   "sprint",
+  "meeting",
 ] as const;
 export const notificationKindSchema = z.enum(NOTIFICATION_KINDS);
 
@@ -41,13 +42,22 @@ export const inboxSprintSchema = sprintSchema
     openTasks: z.number().int(),
   });
 
+export const inboxMeetingSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  projectKey: z.string(),
+  projectName: z.string(),
+  cancelled: z.boolean(),
+});
+
 export const notificationSchema = z.object({
   id: z.string(),
   kind: notificationKindSchema,
-  // One of the three; all are null for the daily list.
+  // One of the four; all are null for the daily list.
   task: inboxTaskSchema.nullable(),
   vaultItem: inboxVaultItemSchema.nullable(),
   sprint: inboxSprintSchema.nullable(),
+  meeting: inboxMeetingSchema.nullable(),
   // Who did it; null when nobody did or the account is gone.
   actor: personSchema.nullable(),
   // The comment, the new due date, the field that changed, or what was shared.
@@ -109,6 +119,7 @@ export const archivedAllSchema = z.object({ ids });
 export type NotificationKind = z.infer<typeof notificationKindSchema>;
 export type InboxNotification = z.infer<typeof notificationSchema>;
 export type InboxTask = z.infer<typeof inboxTaskSchema>;
+export type InboxMeeting = z.infer<typeof inboxMeetingSchema>;
 export type InboxSprint = z.infer<typeof inboxSprintSchema>;
 export type InboxVaultItem = z.infer<typeof inboxVaultItemSchema>;
 export type InboxView = z.infer<typeof inboxViewSchema>;

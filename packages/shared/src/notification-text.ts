@@ -16,9 +16,16 @@ export const NOTIFICATION_TOPICS: Record<NotificationKind, string> = {
   today: "your tasks for today",
   reminder: "reminders",
   sprint: "sprints that end",
+  meeting: "meetings",
 };
 
 type FormatDay = (isoDate: string) => string;
+
+const MEETING_NEWS: Record<string, string> = {
+  invited: "invited you to this meeting",
+  changed: "changed this meeting",
+  cancelled: "called off this meeting",
+};
 
 const ACTIONS: Record<SettingKind, (text: string, formatDay: FormatDay) => string> = {
   assigned: () => "assigned this task to you",
@@ -38,6 +45,7 @@ const ACTIONS: Record<SettingKind, (text: string, formatDay: FormatDay) => strin
   shared: (what) => `shared this ${what} with you`,
   today: () => "",
   sprint: () => "",
+  meeting: (news) => MEETING_NEWS[news] ?? "changed this meeting",
 };
 
 // What someone did, to put after their name.

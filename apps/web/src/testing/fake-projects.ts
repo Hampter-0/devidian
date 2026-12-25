@@ -1,12 +1,13 @@
 import type { Member, Person, Poker, Project } from "@devidian/shared";
 import { fieldValueResponse, projectFieldsResponse, type FakeFieldsState } from "./fake-fields.js";
 import { labelsResponse } from "./fake-labels.js";
+import { meetingsResponse, type FakePlanningState } from "./fake-planning.js";
 import { pokerResponse } from "./fake-poker.js";
 import { sectionsResponse } from "./fake-sections.js";
 import { sprintsResponse } from "./fake-sprints.js";
 import { fakeTask, tasksResponse } from "./fake-tasks.js";
 
-export interface FakeProjectsState extends FakeFieldsState {
+export interface FakeProjectsState extends FakeFieldsState, FakePlanningState {
   poker: Poker;
   projects: Project[];
   members: Member[];
@@ -126,6 +127,9 @@ export function projectsResponse(
   const people = assignees(state, project);
   if (action === "assignees") {
     return Response.json(people);
+  }
+  if (action === "meetings") {
+    return meetingsResponse(state, people, url, method, body);
   }
   if (action === "sections") {
     return sectionsResponse(state, project.key, number, method, body);

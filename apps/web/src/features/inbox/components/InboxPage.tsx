@@ -1,4 +1,5 @@
 import type {
+  InboxMeeting,
   InboxNotification,
   InboxSprint,
   InboxTask,
@@ -25,6 +26,7 @@ interface InboxPageProps {
   onOpen: (item: InboxNotification, task: InboxTask) => void;
   onOpenVaultItem: (item: InboxNotification, vaultItem: InboxVaultItem) => void;
   onOpenSprint: (sprint: InboxSprint) => void;
+  onOpenMeeting: (meeting: InboxMeeting) => void;
   onCloseTask: () => void;
   onCompleteTask: (task: InboxTask, completed: boolean) => Promise<unknown>;
 }
@@ -67,6 +69,10 @@ export function InboxPage(props: InboxPageProps) {
           onOpenVaultItem={(item, vaultItem) => {
             markRead(item);
             props.onOpenVaultItem(item, vaultItem);
+          }}
+          onOpenMeeting={(item, meeting) => {
+            markRead(item);
+            props.onOpenMeeting(meeting);
           }}
           onOpenSprint={(item, sprint) => {
             markRead(item);

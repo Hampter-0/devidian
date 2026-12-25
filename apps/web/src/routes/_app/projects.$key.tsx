@@ -24,7 +24,7 @@ function ProjectLayout() {
     { to: "/projects/$key/timeline", params, label: "Timeline" },
     { to: "/projects/$key/sprints", params, label: "Sprints" },
     { to: "/projects/$key/vault", params, label: "Vault" },
-    { to: "/projects/$key/$tab", params: { ...params, tab: "planning" }, label: "Planning" },
+    { to: "/projects/$key/planning", params, label: "Planning" },
     { to: "/projects/$key/settings", params, label: "Settings" },
   ];
 

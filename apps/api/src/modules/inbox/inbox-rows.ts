@@ -14,6 +14,7 @@ import {
   type SQL,
 } from "@devidian/db";
 import type {
+  InboxMeeting,
   InboxNotification,
   InboxSort,
   InboxSprint,
@@ -27,7 +28,7 @@ export type NotificationRow = Awaited<ReturnType<typeof selectRows>>[number];
 
 const kindRank = sql`case
   when ${notification.kind} in ('mentioned', 'assigned') then 0
-  when ${notification.kind} in ('today', 'reminder', 'unblocked', 'due', 'shared', 'sprint') then 1
+  when ${notification.kind} in ('today', 'reminder', 'unblocked', 'due', 'shared', 'sprint', 'meeting') then 1
   else 2 end`;
 
 // Relevance puts what you haven't read first, and there what asks something of you.
@@ -102,6 +103,7 @@ export function toNotification(
   tasks: Map<string, InboxTask>,
   vaultItems: Map<string, InboxVaultItem>,
   sprints: Map<string, InboxSprint>,
+  meetings: Map<string, InboxMeeting>,
 ): InboxNotification {
   return {
     id: item.id,
@@ -109,6 +111,7 @@ export function toNotification(
     task: tasks.get(item.taskId ?? "") ?? null,
     vaultItem: vaultItemOf(item, vaultItems),
     sprint: sprints.get(item.sprintId ?? "") ?? null,
+    meeting: meetings.get(item.meetingId ?? "") ?? null,
     actor,
     text: comment ?? item.text,
     storyId: item.storyId,
