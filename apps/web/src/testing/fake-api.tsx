@@ -1,4 +1,4 @@
-import type { SessionUser } from "@devidian/shared";
+import type { Backups, SessionUser } from "@devidian/shared";
 import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
 import { render } from "@testing-library/react";
 import { vi } from "vitest";
@@ -58,6 +58,7 @@ interface FakeApiState
   github: boolean;
   uploads: "working" | "waiting" | "failing";
   workspace: { name: string; logoUrl: string | null };
+  backups: Backups;
   requests: { url: string; method: string; body: unknown }[];
 }
 
@@ -158,6 +159,12 @@ function respond(state: FakeApiState, url: string, method: string, body: unknown
   if (route === "POST /api/auth/sign-in/email") {
     return signIn(state, body);
   }
+  if (url === "/api/backups") {
+    if (method === "POST") {
+      state.backups = { ...state.backups, running: true };
+    }
+    return Response.json(state.backups);
+  }
   if (url.startsWith("/api/workspace")) {
     return workspaceResponse(state, method, body);
   }
@@ -200,6 +207,15 @@ export function installFakeApi(initial: Partial<Omit<FakeApiState, "requests">> 
     uploads: "working",
     accounts: [{ id: "credential-1", providerId: "credential" }],
     workspace: { name: "Company", logoUrl: null },
+    backups: {
+      state: "on",
+      running: false,
+      last: null,
+      failedAt: null,
+      count: 0,
+      kept: 14,
+      time: "03:00",
+    },
     profile: { name: testUser.name, image: null, timezone: null },
     requests: [],
     ...fakeMembersState(),

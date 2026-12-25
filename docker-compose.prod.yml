@@ -22,11 +22,14 @@ services:
       SMTP_SECURE: ${SMTP_SECURE:-}
       MAIL_FROM: ${MAIL_FROM:-}
       MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-}
+      BACKUP_TIME: ${BACKUP_TIME:-}
+      BACKUPS_KEPT: ${BACKUPS_KEPT:-}
       LOG_LEVEL: ${LOG_LEVEL:-info}
     ports:
       - "${DEVIDIAN_PORT:-3000}:3000"
     volumes:
       - devidian-data:/app/data
+      - devidian-backups:/app/backups
     depends_on:
       postgres:
         condition: service_healthy
@@ -48,4 +51,5 @@ services:
 
 volumes:
   devidian-data:
+  devidian-backups:
   postgres-data:

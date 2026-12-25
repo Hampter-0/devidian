@@ -19,6 +19,19 @@ const envSchema = z
     WEB_DIST_DIR: z.string().min(1).optional(),
     MIGRATIONS_DIR: z.string().min(1).optional(),
     DATA_DIR: z.string().min(1).default("data"),
+    // A folder of its own can be on another disk; without one it is in DATA_DIR.
+    BACKUP_DIR: z.preprocess(emptyAsUndefined, z.string().min(1).optional()),
+    BACKUP_TIME: z.preprocess(
+      emptyAsUndefined,
+      z
+        .string()
+        .regex(/^([01]\d|2[0-3]):[0-5]\d$/, "BACKUP_TIME must be a time such as 03:00")
+        .default("03:00"),
+    ),
+    BACKUPS_KEPT: z.preprocess(
+      emptyAsUndefined,
+      z.coerce.number().int().min(0).max(1000).default(14),
+    ),
     MAX_UPLOAD_MB: z.preprocess(
       emptyAsUndefined,
       z.coerce.number().int().min(1).max(10_000).default(100),

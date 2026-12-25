@@ -17,6 +17,8 @@ describe("parseEnv", () => {
       LOG_LEVEL: "info",
       APP_URL: "http://localhost:3000",
       DATA_DIR: "data",
+      BACKUP_TIME: "03:00",
+      BACKUPS_KEPT: 14,
       MAX_UPLOAD_MB: 100,
       SMTP_PORT: 587,
       ...required,
@@ -64,5 +66,18 @@ describe("parseEnv", () => {
       SMTP_SECURE: true,
     });
     expect(() => parseEnv({ ...required, SMTP_SECURE: "yes" })).toThrow(/SMTP_SECURE/);
+  });
+
+  it("refuses a backup time that isn't one", () => {
+    const source = {
+      DATABASE_URL: "postgres://localhost/devidian",
+      AUTH_SECRET: "test-secret-that-is-at-least-32-characters-long",
+      BACKUP_TIME: "25:00",
+    };
+    expect(() => parseEnv(source)).toThrow(/BACKUP_TIME must be a time/);
+    expect(parseEnv({ ...source, BACKUP_TIME: "", BACKUPS_KEPT: "0" })).toMatchObject({
+      BACKUP_TIME: "03:00",
+      BACKUPS_KEPT: 0,
+    });
   });
 });
