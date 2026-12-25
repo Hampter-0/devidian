@@ -1,5 +1,6 @@
 import { useNodesInitialized, useReactFlow } from "@xyflow/react";
 import { useCallback, useEffect, useRef, type RefObject } from "react";
+import type { FlowNode } from "./canvas-model.js";
 
 // Leaves room for the bars that lie over the canvas.
 export const FIT = {
@@ -8,18 +9,28 @@ export const FIT = {
 } as const;
 const FIT_EMBEDDED = { padding: "16px", maxZoom: 1 } as const;
 
+function diagramSizes(nodes: FlowNode[]) {
+  return nodes
+    .filter(({ type }) => type === "diagram")
+    .map(({ measured }) => `${String(measured?.width)}x${String(measured?.height)}`)
+    .join();
+}
+
 // Shows the whole canvas when it opens and when it gets more or less room, until someone looks
 // around or changes something themself.
 interface FittedView {
   root: RefObject<HTMLElement | null>;
+  nodes: FlowNode[];
   changed: boolean;
   embedded: boolean;
 }
 
-export function useFittedView({ root, changed, embedded }: FittedView) {
+export function useFittedView({ root, nodes, changed, embedded }: FittedView) {
   const { fitView } = useReactFlow();
   // Tables and code get their size from what is in them, so this waits until they have one.
   const measured = useNodesInitialized();
+  // A diagram only gets its real size once it is drawn.
+  const sizes = diagramSizes(nodes);
   const own = useRef(false);
 
   useEffect(() => {
@@ -49,7 +60,7 @@ export function useFittedView({ root, changed, embedded }: FittedView) {
     return () => {
       observer.disconnect();
     };
-  }, [measured, root, embedded, fitView]);
+  }, [measured, sizes, root, embedded, fitView]);
 
   return useCallback(() => {
     own.current = true;

@@ -11,6 +11,7 @@ import { chosenBox, type Box } from "./canvas-moves.js";
 import { CanvasControls } from "./CanvasControls.js";
 import { CanvasFlow } from "./CanvasFlow.js";
 import { CanvasToolbar, type InsertPlace } from "./CanvasToolbar.js";
+import { DiagramPanel } from "./diagrams/DiagramPanel.js";
 import { InsertMenu } from "./InsertMenu.js";
 import { NEW_TEXT, newFigure, newShape } from "./new-items.js";
 import { PenBar } from "./PenBar.js";
@@ -94,7 +95,12 @@ function Editor(props: CanvasEditorProps) {
     onHide: toggleBars,
   });
   const keys = useCanvasKeys({ state, actions, commands, editable });
-  const looksAround = useFittedView({ root, changed: state.canUndo, embedded });
+  const looksAround = useFittedView({
+    root,
+    nodes: drawing.nodes,
+    changed: state.canUndo,
+    embedded,
+  });
   const { startDrag, handlers } = useDropped({ actions, editable });
   const menu = canvasMenu(state, actions);
   const anyChosen = [...drawing.nodes, ...drawing.edges].some(({ selected }) => selected);
@@ -103,6 +109,8 @@ function Editor(props: CanvasEditorProps) {
     groups = menu.selection;
   }
   const bars = editable && !hidden;
+  // The panel with the code takes the right side.
+  const coding = drawing.nodes.some(({ id, type }) => id === editing && type === "diagram");
   const layer = editable && tool !== "select" && tool !== "hand";
 
   function focus() {
@@ -248,7 +256,13 @@ function Editor(props: CanvasEditorProps) {
                 />
               )}
             </div>
-            <div className="pointer-events-none absolute right-3 bottom-3 left-16 flex sm:right-16 justify-center *:pointer-events-auto">
+            <div
+              className={cn(
+                "pointer-events-none absolute right-3 bottom-3 left-16 flex justify-center *:pointer-events-auto",
+                !coding && "sm:right-16",
+                coding && "sm:right-[calc(min(26rem,50%)+1.5rem)]",
+              )}
+            >
               {tool === "draw" && <PenBar pen={pen} onChange={setPen} />}
               {tool !== "draw" && <SelectionBar state={state} menu={menu} onEdit={setEditing} />}
             </div>
@@ -258,6 +272,16 @@ function Editor(props: CanvasEditorProps) {
           </>
         )}
         <TableEditor state={state} id={editing} onClose={setEditing} />
+        {editable && (
+          <DiagramPanel
+            state={state}
+            id={editing}
+            onClose={() => {
+              setEditing(undefined);
+              focus();
+            }}
+          />
+        )}
       </div>
     </CanvasContext.Provider>
   );

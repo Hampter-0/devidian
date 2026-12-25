@@ -9,6 +9,7 @@ import { CanvasButton } from "./CanvasButton.js";
 import { CodeControls } from "./CodeControls.js";
 import { ColorDot } from "./ColorDot.js";
 import { ColorSwatches } from "./ColorSwatches.js";
+import { DiagramControls } from "./diagrams/DiagramControls.js";
 import { LineControls } from "./LineControls.js";
 import { NEW_CODE, NEW_TEXT } from "./new-items.js";
 import { PenControls } from "./PenControls.js";
@@ -55,7 +56,8 @@ export function SelectionBar({ state, menu, onEdit }: SelectionBarProps) {
   const sketch = findKind(items, "sketch");
   const words = shape ?? text ?? findKind(items, "icon") ?? code;
   const allCode = nodes.length > 0 && items.every(({ kind }) => kind === "code");
-  const colored = first && !shape && first.kind !== "image";
+  const diagram = findKind(items, "diagram");
+  const colored = first && !shape && !diagram && first.kind !== "image";
 
   return (
     <div role="toolbar" aria-label="Selection" className={BAR}>
@@ -135,6 +137,15 @@ export function SelectionBar({ state, menu, onEdit }: SelectionBarProps) {
         />
       )}
       {line && <LineControls item={line} alone={!first} onChange={changeLines} />}
+      {single && diagram && (
+        <DiagramControls
+          item={diagram}
+          onChange={change}
+          onCode={() => {
+            onEdit(diagram.id);
+          }}
+        />
+      )}
       {single && first?.kind === "table" && (
         <CanvasButton
           label="Edit table"

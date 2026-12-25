@@ -1,0 +1,91 @@
+import type { Canvas, CanvasNode } from "@devidian/shared";
+import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { installFakeApi, renderApp, slow } from "../../testing/fake-api.js";
+import { fakeNote, type FakeNote } from "../../testing/fake-vault.js";
+
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+  vi.unstubAllGlobals();
+});
+
+const diagram: CanvasNode = {
+  id: "d",
+  kind: "diagram",
+  diagram: "flow",
+  text: "title Cage\nFeed > Clean",
+  color: "default",
+  parentId: null,
+  x: 0,
+  y: 0,
+};
+
+async function open(canvas: Canvas) {
+  const note: FakeNote = { ...fakeNote("Plan"), canvas };
+  installFakeApi({ notes: [note] });
+  renderApp(`/vault?note=${note.id}&view=canvas`);
+  const root = await screen.findByRole("group", { name: "Canvas of Plan" }, slow);
+  const saved = (check: (nodes: CanvasNode[]) => void) =>
+    waitFor(
+      () => {
+        check(note.canvas?.nodes ?? []);
+      },
+      { timeout: 4000 },
+    );
+  return { root, saved };
+}
+
+async function openCode() {
+  fireEvent.doubleClick(await screen.findByText("Cage", { selector: "button" }, slow));
+  return screen.findByRole<HTMLTextAreaElement>("textbox", { name: "Code of the diagram" });
+}
+
+describe("diagrams from code", () => {
+  it("draws what the code says and changes along with it", async () => {
+    const { root, saved } = await open({ nodes: [diagram], edges: [] });
+    expect(await within(root).findByText("Feed", {}, slow)).toBeDefined();
+    const code = await openCode();
+    fireEvent.change(code, { target: { value: "title Cage\nFeed > Clean > Play" } });
+    expect(await within(root).findByText("Play", { selector: "span" }, slow)).toBeDefined();
+    await saved(([node]) => {
+      expect(node).toMatchObject({ text: "title Cage\nFeed > Clean > Play" });
+    });
+  });
+
+  it("says what is wrong and on which line", async () => {
+    await open({ nodes: [diagram], edges: [] });
+    const code = await openCode();
+    fireEvent.change(code, { target: { value: "title Cage\nFeed >" } });
+    expect(await screen.findByText(/^Line 2:/)).toBeDefined();
+  });
+
+  it("writes what the bar changes in the code, and forgets old places", async () => {
+    const moved = { Feed: { x: 40, y: 0 } };
+    const { root, saved } = await open({ nodes: [{ ...diagram, moved }], edges: [] });
+    fireEvent.keyDown(root, { key: "a", ctrlKey: true });
+    fireEvent.click(screen.getByRole("button", { name: "Colours" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Bold" }));
+    await saved(([node]) => {
+      expect(node).toMatchObject({ moved });
+      expect(node?.text).toContain("colorMode bold");
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Reset layout" }));
+    await saved(([node]) => {
+      expect(node).not.toHaveProperty("moved");
+    });
+  });
+
+  it("starts from an example out of the insert menu", async () => {
+    const { root, saved } = await open({ nodes: [], edges: [] });
+    root.focus();
+    fireEvent.keyDown(root, { key: "/" });
+    const search = await screen.findByRole("textbox", { name: "Insert item" });
+    fireEvent.change(search, { target: { value: "webshop" } });
+    fireEvent.click(await screen.findByRole("option", { name: /Webshop/ }));
+    expect(await screen.findByRole("textbox", { name: "Code of the diagram" })).toBeDefined();
+    await saved(([node]) => {
+      expect(node).toMatchObject({ kind: "diagram", diagram: "entities" });
+    });
+  });
+});

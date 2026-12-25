@@ -84,6 +84,7 @@ export const CANVAS_LANGUAGES = [
   "xml",
   "yaml",
 ] as const;
+export const CANVAS_DIAGRAMS = ["flow", "architecture", "entities", "sequence", "process"] as const;
 export const CANVAS_ENDS = ["none", "arrow", "one", "many", "zero-one", "zero-many"] as const;
 
 export const CANVAS_NODES_MAX = 2000;
@@ -205,6 +206,15 @@ export const canvasNodeSchema = z.discriminatedUnion("kind", [
     text: z.string().max(CANVAS_CODE_MAX),
     textSize: textSize.optional(),
   }),
+  // Drawn from what is written in it.
+  z.object({
+    ...base,
+    kind: z.literal("diagram"),
+    diagram: z.enum(CANVAS_DIAGRAMS),
+    text: z.string().max(CANVAS_CODE_MAX),
+    // How far parts were dragged from where they would be, by name.
+    moved: z.record(z.string().max(200), z.object({ x: place, y: place })).optional(),
+  }),
 ]);
 
 export const canvasEdgeSchema = z.object({
@@ -272,6 +282,7 @@ export type CanvasIcon = (typeof CANVAS_ICONS)[number];
 export type CanvasLanguage = (typeof CANVAS_LANGUAGES)[number];
 export type CanvasEnd = (typeof CANVAS_ENDS)[number];
 export type CanvasDevice = (typeof CANVAS_DEVICES)[number];
+export type CanvasDiagram = (typeof CANVAS_DIAGRAMS)[number];
 export type CanvasWidth = (typeof CANVAS_WIDTHS)[number];
 export type CanvasFill = (typeof CANVAS_FILLS)[number];
 export type CanvasEffect = (typeof CANVAS_EFFECTS)[number];
@@ -291,6 +302,7 @@ const LONGEST: Record<CanvasNode["kind"], number> = {
   image: 200,
   sketch: 200,
   point: 200,
+  diagram: CANVAS_CODE_MAX,
 };
 
 // Changes everything that is written on a canvas, such as the {{variables}} of a template.
