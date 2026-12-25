@@ -98,8 +98,8 @@ export function NoteHeader(props: NoteHeaderProps) {
         </span>
       )}
       <div className="ml-auto flex shrink-0 items-center gap-1 pl-2">
-        <Segments label="View" value={view} options={viewOptions(wide)} onChange={onView} />
         {editable && <SaveStatus state={saveState} onRetry={onRetry} />}
+        <Segments label="View" value={view} options={viewOptions(wide)} onChange={onView} />
         {canShare(context.vault) && (
           <Button
             variant="ghost"

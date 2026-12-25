@@ -114,7 +114,7 @@ export function TaskRow({ task, index }: TaskRowProps) {
             taskRef={ref}
             onToggle={() => void actions.toggle(task)}
           />
-          <span className="hidden w-12 shrink-0 text-xs sm:block text-text-muted tabular-nums">
+          <span className="hidden min-w-12 shrink-0 whitespace-nowrap text-xs sm:block text-text-muted tabular-nums">
             {context.shownRef(task)}
           </span>
           <TaskTitleInput

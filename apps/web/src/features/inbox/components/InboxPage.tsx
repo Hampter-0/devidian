@@ -52,7 +52,7 @@ export function InboxPage(props: InboxPageProps) {
         onDensityChange={setDensity}
         onArchiveAll={() => void inbox.archiveAll()}
       />
-      <div className="mx-auto max-w-[52rem] px-3 pt-4">
+      <div className="px-1 pt-4 md:px-7">
         <InboxList
           inbox={inbox}
           view={view}

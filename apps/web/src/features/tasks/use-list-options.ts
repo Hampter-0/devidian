@@ -12,9 +12,20 @@ export const LIST_COLUMNS = [
   "visibility",
 ] as const;
 export type ListColumn = (typeof LIST_COLUMNS)[number];
+
+interface ColumnRules {
+  myTasks: boolean;
+  // Tasks of every project, whoever they are for.
+  across: boolean;
+  sprints: boolean;
+}
+
 // Everything in My tasks is yours, so it shows who follows along instead of the assignee.
 // Estimates get a column where sprints are planned.
-export function builtInColumns(myTasks: boolean, sprints = false): ListColumn[] {
+export function builtInColumns({ myTasks, across, sprints }: ColumnRules): ListColumn[] {
+  if (across) {
+    return ["assignees", "due", "priority", "labels", "projects"];
+  }
   if (myTasks) {
     return LIST_COLUMNS.filter((column) => column !== "assignees" && column !== "estimate");
   }

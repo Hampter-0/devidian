@@ -12,6 +12,7 @@ import { DEFAULT_LABELS, type ProjectWords } from "@devidian/shared";
 import type { Writer } from "../tasks/task-numbering.js";
 import type { Snapshot } from "./template-content.js";
 import { writeFields } from "./write-fields.js";
+import { writeMeetings } from "./template-meetings.js";
 import { writeTasks } from "./write-tasks.js";
 import { writeVault } from "./write-vault.js";
 
@@ -86,4 +87,5 @@ export async function buildProject(tx: Writer, projectId: string, source: Projec
   await writeFields(building);
   await writeTasks(building, sectionIds, labels);
   await writeVault(building);
+  await writeMeetings(building);
 }

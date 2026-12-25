@@ -30,6 +30,7 @@ interface ViewOptionsProps {
   options: ListOptionsState;
   layout: Layout;
   myTasks: boolean;
+  across?: boolean;
   fields: Field[];
 }
 
@@ -55,10 +56,16 @@ function titleOf(board: boolean) {
 }
 
 // Which columns the list shows or what is on the board's cards, and whether subtasks start open; kept in this browser.
-export function ViewOptions({ options, layout, myTasks, fields }: ViewOptionsProps) {
+export function ViewOptions({
+  options,
+  layout,
+  myTasks,
+  across = false,
+  fields,
+}: ViewOptionsProps) {
   const quiet = useQuietFocusReturn();
   const board = layout === "board";
-  const columns = builtInColumns(myTasks, layout === "sprints").filter(
+  const columns = builtInColumns({ myTasks, across, sprints: layout === "sprints" }).filter(
     (column) => !(board && NOT_ON_CARDS.includes(column)),
   );
   return (
@@ -101,7 +108,7 @@ export function ViewOptions({ options, layout, myTasks, fields }: ViewOptionsPro
             />
           ))}
         </div>
-        {layout !== "sprints" && (
+        {layout !== "sprints" && !across && (
           <div className="border-t border-border pt-1">
             <Toggle
               label="Hide empty sections"

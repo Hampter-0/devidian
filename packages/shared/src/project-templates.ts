@@ -13,6 +13,7 @@ export const TEMPLATE_PARTS = [
   "dates",
   "assignees",
   "notes",
+  "meetings",
 ] as const;
 export const templatePartSchema = z.enum(TEMPLATE_PARTS);
 
@@ -44,6 +45,7 @@ export const projectTemplateSchema = z.object({
     tasks: z.number(),
     notes: z.number(),
     files: z.number(),
+    meetings: z.number(),
   }),
   // Variables in its texts that the app has no value for, as they are written there.
   variables: z.array(z.string()),

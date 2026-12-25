@@ -27,10 +27,11 @@ function mayManage(actor: SessionUser, { createdBy }: TemplateRow) {
   return createdBy?.id === actor.id || actor.role === "owner" || actor.role === "admin";
 }
 
-function textsOf({ tasks, folders, notes }: TemplateContent) {
+function textsOf({ tasks, folders, notes, meetings }: TemplateContent) {
   return [
     ...tasks.flatMap(({ title, description }) => [title, description]),
     ...folders.map(({ name }) => name),
+    ...meetings.flatMap(({ title, description, location }) => [title, description, location]),
     ...notes.flatMap(({ title, content, properties, canvas }) => [
       title,
       content,
@@ -59,6 +60,7 @@ function toTemplate(actor: SessionUser, row: TemplateRow): ProjectTemplate {
       tasks: content.tasks.length,
       notes: content.notes.length,
       files: files.length,
+      meetings: content.meetings.length,
     },
     variables: variablesIn(textsOf(content)),
     updatedAt: row.updatedAt.toISOString(),

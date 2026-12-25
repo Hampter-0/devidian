@@ -11,6 +11,7 @@ import {
 import type { TemplatePart } from "@devidian/shared";
 import { fieldColumns, toFields } from "../fields/field-rows.js";
 import type { Writer } from "../tasks/task-numbering.js";
+import { readMeetings } from "./template-meetings.js";
 import { readTasks } from "./read-tasks.js";
 import { readVault } from "./read-vault.js";
 import { emptyContent, type Snapshot } from "./template-content.js";
@@ -64,6 +65,9 @@ export function readProject(db: Database, projectId: string, parts: TemplatePart
         Object.assign(content, { tasks, waits });
         snapshot.files.push(...files);
         snapshot.firstDay = first;
+      }
+      if (parts.includes("meetings")) {
+        content.meetings = await readMeetings(tx, projectId);
       }
       const notes = parts.includes("notes") && (await readVault(tx, projectId));
       if (notes) {

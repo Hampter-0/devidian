@@ -55,10 +55,14 @@ export interface TaskViewProps {
   workspaceName: string;
   // Shows My tasks rather than a project.
   mine?: boolean;
+  // Shows the tasks of every project, to look at in saved views.
+  across?: boolean;
   // Each has its own options.
   layout?: Layout;
   // Whether the cards of a project's board show images.
   cardImages?: boolean;
+  // What the options are kept under, when it isn't the project.
+  optionsName?: string;
   // Leaves out more tasks than the settings do.
   narrow?: (task: Task) => boolean;
   isOpen: (task: Task) => boolean;
@@ -70,9 +74,20 @@ export interface TaskViewProps {
 
 // What the list, the board and the calendar share: the tasks in their groups, picking, dragging and the open task.
 export function useTaskView(props: TaskViewProps) {
-  const { projectKey, people, others, settings, onOpen, mine = false, narrow = () => true } = props;
+  const {
+    projectKey,
+    people,
+    others,
+    settings,
+    onOpen,
+    across = false,
+    narrow = () => true,
+  } = props;
+  const mine = across || props.mine === true;
   const [query, setQuery] = useState("");
-  const options = useListOptions(optionsName(projectKey, mine, props.layout ?? "list"));
+  const options = useListOptions(
+    props.optionsName ?? optionsName(projectKey, mine, props.layout ?? "list"),
+  );
   const list = useTaskList(projectKey, {
     tasks: props.initialTasks,
     sections: props.initialSections,
@@ -153,6 +168,7 @@ export function useTaskView(props: TaskViewProps) {
     projectsOf,
     projects: list.projects,
     myTasks: mine,
+    across,
     dialogs,
     cardImages,
     urlOf: taskUrl,
@@ -176,7 +192,12 @@ export function useTaskView(props: TaskViewProps) {
     ordered: (fieldGroups ?? groups).flatMap((group) => group.tasks),
     // Dragging puts tasks in order, which a sort or a grouping would hide.
     canReorder: !settings.sort && !settings.group,
-    columns: visibleColumns(options.hidden, mine, fields.viewFields, props.layout),
+    columns: visibleColumns(
+      options.hidden,
+      { myTasks: mine, across },
+      fields.viewFields,
+      props.layout,
+    ),
     fieldsFor: fields.fields.fieldsFor,
     taskFields: (task) => fields.taskFields(task),
     fields: fields.fields,
@@ -202,7 +223,8 @@ export function useTaskView(props: TaskViewProps) {
     failed,
     open,
     close,
-    canAdd: settings.show !== "completed",
+    // A new task needs a project, which this view has several of.
+    canAdd: settings.show !== "completed" && !across,
     query,
     setQuery,
     options,

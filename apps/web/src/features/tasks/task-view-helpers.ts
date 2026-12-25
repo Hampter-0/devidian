@@ -96,12 +96,12 @@ export function myTasksReload(mine: boolean) {
 // The built-in columns the user shows, then the view's custom fields.
 export function visibleColumns(
   hidden: string[],
-  myTasks: boolean,
+  scope: { myTasks: boolean; across: boolean },
   fields: Field[],
   layout?: Layout,
 ): Column[] {
   const columns: Column[] = [
-    ...builtInColumns(myTasks, layout === "sprints"),
+    ...builtInColumns({ ...scope, sprints: layout === "sprints" }),
     ...fields.map((field) => fieldColumn(field.id)),
   ];
   return columns.filter((column) => !hidden.includes(column));

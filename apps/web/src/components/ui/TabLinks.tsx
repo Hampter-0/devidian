@@ -1,9 +1,14 @@
 import { Link, type LinkProps } from "@tanstack/react-router";
+import type { ReactNode } from "react";
 
 export interface TabLink {
   to: LinkProps["to"];
   params?: LinkProps["params"];
   label: string;
+  // Tells tabs with the same label apart.
+  id?: string;
+  // Shown behind the label.
+  icon?: ReactNode;
   // Only on for the page itself, not for the ones under it.
   exact?: boolean;
 }
@@ -17,13 +22,14 @@ export function TabLinks({ tabs, label }: { tabs: TabLink[]; label: string }) {
       >
         {tabs.map((tab) => (
           <Link
-            key={tab.label}
+            key={tab.id ?? tab.label}
             to={tab.to}
             params={tab.params}
             activeOptions={{ exact: tab.exact ?? false, includeSearch: false }}
             className="shrink-0 border-b-2 border-transparent px-2 pb-2.5 text-sm whitespace-nowrap text-text-muted transition-colors hover:text-text sm:px-3 data-[status=active]:border-obsidian-500 data-[status=active]:text-text"
           >
             {tab.label}
+            {tab.icon && <> {tab.icon}</>}
           </Link>
         ))}
       </nav>

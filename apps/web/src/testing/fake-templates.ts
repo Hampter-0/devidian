@@ -12,7 +12,7 @@ export function fakeTemplate(name: string, changes: Partial<ProjectTemplate> = {
     shared: false,
     color: "#22c55e",
     parts: ["sections", "tasks"],
-    counts: { sections: 2, labels: 0, fields: 0, tasks: 1, notes: 0, files: 0 },
+    counts: { sections: 2, labels: 0, fields: 0, tasks: 1, notes: 0, files: 0, meetings: 0 },
     variables: [],
     createdBy: null,
     updatedAt: new Date().toISOString(),

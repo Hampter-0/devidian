@@ -32,6 +32,8 @@ import {
 import { fakeFile, installFakeUploads } from "./fake-files.js";
 import { vaultResponse, type FakeVaultState } from "./fake-vault.js";
 import { searchResponse } from "./fake-search.js";
+import { rolesResponse, type FakeRolesState } from "./fake-roles.js";
+import { viewsResponse, type FakeViewsState } from "./fake-views.js";
 import { teamsResponse, type FakeTeamsState } from "./fake-teams.js";
 
 export const testUser: SessionUser = {
@@ -51,6 +53,8 @@ interface FakeApiState
     FakeTeamsState,
     FakeProjectsState,
     FakeTemplatesState,
+    FakeViewsState,
+    FakeRolesState,
     FakeStoriesState,
     FakeInboxState,
     FakeVaultState,
@@ -142,6 +146,8 @@ function respond(state: FakeApiState, url: string, method: string, body: unknown
     inboxResponse(state, url, method, body) ??
     taskExtrasResponse(state, me, url, method, body) ??
     fieldsResponse(state, url, method, body) ??
+    viewsResponse(state, url, method, body) ??
+    rolesResponse(state, state.members, url, method, body) ??
     templatesResponse(state, me, url, method, body) ??
     projectsResponse(state, testUser.id, url, method, body);
   if (members) {
@@ -235,6 +241,9 @@ export function installFakeApi(initial: Partial<Omit<FakeApiState, "requests">> 
     teams: [],
     projects: [],
     templates: [],
+    views: [],
+    projectRoles: [],
+    givenRoles: {},
     tasks: [],
     sections: [],
     sprints: [],

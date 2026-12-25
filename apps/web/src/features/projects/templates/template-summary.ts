@@ -7,6 +7,7 @@ const NAMES: Record<keyof ProjectTemplate["counts"], string> = {
   tasks: "task",
   notes: "note",
   files: "file",
+  meetings: "meeting",
 };
 
 // "4 sections · 1 task", without what it doesn't have.

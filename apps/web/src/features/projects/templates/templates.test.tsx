@@ -48,7 +48,7 @@ describe("saving a project as a template", () => {
       description: "",
       shared: true,
       projectKey: "DEV",
-      parts: ["sections", "labels", "fields"],
+      parts: ["sections", "labels", "fields", "meetings"],
     });
   });
 
@@ -58,7 +58,14 @@ describe("saving a project as a template", () => {
     type("Template name", "");
     fireEvent.click(within(dialog).getByRole("button", { name: "Save template" }));
     expect(screen.getByText("Give the template a name")).toBeDefined();
-    for (const name of ["Sections", "Labels", "Custom fields", "Tasks", "Vault"]) {
+    for (const name of [
+      "Sections",
+      "Labels",
+      "Custom fields",
+      "Tasks",
+      "Vault",
+      "Recurring meetings",
+    ]) {
       fireEvent.click(within(dialog).getByRole("checkbox", { name }));
     }
     fireEvent.click(within(dialog).getByRole("button", { name: "Save template" }));

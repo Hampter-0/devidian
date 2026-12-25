@@ -1,11 +1,13 @@
 import type { Team } from "@devidian/shared";
 import {
   Archive,
+  BadgeCheck,
   Bell,
   Building2,
   CheckSquare,
   Home,
   Inbox,
+  Layers,
   LayoutTemplate,
   Share2,
   UserRound,
@@ -33,6 +35,7 @@ export function searchPages({ workspaceName, isAdmin, teams }: PagesInput) {
     page("/", "Home", <Home />),
     page("/inbox", "Inbox", <Inbox />, "notifications"),
     page("/my-tasks", "My tasks", <CheckSquare />),
+    page("/views", "Views", <Layers />, "all tasks filters"),
     page("/vault", "My vault", <VaultIcon />, "notes"),
     page("/vault/company", `${workspaceName} vault`, <VaultIcon />, "company notes"),
     ...teams.map(({ id, name }) =>
@@ -44,6 +47,7 @@ export function searchPages({ workspaceName, isAdmin, teams }: PagesInput) {
     page("/settings/notifications", "Notifications", <Bell />, "settings email reminders"),
     page("/settings/members", "Members", <Users />, "settings people invite"),
     page("/settings/teams", "Teams", <UsersRound />, "settings"),
+    page("/settings/roles", "Roles", <BadgeCheck />, "settings project scrum master"),
     page("/settings/templates", "Templates", <LayoutTemplate />, "settings project"),
   ];
   if (isAdmin) {

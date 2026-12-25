@@ -1,10 +1,11 @@
-import type { Member, Project, Team } from "@devidian/shared";
+import type { Member, Project, ProjectPerson, ProjectRole, Team } from "@devidian/shared";
 import type { ReactNode } from "react";
 import { Button } from "../../../components/ui/Button.js";
 import { download } from "../../../lib/download.js";
 import { ImportTasksDialog } from "../task-file/ImportTasksDialog.js";
 import { taskFileUrl } from "../task-file/task-file.api.js";
 import { ArchiveProjectButton } from "./ArchiveProjectButton.js";
+import { ProjectRolesForm } from "../roles/ProjectRolesForm.js";
 import { SaveTemplateDialog } from "../templates/SaveTemplateDialog.js";
 import { DeleteProjectDialog } from "./DeleteProjectDialog.js";
 import { DuplicateProjectDialog } from "./DuplicateProjectDialog.js";
@@ -15,6 +16,9 @@ interface ProjectSettingsProps {
   project: Project;
   teams: Team[];
   members: Member[];
+  // What people can do in a project, and who has which.
+  roles: ProjectRole[];
+  people: ProjectPerson[];
   userId: string;
   canDelete: boolean;
 }
@@ -40,7 +44,7 @@ function Section({
 }
 
 export function ProjectSettings(props: ProjectSettingsProps) {
-  const { project, teams, members, userId, canDelete } = props;
+  const { project, teams, members, roles, people, userId, canDelete } = props;
   const others = members.filter(({ id }) => id !== userId);
   return (
     <div className="max-w-xl space-y-8 px-6 md:px-10">
@@ -49,6 +53,12 @@ export function ProjectSettings(props: ProjectSettingsProps) {
       </Section>
       <Section title="Access" description="Who can see this project.">
         <ProjectAccessForm project={project} teams={teams} members={members} />
+      </Section>
+      <Section
+        title="Roles"
+        description="Who does what here. It doesn't change what anyone may do."
+      >
+        <ProjectRolesForm projectKey={project.key} roles={roles} people={people} />
       </Section>
       <Section title="Copy" description="Start other projects with what this one has.">
         <div className="flex flex-wrap gap-2">

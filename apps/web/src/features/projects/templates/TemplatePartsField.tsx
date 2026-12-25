@@ -9,6 +9,7 @@ const PARTS: Record<TemplatePart, { label: string; description: string }> = {
   dates: { label: "Dates", description: "" },
   assignees: { label: "Assignees", description: "For who can see the new project" },
   notes: { label: "Vault", description: "Notes, folders and the files in them" },
+  meetings: { label: "Recurring meetings", description: "They start again in the new project" },
 };
 // These say something about tasks.
 const WITH_TASKS: TemplatePart[] = ["dates", "assignees"];
