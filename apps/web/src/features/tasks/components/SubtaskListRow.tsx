@@ -81,7 +81,7 @@ export function SubtaskListRow({ subtask, parent, index }: SubtaskListRowProps) 
             onToggle={() => void actions.toggle(subtask)}
           />
           <TaskTitleInput
-            key={subtask.title}
+            key={subtask.id}
             title={subtask.title}
             completed={subtask.completed}
             label="Subtask name"

@@ -1,5 +1,6 @@
 import type { Unread } from "@devidian/shared";
 import { useEffect, useSyncExternalStore } from "react";
+import { watchInbox } from "../../lib/live/live-connection.js";
 import { getUnread } from "./inbox.api.js";
 
 const EVERY = 30_000;
@@ -53,9 +54,11 @@ export function useUnreadUpdates() {
     void refreshUnread();
     const timer = setInterval(refreshWhenVisible, EVERY);
     document.addEventListener("visibilitychange", refreshWhenVisible);
+    const stop = watchInbox(() => void refreshUnread());
     return () => {
       clearInterval(timer);
       document.removeEventListener("visibilitychange", refreshWhenVisible);
+      stop();
     };
   }, []);
 }

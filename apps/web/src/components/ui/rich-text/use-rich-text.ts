@@ -104,6 +104,7 @@ export function useRichText(options: RichTextOptions) {
   return {
     editor,
     text,
+    setText,
     panel,
     setPanel,
     noteTitles: titles,

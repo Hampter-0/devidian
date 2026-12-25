@@ -4,6 +4,7 @@ import { useState } from "react";
 import { isAdmin } from "../features/auth/roles.js";
 import { getSessionUser } from "../features/auth/session.api.js";
 import { UserMenu } from "../features/auth/components/UserMenu.js";
+import { useLive } from "../lib/live/use-live.js";
 import { useUnread, useUnreadUpdates } from "../features/inbox/unread.js";
 import { useReportTimezone } from "../features/notifications/use-report-timezone.js";
 import { listMembers } from "../features/members/members.api.js";
@@ -50,6 +51,7 @@ export const Route = createFileRoute("/_app")({
 function AppLayout() {
   const { user, workspace } = Route.useRouteContext();
   const { projects, teams, members } = Route.useLoaderData();
+  useLive();
   useUnreadUpdates();
   useReportTimezone(user);
   const { count } = useUnread();

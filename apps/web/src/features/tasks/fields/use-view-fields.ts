@@ -1,4 +1,5 @@
 import type { Field, Person, Task } from "@devidian/shared";
+import { useMemo } from "react";
 import { useFieldDialog } from "./use-field-dialog.js";
 import { useFields } from "./use-fields.js";
 
@@ -13,12 +14,12 @@ interface ViewFieldsInput {
 
 // The custom fields a view knows, and how to name what their values point to.
 export function useViewFields(input: ViewFieldsInput) {
-  const { projectKey, people, refresh } = input;
-  const fields = useFields(
-    { ...input.otherFields, [projectKey]: input.initialFields },
-    input.attempt,
-    () => void refresh(),
+  const { projectKey, people, refresh, otherFields, initialFields } = input;
+  const loaded = useMemo(
+    () => ({ ...otherFields, [projectKey]: initialFields }),
+    [otherFields, projectKey, initialFields],
   );
+  const fields = useFields(loaded, input.attempt, () => void refresh());
   const dialog = useFieldDialog();
   const names: Record<string, string> = {};
   for (const person of people) {

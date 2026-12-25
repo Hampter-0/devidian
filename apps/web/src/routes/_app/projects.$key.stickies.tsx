@@ -4,6 +4,7 @@ import { BoardPage } from "../../features/stickies/components/BoardPage.js";
 import { BoardsPage } from "../../features/stickies/components/BoardsPage.js";
 import { getBoard, listBoards } from "../../features/stickies/stickies.api.js";
 import { createSprint, listSprints } from "../../features/tasks/sprints/sprints.api.js";
+import { useLiveChanges } from "../../lib/live/use-live-changes.js";
 import { ApiError } from "../../lib/api.js";
 
 const stickiesSearch = z.object({
@@ -47,6 +48,12 @@ function ProjectStickies() {
   const navigate = Route.useNavigate();
   const router = useRouter();
   const projectKey = key.toUpperCase();
+  useLiveChanges(`project:${projectKey}`, () => {
+    // An open board follows by itself.
+    if (data.kind === "all") {
+      void router.invalidate();
+    }
+  });
 
   if (data.kind === "all") {
     return (

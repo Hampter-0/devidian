@@ -1,5 +1,5 @@
-import { useState } from "react";
 import { apiFetch } from "../../lib/api.js";
+import { useServerCopy } from "../../lib/live/use-server-copy.js";
 
 export interface CardImages {
   // Whether cards without a choice of their own show their newest image.
@@ -16,7 +16,7 @@ interface CardImagesInput {
 }
 
 export function useCardImages({ projectKey, initial, attempt }: CardImagesInput): CardImages {
-  const [shown, setShown] = useState(initial ?? false);
+  const [shown, setShown] = useServerCopy(initial ?? false);
   if (initial === undefined) {
     return { shown };
   }

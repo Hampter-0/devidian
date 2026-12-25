@@ -1,5 +1,6 @@
 import type { Project } from "@devidian/shared";
 import { Badge } from "../../../components/ui/Badge.js";
+import { Visitors } from "../../../components/ui/Visitors.js";
 import { PinButton } from "./PinButton.js";
 import { ProjectIcon } from "../../../components/ui/ProjectIcon.js";
 
@@ -12,7 +13,10 @@ export function ProjectHeader({ project }: { project: Project }) {
         <Badge>{project.key}</Badge>
         {project.archived && <Badge>Archived</Badge>}
       </div>
-      <PinButton project={project} />
+      <div className="flex items-center gap-3">
+        <Visitors place={`project:${project.key}`} />
+        <PinButton project={project} />
+      </div>
     </header>
   );
 }

@@ -621,3 +621,15 @@ export {
   type SaveProjectRoleInput,
   type UpdateProjectRoleInput,
 } from "./project-roles.js";
+export {
+  LIVE_HEADER,
+  LIVE_MESSAGE_MAX,
+  LIVE_PLACES_MAX,
+  liveEventSchema,
+  liveMessageSchema,
+  livePlaceSchema,
+  type LiveEvent,
+  type LiveMessage,
+  type LivePointer,
+  type LiveVisitor,
+} from "./live.js";

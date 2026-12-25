@@ -8,6 +8,8 @@ import {
 } from "@xyflow/react";
 import "@xyflow/react/dist/base.css";
 import { useMemo, useRef, useState } from "react";
+import { LivePointers } from "../../../components/ui/LivePointers.js";
+import { useTellPointer } from "../../../lib/live/use-pointers.js";
 import { showProblem } from "../../../components/ui/toasts.js";
 import { BoardContext, type BoardContextValue } from "../board/board-context.js";
 import { handleBoardKey } from "../board/board-keys.js";
@@ -51,6 +53,8 @@ function Board({ projectKey, initial, me, sprints, noteId }: StickyBoardViewProp
   const view = useBoardCamera(flow);
   const state = useBoard(projectKey, initial, me);
   const moving = useMoving(state);
+  const place = `board:${projectKey}:${initial.id}`;
+  const tellPointer = useTellPointer(place);
   const [mode, setMode] = useState(startMode);
   const [editing, setEditing] = useState<string>();
   const [open, setOpen] = useState<OpenDialog>();
@@ -124,6 +128,14 @@ function Board({ projectKey, initial, me, sprints, noteId }: StickyBoardViewProp
             root.current?.focus({ preventScroll: true });
           }
         }}
+        onPointerMove={({ clientX: x, clientY: y, pointerType }) => {
+          if (pointerType === "mouse") {
+            tellPointer(flow.screenToFlowPosition({ x, y }));
+          }
+        }}
+        onPointerLeave={() => {
+          tellPointer(null);
+        }}
         onDoubleClick={({ target, clientX, clientY }) => {
           const [first] = board.colors;
           if (first && target instanceof Element && target.matches(".react-flow__pane")) {
@@ -176,6 +188,7 @@ function Board({ projectKey, initial, me, sprints, noteId }: StickyBoardViewProp
           className="bg-bg [--xy-background-color:transparent]"
         >
           <Background gap={24} color="#333333" />
+          <LivePointers place={place} />
         </ReactFlow>
         {nodes.length === 0 && (
           <p className="pointer-events-none absolute inset-0 flex items-center justify-center px-6 text-center text-sm text-text-muted">

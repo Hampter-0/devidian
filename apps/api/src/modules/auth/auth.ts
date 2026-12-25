@@ -13,7 +13,7 @@ import { twoFactorPlugin } from "./two-factor.js";
 
 const VITE_DEV_ORIGIN = "http://localhost:5173";
 
-function trustedOrigins(env: Env) {
+export function trustedOrigins(env: Env) {
   if (env.NODE_ENV === "development") {
     return [env.APP_URL, VITE_DEV_ORIGIN];
   }

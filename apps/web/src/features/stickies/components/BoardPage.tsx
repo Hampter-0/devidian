@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ChevronLeft } from "lucide-react";
 import { lazy, Suspense } from "react";
+import { Visitors } from "../../../components/ui/Visitors.js";
 import type { StickyBoardViewProps } from "./StickyBoardView.js";
 
 const StickyBoardView = lazy(() =>
@@ -25,6 +26,9 @@ export function BoardPage(props: StickyBoardViewProps) {
           /
         </span>
         <h2 className="truncate text-sm font-medium">{props.initial.name}</h2>
+        <div className="ml-auto">
+          <Visitors place={`board:${props.projectKey}:${props.initial.id}`} />
+        </div>
       </div>
       <div className="min-h-0 flex-1">
         <Suspense fallback={null}>

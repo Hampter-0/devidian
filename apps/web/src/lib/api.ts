@@ -1,3 +1,6 @@
+import { LIVE_HEADER } from "@devidian/shared";
+import { liveId } from "./live/live-connection.js";
+
 export class ApiError extends Error {
   constructor(
     readonly status: number,
@@ -31,12 +34,17 @@ async function errorBody(response: Response): Promise<ErrorBody> {
 }
 
 export async function apiFetch(path: string, method = "GET", body?: unknown) {
-  const init: RequestInit = { method, credentials: "include" };
+  const headers: Record<string, string> = {};
+  const init: RequestInit = { method, credentials: "include", headers };
+  const live = liveId();
+  if (live && method !== "GET") {
+    headers[LIVE_HEADER] = live;
+  }
   if (body instanceof Blob) {
-    init.headers = { "content-type": body.type };
+    headers["content-type"] = body.type;
     init.body = body;
   } else if (body !== undefined) {
-    init.headers = { "content-type": "application/json" };
+    headers["content-type"] = "application/json";
     init.body = JSON.stringify(body);
   }
 

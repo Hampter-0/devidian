@@ -22,6 +22,9 @@ export const Route = createFileRoute("/_app/views/$id")({
   component: ViewsPage,
 });
 
+// What belongs to one project has no place in a view of all of them.
+const NOTHING: never[] = [];
+
 const LAYOUT_LABELS = { list: "List", board: "Board", calendar: "Calendar" };
 
 function ViewsPage() {
@@ -80,9 +83,9 @@ function ViewsPage() {
           settings={shown.settings}
           userId={user.id}
           initialTasks={tasks}
-          initialSections={[]}
-          initialLabels={[]}
-          initialFields={[]}
+          initialSections={NOTHING}
+          initialLabels={NOTHING}
+          initialFields={NOTHING}
           people={[]}
           others={others}
           workspaceName={workspace.name}

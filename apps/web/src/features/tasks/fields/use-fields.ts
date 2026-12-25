@@ -1,5 +1,5 @@
 import type { CreateFieldInput, Field, UpdateFieldInput } from "@devidian/shared";
-import { useState } from "react";
+import { useServerCopy } from "../../../lib/live/use-server-copy.js";
 import { addLibraryField, createField, removeField, updateField } from "./fields.api.js";
 
 type Attempt = (action: () => Promise<void>) => Promise<void>;
@@ -20,7 +20,7 @@ export function useFields(
   attempt: Attempt,
   onChanged: () => void,
 ) {
-  const [byProject, setByProject] = useState(initial);
+  const [byProject, setByProject] = useServerCopy(initial);
 
   function setList(projectKey: string, update: (fields: Field[]) => Field[]) {
     setByProject((current) => ({ ...current, [projectKey]: update(current[projectKey] ?? []) }));

@@ -11,6 +11,14 @@ class StillResizeObserver implements ResizeObserver {
   }
 }
 
+// Nothing is on the other side in tests; one that needs a line brings its own.
+class SilentWebSocket extends EventTarget {
+  close() {
+    return undefined;
+  }
+}
+
+globalThis.WebSocket = SilentWebSocket as unknown as typeof WebSocket;
 globalThis.ResizeObserver = StillResizeObserver;
 Element.prototype.scrollIntoView = () => undefined;
 

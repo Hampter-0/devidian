@@ -26,6 +26,8 @@ interface NoteHeaderProps {
   view: NoteView;
   // Whether there is room for the text and the canvas next to each other.
   wide: boolean;
+  // Who else has the note open.
+  visitors: ReactNode;
   onView: (view: NoteView) => void;
   onHistory: () => void;
   onRetry: () => void;
@@ -58,6 +60,7 @@ export function NoteHeader(props: NoteHeaderProps) {
     saveState,
     view,
     wide,
+    visitors,
     onView,
     onHistory,
     onRetry,
@@ -99,6 +102,7 @@ export function NoteHeader(props: NoteHeaderProps) {
       )}
       <div className="ml-auto flex shrink-0 items-center gap-1 pl-2">
         {editable && <SaveStatus state={saveState} onRetry={onRetry} />}
+        {visitors}
         <Segments label="View" value={view} options={viewOptions(wide)} onChange={onView} />
         {canShare(context.vault) && (
           <Button

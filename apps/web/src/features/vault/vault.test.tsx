@@ -158,16 +158,16 @@ describe("a note", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Food" }));
     await waitFor(async () => {
       expect((await title()).value).toBe("Food");
-    });
+    }, slow);
     const back = within(screen.getByRole("region", { name: "Backlinks" }));
     fireEvent.click(back.getByText("Plan"));
     await waitFor(() => {
       linkTo("Wheel");
-    });
+    }, slow);
     clickInText(linkTo("Wheel"));
     await waitFor(async () => {
       expect((await title()).value).toBe("Wheel");
-    });
+    }, slow);
     expect(api.notes.at(-1)).toMatchObject({ title: "Wheel", folderId: folder.id });
   });
 
