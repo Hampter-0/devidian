@@ -3,6 +3,7 @@ import {
   noteSchema,
   openNoteSchema,
   transferredSchema,
+  vaultImportSchema,
   vaultLinksSchema,
   vaultSchema,
   type CreateFolderInput,
@@ -118,4 +119,19 @@ export async function transferItem(
 ) {
   const response = await apiFetch(`${base}/${kind}s/${id}/transfer`, "POST", input);
   return transferredSchema.parse(await response.json());
+}
+
+export function vaultExportUrl(base: string) {
+  return `${base}/export`;
+}
+
+export async function importNotes(base: string, folderId: string | null, file: File) {
+  let query = "";
+  if (folderId) {
+    query = `?${new URLSearchParams({ folderId }).toString()}`;
+  }
+  // Not every system knows what a zip is called.
+  const zip = new Blob([file], { type: "application/zip" });
+  const response = await apiFetch(`${base}/import${query}`, "POST", zip);
+  return vaultImportSchema.parse(await response.json());
 }

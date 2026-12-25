@@ -488,3 +488,16 @@ export {
   type NoteVersion,
   type OpenNoteVersion,
 } from "./note-versions.js";
+export { importPlaceSchema, vaultImportSchema, type VaultImport } from "./vault-import.js";
+export {
+  fileSubtaskSchema,
+  fileTaskSchema,
+  importTasksSchema,
+  TASK_FILE,
+  TASK_FILE_MAX,
+  taskFileSchema,
+  taskImportSchema,
+  type FileSubtask,
+  type FileTask,
+  type TaskImport,
+} from "./task-file.js";

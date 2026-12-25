@@ -102,6 +102,16 @@ import {
   type TransfersService,
 } from "./modules/vault/transfers.service.js";
 import { createFindVault } from "./modules/vault/vault-home.js";
+import { createTaskFileRepository } from "./modules/task-file/task-file.repository.js";
+import {
+  createTaskFileService,
+  type TaskFileService,
+} from "./modules/task-file/task-file.service.js";
+import { createVaultZipRepository } from "./modules/vault-zip/vault-zip.repository.js";
+import {
+  createVaultZipService,
+  type VaultZipService,
+} from "./modules/vault-zip/vault-zip.service.js";
 import { createVersionsRepository } from "./modules/vault/versions.repository.js";
 import { createVersionsService, type VersionsService } from "./modules/vault/versions.service.js";
 import { createVaultService, type VaultService } from "./modules/vault/vault.service.js";
@@ -158,7 +168,9 @@ export interface Services extends NotificationServices {
   backups: BackupsService;
   vault: VaultService;
   canvas: CanvasService;
+  taskFile: TaskFileService;
   versions: VersionsService;
+  vaultZip: VaultZipService;
   transfers: TransfersService;
   vaultFiles: VaultFilesService;
   daily: DailyService;
@@ -312,6 +324,16 @@ export function createServices(
       folders,
       notes,
       transfers: createTransfersRepository(db),
+    }),
+    taskFile: createTaskFileService(projectsRepository, createTaskFileRepository(db)),
+    vaultZip: createVaultZipService({
+      vaultOf,
+      homes,
+      folders,
+      notes,
+      contents: createVaultZipRepository(db),
+      storage: fileStorage,
+      files,
     }),
     versions: createVersionsService({ vaultOf, notes, versions: createVersionsRepository(db) }),
     canvas: createCanvasService({ vaultOf, notes, canvases: createCanvasRepository(db) }),

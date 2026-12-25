@@ -8,6 +8,7 @@ import {
   Pencil,
   PenTool,
   Trash2,
+  Upload,
   UserPlus,
 } from "lucide-react";
 import type { DropdownMenuItem } from "../../components/ui/DropdownMenu.js";
@@ -58,6 +59,13 @@ export function itemMenu(state: VaultState, item: TreeItem): DropdownMenuItem[] 
         label: "New folder",
         icon: <FolderPlus />,
         onSelect: () => void state.addFolder(item.id),
+      },
+      {
+        label: "Import notes here",
+        icon: <Upload />,
+        onSelect: () => {
+          state.setImporting({ folderId: item.id, name: item.name });
+        },
       },
     );
   }
