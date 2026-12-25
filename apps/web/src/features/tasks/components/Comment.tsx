@@ -2,6 +2,7 @@ import type { Story, Task } from "@devidian/shared";
 import { Paperclip } from "lucide-react";
 import { useState } from "react";
 import { RichText } from "../../../components/ui/rich-text/RichText.js";
+import { ReactionBar } from "../../../components/ui/ReactionBar.js";
 import { Avatar } from "../../../components/ui/Avatar.js";
 import { timeAgo } from "../../../lib/time-ago.js";
 import { commentAnchor } from "../../../lib/comment-anchor.js";
@@ -9,10 +10,8 @@ import { StoryFile } from "../files/StoryFile.js";
 import { useTaskFiles } from "../files/use-task-files.js";
 import { useTaskListContext } from "../task-list-context.js";
 import type { Stories } from "../use-stories.js";
-import { AddReaction } from "./AddReaction.js";
 import { CommentForm } from "./CommentForm.js";
 import { CommentToolbar } from "./CommentToolbar.js";
-import { ReactionButton } from "./ReactionButton.js";
 
 export interface CommentProps {
   task: Task;
@@ -74,22 +73,12 @@ export function Comment({ task, story, stories, onReply }: CommentProps) {
         {story.attachments.map((file) => (
           <StoryFile key={file.id} file={file} menu={!attached} />
         ))}
-        {story.reactions.length > 0 && (
-          <div className="mt-1 flex flex-wrap gap-1">
-            {story.reactions.map(({ emoji, userIds }) => (
-              <ReactionButton
-                key={emoji}
-                story={story}
-                emoji={emoji}
-                stories={stories}
-                className="border-border px-1.5"
-              >
-                <span className="text-xs tabular-nums">{userIds.length}</span>
-              </ReactionButton>
-            ))}
-            <AddReaction story={story} stories={stories} />
-          </div>
-        )}
+        <ReactionBar
+          reactions={story.reactions}
+          userId={userId}
+          people={stories.people}
+          onReact={(emoji, on) => void stories.react(story, emoji, on)}
+        />
       </div>
       {!editing && (
         <CommentToolbar

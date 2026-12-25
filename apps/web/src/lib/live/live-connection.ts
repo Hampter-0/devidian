@@ -28,6 +28,7 @@ let telling = false;
 const places = new Map<string, Set<LiveListener>>();
 const visitors = new Map<string, LiveVisitor[]>();
 const inbox = new Set<() => void>();
+const chats = new Set<(roomId: string | undefined) => void>();
 const states = new Set<() => void>();
 
 // Goes along with every change this page saves; undefined while there is no line.
@@ -73,6 +74,9 @@ function catchUp() {
   for (const listener of inbox) {
     listener();
   }
+  for (const listener of chats) {
+    listener(undefined);
+  }
 }
 
 function setVisitors(place: string, list: LiveVisitor[]) {
@@ -96,6 +100,12 @@ function handle(event: LiveEvent) {
   if (event.type === "inbox") {
     for (const listener of inbox) {
       listener();
+    }
+    return;
+  }
+  if (event.type === "chat") {
+    for (const listener of chats) {
+      listener(event.roomId);
     }
     return;
   }
@@ -184,6 +194,21 @@ export function watchInbox(listener: () => void) {
   };
 }
 
+// For what this page changed in a chat itself.
+export function changedHere(roomId: string) {
+  for (const listener of chats) {
+    listener(roomId);
+  }
+}
+
+// Gives the chat something happened in; undefined when anything may have happened.
+export function watchChats(listener: (roomId: string | undefined) => void) {
+  chats.add(listener);
+  return () => {
+    chats.delete(listener);
+  };
+}
+
 export function onLiveState(listener: () => void) {
   states.add(listener);
   return () => {
@@ -195,7 +220,7 @@ export function sendPointer(place: string, pointer: LivePointer) {
   sendLive({ type: "pointer", place, pointer });
 }
 
-// Which note on a board you are typing in.
+// Which note on a board, or thread in a chat, you are typing in.
 export function tellTyping(place: string, on: string | null) {
   sendLive({ type: "typing", place, on });
 }

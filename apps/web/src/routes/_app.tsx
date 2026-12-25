@@ -1,9 +1,11 @@
 import type { SessionUser } from "@devidian/shared";
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { isAdmin } from "../features/auth/roles.js";
 import { getSessionUser } from "../features/auth/session.api.js";
 import { UserMenu } from "../features/auth/components/UserMenu.js";
+import { useRoomUpdates, useUnreadMessages } from "../features/chat/rooms.js";
+import { TaskKeysContext } from "../components/ui/rich-text/task-refs.js";
 import { useLive } from "../lib/live/use-live.js";
 import { useUnread, useUnreadUpdates } from "../features/inbox/unread.js";
 import { useReportTimezone } from "../features/notifications/use-report-timezone.js";
@@ -54,19 +56,27 @@ function AppLayout() {
   useLive();
   useUnreadUpdates();
   useReportTimezone(user);
+  const isGuest = user.role === "guest";
+  useRoomUpdates(!isGuest);
+  const messages = useUnreadMessages();
+  let unreadMessages: number | undefined;
+  if (!isGuest) {
+    unreadMessages = messages;
+  }
+  const taskKeys = useMemo(() => projects.map(({ key }) => key), [projects]);
   const { count } = useUnread();
   const search = useSearchShortcut();
   const [addingProject, setAddingProject] = useState(false);
   const searchActions = useSearchActions(() => {
     setAddingProject(true);
   });
-  const isGuest = user.role === "guest";
   const people = members.filter((member) => member.id !== user.id);
 
   return (
     <AppShell
       workspace={workspace}
       unread={count}
+      unreadMessages={unreadMessages}
       onSearch={() => {
         search.setOpen(true);
       }}
@@ -80,7 +90,9 @@ function AppLayout() {
         />
       )}
     >
-      <Outlet />
+      <TaskKeysContext.Provider value={taskKeys}>
+        <Outlet />
+      </TaskKeysContext.Provider>
       <SearchDialog
         open={search.open}
         onOpenChange={search.setOpen}

@@ -4,6 +4,7 @@ import { createLogger, type Logger } from "./config/logger.js";
 import { registerAccountRoutes } from "./modules/account/account.routes.js";
 import { registerAttachmentsRoutes } from "./modules/attachments/attachments.routes.js";
 import { registerAuthRoutes } from "./modules/auth/auth.routes.js";
+import { registerChatRoutes } from "./modules/chat/chat.routes.js";
 import { registerConfigRoutes } from "./modules/config/config.routes.js";
 import { registerHealthRoutes } from "./modules/health/health.routes.js";
 import { registerInvitesRoutes } from "./modules/members/invites.routes.js";
@@ -78,6 +79,7 @@ export async function buildServer(
   registerTaskExtrasRoutes(app, services, services.auth);
   registerCommentsRoutes(app, services.comments, services.auth);
   registerAttachmentsRoutes(app, services);
+  registerChatRoutes(app, services);
   registerInboxRoutes(app, services.inbox, services.auth);
   registerNotificationSettingsRoutes(app, services.notificationSettings, services.auth);
   registerTaskRemindersRoutes(app, services.taskReminders, services.auth);

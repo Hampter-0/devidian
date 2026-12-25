@@ -1,4 +1,6 @@
 import {
+  chatFile,
+  chatMessage,
   desc,
   inArray,
   eq,
@@ -14,6 +16,7 @@ import {
   type SQL,
 } from "@devidian/db";
 import type {
+  InboxChat,
   InboxMeeting,
   InboxNotification,
   InboxSort,
@@ -21,6 +24,7 @@ import type {
   InboxTask,
   InboxVaultItem,
 } from "@devidian/shared";
+import type { Room } from "../chat/chat-rooms.js";
 import { refKey, type VaultRef } from "../vault/vault-access.js";
 import { linkColumns, toLink } from "../tasks/task-extras.js";
 
@@ -28,7 +32,7 @@ export type NotificationRow = Awaited<ReturnType<typeof selectRows>>[number];
 
 const kindRank = sql`case
   when ${notification.kind} in ('mentioned', 'assigned') then 0
-  when ${notification.kind} in ('today', 'reminder', 'unblocked', 'due', 'shared', 'sprint', 'meeting') then 1
+  when ${notification.kind} in ('today', 'reminder', 'unblocked', 'due', 'shared', 'sprint', 'meeting', 'chat') then 1
   else 2 end`;
 
 // Relevance puts what you haven't read first, and there what asks something of you.
@@ -43,6 +47,11 @@ function orderOf(sort: InboxSort) {
 // A comment can be only files, which then speak for it.
 const commentText = sql<string | null>`case
   when ${notification.noteCommentId} is not null then ${noteComment.text}
+  when ${chatMessage.text} <> '' then ${chatMessage.text}
+  when ${chatMessage.id} is not null then (
+    select string_agg(${chatFile.name}, ', ' order by ${chatFile.createdAt})
+    from ${chatFile} where ${chatFile.messageId} = ${chatMessage.id}
+  )
   when ${taskStory.text} <> '' then ${taskStory.text}
   else (
     select string_agg(${taskAttachment.name}, ', ' order by ${taskAttachment.createdAt})
@@ -54,11 +63,13 @@ export function selectRows(db: Database, where: SQL | undefined, sort: InboxSort
     .select({
       item: notification,
       comment: commentText,
+      threadId: chatMessage.parentId,
       actor: { id: user.id, name: user.name, image: user.image },
     })
     .from(notification)
     .leftJoin(taskStory, eq(taskStory.id, notification.storyId))
     .leftJoin(noteComment, eq(noteComment.id, notification.noteCommentId))
+    .leftJoin(chatMessage, eq(chatMessage.id, notification.chatMessageId))
     .leftJoin(user, eq(user.id, notification.actorId))
     .where(where)
     .orderBy(...orderOf(sort))
@@ -84,6 +95,18 @@ export function vaultItemOf(item: VaultColumns, vaultItems: Map<string, InboxVau
   return (ref && vaultItems.get(refKey(ref))) ?? null;
 }
 
+export function chatOf(
+  { item, threadId }: NotificationRow,
+  chats: Map<string, Room>,
+): InboxChat | null {
+  const room = chats.get(item.chatRoomId ?? "");
+  if (!room || !item.chatMessageId) {
+    return null;
+  }
+  const { id: roomId, name, kind } = room;
+  return { roomId, name, direct: kind === "direct", messageId: item.chatMessageId, threadId };
+}
+
 export async function inboxTasks(db: Database, ids: string[]) {
   if (ids.length === 0) {
     return new Map<string, InboxTask>();
@@ -99,12 +122,14 @@ export async function inboxTasks(db: Database, ids: string[]) {
 }
 
 export function toNotification(
-  { item, comment, actor }: NotificationRow,
+  row: NotificationRow,
   tasks: Map<string, InboxTask>,
   vaultItems: Map<string, InboxVaultItem>,
   sprints: Map<string, InboxSprint>,
   meetings: Map<string, InboxMeeting>,
+  chats: Map<string, Room>,
 ): InboxNotification {
+  const { item, comment, actor } = row;
   return {
     id: item.id,
     kind: item.kind,
@@ -112,6 +137,7 @@ export function toNotification(
     vaultItem: vaultItemOf(item, vaultItems),
     sprint: sprints.get(item.sprintId ?? "") ?? null,
     meeting: meetings.get(item.meetingId ?? "") ?? null,
+    chat: chatOf(row, chats),
     actor,
     text: comment ?? item.text,
     storyId: item.storyId,

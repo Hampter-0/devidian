@@ -21,7 +21,7 @@ export function notificationText(
 }
 
 export function notificationTitle(
-  { task, vaultItem, sprint, meeting, day }: InboxNotification,
+  { task, vaultItem, sprint, meeting, chat, day }: InboxNotification,
   today: string,
 ) {
   if (task) {
@@ -29,6 +29,9 @@ export function notificationTitle(
   }
   if (vaultItem) {
     return vaultItem.name;
+  }
+  if (chat) {
+    return chat.name;
   }
   if (meeting) {
     return `${meeting.title} in ${meeting.projectName}`;

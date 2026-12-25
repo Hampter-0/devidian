@@ -19,7 +19,7 @@ import { useBoard } from "../board/use-board.js";
 import { useBoardActions } from "../board/use-board-actions.js";
 import { useBoardCamera } from "../board/use-board-camera.js";
 import { useMoving } from "../board/use-moving.js";
-import { useTypists } from "../board/use-typists.js";
+import { useTypists } from "../../../lib/live/use-typists.js";
 import type { SprintPlaces } from "../sprint-places.js";
 import { updateBoard } from "../stickies.api.js";
 import { AddBar, type BoardMode } from "./AddBar.js";

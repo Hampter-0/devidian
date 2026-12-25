@@ -1,11 +1,12 @@
 import type { Story } from "@devidian/shared";
 import { MessageCircle, MoreHorizontal } from "lucide-react";
+import { AddReaction } from "../../../components/ui/AddReaction.js";
+import { ReactionButton } from "../../../components/ui/ReactionButton.js";
+import { useTaskListContext } from "../task-list-context.js";
 import { Button } from "../../../components/ui/Button.js";
 import { DropdownMenu, type DropdownMenuItem } from "../../../components/ui/DropdownMenu.js";
 import { useTaskFiles, type TaskFiles } from "../files/use-task-files.js";
 import type { Stories } from "../use-stories.js";
-import { AddReaction } from "./AddReaction.js";
-import { ReactionButton } from "./ReactionButton.js";
 
 const QUICK = ["👍", "👀", "🙌"];
 
@@ -57,14 +58,23 @@ function menuItems(
 export function CommentToolbar(props: CommentToolbarProps) {
   const { story, stories, onReply } = props;
   const files = useTaskFiles();
+  const { userId } = useTaskListContext();
+  const react = (emoji: string, on: boolean) => void stories.react(story, emoji, on);
   return (
     <div className="absolute -top-0.5 right-0 z-10 flex items-center rounded-lg border-border bg-panel group-hover/comment:opacity-100 has-focus-visible:opacity-100 has-data-[state=open]:opacity-100 md:border md:p-0.5 md:opacity-0">
       <span className="hidden gap-0.5 md:flex">
         {QUICK.map((emoji) => (
-          <ReactionButton key={emoji} story={story} emoji={emoji} stories={stories} />
+          <ReactionButton
+            key={emoji}
+            emoji={emoji}
+            reactions={story.reactions}
+            userId={userId}
+            people={stories.people}
+            onReact={react}
+          />
         ))}
       </span>
-      <AddReaction story={story} stories={stories} />
+      <AddReaction onReact={react} />
       {onReply && (
         <Button
           variant="ghost"

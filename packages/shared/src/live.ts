@@ -2,12 +2,12 @@ import { z } from "zod";
 
 const UUID = "[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}";
 
-// What a page can watch: something of everyone, or one project, poker table, sticky board or note.
+// What a page can watch: something of everyone, or one project, poker table, sticky board, note or chat.
 export const livePlaceSchema = z
   .string()
   .regex(
     new RegExp(
-      `^(workspace|tasks|vaults|(project|poker):[A-Z][A-Z0-9]*|(board|sticky):[A-Z][A-Z0-9]*:${UUID}|(note|canvas):${UUID})$`,
+      `^(workspace|tasks|vaults|(project|poker):[A-Z][A-Z0-9]*|(board|sticky):[A-Z][A-Z0-9]*:${UUID}|(note|canvas|chat):${UUID})$`,
     ),
   );
 
@@ -22,7 +22,7 @@ export const liveMessageSchema = z.discriminatedUnion("type", [
   // Everything the page watches from now on.
   z.object({ type: z.literal("watch"), places: z.array(livePlaceSchema).max(LIVE_PLACES_MAX) }),
   z.object({ type: z.literal("pointer"), place: livePlaceSchema, pointer: livePointerSchema }),
-  // Which note on a board they are typing in; null when they stopped.
+  // Which note on a board, or thread in a chat, they are typing in; null when they stopped.
   z.object({ type: z.literal("typing"), place: livePlaceSchema, on: z.uuid().nullable() }),
   // To write in a text together. Texts with the same origin can be put together; `update` is
   // what this page has of it already.
@@ -51,6 +51,8 @@ export const liveEventSchema = z.discriminatedUnion("type", [
 
   z.object({ type: z.literal("changed"), place: z.string(), taskIds: z.array(z.string()) }),
   z.object({ type: z.literal("inbox") }),
+  // Something was said or changed in a chat you are in.
+  z.object({ type: z.literal("chat"), roomId: z.string() }),
   z.object({
     type: z.literal("visitors"),
     place: z.string(),

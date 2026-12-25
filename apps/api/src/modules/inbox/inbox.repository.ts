@@ -1,5 +1,6 @@
 import {
   and,
+  chatMessage,
   desc,
   eq,
   exists,
@@ -37,6 +38,7 @@ interface UnreadRow {
   noteId: string | null;
   sprintId: string | null;
   meetingId: string | null;
+  chatRoomId: string | null;
   total: number;
 }
 
@@ -56,8 +58,19 @@ export interface InboxRepository {
   nextEmails: (userIds: string[], before: Date) => Promise<Map<string, Date>>;
   add: (recipients: Recipient[], input: NewNotification) => Promise<void>;
   change: (userId: string, ids: string[], changes: NotificationChanges) => Promise<void>;
+  // Marks what came of a chat, or of the thread it is in, up to this message. Tells whether there
+  // was any.
+  readChat: (userId: string, message: ChatPlace) => Promise<boolean>;
+  // Gives whose it was.
+  removeChat: (messageId: string) => Promise<string[]>;
   // Gives the ids it archived.
   archiveAll: (userId: string) => Promise<string[]>;
+}
+
+interface ChatPlace {
+  id: string;
+  roomId: string;
+  parentId: string | null;
 }
 
 const about = {
@@ -67,6 +80,7 @@ const about = {
   noteId: notification.noteId,
   sprintId: notification.sprintId,
   meetingId: notification.meetingId,
+  chatRoomId: notification.chatRoomId,
 };
 
 const VIEWS: Record<InboxView, ReturnType<typeof and>> = {
@@ -196,6 +210,41 @@ export function createInboxRepository(db: Database): InboxRepository {
         .update(notification)
         .set({ readAt: since(read), archivedAt: since(archived), bookmarked })
         .where(and(eq(notification.userId, userId), inArray(notification.id, ids)));
+    },
+    readChat: async (userId, { id, roomId, parentId }) => {
+      const upTo = db
+        .select({ at: chatMessage.createdAt })
+        .from(chatMessage)
+        .where(eq(chatMessage.id, id));
+      const read = db
+        .select({ id: chatMessage.id })
+        .from(chatMessage)
+        .where(
+          and(
+            eq(chatMessage.roomId, roomId),
+            sql`${chatMessage.parentId} is not distinct from ${parentId}::uuid`,
+            lte(chatMessage.createdAt, sql`(${upTo})`),
+          ),
+        );
+      const rows = await db
+        .update(notification)
+        .set({ readAt: new Date() })
+        .where(
+          and(
+            eq(notification.userId, userId),
+            isNull(notification.readAt),
+            inArray(notification.chatMessageId, read),
+          ),
+        )
+        .returning({ id: notification.id });
+      return rows.length > 0;
+    },
+    removeChat: async (messageId) => {
+      const rows = await db
+        .delete(notification)
+        .where(eq(notification.chatMessageId, messageId))
+        .returning({ userId: notification.userId });
+      return rows.map(({ userId }) => userId);
     },
     archiveAll: async (userId) => {
       const now = new Date();

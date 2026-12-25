@@ -8,6 +8,7 @@ import type { StoredFiles } from "../../uploads/stored-files.js";
 import type { Auth } from "../auth/auth.js";
 import { requireRole, signedInUser } from "../auth/require-role.js";
 import { idsAreValid } from "../tasks/task-extras.routes.js";
+import type { ChatFilesService } from "../chat/chat-files.service.js";
 import type { VaultFilesService } from "../vault/vault-files.service.js";
 import type { AttachmentsService } from "./attachments.service.js";
 
@@ -16,6 +17,7 @@ const fileQuery = z.object({ download: z.stringbool().default(false) });
 interface AttachmentsRoutesParts {
   attachments: AttachmentsService;
   vaultFiles: VaultFilesService;
+  chatFiles: ChatFilesService;
   files: StoredFiles;
   fileStorage: FileStorage;
   auth: Auth;
@@ -23,7 +25,7 @@ interface AttachmentsRoutesParts {
 
 export function registerAttachmentsRoutes(
   app: FastifyInstance,
-  { attachments, vaultFiles, files, fileStorage, auth }: AttachmentsRoutesParts,
+  { attachments, vaultFiles, chatFiles, files, fileStorage, auth }: AttachmentsRoutesParts,
 ) {
   const options = { preHandler: [requireRole(auth, ["owner", "admin", "member"]), idsAreValid] };
 
@@ -57,9 +59,11 @@ export function registerAttachmentsRoutes(
   app.get<OnFile>("/api/attachments/:attachmentId/file", options, async (request, reply) => {
     const actor = signedInUser(request);
     const { attachmentId } = request.params;
-    // Texts of tasks and notes show their files from the same address.
+    // Tasks, notes and chats show their files from the same address.
     const found =
-      (await attachments.find(actor, attachmentId)) ?? (await vaultFiles.find(actor, attachmentId));
+      (await attachments.find(actor, attachmentId)) ??
+      (await vaultFiles.find(actor, attachmentId)) ??
+      (await chatFiles.find(actor, attachmentId));
     if (!found) {
       return reply.code(404).send({ message: "File not found" });
     }

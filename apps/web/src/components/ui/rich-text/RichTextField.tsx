@@ -1,7 +1,7 @@
 import type { Person } from "@devidian/shared";
 import { EditorContent, type Editor } from "@tiptap/react";
 import { Popover } from "radix-ui";
-import { useMemo } from "react";
+import { useMemo, type KeyboardEvent } from "react";
 import { cn } from "../../../lib/cn.js";
 import { EmojiChoices } from "../EmojiChoices.js";
 import { CommandList } from "./CommandList.js";
@@ -16,6 +16,8 @@ interface RichTextFieldProps {
   state: RichTextState;
   people: Person[];
   className?: string;
+  // Keys the lists at the cursor have no use for.
+  onKey?: (event: KeyboardEvent) => void;
 }
 
 function atCursor(editor: Editor) {
@@ -28,7 +30,7 @@ function keepFocus(event: Event) {
 }
 
 // The text itself, with what opens at the cursor: commands, people, notes, tags, emoji or a link.
-export function RichTextField({ state, people, className }: RichTextFieldProps) {
+export function RichTextField({ state, people, className, onKey }: RichTextFieldProps) {
   const { editor, panel, setPanel } = state;
   const suggestions = useSuggestions(state, people);
   const { commands, persons, notes, tags, active } = suggestions;
@@ -45,8 +47,15 @@ export function RichTextField({ state, people, className }: RichTextFieldProps) 
     setPanel(undefined);
   }
 
+  function handleKey(event: KeyboardEvent) {
+    suggestions.handleKey(event);
+    if (!event.defaultPrevented) {
+      onKey?.(event);
+    }
+  }
+
   return (
-    <div className={cn("min-w-0", className)} onKeyDownCapture={suggestions.handleKey}>
+    <div className={cn("min-w-0", className)} onKeyDownCapture={handleKey}>
       <EditorContent editor={editor} />
       <Popover.Root
         open={listing || panel !== undefined}

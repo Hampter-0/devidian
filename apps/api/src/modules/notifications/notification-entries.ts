@@ -11,7 +11,8 @@ import {
   type NotificationKind,
 } from "@devidian/shared";
 import type { NotificationEntry } from "../email/templates/notifications.js";
-import { vaultItemOf, type NotificationRow } from "../inbox/inbox-rows.js";
+import type { Room } from "../chat/chat-rooms.js";
+import { chatOf, vaultItemOf, type NotificationRow } from "../inbox/inbox-rows.js";
 
 const EXCERPT = 400;
 
@@ -64,9 +65,11 @@ interface Seen {
   tasks: Map<string, InboxTask>;
   vaultItems: Map<string, InboxVaultItem>;
   sprints: Map<string, InboxSprint>;
+  chats: Map<string, Room>;
 }
 
-export function entryMaker(appUrl: string, today: string, { tasks, vaultItems, sprints }: Seen) {
+export function entryMaker(appUrl: string, today: string, seen: Seen) {
+  const { tasks, vaultItems, sprints, chats } = seen;
   const formatDay = dayFormatter(today);
   const urlOf = (task: InboxTask) => `${appUrl}/tasks/${taskRef(task.projectKey, task.number)}`;
 
@@ -103,6 +106,28 @@ export function entryMaker(appUrl: string, today: string, { tasks, vaultItems, s
     return [{ ...entry, excerpt: plain(comment), url: `${url}#comment-${item.noteCommentId}` }];
   }
 
+  function chatEntry(row: NotificationRow): NotificationEntry[] {
+    const { item, comment, actor } = row;
+    const chat = chatOf(row, chats);
+    if (!chat || item.kind === "reminder") {
+      return [];
+    }
+    const url = new URL(`${appUrl}/chat/${chat.roomId}`);
+    url.searchParams.set("message", chat.messageId);
+    if (chat.threadId) {
+      url.searchParams.set("thread", chat.threadId);
+    }
+    const action = notificationAction(item.kind, item.text, formatDay);
+    return [
+      {
+        title: chat.name,
+        line: `${actor?.name ?? "Someone"} ${action}`,
+        excerpt: plain(comment ?? ""),
+        url: url.href,
+      },
+    ];
+  }
+
   // Nothing for one that was completed before the email went out.
   function sprintEntry(id: string): NotificationEntry[] {
     const sprint = sprints.get(id);
@@ -123,6 +148,9 @@ export function entryMaker(appUrl: string, today: string, { tasks, vaultItems, s
     const { item, comment, actor } = row;
     if (item.vaultId) {
       return vaultEntry(row);
+    }
+    if (item.chatRoomId) {
+      return chatEntry(row);
     }
     // Meetings have an email of their own, with the invitation.
     if (item.kind === "meeting") {
