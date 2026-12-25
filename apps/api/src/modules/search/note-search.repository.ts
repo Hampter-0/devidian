@@ -14,6 +14,7 @@ import {
   vaultFile,
   type Database,
 } from "@devidian/db";
+import { canvasText } from "../vault/canvas-text.js";
 import { hasAll, type Page } from "./matching.js";
 import type { FileMatch } from "./task-search.repository.js";
 
@@ -81,7 +82,7 @@ export function createNoteSearchRepository(db: Database): NoteSearchRepository {
         .where(
           and(
             inArray(note.vaultId, vaultIds),
-            hasAll(words, [note.title, note.content, properties]),
+            hasAll(words, [note.title, note.content, properties, canvasText]),
           ),
         )
         .orderBy(sql`${hasAll(words, [note.title])} desc`, desc(note.updatedAt), note.id)

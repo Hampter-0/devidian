@@ -1,0 +1,226 @@
+import type { Canvas, CanvasEdge, CanvasNode } from "@devidian/shared";
+import type { Edge, Node } from "@xyflow/react";
+
+export type FlowNode = Node<{ item: CanvasNode }, CanvasNode["kind"]>;
+export type FlowEdge = Edge<{ item: CanvasEdge }, "line">;
+
+export interface Drawing {
+  nodes: FlowNode[];
+  edges: FlowEdge[];
+}
+
+export const GRID = 10;
+
+export function toFlowNode(item: CanvasNode, selected = false): FlowNode {
+  const node: FlowNode = {
+    id: item.id,
+    type: item.kind,
+    position: { x: item.x, y: item.y },
+    parentId: item.parentId ?? undefined,
+    selected,
+    data: { item },
+  };
+  if (item.kind === "group") {
+    // The library draws a box of its own around what it calls a group.
+    node.className = "border-0 bg-transparent p-0";
+  }
+  if ("width" in item) {
+    return { ...node, width: item.width, height: item.height };
+  }
+  return node;
+}
+
+export function toFlowEdge(item: CanvasEdge, selected = false): FlowEdge {
+  return {
+    id: item.id,
+    type: "line",
+    source: item.source,
+    target: item.target,
+    sourceHandle: item.sourceSide,
+    targetHandle: item.targetSide,
+    selected,
+    data: { item },
+  };
+}
+
+// A group has to come before what is in it, and lies under everything else.
+export function groupsFirst(nodes: FlowNode[]) {
+  return [
+    ...nodes.filter(({ type }) => type === "group"),
+    ...nodes.filter(({ type }) => type !== "group"),
+  ];
+}
+
+export function toDrawing({ nodes, edges }: Canvas): Drawing {
+  return {
+    nodes: groupsFirst(nodes.map((node) => toFlowNode(node))),
+    edges: edges.map((edge) => toFlowEdge(edge)),
+  };
+}
+
+export function itemOf({ data, position, parentId, width, height }: FlowNode): CanvasNode {
+  const place = {
+    x: Math.round(position.x),
+    y: Math.round(position.y),
+    parentId: parentId ?? null,
+  };
+  const { item } = data;
+  if (!("width" in item)) {
+    return { ...item, ...place };
+  }
+  return {
+    ...item,
+    ...place,
+    width: Math.round(width ?? item.width),
+    height: Math.round(height ?? item.height),
+  };
+}
+
+function lineOf({ data, source, target, sourceHandle, targetHandle }: FlowEdge): CanvasEdge[] {
+  if (!data) {
+    return [];
+  }
+  const sides = { sourceSide: sourceHandle ?? "", targetSide: targetHandle ?? "" };
+  return [{ ...data.item, source, target, ...sides }];
+}
+
+export function toCanvas({ nodes, edges }: Drawing): Canvas {
+  return { nodes: nodes.map(itemOf), edges: edges.flatMap(lineOf) };
+}
+
+export function sizeOf({ width, height, measured }: FlowNode) {
+  return { width: width ?? measured?.width ?? 200, height: height ?? measured?.height ?? 100 };
+}
+
+export function placeOf(node: FlowNode, nodes: FlowNode[]) {
+  const parent = nodes.find(({ id }) => id === node.parentId);
+  return {
+    x: node.position.x + (parent?.position.x ?? 0),
+    y: node.position.y + (parent?.position.y ?? 0),
+  };
+}
+
+export function boundsOf(chosen: FlowNode[], nodes: FlowNode[]) {
+  const boxes = chosen.map((node) => ({ ...placeOf(node, nodes), ...sizeOf(node) }));
+  const x = Math.min(...boxes.map((box) => box.x));
+  const y = Math.min(...boxes.map((box) => box.y));
+  return {
+    x,
+    y,
+    width: Math.max(...boxes.map((box) => box.x + box.width)) - x,
+    height: Math.max(...boxes.map((box) => box.y + box.height)) - y,
+  };
+}
+
+// Puts a node in another group, or in none, without moving it on the screen.
+export function withParent(node: FlowNode, parent: FlowNode | undefined, nodes: FlowNode[]) {
+  const { x, y } = placeOf(node, nodes);
+  return {
+    ...node,
+    parentId: parent?.id,
+    position: { x: x - (parent?.position.x ?? 0), y: y - (parent?.position.y ?? 0) },
+  };
+}
+
+// Whatever has its middle in a group belongs to it; the smallest one wins.
+export function intoGroups(nodes: FlowNode[], moved: Set<string>) {
+  const groups = nodes
+    .filter(({ type }) => type === "group")
+    .sort((a, b) => sizeOf(a).width * sizeOf(a).height - sizeOf(b).width * sizeOf(b).height);
+  return nodes.map((node) => {
+    if (node.type === "group" || !moved.has(node.id)) {
+      return node;
+    }
+    const { x, y } = placeOf(node, nodes);
+    const { width, height } = sizeOf(node);
+    const middle = { x: x + width / 2, y: y + height / 2 };
+    const parent = groups.find((group) => {
+      const size = sizeOf(group);
+      const right = group.position.x + size.width;
+      const bottom = group.position.y + size.height;
+      return (
+        middle.x >= group.position.x &&
+        middle.x <= right &&
+        middle.y >= group.position.y &&
+        middle.y <= bottom
+      );
+    });
+    if (parent?.id === node.parentId) {
+      return node;
+    }
+    return withParent(node, parent, nodes);
+  });
+}
+
+// A group takes along what is in it.
+export function chosenIds({ nodes }: Drawing) {
+  const selected = new Set(nodes.filter((node) => node.selected).map(({ id }) => id));
+  const inside = nodes.filter(({ parentId }) => parentId !== undefined && selected.has(parentId));
+  return new Set([...selected, ...inside.map(({ id }) => id)]);
+}
+
+export function withoutChosen(drawing: Drawing): Drawing {
+  const gone = chosenIds(drawing);
+  return {
+    nodes: drawing.nodes.filter(({ id }) => !gone.has(id)),
+    edges: drawing.edges.filter(
+      (edge) => !edge.selected && !gone.has(edge.source) && !gone.has(edge.target),
+    ),
+  };
+}
+
+// The selected part as a canvas of its own.
+export function chosenPart(drawing: Drawing): Canvas {
+  const ids = chosenIds(drawing);
+  const nodes = drawing.nodes
+    .filter(({ id }) => ids.has(id))
+    .map((node) => {
+      if (node.parentId && !ids.has(node.parentId)) {
+        return withParent(node, undefined, drawing.nodes);
+      }
+      return node;
+    });
+  const edges = drawing.edges.filter(({ source, target }) => ids.has(source) && ids.has(target));
+  return toCanvas({ nodes, edges });
+}
+
+// Adds a copy of a part, moved a little and selected instead of what was.
+export function withPart(drawing: Drawing, part: Canvas, by: { x: number; y: number }): Drawing {
+  const ids = new Map(part.nodes.map(({ id }) => [id, crypto.randomUUID()]));
+  const added = part.nodes.map((item) => {
+    const parentId = ids.get(item.parentId ?? "") ?? null;
+    const copy = { ...item, id: ids.get(item.id) ?? "", parentId };
+    if (parentId) {
+      return toFlowNode(copy);
+    }
+    return toFlowNode({ ...copy, x: item.x + by.x, y: item.y + by.y }, true);
+  });
+  const lines = part.edges.map((item) =>
+    toFlowEdge({
+      ...item,
+      id: crypto.randomUUID(),
+      source: ids.get(item.source) ?? "",
+      target: ids.get(item.target) ?? "",
+    }),
+  );
+  const { nodes, edges } = unselected(drawing);
+  return { nodes: groupsFirst([...nodes, ...added]), edges: [...edges, ...lines] };
+}
+
+export function unselected({ nodes, edges }: Drawing): Drawing {
+  return {
+    nodes: nodes.map((node) => ({ ...node, selected: false })),
+    edges: edges.map((edge) => ({ ...edge, selected: false })),
+  };
+}
+
+// Keeps what was selected so, where it is still there.
+export function withSelection({ nodes, edges }: Drawing, before: Drawing): Drawing {
+  const chosen = new Set(
+    [...before.nodes, ...before.edges].filter(({ selected }) => selected).map(({ id }) => id),
+  );
+  return {
+    nodes: nodes.map((node) => ({ ...node, selected: chosen.has(node.id) })),
+    edges: edges.map((edge) => ({ ...edge, selected: chosen.has(edge.id) })),
+  };
+}

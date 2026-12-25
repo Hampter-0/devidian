@@ -6,6 +6,7 @@ import {
   FolderPlus,
   Link,
   Pencil,
+  PenTool,
   Trash2,
   UserPlus,
 } from "lucide-react";
@@ -46,6 +47,11 @@ export function itemMenu(state: VaultState, item: TreeItem): DropdownMenuItem[] 
         label: "New note",
         icon: <FilePlus2 />,
         onSelect: () => void state.addNote(item.id),
+      },
+      {
+        label: "New canvas",
+        icon: <PenTool />,
+        onSelect: () => void state.addCanvas(item.id),
       },
       ...templateItems(state, item.id),
       {

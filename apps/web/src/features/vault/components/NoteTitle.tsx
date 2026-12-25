@@ -1,10 +1,12 @@
 import { NOTE_TITLE_MAX, noteTitleSchema } from "@devidian/shared";
 import { useState } from "react";
+import { cn } from "../../../lib/cn.js";
 import { ApiError } from "../../../lib/api.js";
 
 interface NoteTitleProps {
   title: string;
   autoFocus: boolean;
+  className?: string;
   onRename: (title: string) => Promise<void>;
   // Enter goes on to the text.
   onDone: () => void;
@@ -17,7 +19,7 @@ function failureOf(error: unknown) {
   return "Could not rename the note. Try again.";
 }
 
-export function NoteTitle({ title, autoFocus, onRename, onDone }: NoteTitleProps) {
+export function NoteTitle({ title, autoFocus, className, onRename, onDone }: NoteTitleProps) {
   const [value, setValue] = useState(title);
   const [problem, setProblem] = useState<string>();
 
@@ -40,7 +42,7 @@ export function NoteTitle({ title, autoFocus, onRename, onDone }: NoteTitleProps
   }
 
   return (
-    <div>
+    <div className="min-w-0 flex-1">
       <input
         autoFocus={autoFocus}
         aria-label="Note name"
@@ -62,7 +64,10 @@ export function NoteTitle({ title, autoFocus, onRename, onDone }: NoteTitleProps
             onDone();
           }
         }}
-        className="w-full bg-transparent text-2xl font-semibold tracking-tight outline-none"
+        className={cn(
+          "w-full bg-transparent text-2xl font-semibold tracking-tight outline-none",
+          className,
+        )}
       />
       {problem && (
         <p role="alert" className="pt-1 text-sm text-danger">

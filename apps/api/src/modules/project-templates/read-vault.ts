@@ -1,5 +1,5 @@
 import { asc, eq, note, vault, vaultFile, vaultFolder } from "@devidian/db";
-import { attachmentIdsIn, notePropertiesSchema } from "@devidian/shared";
+import { attachmentIdsIn, canvasSchema, notePropertiesSchema } from "@devidian/shared";
 import type { Writer } from "../tasks/task-numbering.js";
 import type { TemplateContent } from "./template-content.js";
 
@@ -19,6 +19,7 @@ export async function readVault(tx: Writer, projectId: string) {
       title: note.title,
       content: note.content,
       properties: note.properties,
+      canvas: note.canvas,
     })
     .from(note)
     .where(eq(note.vaultId, home.id))
@@ -28,7 +29,11 @@ export async function readVault(tx: Writer, projectId: string) {
       .select({ id: vaultFolder.id, parentId: vaultFolder.parentId, name: vaultFolder.name })
       .from(vaultFolder)
       .where(eq(vaultFolder.vaultId, home.id)),
-    notes: notes.map((row) => ({ ...row, properties: notePropertiesSchema.parse(row.properties) })),
+    notes: notes.map((row) => ({
+      ...row,
+      properties: notePropertiesSchema.parse(row.properties),
+      canvas: canvasSchema.nullable().parse(row.canvas),
+    })),
     settings: { templatesFolderId, dailyFolderId, dailyTemplateId },
   };
   const shown = new Set(notes.flatMap((row) => attachmentIdsIn(row.content)));

@@ -1,5 +1,5 @@
 import { sameTitle, type Vault } from "@devidian/shared";
-import { useRouter } from "@tanstack/react-router";
+import { useNavigate, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import { showProblem } from "../../components/ui/toasts.js";
 import { ApiError } from "../../lib/api.js";
@@ -30,6 +30,7 @@ interface VaultInput {
 // The vault's folders and notes, and what you can do with them.
 export function useVault({ base, vault, openId, onOpen }: VaultInput) {
   const router = useRouter();
+  const navigate = useNavigate();
   const [failure, setFailure] = useState<string>();
   // The folder whose name is being typed, and the note that was just made.
   const [renaming, setRenaming] = useState<string>();
@@ -66,6 +67,20 @@ export function useVault({ base, vault, openId, onOpen }: VaultInput) {
       folders.open(idsTo(folderId));
       setFresh(made.id);
       await onOpen(made.id);
+    });
+  }
+
+  function addCanvas(folderId: string | null) {
+    return attempt(async () => {
+      const made = await createNote(base, { folderId });
+      folders.open(idsTo(folderId));
+      setFresh(made.id);
+      await onOpen(made.id);
+      await navigate({
+        to: ".",
+        search: (before) => ({ ...before, view: "canvas" as const }),
+        replace: true,
+      });
     });
   }
 
@@ -113,6 +128,7 @@ export function useVault({ base, vault, openId, onOpen }: VaultInput) {
     setRenamingTag,
     open,
     addNote,
+    addCanvas,
     // Follows a link; without a note by that name it makes one.
     openTitle: (title: string) => {
       const found = vault.notes.find((note) => sameTitle(note.title, title));

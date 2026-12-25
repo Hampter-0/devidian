@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { canvasSchema } from "./canvas.js";
 import { knownPropertySchema, notePropertiesSchema } from "./note-properties.js";
 import { templateUseSchema, vaultSettingsSchema } from "./note-templates.js";
 import { personSchema } from "./people.js";
@@ -61,6 +62,10 @@ export const noteSchema = noteEntrySchema.extend({
   properties: notePropertiesSchema,
   // Goes up when the content changes, so nobody overwrites what they haven't seen.
   version: z.number().int(),
+  // Null when nothing was drawn yet.
+  canvas: canvasSchema.nullable(),
+  // Like the one of the text, which goes up on its own.
+  canvasVersion: z.number().int(),
   updatedAt: z.iso.datetime(),
   updatedBy: personSchema.nullable(),
 });

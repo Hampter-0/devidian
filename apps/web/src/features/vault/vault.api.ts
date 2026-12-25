@@ -6,6 +6,7 @@ import {
   vaultLinksSchema,
   vaultSchema,
   type CreateFolderInput,
+  type SaveCanvasInput,
   type SaveNoteInput,
   type TemplateUse,
   type TransferInput,
@@ -81,6 +82,11 @@ export async function updateNote(base: string, id: string, changes: UpdateNoteIn
 
 export async function saveNote(base: string, id: string, input: SaveNoteInput) {
   const response = await apiFetch(`${base}/notes/${id}/content`, "PUT", input);
+  return noteSchema.parse(await response.json());
+}
+
+export async function saveCanvas(base: string, id: string, input: SaveCanvasInput) {
+  const response = await apiFetch(`${base}/notes/${id}/canvas`, "PUT", input);
   return noteSchema.parse(await response.json());
 }
 

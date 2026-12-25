@@ -3,6 +3,7 @@ import {
   FilePlus2,
   FolderPlus,
   MoreHorizontal,
+  PenTool,
   SlidersHorizontal,
   UserPlus,
   Waypoints,
@@ -77,13 +78,16 @@ function MoreActions() {
 
 // What you can do with the vault itself.
 export function VaultActions() {
-  const { vault, addNote, addFolder, openDay } = useVaultContext();
+  const { vault, addNote, addCanvas, addFolder, openDay } = useVaultContext();
   return (
     <>
       {canFill(vault, null) && (
         <>
           <Action label="New note" onClick={() => void addNote(null)}>
             <FilePlus2 />
+          </Action>
+          <Action label="New canvas" onClick={() => void addCanvas(null)}>
+            <PenTool />
           </Action>
           <Action label="New folder" onClick={() => void addFolder(null)}>
             <FolderPlus />

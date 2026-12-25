@@ -9,6 +9,7 @@ import {
   type Folder,
   type Note,
   type NoteComment,
+  type SaveCanvasInput,
   type Share,
   type SharedVault,
   type TemplateUse,
@@ -38,6 +39,8 @@ export function fakeNote(title: string, content = "", folderId: string | null = 
     folderId,
     properties: [],
     version: 1,
+    canvas: null,
+    canvasVersion: 1,
     level: "editor",
   };
 }
@@ -152,6 +155,13 @@ function noteResponse(
   }
   if (action === "content") {
     return save(note, body as FakeNote);
+  }
+  if (action === "canvas") {
+    const { canvas, version } = body as SaveCanvasInput;
+    if (version !== note.canvasVersion) {
+      return Response.json({ message: "Changed" }, { status: 409 });
+    }
+    return Response.json(shown(Object.assign(note, { canvas, canvasVersion: version + 1 })));
   }
   if (action === "properties") {
     return Response.json(shown(Object.assign(note, { properties: (body as Note).properties })));

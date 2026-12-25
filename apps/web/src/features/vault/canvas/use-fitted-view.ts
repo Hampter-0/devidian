@@ -1,0 +1,57 @@
+import { useNodesInitialized, useReactFlow } from "@xyflow/react";
+import { useCallback, useEffect, useRef, type RefObject } from "react";
+
+// Leaves room for the bars that lie over the canvas.
+export const FIT = {
+  padding: { top: "28px", right: "72px", bottom: "76px", left: "28px" },
+  maxZoom: 1,
+} as const;
+const FIT_EMBEDDED = { padding: "16px", maxZoom: 1 } as const;
+
+// Shows the whole canvas when it opens and when it gets more or less room, until someone looks
+// around or changes something themself.
+interface FittedView {
+  root: RefObject<HTMLElement | null>;
+  changed: boolean;
+  embedded: boolean;
+}
+
+export function useFittedView({ root, changed, embedded }: FittedView) {
+  const { fitView } = useReactFlow();
+  // Tables and code get their size from what is in them, so this waits until they have one.
+  const measured = useNodesInitialized();
+  const own = useRef(false);
+
+  useEffect(() => {
+    if (changed) {
+      own.current = true;
+    }
+  }, [changed]);
+
+  useEffect(() => {
+    const element = root.current;
+    if (!measured || !element) {
+      return undefined;
+    }
+    const observer = new ResizeObserver(() => {
+      requestAnimationFrame(() => {
+        if (own.current) {
+          return;
+        }
+        if (embedded) {
+          void fitView(FIT_EMBEDDED);
+          return;
+        }
+        void fitView(FIT);
+      });
+    });
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+    };
+  }, [measured, root, embedded, fitView]);
+
+  return useCallback(() => {
+    own.current = true;
+  }, []);
+}

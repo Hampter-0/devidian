@@ -3,14 +3,19 @@ import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { listMembers } from "../../features/members/members.api.js";
 import { VaultPage } from "../../features/vault/components/VaultPage.js";
 import { peopleOf } from "../../features/vault/vault-people.js";
-import { loadVault, vaultSearch, type VaultSearch } from "../../features/vault/vault-route.js";
+import {
+  loadVault,
+  vaultDeps,
+  vaultSearch,
+  type VaultSearch,
+} from "../../features/vault/vault-route.js";
 import { vaultById } from "../../features/vault/vault.api.js";
 import { ApiError } from "../../lib/api.js";
 
 export const Route = createFileRoute("/_app/vault/shared/$id")({
   staticData: { title: "Shared vault" },
   validateSearch: vaultSearch,
-  loaderDeps: ({ search }) => search,
+  loaderDeps: vaultDeps,
   // An open note keeps its own text, so coming back loads it fresh.
   gcTime: 0,
   loader: async ({ params, deps, location }) => {
