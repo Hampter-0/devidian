@@ -24,6 +24,13 @@ function daysBetween(from: string, to: string | null) {
   return Math.round((Date.parse(to) - Date.parse(from)) / DAY);
 }
 
+function lastDay(startDate: string, days: number | null) {
+  if (days === null) {
+    return null;
+  }
+  return shiftDay(startDate, days);
+}
+
 // The meetings that come back; one that happens once has had its day.
 export async function readMeetings(
   tx: Writer,
@@ -79,7 +86,7 @@ export async function writeMeetings(building: Building) {
       title: fillVariables(found.title, words),
       description: fillVariables(found.description, words),
       location: fillVariables(found.location, words),
-      untilDate: (days !== null && shiftDay(startDate, days)) || null,
+      untilDate: lastDay(startDate, days),
       createdById: actorId,
     });
     if (invitedIds.length > 0) {
