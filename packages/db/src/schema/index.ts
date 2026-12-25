@@ -34,3 +34,4 @@ export {
   meetingPerson,
   meetingTeam,
 } from "./meeting.js";
+export { stickyBoard, stickyNote, stickyPalette, stickySection } from "./sticky.js";

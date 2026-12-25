@@ -17,6 +17,7 @@ import { fakeMembersState, membersResponse, type FakeMembersState } from "./fake
 import { fieldsResponse } from "./fake-fields.js";
 import { myTasksResponse } from "./fake-my-tasks.js";
 import { templatesResponse, type FakeTemplatesState } from "./fake-templates.js";
+import { DEFAULT_STICKY_COLORS } from "@devidian/shared";
 import { calendarFeedResponse } from "./fake-planning.js";
 import { fakeSeat } from "./fake-poker.js";
 import { projectsResponse, type FakeProjectsState } from "./fake-projects.js";
@@ -212,6 +213,8 @@ export function installFakeApi(initial: Partial<Omit<FakeApiState, "requests">> 
     workspace: { name: "Company", logoUrl: null },
     poker: { taskId: null, deck: "points", revealed: false, seats: [fakeSeat(testUser)] },
     meetings: [],
+    stickyBoards: [],
+    stickyColors: DEFAULT_STICKY_COLORS,
     meetingChanges: {},
     calendarFeed: { url: null, tasks: false },
     backups: {

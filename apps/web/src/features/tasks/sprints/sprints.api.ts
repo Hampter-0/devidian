@@ -17,7 +17,8 @@ export async function listSprints(projectKey: string) {
 }
 
 export async function createSprint(projectKey: string, input: CreateSprintInput) {
-  await apiFetch(sprintsPath(projectKey), "POST", input);
+  const response = await apiFetch(sprintsPath(projectKey), "POST", input);
+  return sprintSchema.parse(await response.json());
 }
 
 export async function updateSprint(projectKey: string, id: string, changes: UpdateSprintInput) {

@@ -47,6 +47,7 @@ import { Route as AppProjectsKeyListRouteImport } from './routes/_app/projects.$
 import { Route as AppProjectsKeyPlanningRouteImport } from './routes/_app/projects.$key.planning'
 import { Route as AppProjectsKeySettingsRouteImport } from './routes/_app/projects.$key.settings'
 import { Route as AppProjectsKeySprintsRouteImport } from './routes/_app/projects.$key.sprints'
+import { Route as AppProjectsKeyStickiesRouteImport } from './routes/_app/projects.$key.stickies'
 import { Route as AppProjectsKeyTimelineRouteImport } from './routes/_app/projects.$key.timeline'
 import { Route as AppProjectsKeyVaultRouteImport } from './routes/_app/projects.$key.vault'
 import { Route as AppVaultSharedIndexRouteImport } from './routes/_app/vault.shared.index'
@@ -243,6 +244,11 @@ const AppProjectsKeySprintsRoute = AppProjectsKeySprintsRouteImport.update({
   path: '/sprints',
   getParentRoute: () => AppProjectsKeyRoute,
 } as any)
+const AppProjectsKeyStickiesRoute = AppProjectsKeyStickiesRouteImport.update({
+  id: '/stickies',
+  path: '/stickies',
+  getParentRoute: () => AppProjectsKeyRoute,
+} as any)
 const AppProjectsKeyTimelineRoute = AppProjectsKeyTimelineRouteImport.update({
   id: '/timeline',
   path: '/timeline',
@@ -306,6 +312,7 @@ export interface FileRoutesByFullPath {
   '/projects/$key/planning': typeof AppProjectsKeyPlanningRoute
   '/projects/$key/settings': typeof AppProjectsKeySettingsRoute
   '/projects/$key/sprints': typeof AppProjectsKeySprintsRoute
+  '/projects/$key/stickies': typeof AppProjectsKeyStickiesRoute
   '/projects/$key/timeline': typeof AppProjectsKeyTimelineRoute
   '/projects/$key/vault': typeof AppProjectsKeyVaultRoute
   '/vault/shared/$id': typeof AppVaultSharedIdRoute
@@ -345,6 +352,7 @@ export interface FileRoutesByTo {
   '/projects/$key/planning': typeof AppProjectsKeyPlanningRoute
   '/projects/$key/settings': typeof AppProjectsKeySettingsRoute
   '/projects/$key/sprints': typeof AppProjectsKeySprintsRoute
+  '/projects/$key/stickies': typeof AppProjectsKeyStickiesRoute
   '/projects/$key/timeline': typeof AppProjectsKeyTimelineRoute
   '/projects/$key/vault': typeof AppProjectsKeyVaultRoute
   '/vault/shared/$id': typeof AppVaultSharedIdRoute
@@ -391,6 +399,7 @@ export interface FileRoutesById {
   '/_app/projects/$key/planning': typeof AppProjectsKeyPlanningRoute
   '/_app/projects/$key/settings': typeof AppProjectsKeySettingsRoute
   '/_app/projects/$key/sprints': typeof AppProjectsKeySprintsRoute
+  '/_app/projects/$key/stickies': typeof AppProjectsKeyStickiesRoute
   '/_app/projects/$key/timeline': typeof AppProjectsKeyTimelineRoute
   '/_app/projects/$key/vault': typeof AppProjectsKeyVaultRoute
   '/_app/vault/shared/$id': typeof AppVaultSharedIdRoute
@@ -437,6 +446,7 @@ export interface FileRouteTypes {
     | '/projects/$key/planning'
     | '/projects/$key/settings'
     | '/projects/$key/sprints'
+    | '/projects/$key/stickies'
     | '/projects/$key/timeline'
     | '/projects/$key/vault'
     | '/vault/shared/$id'
@@ -476,6 +486,7 @@ export interface FileRouteTypes {
     | '/projects/$key/planning'
     | '/projects/$key/settings'
     | '/projects/$key/sprints'
+    | '/projects/$key/stickies'
     | '/projects/$key/timeline'
     | '/projects/$key/vault'
     | '/vault/shared/$id'
@@ -521,6 +532,7 @@ export interface FileRouteTypes {
     | '/_app/projects/$key/planning'
     | '/_app/projects/$key/settings'
     | '/_app/projects/$key/sprints'
+    | '/_app/projects/$key/stickies'
     | '/_app/projects/$key/timeline'
     | '/_app/projects/$key/vault'
     | '/_app/vault/shared/$id'
@@ -808,6 +820,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppProjectsKeySprintsRouteImport
       parentRoute: typeof AppProjectsKeyRoute
     }
+    '/_app/projects/$key/stickies': {
+      id: '/_app/projects/$key/stickies'
+      path: '/stickies'
+      fullPath: '/projects/$key/stickies'
+      preLoaderRoute: typeof AppProjectsKeyStickiesRouteImport
+      parentRoute: typeof AppProjectsKeyRoute
+    }
     '/_app/projects/$key/timeline': {
       id: '/_app/projects/$key/timeline'
       path: '/timeline'
@@ -929,6 +948,7 @@ interface AppProjectsKeyRouteChildren {
   AppProjectsKeyPlanningRoute: typeof AppProjectsKeyPlanningRoute
   AppProjectsKeySettingsRoute: typeof AppProjectsKeySettingsRoute
   AppProjectsKeySprintsRoute: typeof AppProjectsKeySprintsRoute
+  AppProjectsKeyStickiesRoute: typeof AppProjectsKeyStickiesRoute
   AppProjectsKeyTimelineRoute: typeof AppProjectsKeyTimelineRoute
   AppProjectsKeyVaultRoute: typeof AppProjectsKeyVaultRoute
   AppProjectsKeyIndexRoute: typeof AppProjectsKeyIndexRoute
@@ -941,6 +961,7 @@ const AppProjectsKeyRouteChildren: AppProjectsKeyRouteChildren = {
   AppProjectsKeyPlanningRoute: AppProjectsKeyPlanningRoute,
   AppProjectsKeySettingsRoute: AppProjectsKeySettingsRoute,
   AppProjectsKeySprintsRoute: AppProjectsKeySprintsRoute,
+  AppProjectsKeyStickiesRoute: AppProjectsKeyStickiesRoute,
   AppProjectsKeyTimelineRoute: AppProjectsKeyTimelineRoute,
   AppProjectsKeyVaultRoute: AppProjectsKeyVaultRoute,
   AppProjectsKeyIndexRoute: AppProjectsKeyIndexRoute,
