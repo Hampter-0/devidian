@@ -21,6 +21,7 @@ import { useTaskListContext } from "../task-list-context.js";
 import { sprintItems } from "../sprints/sprint-items.js";
 import { PRIORITY_LABELS } from "../priority-labels.js";
 import { BulkAssignButton } from "./BulkAssignButton.js";
+import { bulkItems } from "./bulk-items.js";
 import { BulkDueDateButton } from "./BulkDueDateButton.js";
 import { PriorityIcon } from "./PriorityIcon.js";
 
@@ -63,8 +64,8 @@ function countLabel(count: number) {
 
 // Floats at the bottom while tasks are picked, with actions for all of them.
 export function SelectionBar() {
-  const { actions, sections, peopleFor, urlOf, selection, ordered, looseName, sprints } =
-    useTaskListContext();
+  const context = useTaskListContext();
+  const { actions, sections, peopleFor, urlOf, selection, ordered, looseName, sprints } = context;
   const picked = ordered.filter((task) => selection.has(task.id));
   if (picked.length === 0) {
     return null;
@@ -92,6 +93,7 @@ export function SelectionBar() {
     });
   }
 
+  const people = commonPeople(picked, peopleFor);
   const targets = [{ id: null, name: looseName }, ...sections.list];
   return (
     <div
@@ -137,7 +139,7 @@ export function SelectionBar() {
       </IconButton>
       <BulkAssignButton
         tasks={picked}
-        people={commonPeople(picked, peopleFor)}
+        people={people}
         onChange={(task, assigneeIds) => void actions.update(task, { assigneeIds })}
         trigger={
           <IconButton label="Assign">
@@ -181,9 +183,11 @@ export function SelectionBar() {
       <DropdownMenu
         items={[
           ...markIncomplete,
+          ...bulkItems({ picked, people, context }),
           {
             label: "Copy task links",
             icon: <Link />,
+            separated: true,
             onSelect: () => {
               const links = picked.map(urlOf);
               void navigator.clipboard.writeText(links.join("\n"));
