@@ -7,28 +7,39 @@ import { useRichText } from "../../../components/ui/rich-text/use-rich-text.js";
 interface NoteCommentFormProps {
   people: Person[];
   initial?: string;
+  // Answers another comment.
+  reply?: boolean;
+  autoFocus?: boolean;
   // Resolves with whether it was saved.
   onSave: (text: string) => Promise<boolean>;
   // For an existing comment.
   onDone?: () => void;
 }
 
-function labelsFor(editing: boolean) {
+function labelsFor(editing: boolean, reply: boolean) {
   if (editing) {
-    return { field: "Edit comment", button: "Save" };
+    return { field: "Edit comment", button: "Save", hint: "" };
   }
-  return { field: "Add a comment", button: "Comment" };
+  if (reply) {
+    return { field: "Reply", button: "Reply", hint: "Reply" };
+  }
+  return {
+    field: "Add a comment",
+    button: "Comment",
+    hint: "Add a comment or mention a teammate with @",
+  };
 }
 
-export function NoteCommentForm({ people, initial = "", onSave, onDone }: NoteCommentFormProps) {
-  const labels = labelsFor(onDone !== undefined);
+export function NoteCommentForm(props: NoteCommentFormProps) {
+  const { people, initial = "", reply = false, autoFocus = false, onSave, onDone } = props;
+  const labels = labelsFor(onDone !== undefined, reply);
   const [busy, setBusy] = useState(false);
   const state = useRichText({
     label: labels.field,
-    placeholder: "Add a comment or mention a teammate with @",
+    placeholder: labels.hint,
     initial,
     people,
-    autoFocus: onDone !== undefined,
+    autoFocus: autoFocus || onDone !== undefined,
   });
   const tooLong = state.text.length > NOTE_COMMENT_MAX;
   const blocked = busy || tooLong || state.text.trim() === "";
@@ -40,10 +51,14 @@ export function NoteCommentForm({ people, initial = "", onSave, onDone }: NoteCo
     setBusy(true);
     const saved = await onSave(state.text.trim());
     setBusy(false);
-    if (saved) {
-      state.editor.commands.clearContent(true);
-      onDone?.();
+    if (!saved) {
+      return;
     }
+    // Saving may have closed what this is in.
+    if (!state.editor.isDestroyed) {
+      state.editor.commands.clearContent(true);
+    }
+    onDone?.();
   }
 
   function handleKeyDown(event: KeyboardEvent) {

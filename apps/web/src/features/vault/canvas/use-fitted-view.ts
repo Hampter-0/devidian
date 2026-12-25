@@ -7,7 +7,11 @@ export const FIT = {
   padding: { top: "64px", right: "28px", bottom: "76px", left: "76px" },
   maxZoom: 1,
 } as const;
-const FIT_EMBEDDED = { padding: "16px", maxZoom: 1 } as const;
+// The name of a figure is above it.
+const FIT_EMBEDDED = {
+  padding: { top: "40px", right: "16px", bottom: "16px", left: "16px" },
+  maxZoom: 1,
+} as const;
 
 function diagramSizes(nodes: FlowNode[]) {
   return nodes

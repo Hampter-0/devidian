@@ -1,5 +1,15 @@
 import type { CanvasEdge, CanvasNode } from "@devidian/shared";
-import { Code, Copy, MoreHorizontal, Scan, SquareDashed, Table2, Trash2, Type } from "lucide-react";
+import {
+  Code,
+  Copy,
+  Link,
+  MoreHorizontal,
+  Scan,
+  SquareDashed,
+  Table2,
+  Trash2,
+  Type,
+} from "lucide-react";
 import { DropdownMenu } from "../../../components/ui/DropdownMenu.js";
 import { BarPopover } from "./BarPopover.js";
 import { withColor, withWords } from "./canvas-changes.js";
@@ -28,10 +38,11 @@ interface SelectionBarProps {
   state: DrawingState;
   menu: CanvasMenu;
   onEdit: (id: string) => void;
+  onLink: (id: string) => void;
 }
 
 // What you can change about what is selected.
-export function SelectionBar({ state, menu, onEdit }: SelectionBarProps) {
+export function SelectionBar({ state, menu, onEdit, onLink }: SelectionBarProps) {
   const { drawing } = state;
   const nodes = drawing.nodes.filter(({ selected, type }) => selected && type !== "point");
   const edges = drawing.edges.filter(({ selected }) => selected);
@@ -159,6 +170,16 @@ export function SelectionBar({ state, menu, onEdit }: SelectionBarProps) {
       {figure && (
         <CanvasButton label="Fit to what is in it" onClick={state.fit}>
           <Scan />
+        </CanvasButton>
+      )}
+      {single && figure && (
+        <CanvasButton
+          label="Copy link"
+          onClick={() => {
+            onLink(figure.id);
+          }}
+        >
+          <Link />
         </CanvasButton>
       )}
       {nodes.length > 1 && canGroup(drawing) && (

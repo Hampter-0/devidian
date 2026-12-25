@@ -1,4 +1,4 @@
-import { writeNoteCommentSchema } from "@devidian/shared";
+import { addNoteCommentSchema, changeNoteCommentSchema } from "@devidian/shared";
 import type { FastifyInstance } from "fastify";
 import type { Auth } from "../auth/auth.js";
 import { requireRole } from "../auth/require-role.js";
@@ -32,21 +32,21 @@ export function registerNoteComments(
   );
 
   app.post<ItemParams>(url, options, async (request, reply) => {
-    const body = parsed(writeNoteCommentSchema, request.body, reply);
+    const body = parsed(addNoteCommentSchema, request.body, reply);
     if (!body) {
       return reply;
     }
     const { id } = request.params;
-    return send(reply, await noteComments.add(scopeOf(request), id, body.text), 201);
+    return send(reply, await noteComments.add(scopeOf(request), id, body), 201);
   });
 
   app.patch<CommentParams>(`${url}/:commentId`, options, async (request, reply) => {
-    const body = parsed(writeNoteCommentSchema, request.body, reply);
+    const body = parsed(changeNoteCommentSchema, request.body, reply);
     if (!body) {
       return reply;
     }
     const { id, commentId } = request.params;
-    return send(reply, await noteComments.edit(scopeOf(request), id, commentId, body.text));
+    return send(reply, await noteComments.change(scopeOf(request), id, commentId, body));
   });
 
   app.delete<CommentParams>(`${url}/:commentId`, options, async (request, reply) => {

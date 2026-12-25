@@ -5,6 +5,7 @@ import {
   renameTagIn,
   tagsOf,
   renameLinks,
+  type AddNoteCommentInput,
   type AddSharesInput,
   type Folder,
   type Note,
@@ -59,6 +60,9 @@ export function fakeComment(text: string, author = "Jane Doe"): NoteComment {
     text,
     createdAt: new Date().toISOString(),
     editedAt: null,
+    spot: null,
+    replyToId: null,
+    resolved: false,
     canEdit: true,
     canDelete: true,
   };
@@ -239,12 +243,12 @@ function commentsResponse(
     state.comments = state.comments.filter((comment) => comment.id !== id);
     return gone();
   }
-  const { text } = body as { text: string };
   if (method === "PATCH") {
     const comment = state.comments.find((item) => item.id === id);
-    return Response.json(Object.assign(comment ?? {}, { text }));
+    return Response.json(Object.assign(comment ?? {}, body));
   }
-  const comment = fakeComment(text);
+  const { text, ...place } = body as AddNoteCommentInput;
+  const comment = { ...fakeComment(text), ...place };
   state.comments.push(comment);
   return Response.json(comment, { status: 201 });
 }

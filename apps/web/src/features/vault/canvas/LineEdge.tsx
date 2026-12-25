@@ -98,7 +98,8 @@ export function LineEdge(props: EdgeProps<FlowEdge>) {
               transform: `translate(-50%, -50%) translate(${String(labelX)}px, ${String(labelY)}px)`,
             }}
             className={cn(
-              "nodrag nopan pointer-events-auto absolute max-w-60 rounded bg-bg px-1.5",
+              // Lines in a figure or a selection are lifted, and these words go over them.
+              "nodrag nopan pointer-events-auto absolute z-1002 max-w-60 rounded bg-bg px-1.5",
               editing === id && "w-40 outline-1 outline-obsidian-500",
             )}
           >

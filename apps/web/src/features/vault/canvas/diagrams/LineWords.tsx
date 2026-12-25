@@ -29,7 +29,7 @@ export function LineWords({ line, look, bare }: LineWordsProps) {
   if (bare) {
     maxWidth = 230;
   }
-  const middle = "pointer-events-none absolute -translate-x-1/2 -translate-y-1/2";
+  const middle = "pointer-events-none absolute z-1 -translate-x-1/2 -translate-y-1/2";
   return (
     <>
       {label && (

@@ -1,19 +1,19 @@
 import { allows, type Person, type ShareLevel } from "@devidian/shared";
 import { Alert } from "../../../components/ui/Alert.js";
-import { useNoteComments } from "../use-note-comments.js";
+import type { NoteCommentsState } from "../use-note-comments.js";
 import { NoteCommentForm } from "./NoteCommentForm.js";
 import { NoteCommentRow } from "./NoteCommentRow.js";
 
 interface NoteCommentsProps {
-  base: string;
-  noteId: string;
+  state: NoteCommentsState;
   level: ShareLevel;
   people: Person[];
 }
 
-export function NoteComments({ base, noteId, level, people }: NoteCommentsProps) {
-  const state = useNoteComments(base, noteId);
-  const { comments, failed } = state;
+export function NoteComments({ state, level, people }: NoteCommentsProps) {
+  const { failed } = state;
+  // The others are on the canvas.
+  const comments = state.comments?.filter(({ spot, replyToId }) => !spot && !replyToId);
   return (
     <section aria-label="Comments" className="mt-8 border-t border-border pt-5">
       <h2 className="pb-3 text-sm font-medium">Comments</h2>

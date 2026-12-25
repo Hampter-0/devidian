@@ -1,14 +1,17 @@
 import { attachmentPath, CANVAS_TEXT_MAX } from "@devidian/shared";
 import { useReactFlow } from "@xyflow/react";
 import type { RefObject } from "react";
-import { showProblem } from "../../../components/ui/toasts.js";
+import { showProblem, showToast } from "../../../components/ui/toasts.js";
 import { pickFiles } from "../../../lib/pick-files.js";
+import { figurePart } from "../note-view.js";
 import { canvasIn, readClipboard, textOf, writeClipboard } from "./canvas-clipboard.js";
 import { fittingText } from "./fit-text.js";
 import { nextFigureName } from "./canvas-groups.js";
 import { GRID } from "./canvas-model.js";
 import { sizeOfNew } from "./drop-place.js";
-import { copyPicture, savePicture, type PictureType } from "./export-image.js";
+import { copyPicture, savePicture, USUAL_PICTURE, type PictureOptions } from "./export-image.js";
+import { itemUrl } from "./item-link.js";
+import { loadImage } from "./load-image.js";
 import type { InsertItem } from "./insert-items.js";
 import { newFigure, NEW_TEXT, type NewNode } from "./new-items.js";
 import type { Place } from "./sketch-path.js";
@@ -31,10 +34,13 @@ interface ActionsInput {
   onUpload?: UploadImages;
 }
 
-function loadImage(src: string) {
-  const image = new Image();
-  image.src = src;
-  return image.decode().then(() => image);
+async function copyWords(text: string, done: string) {
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast(done);
+  } catch {
+    showProblem("Could not copy it");
+  }
 }
 
 export function useCanvasActions({ root, state, title, onEdit, onUpload }: ActionsInput) {
@@ -169,10 +175,15 @@ export function useCanvasActions({ root, state, title, onEdit, onUpload }: Actio
     paste: async () => {
       pasteText(await readClipboard());
     },
-    copyPicture: (type: PictureType) =>
+    copyLink: (id: string) => copyWords(itemUrl(id), "Link copied"),
+    copyEmbed: (figure: string) =>
+      copyWords(`![[${title}#${figurePart(figure)}]]`, "Copied. Paste it in a note."),
+    copyPicture: (type: "png" | "svg") =>
       withPicture((element) => copyPicture(element, state.drawing, type)),
-    savePicture: (type: PictureType, onlyChosen = false) =>
-      withPicture((element) => savePicture(element, state.drawing, title, type, onlyChosen)),
+    savePicture: (options: Partial<PictureOptions>) =>
+      withPicture((element) =>
+        savePicture(element, state.drawing, title, { ...USUAL_PICTURE, ...options }),
+      ),
   };
 }
 

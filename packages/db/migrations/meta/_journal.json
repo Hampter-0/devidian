@@ -288,6 +288,13 @@
       "when": 1798174710004,
       "tag": "0040_views_and_roles",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1798190076458,
+      "tag": "0041_canvas_comments",
+      "breakpoints": true
     }
   ]
 }

@@ -1,7 +1,16 @@
 import type { CanvasShape } from "@devidian/shared";
 
 export type Tool =
-  "select" | "hand" | "rectangle" | "ellipse" | "arrow" | "line" | "draw" | "text" | "figure";
+  | "select"
+  | "hand"
+  | "rectangle"
+  | "ellipse"
+  | "arrow"
+  | "line"
+  | "draw"
+  | "text"
+  | "figure"
+  | "comment";
 
 export const TOOL_SHAPES: Partial<Record<Tool, CanvasShape>> = {
   rectangle: "rounded",

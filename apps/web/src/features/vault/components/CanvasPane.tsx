@@ -2,6 +2,7 @@ import { canvasSchema } from "@devidian/shared";
 import { lazy, Suspense, useState } from "react";
 import { UploadCards } from "../../../components/ui/files/UploadCards.js";
 import { useUploads } from "../../../components/ui/files/use-uploads.js";
+import type { CanvasTalk } from "../canvas/comments/use-canvas-comments.js";
 import type { SaveState, Saver } from "../note-saver.js";
 import { vaultUploadUrl } from "../vault.api.js";
 import { ChangedNotice } from "./ChangedNotice.js";
@@ -17,6 +18,7 @@ interface CanvasPaneProps {
   noteId: string;
   title: string;
   editable: boolean;
+  talk: CanvasTalk;
   saver: Saver;
   saveState: SaveState;
   // Shows the canvas as it is on the server.
@@ -29,6 +31,7 @@ export function CanvasPane({
   noteId,
   title,
   editable,
+  talk,
   saver,
   saveState,
   onReload,
@@ -60,6 +63,7 @@ export function CanvasPane({
             canvas={canvas}
             title={title}
             editable={editable}
+            talk={talk}
             onChange={saver.change}
             onUpload={add}
           />

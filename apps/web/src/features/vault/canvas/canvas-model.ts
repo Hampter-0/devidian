@@ -26,8 +26,8 @@ export function toFlowNode(item: CanvasNode, selected = false): FlowNode {
     node.focusable = false;
   }
   if (item.kind === "group") {
-    // The library draws a box of its own around what it calls a group.
-    node.className = "border-0 bg-transparent p-0";
+    // The library draws a box and colours the words of what it calls a group.
+    node.className = "border-0 bg-transparent p-0 text-text";
   }
   if ("width" in item) {
     return { ...node, width: item.width, height: item.height };

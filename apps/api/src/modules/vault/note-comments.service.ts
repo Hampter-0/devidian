@@ -1,4 +1,9 @@
-import { allows, type NoteComment } from "@devidian/shared";
+import {
+  allows,
+  type AddNoteCommentInput,
+  type ChangeNoteCommentInput,
+  type NoteComment,
+} from "@devidian/shared";
 import type { NoteNotices } from "../inbox/note-notices.js";
 import type { NoteCommentsRepository, StoredComment } from "./note-comments.repository.js";
 import type { NotesRepository } from "./notes.repository.js";
@@ -8,12 +13,16 @@ type Problem = "not-found" | "forbidden";
 
 export interface NoteCommentsService {
   list: (scope: VaultScope, noteId: string) => Promise<NoteComment[] | Problem>;
-  add: (scope: VaultScope, noteId: string, text: string) => Promise<NoteComment | Problem>;
-  edit: (
+  add: (
+    scope: VaultScope,
+    noteId: string,
+    comment: AddNoteCommentInput,
+  ) => Promise<NoteComment | Problem>;
+  change: (
     scope: VaultScope,
     noteId: string,
     id: string,
-    text: string,
+    changes: ChangeNoteCommentInput,
   ) => Promise<NoteComment | Problem>;
   remove: (scope: VaultScope, noteId: string, id: string) => Promise<Problem | undefined>;
 }
@@ -60,7 +69,7 @@ export function createNoteCommentsService(parts: NoteCommentsParts): NoteComment
       }
       return (await comments.list(noteId)).map(at.show);
     },
-    add: async (scope, noteId, text) => {
+    add: async (scope, noteId, comment) => {
       const at = await enter(scope, noteId);
       if (!at) {
         return "not-found";
@@ -68,22 +77,36 @@ export function createNoteCommentsService(parts: NoteCommentsParts): NoteComment
       if (!at.mayWrite) {
         return "forbidden";
       }
-      const id = await comments.add(noteId, scope.actor.id, text);
-      await notices.commented(scope.actor.id, at.ref, id, text);
+      if (comment.replyToId) {
+        const first = await comments.find(noteId, comment.replyToId);
+        if (!first?.spot) {
+          return "not-found";
+        }
+      }
+      const id = await comments.add(noteId, scope.actor.id, comment);
+      await notices.commented(scope.actor.id, at.ref, id, comment.text);
       return read(at, noteId, id);
     },
-    edit: async (scope, noteId, id, text) => {
+    change: async (scope, noteId, id, { text, resolved }) => {
       const at = await enter(scope, noteId);
       const comment = at && (await read(at, noteId, id));
       if (!comment || comment === "not-found") {
         return "not-found";
       }
-      if (!comment.canEdit) {
+      if (!at.mayWrite || (text !== undefined && !comment.canEdit)) {
         return "forbidden";
       }
-      await comments.edit(id, text);
-      const texts = { before: comment.text, after: text, commentId: id };
-      await notices.mentioned(scope.actor.id, at.ref, texts);
+      if (resolved !== undefined && !comment.spot) {
+        return "not-found";
+      }
+      if (resolved !== undefined) {
+        await comments.resolve(id, resolved);
+      }
+      if (text !== undefined) {
+        await comments.edit(id, text);
+        const texts = { before: comment.text, after: text, commentId: id };
+        await notices.mentioned(scope.actor.id, at.ref, texts);
+      }
       return read(at, noteId, id);
     },
     remove: async (scope, noteId, id) => {

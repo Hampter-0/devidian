@@ -1,10 +1,12 @@
 import type { ContextMenuGroups } from "../../../components/ui/ContextMenu.js";
 import type { DropdownMenuItem } from "../../../components/ui/DropdownMenu.js";
 import { shortcutLabel } from "../../../lib/shortcut-label.js";
+import { figureName } from "../note-view.js";
 import { canBundle, canUnbundle } from "./canvas-bundles.js";
 import { withKind } from "./canvas-changes.js";
 import { canGroup } from "./canvas-groups.js";
 import { SHAPE_NAMES, SHAPES } from "./canvas-names.js";
+import type { ExportPart } from "./ExportDialog.js";
 import type { CanvasActions } from "./use-canvas-actions.js";
 import type { DrawingState } from "./use-drawing.js";
 
@@ -21,7 +23,11 @@ type Item = DropdownMenuItem & { shown?: boolean };
 const shownOnly = (items: Item[]): DropdownMenuItem[] =>
   items.filter(({ shown }) => shown !== false);
 
-export function canvasMenu(state: DrawingState, actions: CanvasActions): CanvasMenu {
+export function canvasMenu(
+  state: DrawingState,
+  actions: CanvasActions,
+  onExport: (part: ExportPart) => void,
+): CanvasMenu {
   const { drawing } = state;
   const chosen = drawing.nodes.filter(({ selected }) => selected);
   const has = (kind: string) => chosen.some(({ type }) => type === kind);
@@ -53,6 +59,17 @@ export function canvasMenu(state: DrawingState, actions: CanvasActions): CanvasM
       },
     })),
   };
+  const [single] = chosen;
+  const links: DropdownMenuItem[] = [];
+  if (single && chosen.length === 1) {
+    links.push({ label: "Link", onSelect: () => void actions.copyLink(single.id) });
+  }
+  if (single && chosen.length === 1 && figureName(single.data.item.text) && has("group")) {
+    links.push({
+      label: "Figure for a note",
+      onSelect: () => void actions.copyEmbed(single.data.item.text),
+    });
+  }
   const pictures: DropdownMenuItem[] = [
     {
       label: "Copy as",
@@ -63,13 +80,30 @@ export function canvasMenu(state: DrawingState, actions: CanvasActions): CanvasM
           onSelect: () => void actions.copyPicture("png"),
         },
         { label: "SVG", onSelect: () => void actions.copyPicture("svg") },
+        ...links,
       ],
     },
     {
       label: "Export selection",
       items: [
-        { label: "PNG", onSelect: () => void actions.savePicture("png", true) },
-        { label: "SVG", onSelect: () => void actions.savePicture("svg", true) },
+        {
+          label: "PNG",
+          onSelect: () => void actions.savePicture({ type: "png", onlyChosen: true }),
+        },
+        {
+          label: "SVG",
+          onSelect: () => void actions.savePicture({ type: "svg", onlyChosen: true }),
+        },
+        {
+          label: "PDF",
+          onSelect: () => void actions.savePicture({ type: "pdf", onlyChosen: true }),
+        },
+        {
+          label: "More options…",
+          onSelect: () => {
+            onExport("selection");
+          },
+        },
       ],
     },
   ];

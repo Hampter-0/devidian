@@ -272,4 +272,36 @@ describe("comments on a note", () => {
     expect(await status(jane, "DELETE", `${mine}/${added.id}`)).toBe(204);
     expect((await call(jane, "GET", mine)).json<NoteComment[]>()).toHaveLength(1);
   });
+
+  it("can be on its canvas, with replies, until they are resolved", async () => {
+    const cage = await addNote("Cage");
+    const mine = `${MINE}/notes/${cage.id}/comments`;
+    const theirs = `${shared}/notes/${cage.id}/comments`;
+    const add = async (body: object) => (await call(jane, "POST", mine, body)).json<NoteComment>();
+    const spot = { x: 12.5, y: -3, item: { id: "wheel", x: 0, y: 10 } };
+    const first = await add({ text: "Too small", spot });
+    expect(first).toMatchObject({ spot, replyToId: null, resolved: false });
+    const reply = await add({ text: "Agreed", replyToId: first.id });
+    expect(reply).toMatchObject({ spot: null, replyToId: first.id });
+
+    const under = await add({ text: "Under the text" });
+    expect(await status(jane, "POST", mine, { text: "No", replyToId: under.id })).toBe(404);
+    expect(await status(jane, "POST", mine, { text: "No", replyToId: reply.id })).toBe(404);
+    expect(await status(jane, "POST", mine, { text: "No", replyToId: first.id, spot })).toBe(400);
+
+    const resolved = { resolved: true };
+    await share({ noteId: cage.id }, "viewer");
+    expect(await status(hampter, "PATCH", `${theirs}/${first.id}`, resolved)).toBe(403);
+    await share({ noteId: cage.id }, "commenter");
+    expect(await status(hampter, "PATCH", `${theirs}/${under.id}`, resolved)).toBe(404);
+    expect(await status(hampter, "PATCH", `${theirs}/${first.id}`, {})).toBe(400);
+    const done = await call(hampter, "PATCH", `${theirs}/${first.id}`, resolved);
+    expect(done.json<NoteComment>()).toMatchObject({ resolved: true, editedAt: null });
+    const open = await call(hampter, "PATCH", `${theirs}/${first.id}`, { resolved: false });
+    expect(open.json<NoteComment>()).toMatchObject({ resolved: false });
+
+    expect(await status(jane, "DELETE", `${mine}/${first.id}`)).toBe(204);
+    const left = (await call(jane, "GET", mine)).json<NoteComment[]>();
+    expect(left.map(({ text }) => text)).toEqual(["Under the text"]);
+  });
 });

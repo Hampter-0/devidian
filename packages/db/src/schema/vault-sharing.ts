@@ -1,5 +1,16 @@
 import { sql } from "drizzle-orm";
-import { check, index, pgEnum, pgTable, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
+import {
+  check,
+  index,
+  jsonb,
+  pgEnum,
+  pgTable,
+  text,
+  timestamp,
+  unique,
+  uuid,
+  type AnyPgColumn,
+} from "drizzle-orm/pg-core";
 import { user } from "./auth.js";
 import { id, timestamps } from "./columns.js";
 import { team } from "./team.js";
@@ -48,6 +59,10 @@ export const noteComment = pgTable(
     text: text().notNull(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     editedAt: timestamp({ withTimezone: true }),
+    // Where on the canvas it is; matches commentSpotSchema in @devidian/shared.
+    spot: jsonb(),
+    replyToId: uuid().references((): AnyPgColumn => noteComment.id, { onDelete: "cascade" }),
+    resolvedAt: timestamp({ withTimezone: true }),
   },
-  (table) => [index().on(table.noteId, table.createdAt)],
+  (table) => [index().on(table.noteId, table.createdAt), index().on(table.replyToId)],
 );

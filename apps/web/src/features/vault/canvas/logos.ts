@@ -1,4 +1,4 @@
-import { names } from "virtual:logos";
+import { names, plain } from "virtual:logos";
 
 // In front of the name, as some logos are called the same as an icon.
 const PREFIX = "logo-";
@@ -65,6 +65,11 @@ const COMMON = [
 export const LOGO_NAMES = [...new Set([...COMMON, ...names])].map((name) => `${PREFIX}${name}`);
 
 export const withoutPrefix = (name: string) => name.replace(PREFIX, "");
+
+const PLAIN = new Set(plain.map((name) => `/logos/${name}.svg`));
+
+// Whether a logo only has the colour that shows on a dark canvas.
+export const isPlainLogo = (address: string) => PLAIN.has(address);
 
 export function logoAddress(name: string): string | undefined {
   const short = withoutPrefix(name);

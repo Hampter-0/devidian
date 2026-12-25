@@ -77,7 +77,7 @@ export function* exportEntries(
     for (const { title, name } of renamed) {
       content = renameLinks(content, title, name);
     }
-    content = content.replace(/(!\[\[[^\]|#\n]+)#\^canvas\]\]/g, "$1.canvas]]");
+    content = content.replace(/(!\[\[[^\]|#\n]+)#\^canvas(?:\/[^\]|#\n]*)?\]\]/g, "$1.canvas]]");
     let title: string | undefined;
     if (note.name !== note.title) {
       ({ title } = note);

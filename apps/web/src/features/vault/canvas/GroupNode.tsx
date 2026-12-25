@@ -1,6 +1,5 @@
 import type { NodeProps } from "@xyflow/react";
 import { SquareDashed } from "lucide-react";
-import { cn } from "../../../lib/cn.js";
 import { hexOf } from "./canvas-colors.js";
 import { useCanvasContext } from "./canvas-context.js";
 import type { FlowNode } from "./canvas-model.js";
@@ -26,12 +25,10 @@ export function GroupNode({ id, data, selected }: NodeProps<FlowNode>) {
       }}
     >
       <SizeFrame selected={selected} minWidth={80} minHeight={60} />
-      <div
-        className={cn(
-          "absolute bottom-full left-0 mb-1.5 flex max-w-full items-center gap-1.5 rounded border border-border bg-bg px-1.5 py-0.5 text-xs",
-          selected && "border-obsidian-500",
+      <div className="absolute bottom-full left-0 mb-1.5 flex max-w-full items-center gap-1.5 rounded border border-border bg-bg px-1.5 py-0.5 text-xs">
+        {selected && (
+          <span className="canvas-screen-only pointer-events-none absolute -inset-px rounded border border-obsidian-500" />
         )}
-      >
         <SquareDashed aria-hidden className="size-3 shrink-0" />
         <EditableText
           id={id}
