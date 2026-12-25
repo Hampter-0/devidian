@@ -1,6 +1,7 @@
 import type { SettingKind } from "@devidian/shared";
 import type { NotificationPeople } from "../notifications/notification-people.js";
 import type { TaskAccessRepository } from "../tasks/task-access.repository.js";
+import type { ChatRooms } from "../chat/chat-rooms.js";
 import type { VaultAccess } from "../vault/vault-access.js";
 import type { InboxRepository, NewNotification } from "./inbox.repository.js";
 
@@ -18,12 +19,16 @@ export function createNotifier(
   access: Pick<TaskAccessRepository, "visible">,
   people: Pick<NotificationPeople, "of">,
   vaultAccess: VaultAccess,
+  chats: Pick<ChatRooms, "find">,
   // Hears whose inbox has something new.
   onAdded: (userIds: string[]) => void = () => undefined,
 ): Notify {
   async function canOpen(userId: string, event: NotifiedEvent) {
     if ("taskId" in event) {
       return (await access.visible(userId, [event.taskId])).has(event.taskId);
+    }
+    if ("chatRoomId" in event) {
+      return (await chats.find(userId, event.chatRoomId)) !== undefined;
     }
     return (await vaultAccess.visible(userId, [event])).size > 0;
   }

@@ -1,14 +1,30 @@
-import { and, eq, notification, sql } from "@devidian/db";
+import { and, chatMessage, eq, notification, sql } from "@devidian/db";
 import type { VaultRef } from "../vault/vault-access.js";
 
-// A task, or something in a vault.
+export interface ChatSubject {
+  chatRoomId: string;
+  chatMessageId: string;
+  // Given when only the last message there matters: the thread, or null for the chat itself.
+  threadId?: string | null;
+}
+
+// A task, something in a vault, or a message in a chat.
 export type Subject =
+  | ChatSubject
   | { taskId: string; storyId?: string | undefined }
   | (VaultRef & { noteCommentId?: string | undefined });
 
 export function isAbout(subject: Subject) {
   if ("taskId" in subject) {
     return eq(notification.taskId, subject.taskId);
+  }
+  if ("chatRoomId" in subject) {
+    return and(
+      eq(notification.chatRoomId, subject.chatRoomId),
+      sql`(select ${chatMessage.parentId} from ${chatMessage}
+        where ${chatMessage.id} = ${notification.chatMessageId})
+        is not distinct from ${subject.threadId ?? null}::uuid`,
+    );
   }
   const { vaultId, folderId, noteId } = subject;
   return and(
@@ -21,6 +37,9 @@ export function isAbout(subject: Subject) {
 export function isAboutComment(subject: Subject) {
   if ("taskId" in subject) {
     return subject.storyId !== undefined;
+  }
+  if ("chatRoomId" in subject) {
+    return subject.threadId === undefined;
   }
   return subject.noteCommentId !== undefined;
 }

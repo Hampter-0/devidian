@@ -89,6 +89,13 @@ export function createLiveHub() {
         }
       }
     },
+    talked: (userIds: string[], roomId: string) => {
+      for (const connection of watching.keys()) {
+        if (userIds.includes(connection.person.id)) {
+          connection.send({ type: "chat", roomId });
+        }
+      }
+    },
     notified: (userIds: string[]) => {
       for (const connection of watching.keys()) {
         if (userIds.includes(connection.person.id)) {

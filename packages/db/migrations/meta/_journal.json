@@ -295,6 +295,13 @@
       "when": 1798190076458,
       "tag": "0041_canvas_comments",
       "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1798194278733,
+      "tag": "0042_chat",
+      "breakpoints": true
     }
   ]
 }

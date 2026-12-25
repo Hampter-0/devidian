@@ -5,6 +5,7 @@ import type {
   SessionUser,
   Unread,
 } from "@devidian/shared";
+import { chatsBehind, type ChatRooms } from "../chat/chat-rooms.js";
 import type { MeetingNoticesRepository } from "../meetings/meeting-notices.repository.js";
 import type { SprintEndsRepository } from "../sprints/sprint-ends.repository.js";
 import type { TaskAccessRepository } from "../tasks/task-access.repository.js";
@@ -19,19 +20,24 @@ export interface InboxService {
   archiveAll: (actor: SessionUser) => Promise<string[]>;
 }
 
+interface InboxServiceParts {
+  inbox: InboxRepository;
+  access: Pick<TaskAccessRepository, "visible">;
+  vaultAccess: VaultAccess;
+  sprints: Pick<SprintEndsRepository, "visible">;
+  meetings: Pick<MeetingNoticesRepository, "visible">;
+  chats: Pick<ChatRooms, "of">;
+}
+
 // Notifications about something you can no longer open stay hidden.
-export function createInboxService(
-  inbox: InboxRepository,
-  access: Pick<TaskAccessRepository, "visible">,
-  vaultAccess: VaultAccess,
-  sprints: Pick<SprintEndsRepository, "visible">,
-  meetings: Pick<MeetingNoticesRepository, "visible">,
-): InboxService {
+export function createInboxService(parts: InboxServiceParts): InboxService {
+  const { inbox, access, vaultAccess, sprints, meetings, chats } = parts;
+
   return {
     list: async (actor, query) => {
       const rows = await inbox.list(actor.id, query, query.limit + 1);
       const shown = rows.slice(0, query.limit);
-      const [visible, vaultItems, seenSprints, seenMeetings] = await Promise.all([
+      const [visible, vaultItems, seenSprints, seenMeetings, seenChats] = await Promise.all([
         access.visible(actor.id, [...new Set(shown.flatMap(taskIdsOf))]),
         vaultAccess.visible(
           actor.id,
@@ -45,19 +51,24 @@ export function createInboxService(
           actor.id,
           shown.flatMap(({ item }) => item.meetingId ?? []),
         ),
+        chatsBehind(
+          chats,
+          actor.id,
+          shown.map(({ item }) => item),
+        ),
       ]);
       const tasks = await inbox.tasks([...visible]);
       const items = shown
-        .map((row) => toNotification(row, tasks, vaultItems, seenSprints, seenMeetings))
+        .map((row) => toNotification(row, tasks, vaultItems, seenSprints, seenMeetings, seenChats))
         .filter(
-          ({ kind, task, vaultItem, sprint, meeting }) =>
-            kind === "today" || (task ?? vaultItem ?? sprint ?? meeting) !== null,
+          ({ kind, task, vaultItem, sprint, meeting, chat }) =>
+            kind === "today" || (task ?? vaultItem ?? sprint ?? meeting ?? chat) !== null,
         );
       return { items, more: rows.length > query.limit };
     },
     unread: async (actor) => {
       const [rows, latest] = await Promise.all([inbox.unread(actor.id), inbox.latest(actor.id)]);
-      const [visible, vaultItems, seenSprints, seenMeetings] = await Promise.all([
+      const [visible, vaultItems, seenSprints, seenMeetings, seenChats] = await Promise.all([
         access.visible(
           actor.id,
           rows.flatMap(({ taskId }) => taskId ?? []),
@@ -71,11 +82,15 @@ export function createInboxService(
           actor.id,
           rows.flatMap(({ meetingId }) => meetingId ?? []),
         ),
+        chatsBehind(chats, actor.id, rows),
       ]);
       const count = rows
         .filter((row) => {
           if (row.vaultId) {
             return vaultItemOf(row, vaultItems) !== null;
+          }
+          if (row.chatRoomId) {
+            return seenChats.has(row.chatRoomId);
           }
           if (row.meetingId) {
             return seenMeetings.has(row.meetingId);

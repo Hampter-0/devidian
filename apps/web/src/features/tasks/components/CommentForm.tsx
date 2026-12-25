@@ -7,8 +7,9 @@ import { FormatButton } from "../../../components/ui/rich-text/FormatButton.js";
 import { RichTextField } from "../../../components/ui/rich-text/RichTextField.js";
 import { useFocusInside } from "../../../components/ui/rich-text/use-focus-inside.js";
 import { useRichText } from "../../../components/ui/rich-text/use-rich-text.js";
-import { DraftFileCards } from "../files/DraftFileCards.js";
-import { useDraftFiles } from "../files/use-draft-files.js";
+import { DraftFileCards } from "../../../components/ui/files/DraftFileCards.js";
+import { useDraftFiles } from "../../../components/ui/files/use-draft-files.js";
+import { deleteAttachment, uploadUrl } from "../files/files.api.js";
 import { useFileDrop } from "../../../components/ui/files/use-file-drop.js";
 import { useTaskFiles } from "../files/use-task-files.js";
 import { useTaskUploads } from "../files/use-task-uploads.js";
@@ -42,7 +43,11 @@ export function CommentForm(props: CommentFormProps) {
     shrinks = false,
   } = props;
   const { taskId, open } = useTaskFiles();
-  const drafts = useDraftFiles(taskId);
+  const drafts = useDraftFiles({
+    ownerId: taskId,
+    urlFor: (name) => uploadUrl(taskId, name, "draft"),
+    remove: deleteAttachment,
+  });
   const images = useTaskUploads(taskId, "inline");
   const state = useRichText({
     label,

@@ -129,6 +129,9 @@ import {
   createProjectRolesService,
   type ProjectRolesService,
 } from "./modules/project-roles/project-roles.service.js";
+import { createChat, type ChatServices } from "./modules/chat/create-chat.js";
+import { createChatRooms } from "./modules/chat/chat-rooms.js";
+import { createChatRoomsRepository } from "./modules/chat/chat-rooms.repository.js";
 import { createViewsRepository } from "./modules/views/views.repository.js";
 import { createViewsService, type ViewsService } from "./modules/views/views.service.js";
 import { createPokerRepository } from "./modules/poker/poker.repository.js";
@@ -183,7 +186,7 @@ import {
   type WorkspaceService,
 } from "./modules/workspace/workspace.service.js";
 
-export interface Services extends NotificationServices {
+export interface Services extends NotificationServices, ChatServices {
   auth: Auth;
   health: HealthService;
   setup: SetupService;
@@ -296,6 +299,12 @@ export function createServices(
   const sprintEnds = createSprintEndsRepository(db);
   const meetingsRepository = createMeetingsRepository(db);
   const meetingNotices = createMeetingNoticesRepository(db, meetingsRepository);
+  const roomsRepository = createChatRoomsRepository(db);
+  const chats = createChatRooms({
+    rooms: roomsRepository,
+    projects: projectsRepository,
+    teams: teamsRepository,
+  });
   const notifications = createNotifications(db, {
     env,
     logger,
@@ -304,9 +313,10 @@ export function createServices(
     access,
     vaultAccess,
     sprints: sprintEnds,
+    chats,
   });
-  const live = createLive(db, { projects: projectsRepository, vaultOf });
-  const { inbox, dailyTasks, notices, noteNotices } = createInbox(db, {
+  const live = createLive(db, { projects: projectsRepository, vaultOf, chats });
+  const { inbox, dailyTasks, notices, noteNotices, ...inboxParts } = createInbox(db, {
     access,
     members: membersRepository,
     people: notifications.people,
@@ -314,6 +324,7 @@ export function createServices(
     vaultAccess,
     sprints: sprintEnds,
     meetingNotices,
+    chats,
     onAdded: live.hub.notified,
   });
   const invites = createInvitesService({
@@ -345,6 +356,18 @@ export function createServices(
 
   return {
     ...notifications.services,
+    ...createChat(db, {
+      chats,
+      rooms: roomsRepository,
+      tasks,
+      access,
+      attachments,
+      files,
+      hub: live.hub,
+      notify: inboxParts.notify,
+      inbox: inboxParts.repository,
+      appUrl: env.APP_URL,
+    }),
     auth,
     views: createViewsService({
       views: createViewsRepository(db),

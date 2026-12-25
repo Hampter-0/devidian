@@ -1,31 +1,37 @@
-import type { Story } from "@devidian/shared";
+import type { Person } from "@devidian/shared";
 import type { ReactNode } from "react";
-import { cn } from "../../../lib/cn.js";
-import { useTaskListContext } from "../task-list-context.js";
-import type { Stories } from "../use-stories.js";
+import { cn } from "../../lib/cn.js";
+
+export interface Reaction {
+  emoji: string;
+  userIds: string[];
+}
 
 interface ReactionButtonProps {
-  story: Story;
   emoji: string;
-  stories: Stories;
+  reactions: Reaction[];
+  userId: string;
+  people: Person[];
+  onReact: (emoji: string, on: boolean) => void;
   className?: string;
   children?: ReactNode;
 }
 
-// Answers a comment with an emoji, or takes that back; lit when you did.
+// Answers something with an emoji, or takes that back; lit when you did.
 export function ReactionButton(props: ReactionButtonProps) {
-  const { story, emoji, stories, className, children } = props;
-  const { userId } = useTaskListContext();
-  const by = story.reactions.find((reaction) => reaction.emoji === emoji)?.userIds ?? [];
+  const { emoji, reactions, userId, people, onReact, className, children } = props;
+  const by = reactions.find((reaction) => reaction.emoji === emoji)?.userIds ?? [];
   const mine = by.includes(userId);
-  const names = stories.people.filter(({ id }) => by.includes(id)).map(({ name }) => name);
+  const names = people.filter(({ id }) => by.includes(id)).map(({ name }) => name);
   return (
     <button
       type="button"
       aria-label={`React with ${emoji}`}
       aria-pressed={mine}
       title={names.join(", ")}
-      onClick={() => void stories.react(story, emoji, !mine)}
+      onClick={() => {
+        onReact(emoji, !mine);
+      }}
       className={cn(
         "flex h-7 min-w-7 cursor-pointer items-center justify-center gap-1 rounded-lg border border-transparent text-sm hover:bg-border/70",
         className,

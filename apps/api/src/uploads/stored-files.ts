@@ -1,5 +1,6 @@
 import {
   and,
+  chatFile,
   eq,
   lt,
   notInArray,
@@ -40,6 +41,7 @@ export function createStoredFiles(
     const onTasks = db.select({ id: taskAttachment.fileId }).from(taskAttachment);
     const inVaults = db.select({ id: vaultFile.fileId }).from(vaultFile);
     const inTemplates = db.select({ id: projectTemplateFile.fileId }).from(projectTemplateFile);
+    const inChats = db.select({ id: chatFile.fileId }).from(chatFile);
     const forgotten = await db
       .delete(storedFile)
       .where(
@@ -48,6 +50,7 @@ export function createStoredFiles(
           notInArray(storedFile.id, onTasks),
           notInArray(storedFile.id, inVaults),
           notInArray(storedFile.id, inTemplates),
+          notInArray(storedFile.id, inChats),
         ),
       )
       .returning({ id: storedFile.id });

@@ -1,19 +1,19 @@
 import { fileSize, fileType } from "@devidian/shared";
 import { X } from "lucide-react";
-import { Button } from "../../../components/ui/Button.js";
-import { FileIcon } from "../../../components/ui/files/FileIcon.js";
-import { UploadCards } from "../../../components/ui/files/UploadCards.js";
+import { Button } from "../Button.js";
+import { FileIcon } from "./FileIcon.js";
+import { UploadCards } from "./UploadCards.js";
 import type { DraftFiles } from "./use-draft-files.js";
-import type { Upload } from "../../../components/ui/files/use-uploads.js";
+import type { Upload } from "./use-uploads.js";
 
 interface DraftFileCardsProps {
   drafts: DraftFiles;
   // Images on their way into the text.
-  images: Upload[];
+  images?: Upload[];
 }
 
-// What goes along with the comment, under its text.
-export function DraftFileCards({ drafts, images }: DraftFileCardsProps) {
+// What goes along with a comment or message, under its text.
+export function DraftFileCards({ drafts, images = [] }: DraftFileCardsProps) {
   const { files, uploads, remove } = drafts;
   if (files.length + uploads.length + images.length === 0) {
     return null;

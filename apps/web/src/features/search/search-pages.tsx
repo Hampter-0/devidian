@@ -8,6 +8,7 @@ import {
   Home,
   Inbox,
   Layers,
+  MessageCircle,
   LayoutTemplate,
   Share2,
   UserRound,
@@ -34,6 +35,7 @@ export function searchPages({ workspaceName, isAdmin, teams }: PagesInput) {
   const pages = [
     page("/", "Home", <Home />),
     page("/inbox", "Inbox", <Inbox />, "notifications"),
+    page("/chat", "Chat", <MessageCircle />, "messages direct channels"),
     page("/my-tasks", "My tasks", <CheckSquare />),
     page("/views", "Views", <Layers />, "all tasks filters"),
     page("/vault", "My vault", <VaultIcon />, "notes"),

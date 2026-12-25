@@ -4,6 +4,7 @@ import { render } from "@testing-library/react";
 import { vi } from "vitest";
 import { clearServerConfigCache } from "../lib/server-config.api.js";
 import { clearSessionCache } from "../features/auth/session.api.js";
+import { clearRooms } from "../features/chat/rooms.js";
 import { clearUnread } from "../features/inbox/unread.js";
 import { clearSetupStatusCache } from "../features/setup/setup.api.js";
 import { clearWorkspaceCache } from "../features/workspace/workspace.api.js";
@@ -23,6 +24,7 @@ import { fakeSeat } from "./fake-poker.js";
 import { projectsResponse, type FakeProjectsState } from "./fake-projects.js";
 import type { FakeStoriesState } from "./fake-comments.js";
 import { taskExtrasResponse } from "./fake-task-extras.js";
+import { chatResponse, type FakeChatState } from "./fake-chat.js";
 import { inboxResponse, type FakeInboxState } from "./fake-inbox.js";
 import {
   fakeNotificationSettingsState,
@@ -57,6 +59,7 @@ interface FakeApiState
     FakeRolesState,
     FakeStoriesState,
     FakeInboxState,
+    FakeChatState,
     FakeVaultState,
     FakeNotificationSettingsState {
   setupRequired: boolean;
@@ -144,6 +147,7 @@ function respond(state: FakeApiState, url: string, method: string, body: unknown
     teamsResponse(state, url, method, body) ??
     myTasksResponse(state, testUser.id, url, method, body) ??
     inboxResponse(state, url, method, body) ??
+    chatResponse(state, me, url, method, body) ??
     taskExtrasResponse(state, me, url, method, body) ??
     fieldsResponse(state, url, method, body) ??
     viewsResponse(state, url, method, body) ??
@@ -252,6 +256,8 @@ export function installFakeApi(initial: Partial<Omit<FakeApiState, "requests">> 
     stories: {},
     attachments: [],
     notifications: [],
+    chatRooms: [],
+    chatMessages: [],
     folders: [],
     notes: [],
     vaultInfo: {
@@ -281,7 +287,7 @@ export function installFakeApi(initial: Partial<Omit<FakeApiState, "requests">> 
     if (state.uploads === "failing") {
       return { status: 500, body: {} };
     }
-    if (url.includes("/vault/files")) {
+    if (url.includes("/vault/files") || url.includes("/chat/rooms")) {
       return { status: 201, body: { id: crypto.randomUUID() } };
     }
     const task = state.tasks.find(({ id }) => url.includes(id));
@@ -299,6 +305,7 @@ export function renderApp(path: string) {
   clearWorkspaceCache();
   clearServerConfigCache();
   clearUnread();
+  clearRooms();
   const router = createAppRouter(createMemoryHistory({ initialEntries: [path] }));
   render(<RouterProvider router={router} />);
   return router;

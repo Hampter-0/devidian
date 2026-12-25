@@ -17,6 +17,7 @@ export const NOTIFICATION_TOPICS: Record<NotificationKind, string> = {
   reminder: "reminders",
   sprint: "sprints that end",
   meeting: "meetings",
+  chat: "direct messages and replies in threads",
 };
 
 type FormatDay = (isoDate: string) => string;
@@ -46,6 +47,7 @@ const ACTIONS: Record<SettingKind, (text: string, formatDay: FormatDay) => strin
   today: () => "",
   sprint: () => "",
   meeting: (news) => MEETING_NEWS[news] ?? "changed this meeting",
+  chat: () => "wrote",
 };
 
 // What someone did, to put after their name.

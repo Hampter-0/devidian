@@ -10,6 +10,8 @@ interface AppShellProps {
   children: ReactNode;
   // How much there is to read in the inbox.
   unread?: number;
+  // Left out for who can't chat.
+  unreadMessages?: number;
   onSearch?: () => void;
   // A render prop so the account menu can adapt to the collapsed sidebar.
   userMenu?: (collapsed: boolean) => ReactNode;
@@ -17,7 +19,7 @@ interface AppShellProps {
 }
 
 export function AppShell(props: AppShellProps) {
-  const { workspace, children, unread, onSearch, userMenu, projects } = props;
+  const { workspace, children, unread, unreadMessages, onSearch, userMenu, projects } = props;
   const sidebar = useSidebarCollapsed();
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -31,6 +33,7 @@ export function AppShell(props: AppShellProps) {
         workspace={workspace}
         collapsed={sidebar.collapsed}
         unread={unread}
+        unreadMessages={unreadMessages}
         onSearch={onSearch}
         onToggleCollapsed={sidebar.toggle}
         userMenu={userMenu?.(sidebar.collapsed)}
@@ -41,6 +44,7 @@ export function AppShell(props: AppShellProps) {
         workspace={workspace}
         open={mobileOpen}
         unread={unread}
+        unreadMessages={unreadMessages}
         onOpenChange={setMobileOpen}
         userMenu={userMenu?.(false)}
         projects={projects}

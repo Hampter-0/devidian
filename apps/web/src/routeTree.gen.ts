@@ -17,11 +17,14 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SetupRouteImport } from './routes/setup'
 import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
+import { Route as AppChatRouteImport } from './routes/_app/chat'
 import { Route as AppInboxRouteImport } from './routes/_app/inbox'
 import { Route as AppMyTasksRouteImport } from './routes/_app/my-tasks'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as AppVaultRouteImport } from './routes/_app/vault'
 import { Route as JoinTokenRouteImport } from './routes/join.$token'
+import { Route as AppChatIndexRouteImport } from './routes/_app/chat.index'
+import { Route as AppChatRoomIdRouteImport } from './routes/_app/chat.$roomId'
 import { Route as AppInboxIndexRouteImport } from './routes/_app/inbox.index'
 import { Route as AppInboxViewRouteImport } from './routes/_app/inbox.$view'
 import { Route as AppMyTasksIndexRouteImport } from './routes/_app/my-tasks.index'
@@ -46,6 +49,7 @@ import { Route as AppViewsIdRouteImport } from './routes/_app/views.$id'
 import { Route as AppProjectsKeyIndexRouteImport } from './routes/_app/projects.$key.index'
 import { Route as AppProjectsKeyBoardRouteImport } from './routes/_app/projects.$key.board'
 import { Route as AppProjectsKeyCalendarRouteImport } from './routes/_app/projects.$key.calendar'
+import { Route as AppProjectsKeyChatRouteImport } from './routes/_app/projects.$key.chat'
 import { Route as AppProjectsKeyListRouteImport } from './routes/_app/projects.$key.list'
 import { Route as AppProjectsKeyPlanningRouteImport } from './routes/_app/projects.$key.planning'
 import { Route as AppProjectsKeySettingsRouteImport } from './routes/_app/projects.$key.settings'
@@ -96,6 +100,11 @@ const AppIndexRoute = AppIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AppRoute,
 } as any)
+const AppChatRoute = AppChatRouteImport.update({
+  id: '/chat',
+  path: '/chat',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppInboxRoute = AppInboxRouteImport.update({
   id: '/inbox',
   path: '/inbox',
@@ -120,6 +129,16 @@ const JoinTokenRoute = JoinTokenRouteImport.update({
   id: '/join/$token',
   path: '/join/$token',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AppChatIndexRoute = AppChatIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppChatRoute,
+} as any)
+const AppChatRoomIdRoute = AppChatRoomIdRouteImport.update({
+  id: '/$roomId',
+  path: '/$roomId',
+  getParentRoute: () => AppChatRoute,
 } as any)
 const AppInboxIndexRoute = AppInboxIndexRouteImport.update({
   id: '/',
@@ -242,6 +261,11 @@ const AppProjectsKeyCalendarRoute = AppProjectsKeyCalendarRouteImport.update({
   path: '/calendar',
   getParentRoute: () => AppProjectsKeyRoute,
 } as any)
+const AppProjectsKeyChatRoute = AppProjectsKeyChatRouteImport.update({
+  id: '/chat',
+  path: '/chat',
+  getParentRoute: () => AppProjectsKeyRoute,
+} as any)
 const AppProjectsKeyListRoute = AppProjectsKeyListRouteImport.update({
   id: '/list',
   path: '/list',
@@ -301,11 +325,13 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/setup': typeof SetupRoute
   '/unsubscribe': typeof UnsubscribeRoute
+  '/chat': typeof AppChatRouteWithChildren
   '/inbox': typeof AppInboxRouteWithChildren
   '/my-tasks': typeof AppMyTasksRouteWithChildren
   '/settings': typeof AppSettingsRouteWithChildren
   '/vault': typeof AppVaultRouteWithChildren
   '/join/$token': typeof JoinTokenRoute
+  '/chat/$roomId': typeof AppChatRoomIdRoute
   '/inbox/$view': typeof AppInboxViewRoute
   '/my-tasks/board': typeof AppMyTasksBoardRoute
   '/my-tasks/calendar': typeof AppMyTasksCalendarRoute
@@ -322,6 +348,7 @@ export interface FileRoutesByFullPath {
   '/tasks/$ref': typeof AppTasksRefRoute
   '/vault/company': typeof AppVaultCompanyRoute
   '/views/$id': typeof AppViewsIdRoute
+  '/chat/': typeof AppChatIndexRoute
   '/inbox/': typeof AppInboxIndexRoute
   '/my-tasks/': typeof AppMyTasksIndexRoute
   '/settings/': typeof AppSettingsIndexRoute
@@ -329,6 +356,7 @@ export interface FileRoutesByFullPath {
   '/views/': typeof AppViewsIndexRoute
   '/projects/$key/board': typeof AppProjectsKeyBoardRoute
   '/projects/$key/calendar': typeof AppProjectsKeyCalendarRoute
+  '/projects/$key/chat': typeof AppProjectsKeyChatRoute
   '/projects/$key/list': typeof AppProjectsKeyListRoute
   '/projects/$key/planning': typeof AppProjectsKeyPlanningRoute
   '/projects/$key/settings': typeof AppProjectsKeySettingsRoute
@@ -350,6 +378,7 @@ export interface FileRoutesByTo {
   '/unsubscribe': typeof UnsubscribeRoute
   '/join/$token': typeof JoinTokenRoute
   '/': typeof AppIndexRoute
+  '/chat/$roomId': typeof AppChatRoomIdRoute
   '/inbox/$view': typeof AppInboxViewRoute
   '/my-tasks/board': typeof AppMyTasksBoardRoute
   '/my-tasks/calendar': typeof AppMyTasksCalendarRoute
@@ -365,6 +394,7 @@ export interface FileRoutesByTo {
   '/tasks/$ref': typeof AppTasksRefRoute
   '/vault/company': typeof AppVaultCompanyRoute
   '/views/$id': typeof AppViewsIdRoute
+  '/chat': typeof AppChatIndexRoute
   '/inbox': typeof AppInboxIndexRoute
   '/my-tasks': typeof AppMyTasksIndexRoute
   '/settings': typeof AppSettingsIndexRoute
@@ -372,6 +402,7 @@ export interface FileRoutesByTo {
   '/views': typeof AppViewsIndexRoute
   '/projects/$key/board': typeof AppProjectsKeyBoardRoute
   '/projects/$key/calendar': typeof AppProjectsKeyCalendarRoute
+  '/projects/$key/chat': typeof AppProjectsKeyChatRoute
   '/projects/$key/list': typeof AppProjectsKeyListRoute
   '/projects/$key/planning': typeof AppProjectsKeyPlanningRoute
   '/projects/$key/settings': typeof AppProjectsKeySettingsRoute
@@ -393,12 +424,14 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/setup': typeof SetupRoute
   '/unsubscribe': typeof UnsubscribeRoute
+  '/_app/chat': typeof AppChatRouteWithChildren
   '/_app/inbox': typeof AppInboxRouteWithChildren
   '/_app/my-tasks': typeof AppMyTasksRouteWithChildren
   '/_app/settings': typeof AppSettingsRouteWithChildren
   '/_app/vault': typeof AppVaultRouteWithChildren
   '/join/$token': typeof JoinTokenRoute
   '/_app/': typeof AppIndexRoute
+  '/_app/chat/$roomId': typeof AppChatRoomIdRoute
   '/_app/inbox/$view': typeof AppInboxViewRoute
   '/_app/my-tasks/board': typeof AppMyTasksBoardRoute
   '/_app/my-tasks/calendar': typeof AppMyTasksCalendarRoute
@@ -415,6 +448,7 @@ export interface FileRoutesById {
   '/_app/tasks/$ref': typeof AppTasksRefRoute
   '/_app/vault/company': typeof AppVaultCompanyRoute
   '/_app/views/$id': typeof AppViewsIdRoute
+  '/_app/chat/': typeof AppChatIndexRoute
   '/_app/inbox/': typeof AppInboxIndexRoute
   '/_app/my-tasks/': typeof AppMyTasksIndexRoute
   '/_app/settings/': typeof AppSettingsIndexRoute
@@ -422,6 +456,7 @@ export interface FileRoutesById {
   '/_app/views/': typeof AppViewsIndexRoute
   '/_app/projects/$key/board': typeof AppProjectsKeyBoardRoute
   '/_app/projects/$key/calendar': typeof AppProjectsKeyCalendarRoute
+  '/_app/projects/$key/chat': typeof AppProjectsKeyChatRoute
   '/_app/projects/$key/list': typeof AppProjectsKeyListRoute
   '/_app/projects/$key/planning': typeof AppProjectsKeyPlanningRoute
   '/_app/projects/$key/settings': typeof AppProjectsKeySettingsRoute
@@ -444,11 +479,13 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/setup'
     | '/unsubscribe'
+    | '/chat'
     | '/inbox'
     | '/my-tasks'
     | '/settings'
     | '/vault'
     | '/join/$token'
+    | '/chat/$roomId'
     | '/inbox/$view'
     | '/my-tasks/board'
     | '/my-tasks/calendar'
@@ -465,6 +502,7 @@ export interface FileRouteTypes {
     | '/tasks/$ref'
     | '/vault/company'
     | '/views/$id'
+    | '/chat/'
     | '/inbox/'
     | '/my-tasks/'
     | '/settings/'
@@ -472,6 +510,7 @@ export interface FileRouteTypes {
     | '/views/'
     | '/projects/$key/board'
     | '/projects/$key/calendar'
+    | '/projects/$key/chat'
     | '/projects/$key/list'
     | '/projects/$key/planning'
     | '/projects/$key/settings'
@@ -493,6 +532,7 @@ export interface FileRouteTypes {
     | '/unsubscribe'
     | '/join/$token'
     | '/'
+    | '/chat/$roomId'
     | '/inbox/$view'
     | '/my-tasks/board'
     | '/my-tasks/calendar'
@@ -508,6 +548,7 @@ export interface FileRouteTypes {
     | '/tasks/$ref'
     | '/vault/company'
     | '/views/$id'
+    | '/chat'
     | '/inbox'
     | '/my-tasks'
     | '/settings'
@@ -515,6 +556,7 @@ export interface FileRouteTypes {
     | '/views'
     | '/projects/$key/board'
     | '/projects/$key/calendar'
+    | '/projects/$key/chat'
     | '/projects/$key/list'
     | '/projects/$key/planning'
     | '/projects/$key/settings'
@@ -535,12 +577,14 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/setup'
     | '/unsubscribe'
+    | '/_app/chat'
     | '/_app/inbox'
     | '/_app/my-tasks'
     | '/_app/settings'
     | '/_app/vault'
     | '/join/$token'
     | '/_app/'
+    | '/_app/chat/$roomId'
     | '/_app/inbox/$view'
     | '/_app/my-tasks/board'
     | '/_app/my-tasks/calendar'
@@ -557,6 +601,7 @@ export interface FileRouteTypes {
     | '/_app/tasks/$ref'
     | '/_app/vault/company'
     | '/_app/views/$id'
+    | '/_app/chat/'
     | '/_app/inbox/'
     | '/_app/my-tasks/'
     | '/_app/settings/'
@@ -564,6 +609,7 @@ export interface FileRouteTypes {
     | '/_app/views/'
     | '/_app/projects/$key/board'
     | '/_app/projects/$key/calendar'
+    | '/_app/projects/$key/chat'
     | '/_app/projects/$key/list'
     | '/_app/projects/$key/planning'
     | '/_app/projects/$key/settings'
@@ -646,6 +692,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/chat': {
+      id: '/_app/chat'
+      path: '/chat'
+      fullPath: '/chat'
+      preLoaderRoute: typeof AppChatRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/inbox': {
       id: '/_app/inbox'
       path: '/inbox'
@@ -680,6 +733,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/join/$token'
       preLoaderRoute: typeof JoinTokenRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_app/chat/': {
+      id: '/_app/chat/'
+      path: '/'
+      fullPath: '/chat/'
+      preLoaderRoute: typeof AppChatIndexRouteImport
+      parentRoute: typeof AppChatRoute
+    }
+    '/_app/chat/$roomId': {
+      id: '/_app/chat/$roomId'
+      path: '/$roomId'
+      fullPath: '/chat/$roomId'
+      preLoaderRoute: typeof AppChatRoomIdRouteImport
+      parentRoute: typeof AppChatRoute
     }
     '/_app/inbox/': {
       id: '/_app/inbox/'
@@ -849,6 +916,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppProjectsKeyCalendarRouteImport
       parentRoute: typeof AppProjectsKeyRoute
     }
+    '/_app/projects/$key/chat': {
+      id: '/_app/projects/$key/chat'
+      path: '/chat'
+      fullPath: '/projects/$key/chat'
+      preLoaderRoute: typeof AppProjectsKeyChatRouteImport
+      parentRoute: typeof AppProjectsKeyRoute
+    }
     '/_app/projects/$key/list': {
       id: '/_app/projects/$key/list'
       path: '/list'
@@ -921,6 +995,19 @@ declare module '@tanstack/react-router' {
     }
   }
 }
+
+interface AppChatRouteChildren {
+  AppChatRoomIdRoute: typeof AppChatRoomIdRoute
+  AppChatIndexRoute: typeof AppChatIndexRoute
+}
+
+const AppChatRouteChildren: AppChatRouteChildren = {
+  AppChatRoomIdRoute: AppChatRoomIdRoute,
+  AppChatIndexRoute: AppChatIndexRoute,
+}
+
+const AppChatRouteWithChildren =
+  AppChatRoute._addFileChildren(AppChatRouteChildren)
 
 interface AppInboxRouteChildren {
   AppInboxViewRoute: typeof AppInboxViewRoute
@@ -1003,6 +1090,7 @@ const AppVaultRouteWithChildren = AppVaultRoute._addFileChildren(
 interface AppProjectsKeyRouteChildren {
   AppProjectsKeyBoardRoute: typeof AppProjectsKeyBoardRoute
   AppProjectsKeyCalendarRoute: typeof AppProjectsKeyCalendarRoute
+  AppProjectsKeyChatRoute: typeof AppProjectsKeyChatRoute
   AppProjectsKeyListRoute: typeof AppProjectsKeyListRoute
   AppProjectsKeyPlanningRoute: typeof AppProjectsKeyPlanningRoute
   AppProjectsKeySettingsRoute: typeof AppProjectsKeySettingsRoute
@@ -1016,6 +1104,7 @@ interface AppProjectsKeyRouteChildren {
 const AppProjectsKeyRouteChildren: AppProjectsKeyRouteChildren = {
   AppProjectsKeyBoardRoute: AppProjectsKeyBoardRoute,
   AppProjectsKeyCalendarRoute: AppProjectsKeyCalendarRoute,
+  AppProjectsKeyChatRoute: AppProjectsKeyChatRoute,
   AppProjectsKeyListRoute: AppProjectsKeyListRoute,
   AppProjectsKeyPlanningRoute: AppProjectsKeyPlanningRoute,
   AppProjectsKeySettingsRoute: AppProjectsKeySettingsRoute,
@@ -1031,6 +1120,7 @@ const AppProjectsKeyRouteWithChildren = AppProjectsKeyRoute._addFileChildren(
 )
 
 interface AppRouteChildren {
+  AppChatRoute: typeof AppChatRouteWithChildren
   AppInboxRoute: typeof AppInboxRouteWithChildren
   AppMyTasksRoute: typeof AppMyTasksRouteWithChildren
   AppSettingsRoute: typeof AppSettingsRouteWithChildren
@@ -1044,6 +1134,7 @@ interface AppRouteChildren {
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppChatRoute: AppChatRouteWithChildren,
   AppInboxRoute: AppInboxRouteWithChildren,
   AppMyTasksRoute: AppMyTasksRouteWithChildren,
   AppSettingsRoute: AppSettingsRouteWithChildren,

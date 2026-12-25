@@ -1,7 +1,9 @@
 import { fileType, splitMentions, type Person } from "@devidian/shared";
 import type { JSONContent } from "@tiptap/core";
-import { useMemo, type ReactNode } from "react";
+import { Fragment, useContext, useMemo, type ReactNode } from "react";
 import { fileIdOf } from "../../../lib/file-links.js";
+import { splitTaskRefs, TaskKeysContext } from "./task-refs.js";
+import { TaskRef } from "./TaskRef.js";
 import { isSafeHref } from "./links.js";
 import { parseMarkdown, plainText } from "./markdown.js";
 
@@ -43,10 +45,19 @@ function marked(content: ReactNode, mark: Mark) {
   return <Tag>{content}</Tag>;
 }
 
-function words(text: string, people: Person[]) {
-  return splitMentions(text, people).map((part, index) => {
+function withTaskRefs(text: string, keys: string[]) {
+  return splitTaskRefs(text, keys).map((part, index) => {
     if (index % 2 === 0) {
       return part;
+    }
+    return <TaskRef key={index} name={part} />;
+  });
+}
+
+function words(text: string, people: Person[], keys: string[]) {
+  return splitMentions(text, people).map((part, index) => {
+    if (index % 2 === 0) {
+      return <Fragment key={index}>{withTaskRefs(part, keys)}</Fragment>;
     }
     return (
       <span key={index} data-mention>
@@ -109,8 +120,14 @@ function itemName({ content = [] }: JSONContent) {
 }
 
 function Block({ node, people, onImage }: Reading & { node: JSONContent }): ReactNode {
+  const taskKeys = useContext(TaskKeysContext);
   if (node.type === "text") {
-    return (node.marks ?? []).reduceRight<ReactNode>(marked, words(node.text ?? "", people));
+    const marks = node.marks ?? [];
+    let keys = taskKeys;
+    if (marks.some(({ type }) => type === "link" || type === "code")) {
+      keys = [];
+    }
+    return marks.reduceRight<ReactNode>(marked, words(node.text ?? "", people, keys));
   }
   if (node.type === "image") {
     return <TextImage node={node} onImage={onImage} />;
@@ -135,7 +152,7 @@ function Block({ node, people, onImage }: Reading & { node: JSONContent }): Reac
     case "codeBlock":
       return (
         <pre>
-          <code>{inside}</code>
+          <code>{plainText(node).replace(/\n$/, "")}</code>
         </pre>
       );
     case "table":

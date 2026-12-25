@@ -1,4 +1,5 @@
 import type { Database } from "@devidian/db";
+import type { ChatRooms } from "../chat/chat-rooms.js";
 import type { MembersRepository } from "../members/members.repository.js";
 import type { NotificationPeople } from "../notifications/notification-people.js";
 import type { MeetingNoticesRepository } from "../meetings/meeting-notices.repository.js";
@@ -23,16 +24,27 @@ interface InboxParts {
   vaultAccess: VaultAccess;
   sprints: SprintEndsRepository;
   meetingNotices: MeetingNoticesRepository;
+  chats: ChatRooms;
   onAdded: (userIds: string[]) => void;
 }
 
 export function createInbox(db: Database, parts: InboxParts) {
-  const { access, members, people, collaborators, vaultAccess, sprints, meetingNotices } = parts;
+  const { access, members, people, collaborators, vaultAccess, sprints, meetingNotices, chats } =
+    parts;
   const repository = createInboxRepository(db);
   const recipients = createRecipientsRepository(db);
-  const notify = createNotifier(repository, access, people, vaultAccess, parts.onAdded);
+  const notify = createNotifier(repository, access, people, vaultAccess, chats, parts.onAdded);
   return {
-    inbox: createInboxService(repository, access, vaultAccess, sprints, meetingNotices),
+    repository,
+    notify,
+    inbox: createInboxService({
+      inbox: repository,
+      access,
+      vaultAccess,
+      sprints,
+      meetings: meetingNotices,
+      chats,
+    }),
     dailyTasks: createDailyTasksService(createDailyTasksRepository(db), access, people),
     notices: createTaskNotices({ notify, recipients, members, collaborators }),
     noteNotices: createNoteNotices({ notify, recipients, members, vaultAccess }),

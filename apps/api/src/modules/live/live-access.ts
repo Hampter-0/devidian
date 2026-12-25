@@ -1,4 +1,5 @@
 import { allows, type SessionUser } from "@devidian/shared";
+import type { ChatRooms } from "../chat/chat-rooms.js";
 import type { ProjectsRepository } from "../projects/projects.repository.js";
 import type { FindVault } from "../vault/vault-home.js";
 import type { LiveRepository } from "./live.repository.js";
@@ -6,6 +7,7 @@ import type { LiveRepository } from "./live.repository.js";
 interface LiveAccessParts {
   projects: Pick<ProjectsRepository, "findVisible">;
   vaultOf: FindVault;
+  chats: Pick<ChatRooms, "find">;
   live: Pick<LiveRepository, "note">;
 }
 
@@ -14,7 +16,7 @@ const EVERYONES = new Set(["workspace", "tasks", "vaults"]);
 
 type Viewer = Pick<SessionUser, "id" | "role">;
 
-export function createLiveAccess({ projects, vaultOf, live }: LiveAccessParts) {
+export function createLiveAccess({ projects, vaultOf, chats, live }: LiveAccessParts) {
   // What someone may do with a note.
   async function levelOf(viewer: Viewer, noteId: string) {
     const note = await live.note(noteId);
@@ -36,6 +38,9 @@ export function createLiveAccess({ projects, vaultOf, live }: LiveAccessParts) {
     }
     if (kind === "note" || kind === "canvas") {
       return (await levelOf(viewer, id)) !== undefined;
+    }
+    if (kind === "chat") {
+      return (await chats.find(viewer.id, id)) !== undefined;
     }
     return (await projects.findVisible(viewer.id, id)) !== undefined;
   }

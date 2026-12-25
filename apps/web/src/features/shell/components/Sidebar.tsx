@@ -1,6 +1,15 @@
 import type { Workspace } from "@devidian/shared";
 import type { ReactNode } from "react";
-import { CheckSquare, Home, Inbox, Layers, PanelLeft, Settings, X } from "lucide-react";
+import {
+  CheckSquare,
+  Home,
+  Inbox,
+  Layers,
+  MessageCircle,
+  PanelLeft,
+  Settings,
+  X,
+} from "lucide-react";
 import { Button } from "../../../components/ui/Button.js";
 import { WorkspaceLogo } from "../../../components/ui/WorkspaceLogo.js";
 import { cn } from "../../../lib/cn.js";
@@ -12,6 +21,8 @@ interface SidebarProps {
   workspace: Workspace;
   collapsed: boolean;
   unread?: number;
+  // Left out for who can't chat.
+  unreadMessages?: number;
   onSearch?: () => void;
   onToggleCollapsed?: () => void;
   onNavigate?: () => void;
@@ -26,6 +37,7 @@ export function Sidebar({
   workspace,
   collapsed,
   unread,
+  unreadMessages,
   onSearch,
   onToggleCollapsed,
   onNavigate,
@@ -72,6 +84,16 @@ export function Sidebar({
           exact={false}
           {...linkProps}
         />
+        {unreadMessages !== undefined && (
+          <SidebarLink
+            to="/chat"
+            icon={<MessageCircle />}
+            label="Chat"
+            count={unreadMessages}
+            exact={false}
+            {...linkProps}
+          />
+        )}
         <SidebarLink to="/my-tasks" icon={<CheckSquare />} label="My tasks" {...linkProps} />
         <SidebarLink to="/views" icon={<Layers />} label="Views" exact={false} {...linkProps} />
         <SidebarLink to="/vault" icon={<VaultIcon />} label="Vaults" exact={false} {...linkProps} />

@@ -27,6 +27,8 @@ interface SharedText {
 interface RichTextOptions {
   label: string;
   placeholder: string;
+  // Shown in place of it while the cursor is there.
+  focusedPlaceholder?: string;
   initial: string;
   people: Person[];
   autoFocus?: boolean;
@@ -67,7 +69,16 @@ export type Panel = "emoji" | "link";
 
 // An editor for markdown, and what is open at its cursor.
 export function useRichText(options: RichTextOptions) {
-  const { label, placeholder, initial, people, autoFocus = false, files, notes } = options;
+  const {
+    label,
+    placeholder,
+    focusedPlaceholder = "Type / for menu",
+    initial,
+    people,
+    autoFocus = false,
+    files,
+    notes,
+  } = options;
   const { readOnly = false, tags, shared } = options;
   const embeds = notes !== undefined;
   const [panel, setPanel] = useState<Panel>();
@@ -82,7 +93,7 @@ export function useRichText(options: RichTextOptions) {
       Placeholder.configure({
         placeholder: ({ editor }) => {
           if (editor.isFocused) {
-            return "Type / for menu";
+            return focusedPlaceholder;
           }
           return placeholder;
         },

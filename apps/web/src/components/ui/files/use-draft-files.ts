@@ -1,13 +1,18 @@
 import { COMMENT_FILES_MAX } from "@devidian/shared";
 import { useState } from "react";
-import { deleteAttachment } from "./files.api.js";
-import { useTaskUploads } from "./use-task-uploads.js";
-import type { UploadedFile } from "../../../components/ui/files/use-uploads.js";
+import { useUploads, type UploadedFile } from "./use-uploads.js";
 
-// Files that go along with a comment someone is still writing.
-export function useDraftFiles(taskId: string) {
+export interface DraftFilesPlace {
+  // What the files are added to.
+  ownerId: string;
+  urlFor: (name: string) => string;
+  remove: (id: string) => Promise<void>;
+}
+
+// Files that go along with a comment or message someone is still writing.
+export function useDraftFiles({ ownerId, urlFor, remove }: DraftFilesPlace) {
   const [files, setFiles] = useState<UploadedFile[]>([]);
-  const { uploads, add } = useTaskUploads(taskId, "draft");
+  const { uploads, add } = useUploads(ownerId, urlFor);
   const room = COMMENT_FILES_MAX - files.length - uploads.length;
   return {
     files,
@@ -20,7 +25,7 @@ export function useDraftFiles(taskId: string) {
     remove: (id: string) => {
       setFiles((current) => current.filter((file) => file.id !== id));
       // The server clears drafts nobody sends, so it doesn't matter when this fails.
-      void deleteAttachment(id).catch(() => undefined);
+      void remove(id).catch(() => undefined);
     },
     clear: () => {
       setFiles([]);

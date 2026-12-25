@@ -84,6 +84,13 @@ function Inbox() {
         onOpenMeeting={({ projectKey }) =>
           void navigate({ to: "/projects/$key/planning", params: { key: projectKey } })
         }
+        onOpenChat={({ roomId, messageId, threadId }) =>
+          void navigate({
+            to: "/chat/$roomId",
+            params: { roomId },
+            search: { message: messageId, thread: threadId ?? undefined },
+          })
+        }
         onOpenSprint={({ projectKey }) =>
           void navigate({ to: "/projects/$key/sprints", params: { key: projectKey } })
         }

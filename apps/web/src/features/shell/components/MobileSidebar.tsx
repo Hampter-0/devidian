@@ -7,6 +7,7 @@ interface MobileSidebarProps {
   workspace: Workspace;
   open: boolean;
   unread?: number;
+  unreadMessages?: number;
   onOpenChange: (open: boolean) => void;
   userMenu?: ReactNode;
   projects?: (onNavigate?: () => void) => ReactNode;
@@ -16,6 +17,7 @@ export function MobileSidebar({
   workspace,
   open,
   unread,
+  unreadMessages,
   onOpenChange,
   userMenu,
   projects,
@@ -37,6 +39,7 @@ export function MobileSidebar({
             workspace={workspace}
             collapsed={false}
             unread={unread}
+            unreadMessages={unreadMessages}
             onNavigate={close}
             onClose={close}
             userMenu={userMenu}
