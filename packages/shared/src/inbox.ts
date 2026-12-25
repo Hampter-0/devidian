@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { personSchema } from "./people.js";
+import { sprintSchema } from "./sprints.js";
 import { taskLinkSchema, timeOfDaySchema } from "./tasks.js";
 
 // Matches the notification_kind enum in the database.
@@ -16,6 +17,7 @@ export const NOTIFICATION_KINDS = [
   "reminder",
   "attached",
   "shared",
+  "sprint",
 ] as const;
 export const notificationKindSchema = z.enum(NOTIFICATION_KINDS);
 
@@ -31,12 +33,21 @@ export const inboxVaultItemSchema = z.object({
   name: z.string(),
 });
 
+export const inboxSprintSchema = sprintSchema
+  .pick({ id: true, name: true, endDate: true, state: true })
+  .extend({
+    projectKey: z.string(),
+    projectName: z.string(),
+    openTasks: z.number().int(),
+  });
+
 export const notificationSchema = z.object({
   id: z.string(),
   kind: notificationKindSchema,
-  // One of the two; both are null for the daily list.
+  // One of the three; all are null for the daily list.
   task: inboxTaskSchema.nullable(),
   vaultItem: inboxVaultItemSchema.nullable(),
+  sprint: inboxSprintSchema.nullable(),
   // Who did it; null when nobody did or the account is gone.
   actor: personSchema.nullable(),
   // The comment, the new due date, the field that changed, or what was shared.
@@ -98,6 +109,7 @@ export const archivedAllSchema = z.object({ ids });
 export type NotificationKind = z.infer<typeof notificationKindSchema>;
 export type InboxNotification = z.infer<typeof notificationSchema>;
 export type InboxTask = z.infer<typeof inboxTaskSchema>;
+export type InboxSprint = z.infer<typeof inboxSprintSchema>;
 export type InboxVaultItem = z.infer<typeof inboxVaultItemSchema>;
 export type InboxView = z.infer<typeof inboxViewSchema>;
 export type InboxSort = z.infer<typeof inboxSortSchema>;

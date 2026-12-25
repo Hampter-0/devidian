@@ -21,8 +21,9 @@ export interface ReminderTask extends DueTask {
   userId: string;
 }
 
+// About a task, or about a sprint that ends.
 export interface NewReminder {
-  taskId: string;
+  about: { taskId: string } | { sprintId: string };
   userId: string;
   inApp: boolean;
   emailAt: Date | null;
@@ -45,6 +46,13 @@ export interface RemindersRepository {
 
 const JOB = "reminders";
 const stored = remindersSchema.catch([]);
+
+function subjectOf(about: NewReminder["about"]) {
+  if ("taskId" in about) {
+    return { kind: "reminder" as const, isAbout: eq(notification.taskId, about.taskId) };
+  }
+  return { kind: "sprint" as const, isAbout: eq(notification.sprintId, about.sprintId) };
+}
 
 function withDate<T extends { dueDate: string | null }>(rows: T[]) {
   return rows.flatMap((row) => {
@@ -108,21 +116,22 @@ export function createRemindersRepository(db: Database): RemindersRepository {
         if (claimed.length === 0) {
           return false;
         }
-        for (const reminder of reminders) {
+        for (const { about, ...recipient } of reminders) {
+          const { kind, isAbout } = subjectOf(about);
           // The last reminder says it all.
           await tx
             .delete(notification)
             .where(
               and(
-                eq(notification.kind, "reminder"),
-                eq(notification.userId, reminder.userId),
-                eq(notification.taskId, reminder.taskId),
+                eq(notification.kind, kind),
+                eq(notification.userId, recipient.userId),
+                isAbout,
                 isNull(notification.readAt),
                 isNull(notification.archivedAt),
                 eq(notification.bookmarked, false),
               ),
             );
-          await tx.insert(notification).values({ ...reminder, kind: "reminder" });
+          await tx.insert(notification).values({ ...about, ...recipient, kind });
         }
         return true;
       }),

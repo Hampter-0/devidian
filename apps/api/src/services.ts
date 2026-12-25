@@ -98,6 +98,7 @@ import {
 import { createFindVault } from "./modules/vault/vault-home.js";
 import { createVaultService, type VaultService } from "./modules/vault/vault.service.js";
 import { createSprintsRepository } from "./modules/sprints/sprints.repository.js";
+import { createSprintEndsRepository } from "./modules/sprints/sprint-ends.repository.js";
 import { createSprintsService, type SprintsService } from "./modules/sprints/sprints.service.js";
 import { createAssigneesRepository } from "./modules/tasks/assignees.repository.js";
 import { createTasksRepository } from "./modules/tasks/tasks.repository.js";
@@ -225,6 +226,7 @@ export function createServices(
     notes,
     members: membersRepository,
   });
+  const sprintEnds = createSprintEndsRepository(db);
   const notifications = createNotifications(db, {
     env,
     logger,
@@ -232,6 +234,7 @@ export function createServices(
     workspace,
     access,
     vaultAccess,
+    sprints: sprintEnds,
   });
   const { inbox, dailyTasks, notices, noteNotices } = createInbox(db, {
     access,
@@ -239,6 +242,7 @@ export function createServices(
     people: notifications.people,
     collaborators: socialRepository.collaborators,
     vaultAccess,
+    sprints: sprintEnds,
   });
   const invites = createInvitesService({
     invites: invitesRepository,

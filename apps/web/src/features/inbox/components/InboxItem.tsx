@@ -1,5 +1,11 @@
-import type { InboxNotification, InboxTask, InboxVaultItem, Person } from "@devidian/shared";
-import { Bell, Bookmark, CalendarCheck, Paperclip } from "lucide-react";
+import type {
+  InboxNotification,
+  InboxSprint,
+  InboxTask,
+  InboxVaultItem,
+  Person,
+} from "@devidian/shared";
+import { Bell, Bookmark, CalendarCheck, Paperclip, Rocket } from "lucide-react";
 import { Avatar } from "../../../components/ui/Avatar.js";
 import { cn } from "../../../lib/cn.js";
 import { timeAgo } from "../../../lib/time-ago.js";
@@ -19,6 +25,7 @@ export interface InboxItemProps {
   selected: boolean;
   onOpen: (item: InboxNotification, task: InboxTask) => void;
   onOpenVaultItem: (item: InboxNotification, vaultItem: InboxVaultItem) => void;
+  onOpenSprint: (item: InboxNotification, sprint: InboxSprint) => void;
   onToggleTask: (task: InboxTask) => void;
   onArchived: (item: InboxNotification) => void;
 }
@@ -35,6 +42,13 @@ function ItemIcon({ item }: { item: InboxNotification }) {
     return (
       <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-obsidian-500/20 text-obsidian-300">
         <Bell className="size-4" />
+      </span>
+    );
+  }
+  if (item.kind === "sprint") {
+    return (
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-obsidian-500/20 text-obsidian-300">
+        <Rocket className="size-4" />
       </span>
     );
   }
@@ -58,10 +72,10 @@ function Marks({ item }: { item: InboxNotification }) {
 
 export function InboxItem(props: InboxItemProps) {
   const { item, inbox, density, people, today, selected } = props;
-  const { onOpen, onOpenVaultItem, onToggleTask, onArchived } = props;
+  const { onOpen, onOpenVaultItem, onOpenSprint, onToggleTask, onArchived } = props;
   const compact = density === "compact";
-  const { task, vaultItem } = item;
-  const openable = task !== null || vaultItem !== null;
+  const { task, vaultItem, sprint } = item;
+  const openable = (task ?? vaultItem ?? sprint) !== null;
   const hasComment = item.storyId !== null || item.noteCommentId !== null;
   const title = notificationTitle(item, today);
 
@@ -71,6 +85,9 @@ export function InboxItem(props: InboxItemProps) {
     }
     if (vaultItem) {
       onOpenVaultItem(item, vaultItem);
+    }
+    if (sprint) {
+      onOpenSprint(item, sprint);
     }
   }
 

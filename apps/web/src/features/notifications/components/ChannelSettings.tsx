@@ -24,6 +24,7 @@ const LABELS: Record<SettingKind, [string, string]> = {
   field: ["Field changed", "For fields that notify collaborators"],
   shared: ["Shared with you", "Someone shares a note, folder or vault"],
   today: ["Your tasks for today", "One list every morning, with what is overdue"],
+  sprint: ["Sprint ends", "A week and a day before, for your projects"],
 };
 
 export function ChannelSettings({ settings, mail, onChange }: ChannelSettingsProps) {

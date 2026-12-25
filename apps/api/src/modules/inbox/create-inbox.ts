@@ -1,6 +1,7 @@
 import type { Database } from "@devidian/db";
 import type { MembersRepository } from "../members/members.repository.js";
 import type { NotificationPeople } from "../notifications/notification-people.js";
+import type { SprintEndsRepository } from "../sprints/sprint-ends.repository.js";
 import type { TaskAccessRepository } from "../tasks/task-access.repository.js";
 import type { TaskSocialRepository } from "../tasks/task-social.repository.js";
 import type { VaultAccess } from "../vault/vault-access.js";
@@ -19,15 +20,16 @@ interface InboxParts {
   people: NotificationPeople;
   collaborators: TaskSocialRepository["collaborators"];
   vaultAccess: VaultAccess;
+  sprints: SprintEndsRepository;
 }
 
 export function createInbox(db: Database, parts: InboxParts) {
-  const { access, members, people, collaborators, vaultAccess } = parts;
+  const { access, members, people, collaborators, vaultAccess, sprints } = parts;
   const repository = createInboxRepository(db);
   const recipients = createRecipientsRepository(db);
   const notify = createNotifier(repository, access, people, vaultAccess);
   return {
-    inbox: createInboxService(repository, access, vaultAccess),
+    inbox: createInboxService(repository, access, vaultAccess, sprints),
     dailyTasks: createDailyTasksService(createDailyTasksRepository(db), access, people),
     notices: createTaskNotices({ notify, recipients, members, collaborators }),
     noteNotices: createNoteNotices({ notify, recipients, members, vaultAccess }),

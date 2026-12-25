@@ -1,4 +1,4 @@
-import type { NotificationKind } from "./inbox.js";
+import type { InboxSprint, NotificationKind } from "./inbox.js";
 import type { SettingKind } from "./notification-settings.js";
 
 // To put after "emails about".
@@ -15,6 +15,7 @@ export const NOTIFICATION_TOPICS: Record<NotificationKind, string> = {
   shared: "what is shared with you",
   today: "your tasks for today",
   reminder: "reminders",
+  sprint: "sprints that end",
 };
 
 type FormatDay = (isoDate: string) => string;
@@ -36,6 +37,7 @@ const ACTIONS: Record<SettingKind, (text: string, formatDay: FormatDay) => strin
   field: (name) => `changed ${name}`,
   shared: (what) => `shared this ${what} with you`,
   today: () => "",
+  sprint: () => "",
 };
 
 // What someone did, to put after their name.
@@ -53,4 +55,30 @@ export function reminderAction({ dueDate, dueTime }: Due, formatDay: FormatDay) 
     return "Reminder";
   }
   return `Reminder: due ${formatDay(dueDate)} ${dueTime ?? ""}`.trim();
+}
+
+function openCount(openTasks: number) {
+  if (openTasks === 0) {
+    return "nothing left to do";
+  }
+  if (openTasks === 1) {
+    return "1 open task";
+  }
+  return `${String(openTasks)} open tasks`;
+}
+
+export function sprintAction(
+  { state, endDate, openTasks }: Pick<InboxSprint, "state" | "endDate" | "openTasks">,
+  today: string,
+  formatDay: FormatDay,
+) {
+  if (state === "completed" || !endDate) {
+    return "This sprint is completed";
+  }
+  const day = formatDay(endDate).replace(/^(Today|Tomorrow)$/, (word) => word.toLowerCase());
+  let when = `Ends ${day}`;
+  if (endDate < today) {
+    when = "Ran past its last day";
+  }
+  return `${when}, ${openCount(openTasks)}`;
 }

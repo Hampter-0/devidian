@@ -1,20 +1,37 @@
-import { notificationAction, reminderAction, type InboxNotification } from "@devidian/shared";
+import {
+  notificationAction,
+  reminderAction,
+  sprintAction,
+  type InboxNotification,
+} from "@devidian/shared";
 import { dueLabel, plainDate } from "../../lib/due-date.js";
 
-export function notificationText({ kind, text, actor, task }: InboxNotification, today: string) {
+export function notificationText(
+  { kind, text, actor, task, sprint }: InboxNotification,
+  today: string,
+) {
   const formatDay = (day: string) => dueLabel(day, today);
+  if (sprint) {
+    return sprintAction(sprint, today, formatDay);
+  }
   if (kind === "reminder") {
     return reminderAction(task ?? { dueDate: null, dueTime: null }, formatDay);
   }
   return `${actor?.name ?? "Someone"} ${notificationAction(kind, text, formatDay)}`;
 }
 
-export function notificationTitle({ task, vaultItem, day }: InboxNotification, today: string) {
+export function notificationTitle(
+  { task, vaultItem, sprint, day }: InboxNotification,
+  today: string,
+) {
   if (task) {
     return task.title;
   }
   if (vaultItem) {
     return vaultItem.name;
+  }
+  if (sprint) {
+    return `${sprint.name} in ${sprint.projectName}`;
   }
   if (!day || day === today) {
     return "Your tasks for today";

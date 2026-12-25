@@ -12,6 +12,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { user } from "./auth.js";
 import { id } from "./columns.js";
+import { sprint } from "./sprint.js";
 import { taskStory } from "./task-links.js";
 import { task } from "./task.js";
 import { noteComment } from "./vault-sharing.js";
@@ -31,6 +32,7 @@ export const notificationKind = pgEnum("notification_kind", [
   "reminder",
   "attached",
   "shared",
+  "sprint",
 ]);
 
 // What someone finds in their inbox.
@@ -52,6 +54,8 @@ export const notification = pgTable(
     folderId: uuid().references(() => vaultFolder.id, { onDelete: "cascade" }),
     noteId: uuid().references(() => note.id, { onDelete: "cascade" }),
     noteCommentId: uuid().references(() => noteComment.id, { onDelete: "cascade" }),
+    // The sprint that is about to end.
+    sprintId: uuid().references(() => sprint.id, { onDelete: "cascade" }),
     // The new due date, the changed field or what was shared.
     text: text().notNull().default(""),
     // Only for the daily list: its day and the tasks that were due.
@@ -70,6 +74,7 @@ export const notification = pgTable(
   (table) => [
     index().on(table.userId, table.createdAt),
     index().on(table.taskId),
+    index().on(table.sprintId),
     index().on(table.vaultId),
     index().on(table.noteId),
     index().on(table.emailAt),
