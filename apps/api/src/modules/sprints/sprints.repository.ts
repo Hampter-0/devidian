@@ -105,9 +105,16 @@ export function createSprintsRepository(db: Database): SprintsRepository {
           return undefined;
         }
         const now = new Date();
+        const [planned] = await tx
+          .select({
+            plannedTasks: sql<number>`count(*)::int`,
+            plannedPoints: sql<number>`coalesce(sum(${task.estimate}), 0)::int`,
+          })
+          .from(task)
+          .where(eq(task.sprintId, id));
         const [row] = await tx
           .update(sprint)
-          .set({ ...days, startedAt: now, updatedAt: now })
+          .set({ ...days, ...planned, startedAt: now, updatedAt: now })
           .where(and(inProject(projectId, id), isNull(sprint.completedAt)))
           .returning(sprintColumns);
         return row && toSprint(row);

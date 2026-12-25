@@ -147,4 +147,17 @@ describe("the sprint of a task", () => {
     const web = (await call(jane, "GET", "/api/projects/WEB/tasks")).json<Task[]>();
     expect(web).toMatchObject([{ title: "Buy a wheel", sprint: null }]);
   });
+
+  it("keeps what was planned when it started", async () => {
+    const sprint = await addSprint({ name: "Sprint 1" });
+    expect(sprint.planned).toBeNull();
+    for (const estimate of [3, 5, null]) {
+      const task = await addTask("Hay");
+      await change(task, { sprintId: sprint.id, estimate });
+    }
+    const started = (await start(sprint)).json<Sprint>();
+    expect(started.planned).toEqual({ tasks: 3, points: 8 });
+    await change(await addTask("More"), { sprintId: sprint.id, estimate: 13 });
+    expect((await complete(sprint)).json<Sprint>().planned).toEqual({ tasks: 3, points: 8 });
+  });
 });

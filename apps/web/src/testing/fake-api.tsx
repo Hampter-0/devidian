@@ -17,6 +17,7 @@ import { fakeMembersState, membersResponse, type FakeMembersState } from "./fake
 import { fieldsResponse } from "./fake-fields.js";
 import { myTasksResponse } from "./fake-my-tasks.js";
 import { templatesResponse, type FakeTemplatesState } from "./fake-templates.js";
+import { fakeSeat } from "./fake-poker.js";
 import { projectsResponse, type FakeProjectsState } from "./fake-projects.js";
 import type { FakeStoriesState } from "./fake-comments.js";
 import { taskExtrasResponse } from "./fake-task-extras.js";
@@ -207,6 +208,7 @@ export function installFakeApi(initial: Partial<Omit<FakeApiState, "requests">> 
     uploads: "working",
     accounts: [{ id: "credential-1", providerId: "credential" }],
     workspace: { name: "Company", logoUrl: null },
+    poker: { taskId: null, deck: "points", revealed: false, seats: [fakeSeat(testUser)] },
     backups: {
       state: "on",
       running: false,

@@ -25,3 +25,4 @@ export { customField, customFieldOption, projectField, taskFieldValue } from "./
 export { note, vault, vaultFile, vaultFolder, noteVersion } from "./vault.js";
 export { noteComment, shareLevel, vaultShare } from "./vault-sharing.js";
 export { projectTemplate, projectTemplateFile } from "./project-template.js";
+export { pokerSeat, pokerTable } from "./poker.js";

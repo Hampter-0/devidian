@@ -1,5 +1,14 @@
 import { sql } from "drizzle-orm";
-import { date, index, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import {
+  date,
+  index,
+  integer,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from "drizzle-orm/pg-core";
 import { id, timestamps } from "./columns.js";
 import { project } from "./project.js";
 
@@ -17,6 +26,9 @@ export const sprint = pgTable(
     endDate: date({ mode: "string" }),
     startedAt: timestamp({ withTimezone: true }),
     completedAt: timestamp({ withTimezone: true }),
+    // What was in it when it started; empty for one from before this was kept.
+    plannedTasks: integer(),
+    plannedPoints: integer(),
     ...timestamps(),
   },
   (table) => [
