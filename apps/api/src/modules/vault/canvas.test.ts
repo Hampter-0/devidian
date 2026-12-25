@@ -112,6 +112,26 @@ describe("the canvas of a note", () => {
     }
   });
 
+  it("keeps a diagram with its code and what was dragged in it", async () => {
+    const { id } = await addNote("Plan");
+    const diagram = {
+      id: "flow",
+      kind: "diagram",
+      diagram: "flow",
+      text: "title Cage\nFeed > Clean",
+      moved: { Feed: { x: 40, y: -10 } },
+      color: "default",
+      parentId: null,
+      x: 0,
+      y: 0,
+    };
+    const canvas = { nodes: [diagram], edges: [] };
+    expect((await draw(id, { canvas })).statusCode).toBe(200);
+    expect((await open(id)).canvas).toEqual(canvas);
+    const wrong = { nodes: [{ ...diagram, diagram: "hampter" }], edges: [] };
+    expect((await draw(id, { canvas: wrong, version: 2 })).statusCode).toBe(400);
+  });
+
   it("is for editors to change and for readers to see", async () => {
     const { id } = await addNote("Plan");
     await draw(id);

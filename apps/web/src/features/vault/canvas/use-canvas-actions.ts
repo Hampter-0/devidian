@@ -20,7 +20,7 @@ export type UploadImages = (
   onDone: (file: { id: string; name: string }) => void,
 ) => void;
 
-const TYPED_IN = new Set(["shape", "text", "table", "code"]);
+const TYPED_IN = new Set(["shape", "text", "table", "code", "diagram"]);
 const WIDEST = 480;
 
 interface ActionsInput {
@@ -76,6 +76,18 @@ export function useCanvasActions({ root, state, title, onEdit, onUpload }: Actio
     putAround(item, at);
   }
 
+  // It gets as large as its code makes it, so it goes beside everything else.
+  function putBeside(item: NewNode) {
+    const outer = state.drawing.nodes.filter(({ parentId }) => !parentId);
+    if (outer.length === 0) {
+      putInMiddle(item);
+      return;
+    }
+    const ends = outer.map(({ position, measured }) => position.x + (measured?.width ?? 0));
+    const tops = outer.map(({ position }) => position.y);
+    put(item, { x: Math.max(...ends) + 120, y: Math.min(...tops) });
+  }
+
   async function putImage({ id, name }: { id: string; name: string }, at: Place) {
     const src = attachmentPath(id);
     try {
@@ -104,8 +116,11 @@ export function useCanvasActions({ root, state, title, onEdit, onUpload }: Actio
   }
 
   function insert(item: InsertItem) {
-    if (item.make) {
-      putInMiddle(item.make());
+    const made = item.make?.();
+    if (made?.kind === "diagram") {
+      putBeside(made);
+    } else if (made) {
+      putInMiddle(made);
     }
     if (item.action === "figure") {
       putInMiddle(newFigure(nextFigureName(state.drawing.nodes)));

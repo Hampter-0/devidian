@@ -1,20 +1,38 @@
-import { CANVAS_DEVICES } from "@devidian/shared";
+import { CANVAS_DEVICES, CANVAS_DIAGRAMS } from "@devidian/shared";
 import {
   AppWindow,
+  ChartNetwork,
   Code,
+  CodeXml,
+  DatabaseZap,
   Image,
+  LayoutTemplate,
+  ListOrdered,
   Monitor,
+  Rows3,
   Shapes,
   Smartphone,
   Smile,
   SquareDashed,
   Table2,
   Tablet,
+  Workflow,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { CanvasIconView, COMMON_ICONS, ICON_NAMES } from "./canvas-icons.js";
 import { DEVICE_NAMES, SHAPE_NAMES, SHAPES } from "./canvas-names.js";
-import { NEW_CODE, newDevice, newIcon, newShape, newTable, type NewNode } from "./new-items.js";
+import { EXAMPLES } from "./diagrams/examples.js";
+import { DIAGRAM_NAMES } from "./diagrams/names.js";
+import { STARTERS } from "./diagrams/starters.js";
+import {
+  NEW_CODE,
+  newDevice,
+  newDiagram,
+  newIcon,
+  newShape,
+  newTable,
+  type NewNode,
+} from "./new-items.js";
 import { ShapePreview } from "./ShapePreview.js";
 
 export interface InsertItem {
@@ -41,6 +59,14 @@ const DEVICE_ICONS = {
   browser: <AppWindow />,
 };
 
+const DIAGRAM_ICONS = {
+  flow: <Workflow />,
+  architecture: <ChartNetwork />,
+  entities: <DatabaseZap />,
+  sequence: <ListOrdered />,
+  process: <Rows3 />,
+};
+
 const iconItem = (name: string): InsertItem => ({
   id: `icon:${name}`,
   label: name,
@@ -51,6 +77,30 @@ const iconItem = (name: string): InsertItem => ({
 const REST = ICON_NAMES.filter((name) => !COMMON_ICONS.includes(name));
 
 export const CATEGORIES: InsertCategory[] = [
+  {
+    id: "diagrams",
+    label: "Diagram as code",
+    description: "Write what is in it, and it is drawn",
+    icon: <CodeXml />,
+    items: CANVAS_DIAGRAMS.map((diagram) => ({
+      id: `diagram:${diagram}`,
+      label: DIAGRAM_NAMES[diagram],
+      icon: DIAGRAM_ICONS[diagram],
+      make: () => newDiagram(diagram, STARTERS[diagram]),
+    })),
+  },
+  {
+    id: "examples",
+    label: "Diagram catalogue",
+    description: "Examples to start from",
+    icon: <LayoutTemplate />,
+    items: EXAMPLES.map(({ name, diagram, code }) => ({
+      id: `example:${name}`,
+      label: name,
+      icon: DIAGRAM_ICONS[diagram],
+      make: () => newDiagram(diagram, code),
+    })),
+  },
   {
     id: "shapes",
     label: "Shape",
@@ -98,7 +148,14 @@ const itemsOf = (category: string) => CATEGORIES.find(({ id }) => id === categor
 export function findItems(query: string) {
   const words = query.trim().toLowerCase().split(/\s+/);
   // There are so many icons that everything else goes first.
-  const all = [...SINGLES, ...itemsOf("shapes"), ...itemsOf("devices"), ...itemsOf("icons")];
+  const drawn = [...itemsOf("diagrams"), ...itemsOf("examples")];
+  const all = [
+    ...SINGLES,
+    ...drawn,
+    ...itemsOf("shapes"),
+    ...itemsOf("devices"),
+    ...itemsOf("icons"),
+  ];
   const found = all.filter(({ label }) => {
     const name = label.toLowerCase().replaceAll("-", " ");
     return words.every((word) => name.includes(word));

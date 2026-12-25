@@ -324,6 +324,9 @@ importers:
       d3-zoom:
         specifier: ^3.0.1
         version: 3.0.1
+      elkjs:
+        specifier: ^0.12.2
+        version: 0.12.2
       emojibase-data:
         specifier: ^18.0.0
         version: 18.0.0(emojibase@18.0.0)
@@ -3111,6 +3114,9 @@ packages:
 
   electron-to-chromium@1.5.501:
     resolution: {integrity: sha512-UVcdnFm1UW3UZBBL/Nsi7mLqdxGqUbzW0rO0WsdEqwJr4vnFWrs93MBig2neS0TnQ5MUCwg3y91FhM/+oZE4hg==}
+
+  elkjs@0.12.2:
+    resolution: {integrity: sha512-YC42gyUwsOeKWB/EVTr1abEnNhDEoz+qeLshCBufNW0qrJPcxk+/s1lih4Sbke4BOgjficJGvJ2D9jL/QTC/ew==}
 
   emojibase-data@18.0.0:
     resolution: {integrity: sha512-TPPRRYv2zPd0jKI+pTpMquwWNZXYAsC3IVsCMeg2X8y8fEzKwOks4/5bz0YavF5r6d71aGPpb6oDnUEwSLLMoA==}
@@ -6576,6 +6582,8 @@ snapshots:
       postgres: 4.3.0
 
   electron-to-chromium@1.5.501: {}
+
+  elkjs@0.12.2: {}
 
   emojibase-data@18.0.0(emojibase@18.0.0):
     dependencies:

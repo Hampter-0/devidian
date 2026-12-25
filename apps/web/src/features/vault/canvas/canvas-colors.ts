@@ -13,6 +13,8 @@ const HEX: Record<NamedCanvasColor, string> = {
   pink: "#ec4899",
 };
 
+export const COLOR_NAMES = Object.keys(HEX) as NamedCanvasColor[];
+
 // The colours to pick from, in the order they show.
 export const SWATCHES: NamedCanvasColor[] = [
   "default",

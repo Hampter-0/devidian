@@ -32,6 +32,9 @@ function textOf(node: CanvasNode) {
   if (node.kind === "code") {
     return `\`\`\`${node.language ?? ""}\n${node.text}\n\`\`\``;
   }
+  if (node.kind === "diagram") {
+    return `\`\`\`\n${node.text}\n\`\`\``;
+  }
   if (node.kind === "table") {
     const rows = node.columns.map(({ text, type }) => `- ${text} ${type}`.trimEnd());
     return [`**${node.text}**`, ...rows].join("\n");

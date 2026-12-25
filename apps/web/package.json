@@ -29,6 +29,7 @@
     "d3-force": "^3.0.1",
     "d3-selection": "^3.0.1",
     "d3-zoom": "^3.0.1",
+    "elkjs": "^0.12.2",
     "emojibase-data": "^18.0.0",
     "fflate": "^0.8.4",
     "html-to-image": "^2.3.3",

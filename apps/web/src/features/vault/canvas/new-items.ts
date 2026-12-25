@@ -1,4 +1,4 @@
-import type { CanvasDevice, CanvasEdge, CanvasNode } from "@devidian/shared";
+import type { CanvasDevice, CanvasDiagram, CanvasEdge, CanvasNode } from "@devidian/shared";
 
 // Leaves out what every node gets when it is put somewhere.
 type Placed = "id" | "x" | "y" | "parentId";
@@ -64,6 +64,10 @@ export function newTable(): NewNode {
 }
 
 export const NEW_CODE: NewNode = { kind: "code", color: "gray", language: null, text: "" };
+
+export function newDiagram(diagram: CanvasDiagram, text: string): NewNode {
+  return { kind: "diagram", diagram, color: "default", text };
+}
 
 const isColumn = (side: string) => side.includes(":");
 

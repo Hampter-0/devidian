@@ -14,6 +14,7 @@ import { GRID, type FlowEdge, type FlowNode } from "./canvas-model.js";
 import { CodeNode } from "./CodeNode.js";
 import { DeviceNode } from "./DeviceNode.js";
 import { nextShape, pointOf } from "./drop-place.js";
+import { DiagramNode } from "./diagrams/DiagramNode.js";
 import { GroupNode } from "./GroupNode.js";
 import { IconNode } from "./IconNode.js";
 import { ImageNode } from "./ImageNode.js";
@@ -36,6 +37,7 @@ const NODE_TYPES = {
   group: GroupNode,
   table: TableNode,
   code: CodeNode,
+  diagram: DiagramNode,
 };
 const EDGE_TYPES = { line: LineEdge };
 
