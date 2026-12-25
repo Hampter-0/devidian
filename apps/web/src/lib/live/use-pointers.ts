@@ -32,7 +32,7 @@ export function usePointers(place: string): ShownPointer[] {
 }
 
 // Tells the others where you point, no more often than they can see.
-export function useTellPointer(place: string) {
+export function useTellPointer(place: string | undefined) {
   const latest = useRef<LivePointer>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(
@@ -43,6 +43,9 @@ export function useTellPointer(place: string) {
   );
   return useMemo(
     () => (pointer: LivePointer) => {
+      if (!place) {
+        return;
+      }
       latest.current = pointer;
       timer.current ??= setTimeout(() => {
         timer.current = undefined;

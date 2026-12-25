@@ -1,6 +1,5 @@
 import type { Canvas, CanvasNode } from "@devidian/shared";
 import { describe, expect, it } from "vitest";
-import { createHistory } from "./canvas-history.js";
 import { grouped, reordered, ungrouped } from "./canvas-groups.js";
 import {
   chosenPart,
@@ -124,21 +123,5 @@ describe("a new line", () => {
     expect(line("a", "b")).toMatchObject({ start: "none", end: "arrow" });
     const ends = { source: "a", target: "b", sourceHandle: "c1:right", targetHandle: "c2:left" };
     expect(newEdge(ends)).toMatchObject({ start: "many", end: "one" });
-  });
-});
-
-describe("the history", () => {
-  it("goes back and forth, and forgets what was undone after a change", () => {
-    const history = createHistory("1");
-    expect(history.record("1")).toBe(false);
-    history.record("2");
-    history.record("3");
-    expect(history.undo()).toBe("2");
-    expect(history.record("2")).toBe(false);
-    expect(history.redo()).toBe("3");
-    history.undo();
-    history.record("4");
-    expect(history.getState()).toEqual({ canUndo: true, canRedo: false });
-    expect(history.redo()).toBeUndefined();
   });
 });

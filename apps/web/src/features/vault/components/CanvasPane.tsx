@@ -1,11 +1,9 @@
-import { canvasSchema } from "@devidian/shared";
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, type ReactNode } from "react";
 import { UploadCards } from "../../../components/ui/files/UploadCards.js";
 import { useUploads } from "../../../components/ui/files/use-uploads.js";
 import type { CanvasTalk } from "../canvas/comments/use-canvas-comments.js";
-import type { SaveState, Saver } from "../note-saver.js";
+import type { SharedCanvas } from "../canvas/shared-canvas.js";
 import { vaultUploadUrl } from "../vault.api.js";
-import { ChangedNotice } from "./ChangedNotice.js";
 
 // Drawing takes a lot of code, which only comes along once you open a canvas.
 const CanvasEditor = lazy(async () => {
@@ -19,10 +17,9 @@ interface CanvasPaneProps {
   title: string;
   editable: boolean;
   talk: CanvasTalk;
-  saver: Saver;
-  saveState: SaveState;
-  // Shows the canvas as it is on the server.
-  onReload: () => void;
+  canvas: SharedCanvas;
+  // Asks which one to keep, when it was changed somewhere else.
+  notice: ReactNode;
 }
 
 // The canvas of a note, next to its text or in place of it.
@@ -32,26 +29,13 @@ export function CanvasPane({
   title,
   editable,
   talk,
-  saver,
-  saveState,
-  onReload,
+  canvas,
+  notice,
 }: CanvasPaneProps) {
   const { uploads, add } = useUploads(noteId, (name) => vaultUploadUrl(base, name));
-  const [canvas] = useState(() => canvasSchema.parse(JSON.parse(saver.getText())));
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-      {saveState === "changed" && (
-        <div className="px-3 pt-3">
-          <ChangedNotice
-            what="canvas"
-            onShowTheirs={() => {
-              saver.discard();
-              onReload();
-            }}
-            onKeepMine={() => void saver.keepMine()}
-          />
-        </div>
-      )}
+      {notice}
       {uploads.length > 0 && (
         <ul aria-label="Uploads" className="flex flex-wrap gap-2 px-3 pt-3">
           <UploadCards uploads={uploads} />
@@ -64,7 +48,7 @@ export function CanvasPane({
             title={title}
             editable={editable}
             talk={talk}
-            onChange={saver.change}
+            place={`note:${noteId}`}
             onUpload={add}
           />
         </Suspense>

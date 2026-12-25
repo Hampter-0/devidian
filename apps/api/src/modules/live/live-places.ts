@@ -39,6 +39,20 @@ function startsWithAny(route: string, starts: string[]) {
   return starts.some((start) => route === start || route.startsWith(`${start}/`));
 }
 
+function notePlaces(route: string, id: string) {
+  const note = `note:${id}`;
+  if (route.endsWith("/canvas")) {
+    return [`canvas:${id}`];
+  }
+  if (route.endsWith("/content") || route.includes("/comments")) {
+    return [note];
+  }
+  if (route.endsWith("/restore")) {
+    return [note, `canvas:${id}`, "vaults"];
+  }
+  return [note, "vaults"];
+}
+
 function boardPlaces(route: string, project: string, key: string, id: string | undefined) {
   if (!id) {
     return [project];
@@ -73,8 +87,11 @@ export function placesOf(write: Write): string[] {
   if (startsWithAny(route, QUIET)) {
     return [];
   }
-  if (route.includes("/notes/:id/") && params.id) {
-    return [`note:${params.id}`];
+  if (route.includes("/notes/:id") && params.id) {
+    return notePlaces(route, params.id);
+  }
+  if (route.startsWith("/api/vault") || route.includes("/vault/")) {
+    return ["vaults"];
   }
   if (startsWithAny(route, EVERYWHERE) || route === "/api/projects") {
     return ["workspace"];

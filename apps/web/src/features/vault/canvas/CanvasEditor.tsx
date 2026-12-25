@@ -1,9 +1,11 @@
-import type { Canvas, CanvasShape } from "@devidian/shared";
-import { ReactFlowProvider } from "@xyflow/react";
+import type { CanvasShape } from "@devidian/shared";
+import { ReactFlowProvider, useReactFlow } from "@xyflow/react";
 import { useId, useMemo, useRef, useState } from "react";
 import { Button } from "../../../components/ui/Button.js";
 import { ContextMenu } from "../../../components/ui/ContextMenu.js";
+import { LivePointers } from "../../../components/ui/LivePointers.js";
 import { cn } from "../../../lib/cn.js";
+import { useTellPointer } from "../../../lib/live/use-pointers.js";
 import { CanvasContext } from "./canvas-context.js";
 import { nextFigureName } from "./canvas-groups.js";
 import { canvasMenu } from "./canvas-menu.js";
@@ -25,6 +27,7 @@ import { PenBar } from "./PenBar.js";
 import { SelectionBar } from "./SelectionBar.js";
 import { SelectionFrame } from "./SelectionFrame.js";
 import { ShortcutsDialog } from "./ShortcutsDialog.js";
+import type { SharedCanvas } from "./shared-canvas.js";
 import { sketchOf, type Place } from "./sketch-path.js";
 import { TableEditor } from "./TableEditor.js";
 import { ToolLayer, type Pen } from "./ToolLayer.js";
@@ -39,8 +42,9 @@ import { useLinkedPlace } from "./use-linked-place.js";
 import { Watercolor } from "./Watercolor.js";
 
 interface CanvasEditorProps {
-  // What to start with; from then on the canvas keeps its own.
-  canvas: Canvas;
+  canvas: SharedCanvas;
+  // Where the others who draw on it are.
+  place?: string;
   // Names the pictures you download.
   title: string;
   editable: boolean;
@@ -48,7 +52,6 @@ interface CanvasEditorProps {
   embedded?: boolean;
   // What people say about it, where that shows.
   talk?: CanvasTalk;
-  onChange: (canvas: string) => void;
   onUpload?: UploadImages;
 }
 
@@ -68,9 +71,11 @@ function restingTool(editable: boolean): Tool {
 }
 
 function Editor(props: CanvasEditorProps) {
-  const { canvas, title, editable, embedded = false, talk, onChange, onUpload } = props;
+  const { canvas, title, editable, embedded = false, place, talk, onUpload } = props;
   const root = useRef<HTMLDivElement>(null);
-  const state = useDrawing(canvas, onChange);
+  const state = useDrawing(canvas);
+  const { screenToFlowPosition } = useReactFlow();
+  const tellPointer = useTellPointer(place);
   const { drawing, changeNodes, changeEdges, shift, drop } = state;
   const [tool, setTool] = useState(startTool);
   const [pen, setPen] = useState<Pen>({ brush: "pen", color: "default", lineWidth: "m" });
@@ -176,6 +181,7 @@ function Editor(props: CanvasEditorProps) {
         onEdit={setEditing}
         onLookAround={looksAround}
       >
+        {place && <LivePointers place={place} />}
         {talk && !hidden && <CommentPins comments={comments} talk={talk} nodes={drawing.nodes} />}
         {tool === "comment" && (
           <CommentLayer
@@ -220,6 +226,14 @@ function Editor(props: CanvasEditorProps) {
         className="group/canvas relative size-full overflow-hidden outline-none"
         {...keys}
         {...handlers}
+        onPointerMove={({ clientX: x, clientY: y, pointerType }) => {
+          if (pointerType === "mouse") {
+            tellPointer(screenToFlowPosition({ x, y }));
+          }
+        }}
+        onPointerLeave={() => {
+          tellPointer(null);
+        }}
         onPointerDown={({ target }) => {
           // So the keys work after a click, but not away from what is being typed.
           if (target instanceof Element && !target.closest("textarea, input, button")) {

@@ -15,5 +15,5 @@ interface LiveParts {
 // Before the other routes, as it listens to what they save.
 export function registerLive(app: FastifyInstance, { live, taskAccess, auth, origins }: LiveParts) {
   announceChanges(app, live.hub, live.repository, taskAccess);
-  registerLiveSocket(app, { hub: live.hub, access: live.access, auth, origins });
+  registerLiveSocket(app, { ...live, auth, origins });
 }

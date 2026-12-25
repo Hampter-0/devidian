@@ -1,6 +1,6 @@
 import type { Note, NoteProperty } from "@devidian/shared";
 import { useRouter } from "@tanstack/react-router";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { showProblem } from "../../components/ui/toasts.js";
 import { ApiError } from "../../lib/api.js";
 import { saveProperties } from "./properties.api.js";
@@ -14,8 +14,19 @@ function isChangedElsewhere(error: unknown) {
 export function useNoteProperties(base: string, note: Note) {
   const router = useRouter();
   const [properties, setProperties] = useState(note.properties);
+  const [seen, setSeen] = useState(note.properties);
+  const [sending, setSending] = useState(0);
+  if (seen !== note.properties && sending === 0) {
+    setSeen(note.properties);
+    setProperties(note.properties);
+  }
   const saved = useRef(note.properties);
   const last = useRef(Promise.resolve());
+  useEffect(() => {
+    if (sending === 0) {
+      saved.current = seen;
+    }
+  }, [seen, sending]);
 
   async function send(next: NoteProperty[]) {
     try {
@@ -41,7 +52,12 @@ export function useNoteProperties(base: string, note: Note) {
     properties,
     save: (next: NoteProperty[]) => {
       setProperties(next);
-      last.current = last.current.then(() => send(next));
+      setSending((count) => count + 1);
+      last.current = last.current
+        .then(() => send(next))
+        .finally(() => {
+          setSending((count) => count - 1);
+        });
     },
   };
 }

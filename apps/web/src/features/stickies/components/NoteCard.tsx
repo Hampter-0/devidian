@@ -10,10 +10,11 @@ import type { NoteNode } from "../board/board-nodes.js";
 import { textSize, tiltOf } from "../board/note-places.js";
 import { NoteText } from "./NoteText.js";
 import { Paper } from "./Paper.js";
+import { Typists } from "./Typists.js";
 
 // A sticky note on the board.
 export function NoteCard({ data: { note }, selected }: NodeProps<NoteNode>) {
-  const { board, editing, onText, onTextDone } = useBoardContext();
+  const { projectKey, board, typing, editing, onText, onTextDone } = useBoardContext();
   const { id, text, author, task } = note;
   const color = (board.colors.find((one) => one.id === note.color) ?? board.colors[0])?.color;
   const isEditing = editing === id;
@@ -28,6 +29,7 @@ export function NoteCard({ data: { note }, selected }: NodeProps<NoteNode>) {
       className="size-full transition-transform duration-150"
       style={{ transform: `rotate(${String(tilt)}deg)` }}
     >
+      <Typists people={typing.get(id)} />
       <Paper color={color ?? "#ffe27a"} selected={selected} />
       <div
         className="relative flex size-full flex-col p-3 pb-2"
@@ -36,13 +38,14 @@ export function NoteCard({ data: { note }, selected }: NodeProps<NoteNode>) {
         <div className={cn("min-h-0 flex-1 overflow-hidden", board.handwriting && "font-hand")}>
           {isEditing && (
             <NoteText
+              place={`sticky:${projectKey}:${id}`}
               text={text}
               size={size}
               onSave={(next) => {
                 onText(id, next);
               }}
-              onDone={(before, last) => {
-                onTextDone(id, before, last);
+              onDone={(before, last, alone) => {
+                onTextDone(id, before, last, alone);
               }}
             />
           )}

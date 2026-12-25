@@ -21,6 +21,14 @@ function failureOf(error: unknown) {
 
 export function NoteTitle({ title, autoFocus, className, onRename, onDone }: NoteTitleProps) {
   const [value, setValue] = useState(title);
+  const [seen, setSeen] = useState(title);
+  if (seen !== title) {
+    setSeen(title);
+    // Someone else renamed it; what you are typing here stays.
+    if (value === seen) {
+      setValue(title);
+    }
+  }
   const [problem, setProblem] = useState<string>();
 
   async function keep() {

@@ -9,6 +9,7 @@ export function installFakeLive() {
 
   class FakeSocket {
     static OPEN = 1;
+    static CLOSED = 3;
     readyState = 1;
     onmessage: ((event: { data: string }) => void) | undefined;
     onclose: (() => void) | undefined;

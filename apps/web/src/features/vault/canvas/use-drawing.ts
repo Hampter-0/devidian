@@ -5,23 +5,23 @@ import {
   type EdgeChangeset,
   type NodeChangeset,
 } from "@xyflow/react";
-import { useEffect, useState, useSyncExternalStore } from "react";
-import { createHistory } from "./canvas-history.js";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { bundled, unbundled, wholeBundles } from "./canvas-bundles.js";
 import { fitted, grouped, reordered, ungrouped, type Order } from "./canvas-groups.js";
 import { withLine, withLooseEnd, type LineEnd } from "./canvas-lines.js";
 import {
   chosenPart,
   groupsFirst,
+  redrawn,
   tidied,
   intoGroups,
+  isBusy,
   toCanvas,
   toDrawing,
   toFlowEdge,
   toFlowNode,
   unselected,
   withoutChosen,
-  withSelection,
   withPart,
   withItem,
   withPoints,
@@ -32,38 +32,40 @@ import {
 } from "./canvas-model.js";
 import { chosenNodeIds, shifted, stretched, withCopyLeft, type Box } from "./canvas-moves.js";
 import { newEdge, type NewNode } from "./new-items.js";
+import { isDrawnHere, type SharedCanvas } from "./shared-canvas.js";
 import type { Place } from "./sketch-path.js";
 
 const NUDGE = { x: 20, y: 20 };
 
-function isBusy({ nodes }: Drawing) {
-  return nodes.some(({ dragging, resizing }) => dragging === true || resizing === true);
-}
-
 // What is on a canvas and everything that can change it. Every finished change is one step to undo.
-export function useDrawing(canvas: Canvas, onChange: (canvas: string) => void) {
-  const [drawing, setDrawing] = useState(() => toDrawing(canvas));
-  const [history] = useState(() => createHistory(JSON.stringify(toCanvas(drawing))));
-  const steps = useSyncExternalStore(history.subscribe, history.getState);
+export function useDrawing(canvas: SharedCanvas) {
+  const [drawing, setDrawing] = useState(() => toDrawing(canvas.read()));
+  // As it was when it was last written or shown.
+  const known = useRef<Canvas>(undefined);
+  const steps = useSyncExternalStore(canvas.subscribe, canvas.getHistory);
 
-  useEffect(() => {
+  // Right after it is shown, so nothing of the others can come in between.
+  useLayoutEffect(() => {
     if (isBusy(drawing)) {
       return;
     }
-    const text = JSON.stringify(toCanvas(drawing));
-    if (history.record(text)) {
-      onChange(text);
+    const next = toCanvas(drawing);
+    if (known.current) {
+      canvas.write(known.current, next);
     }
-  }, [drawing, history, onChange]);
+    known.current = next;
+  }, [drawing, canvas]);
 
-  function show(text: string | undefined) {
-    if (text !== undefined) {
-      // This was written here, and checking it again would put its parts in another order.
-      const next = toDrawing(JSON.parse(text) as Canvas);
-      setDrawing((before) => withSelection(next, before));
-      onChange(text);
-    }
-  }
+  useEffect(
+    () =>
+      canvas.subscribe((origin) => {
+        if (!isDrawnHere(origin)) {
+          const [now, last] = [canvas.read(), known.current ?? canvas.read()];
+          setDrawing((before) => redrawn(before, now, last));
+        }
+      }),
+    [canvas],
+  );
 
   function add(item: NewNode, at: Place, selected = true) {
     const id = crypto.randomUUID();
@@ -84,12 +86,8 @@ export function useDrawing(canvas: Canvas, onChange: (canvas: string) => void) {
   return {
     drawing,
     ...steps,
-    undo: () => {
-      show(history.undo());
-    },
-    redo: () => {
-      show(history.redo());
-    },
+    undo: canvas.undo,
+    redo: canvas.redo,
     add,
     // Alone selects only the thing itself and not what it is bundled with.
     onNodesChange: (changes: NodeChangeset<FlowNode>, alone: boolean) => {

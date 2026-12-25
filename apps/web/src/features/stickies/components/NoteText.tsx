@@ -1,38 +1,39 @@
 import { STICKY_TEXT_MAX } from "@devidian/shared";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useSharedField } from "../../../lib/live/use-shared-field.js";
 
 const PAUSE = 500;
 
 interface NoteTextProps {
+  // Others who type in the same note are found here.
+  place: string;
   text: string;
   size: number;
   onSave: (text: string) => void;
   // With the text it had at first, and the last one.
-  onDone: (before: string, text: string) => void;
+  onDone: (before: string, text: string, alone: boolean) => void;
 }
 
 // Saves whenever you pause, so others can read along.
-export function NoteText({ text, size, onSave, onDone }: NoteTextProps) {
+export function NoteText({ place, text, size, onSave, onDone }: NoteTextProps) {
   const [before] = useState(text);
-  const [draft, setDraft] = useState(text);
-  const field = useRef<HTMLTextAreaElement>(null);
-  const latest = useRef({ draft, saved: text, onSave });
+  const shared = useSharedField(place, before);
+  const { field, text: draft } = shared;
+  // What others type, they save themselves.
+  const unsaved = useRef(false);
+  const [typed, setTyped] = useState(false);
 
-  useEffect(() => {
-    latest.current.draft = draft;
-    latest.current.onSave = onSave;
+  const save = useEffectEvent(() => {
+    if (unsaved.current) {
+      unsaved.current = false;
+      onSave(draft.slice(0, STICKY_TEXT_MAX));
+    }
   });
 
-  function save() {
-    const { current } = latest;
-    if (current.draft !== current.saved) {
-      current.saved = current.draft;
-      current.onSave(current.draft);
-    }
-  }
-
   useEffect(() => {
-    const timer = setTimeout(save, PAUSE);
+    const timer = setTimeout(() => {
+      save();
+    }, PAUSE);
     return () => {
       clearTimeout(timer);
     };
@@ -42,7 +43,19 @@ export function NoteText({ text, size, onSave, onDone }: NoteTextProps) {
     const end = field.current?.value.length ?? 0;
     field.current?.focus({ preventScroll: true });
     field.current?.setSelectionRange(end, end);
-  }, []);
+  }, [field]);
+
+  function finish() {
+    if (unsaved.current) {
+      unsaved.current = false;
+      onSave(draft.slice(0, STICKY_TEXT_MAX));
+    }
+    if (typed) {
+      onDone(before, draft, shared.isAlone());
+      return;
+    }
+    onDone(draft, draft, shared.isAlone());
+  }
 
   return (
     <textarea
@@ -51,7 +64,9 @@ export function NoteText({ text, size, onSave, onDone }: NoteTextProps) {
       value={draft}
       maxLength={STICKY_TEXT_MAX}
       onChange={(event) => {
-        setDraft(event.target.value);
+        unsaved.current = true;
+        setTyped(true);
+        shared.change(event.target.value);
       }}
       onKeyDown={(event) => {
         if (event.key === "Escape") {
@@ -59,10 +74,7 @@ export function NoteText({ text, size, onSave, onDone }: NoteTextProps) {
           event.currentTarget.blur();
         }
       }}
-      onBlur={() => {
-        save();
-        onDone(before, draft);
-      }}
+      onBlur={finish}
       style={{ fontSize: size }}
       className="nodrag nowheel nopan size-full resize-none bg-transparent leading-snug outline-none focus-visible:outline-none"
     />

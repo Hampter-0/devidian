@@ -50,7 +50,7 @@ export function createLiveRepository(db: Database) {
     },
     note: async (noteId: string) => {
       const [row] = await db
-        .select({ vaultId: note.vaultId, folderId: note.folderId, noteId: note.id })
+        .select({ vaultId: note.vaultId, folderId: note.folderId, id: note.id })
         .from(note)
         .where(eq(note.id, noteId));
       return row;
