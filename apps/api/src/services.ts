@@ -11,7 +11,7 @@ import {
 } from "./modules/attachments/attachments.service.js";
 import { createAuth, type Auth } from "./modules/auth/auth.js";
 import { createAuthEmails } from "./modules/email/auth-emails.js";
-import { createMailer } from "./modules/email/create-mailer.js";
+import { createMailer, senderAddress } from "./modules/email/create-mailer.js";
 import type { Mailer } from "./modules/email/mailer.js";
 import { emailBrand } from "./modules/email/email-brand.js";
 import { inviteEmail } from "./modules/email/templates/invite.js";
@@ -102,6 +102,22 @@ import {
   type TransfersService,
 } from "./modules/vault/transfers.service.js";
 import { createFindVault } from "./modules/vault/vault-home.js";
+import { createCalendarFeedRepository } from "./modules/meetings/calendar-feed.repository.js";
+import {
+  createCalendarFeedService,
+  type CalendarFeedService,
+} from "./modules/meetings/calendar-feed.service.js";
+import { createMeetingInvitesRepository } from "./modules/meetings/meeting-invites.repository.js";
+import {
+  createMeetingInvitesService,
+  type MeetingInvitesService,
+} from "./modules/meetings/meeting-invites.service.js";
+import { createMeetingNoticesRepository } from "./modules/meetings/meeting-notices.repository.js";
+import { createMeetingsRepository } from "./modules/meetings/meetings.repository.js";
+import {
+  createMeetingsService,
+  type MeetingsService,
+} from "./modules/meetings/meetings.service.js";
 import { createPokerRepository } from "./modules/poker/poker.repository.js";
 import { createPokerService, type PokerService } from "./modules/poker/poker.service.js";
 import { createTaskFileRepository } from "./modules/task-file/task-file.repository.js";
@@ -171,6 +187,9 @@ export interface Services extends NotificationServices {
   vault: VaultService;
   canvas: CanvasService;
   poker: PokerService;
+  meetings: MeetingsService;
+  meetingInvites: MeetingInvitesService;
+  calendarFeed: CalendarFeedService;
   taskFile: TaskFileService;
   versions: VersionsService;
   vaultZip: VaultZipService;
@@ -254,6 +273,8 @@ export function createServices(
     members: membersRepository,
   });
   const sprintEnds = createSprintEndsRepository(db);
+  const meetingsRepository = createMeetingsRepository(db);
+  const meetingNotices = createMeetingNoticesRepository(db, meetingsRepository);
   const notifications = createNotifications(db, {
     env,
     logger,
@@ -270,6 +291,7 @@ export function createServices(
     collaborators: socialRepository.collaborators,
     vaultAccess,
     sprints: sprintEnds,
+    meetingNotices,
   });
   const invites = createInvitesService({
     invites: invitesRepository,
@@ -327,6 +349,30 @@ export function createServices(
       folders,
       notes,
       transfers: createTransfersRepository(db),
+    }),
+    meetings: createMeetingsService({
+      projects: projectsRepository,
+      meetings: meetingsRepository,
+      notices: meetingNotices,
+      people: notifications.people,
+    }),
+    meetingInvites: createMeetingInvitesService({
+      meetings: meetingsRepository,
+      invites: createMeetingInvitesRepository(db),
+      people: notifications.people,
+      mailer,
+      brand: () => emailBrand(workspace, env),
+      from: senderAddress(env),
+      onError: (error) => {
+        logger.error(error, "could not send a meeting invitation");
+      },
+    }),
+    calendarFeed: createCalendarFeedService({
+      feeds: createCalendarFeedRepository(db),
+      meetings: meetingsRepository,
+      access,
+      workspace,
+      appUrl: env.APP_URL,
     }),
     poker: createPokerService(projectsRepository, access, createPokerRepository(db)),
     taskFile: createTaskFileService(projectsRepository, createTaskFileRepository(db)),

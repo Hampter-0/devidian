@@ -1,4 +1,5 @@
 import type {
+  InboxMeeting,
   InboxNotification,
   InboxSprint,
   InboxTask,
@@ -26,6 +27,7 @@ export interface InboxItemProps {
   onOpen: (item: InboxNotification, task: InboxTask) => void;
   onOpenVaultItem: (item: InboxNotification, vaultItem: InboxVaultItem) => void;
   onOpenSprint: (item: InboxNotification, sprint: InboxSprint) => void;
+  onOpenMeeting: (item: InboxNotification, meeting: InboxMeeting) => void;
   onToggleTask: (task: InboxTask) => void;
   onArchived: (item: InboxNotification) => void;
 }
@@ -72,10 +74,10 @@ function Marks({ item }: { item: InboxNotification }) {
 
 export function InboxItem(props: InboxItemProps) {
   const { item, inbox, density, people, today, selected } = props;
-  const { onOpen, onOpenVaultItem, onOpenSprint, onToggleTask, onArchived } = props;
+  const { onOpen, onOpenVaultItem, onOpenSprint, onOpenMeeting, onToggleTask, onArchived } = props;
   const compact = density === "compact";
-  const { task, vaultItem, sprint } = item;
-  const openable = (task ?? vaultItem ?? sprint) !== null;
+  const { task, vaultItem, sprint, meeting } = item;
+  const openable = (task ?? vaultItem ?? sprint ?? meeting) !== null;
   const hasComment = item.storyId !== null || item.noteCommentId !== null;
   const title = notificationTitle(item, today);
 
@@ -88,6 +90,9 @@ export function InboxItem(props: InboxItemProps) {
     }
     if (sprint) {
       onOpenSprint(item, sprint);
+    }
+    if (meeting) {
+      onOpenMeeting(item, meeting);
     }
   }
 

@@ -5,6 +5,7 @@ import type {
   SessionUser,
   Unread,
 } from "@devidian/shared";
+import type { MeetingNoticesRepository } from "../meetings/meeting-notices.repository.js";
 import type { SprintEndsRepository } from "../sprints/sprint-ends.repository.js";
 import type { TaskAccessRepository } from "../tasks/task-access.repository.js";
 import type { VaultAccess } from "../vault/vault-access.js";
@@ -24,12 +25,13 @@ export function createInboxService(
   access: Pick<TaskAccessRepository, "visible">,
   vaultAccess: VaultAccess,
   sprints: Pick<SprintEndsRepository, "visible">,
+  meetings: Pick<MeetingNoticesRepository, "visible">,
 ): InboxService {
   return {
     list: async (actor, query) => {
       const rows = await inbox.list(actor.id, query, query.limit + 1);
       const shown = rows.slice(0, query.limit);
-      const [visible, vaultItems, seenSprints] = await Promise.all([
+      const [visible, vaultItems, seenSprints, seenMeetings] = await Promise.all([
         access.visible(actor.id, [...new Set(shown.flatMap(taskIdsOf))]),
         vaultAccess.visible(
           actor.id,
@@ -39,19 +41,23 @@ export function createInboxService(
           actor.id,
           shown.flatMap(({ item }) => item.sprintId ?? []),
         ),
+        meetings.visible(
+          actor.id,
+          shown.flatMap(({ item }) => item.meetingId ?? []),
+        ),
       ]);
       const tasks = await inbox.tasks([...visible]);
       const items = shown
-        .map((row) => toNotification(row, tasks, vaultItems, seenSprints))
+        .map((row) => toNotification(row, tasks, vaultItems, seenSprints, seenMeetings))
         .filter(
-          ({ kind, task, vaultItem, sprint }) =>
-            kind === "today" || (task ?? vaultItem ?? sprint) !== null,
+          ({ kind, task, vaultItem, sprint, meeting }) =>
+            kind === "today" || (task ?? vaultItem ?? sprint ?? meeting) !== null,
         );
       return { items, more: rows.length > query.limit };
     },
     unread: async (actor) => {
       const [rows, latest] = await Promise.all([inbox.unread(actor.id), inbox.latest(actor.id)]);
-      const [visible, vaultItems, seenSprints] = await Promise.all([
+      const [visible, vaultItems, seenSprints, seenMeetings] = await Promise.all([
         access.visible(
           actor.id,
           rows.flatMap(({ taskId }) => taskId ?? []),
@@ -61,11 +67,18 @@ export function createInboxService(
           actor.id,
           rows.flatMap(({ sprintId }) => sprintId ?? []),
         ),
+        meetings.visible(
+          actor.id,
+          rows.flatMap(({ meetingId }) => meetingId ?? []),
+        ),
       ]);
       const count = rows
         .filter((row) => {
           if (row.vaultId) {
             return vaultItemOf(row, vaultItems) !== null;
+          }
+          if (row.meetingId) {
+            return seenMeetings.has(row.meetingId);
           }
           if (row.sprintId) {
             return seenSprints.has(row.sprintId);

@@ -41,10 +41,10 @@ import { Route as AppTasksRefRouteImport } from './routes/_app/tasks.$ref'
 import { Route as AppVaultIndexRouteImport } from './routes/_app/vault.index'
 import { Route as AppVaultCompanyRouteImport } from './routes/_app/vault.company'
 import { Route as AppProjectsKeyIndexRouteImport } from './routes/_app/projects.$key.index'
-import { Route as AppProjectsKeyTabRouteImport } from './routes/_app/projects.$key.$tab'
 import { Route as AppProjectsKeyBoardRouteImport } from './routes/_app/projects.$key.board'
 import { Route as AppProjectsKeyCalendarRouteImport } from './routes/_app/projects.$key.calendar'
 import { Route as AppProjectsKeyListRouteImport } from './routes/_app/projects.$key.list'
+import { Route as AppProjectsKeyPlanningRouteImport } from './routes/_app/projects.$key.planning'
 import { Route as AppProjectsKeySettingsRouteImport } from './routes/_app/projects.$key.settings'
 import { Route as AppProjectsKeySprintsRouteImport } from './routes/_app/projects.$key.sprints'
 import { Route as AppProjectsKeyTimelineRouteImport } from './routes/_app/projects.$key.timeline'
@@ -213,11 +213,6 @@ const AppProjectsKeyIndexRoute = AppProjectsKeyIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AppProjectsKeyRoute,
 } as any)
-const AppProjectsKeyTabRoute = AppProjectsKeyTabRouteImport.update({
-  id: '/$tab',
-  path: '/$tab',
-  getParentRoute: () => AppProjectsKeyRoute,
-} as any)
 const AppProjectsKeyBoardRoute = AppProjectsKeyBoardRouteImport.update({
   id: '/board',
   path: '/board',
@@ -231,6 +226,11 @@ const AppProjectsKeyCalendarRoute = AppProjectsKeyCalendarRouteImport.update({
 const AppProjectsKeyListRoute = AppProjectsKeyListRouteImport.update({
   id: '/list',
   path: '/list',
+  getParentRoute: () => AppProjectsKeyRoute,
+} as any)
+const AppProjectsKeyPlanningRoute = AppProjectsKeyPlanningRouteImport.update({
+  id: '/planning',
+  path: '/planning',
   getParentRoute: () => AppProjectsKeyRoute,
 } as any)
 const AppProjectsKeySettingsRoute = AppProjectsKeySettingsRouteImport.update({
@@ -300,10 +300,10 @@ export interface FileRoutesByFullPath {
   '/my-tasks/': typeof AppMyTasksIndexRoute
   '/settings/': typeof AppSettingsIndexRoute
   '/vault/': typeof AppVaultIndexRoute
-  '/projects/$key/$tab': typeof AppProjectsKeyTabRoute
   '/projects/$key/board': typeof AppProjectsKeyBoardRoute
   '/projects/$key/calendar': typeof AppProjectsKeyCalendarRoute
   '/projects/$key/list': typeof AppProjectsKeyListRoute
+  '/projects/$key/planning': typeof AppProjectsKeyPlanningRoute
   '/projects/$key/settings': typeof AppProjectsKeySettingsRoute
   '/projects/$key/sprints': typeof AppProjectsKeySprintsRoute
   '/projects/$key/timeline': typeof AppProjectsKeyTimelineRoute
@@ -339,10 +339,10 @@ export interface FileRoutesByTo {
   '/my-tasks': typeof AppMyTasksIndexRoute
   '/settings': typeof AppSettingsIndexRoute
   '/vault': typeof AppVaultIndexRoute
-  '/projects/$key/$tab': typeof AppProjectsKeyTabRoute
   '/projects/$key/board': typeof AppProjectsKeyBoardRoute
   '/projects/$key/calendar': typeof AppProjectsKeyCalendarRoute
   '/projects/$key/list': typeof AppProjectsKeyListRoute
+  '/projects/$key/planning': typeof AppProjectsKeyPlanningRoute
   '/projects/$key/settings': typeof AppProjectsKeySettingsRoute
   '/projects/$key/sprints': typeof AppProjectsKeySprintsRoute
   '/projects/$key/timeline': typeof AppProjectsKeyTimelineRoute
@@ -385,10 +385,10 @@ export interface FileRoutesById {
   '/_app/my-tasks/': typeof AppMyTasksIndexRoute
   '/_app/settings/': typeof AppSettingsIndexRoute
   '/_app/vault/': typeof AppVaultIndexRoute
-  '/_app/projects/$key/$tab': typeof AppProjectsKeyTabRoute
   '/_app/projects/$key/board': typeof AppProjectsKeyBoardRoute
   '/_app/projects/$key/calendar': typeof AppProjectsKeyCalendarRoute
   '/_app/projects/$key/list': typeof AppProjectsKeyListRoute
+  '/_app/projects/$key/planning': typeof AppProjectsKeyPlanningRoute
   '/_app/projects/$key/settings': typeof AppProjectsKeySettingsRoute
   '/_app/projects/$key/sprints': typeof AppProjectsKeySprintsRoute
   '/_app/projects/$key/timeline': typeof AppProjectsKeyTimelineRoute
@@ -431,10 +431,10 @@ export interface FileRouteTypes {
     | '/my-tasks/'
     | '/settings/'
     | '/vault/'
-    | '/projects/$key/$tab'
     | '/projects/$key/board'
     | '/projects/$key/calendar'
     | '/projects/$key/list'
+    | '/projects/$key/planning'
     | '/projects/$key/settings'
     | '/projects/$key/sprints'
     | '/projects/$key/timeline'
@@ -470,10 +470,10 @@ export interface FileRouteTypes {
     | '/my-tasks'
     | '/settings'
     | '/vault'
-    | '/projects/$key/$tab'
     | '/projects/$key/board'
     | '/projects/$key/calendar'
     | '/projects/$key/list'
+    | '/projects/$key/planning'
     | '/projects/$key/settings'
     | '/projects/$key/sprints'
     | '/projects/$key/timeline'
@@ -515,10 +515,10 @@ export interface FileRouteTypes {
     | '/_app/my-tasks/'
     | '/_app/settings/'
     | '/_app/vault/'
-    | '/_app/projects/$key/$tab'
     | '/_app/projects/$key/board'
     | '/_app/projects/$key/calendar'
     | '/_app/projects/$key/list'
+    | '/_app/projects/$key/planning'
     | '/_app/projects/$key/settings'
     | '/_app/projects/$key/sprints'
     | '/_app/projects/$key/timeline'
@@ -766,13 +766,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppProjectsKeyIndexRouteImport
       parentRoute: typeof AppProjectsKeyRoute
     }
-    '/_app/projects/$key/$tab': {
-      id: '/_app/projects/$key/$tab'
-      path: '/$tab'
-      fullPath: '/projects/$key/$tab'
-      preLoaderRoute: typeof AppProjectsKeyTabRouteImport
-      parentRoute: typeof AppProjectsKeyRoute
-    }
     '/_app/projects/$key/board': {
       id: '/_app/projects/$key/board'
       path: '/board'
@@ -792,6 +785,13 @@ declare module '@tanstack/react-router' {
       path: '/list'
       fullPath: '/projects/$key/list'
       preLoaderRoute: typeof AppProjectsKeyListRouteImport
+      parentRoute: typeof AppProjectsKeyRoute
+    }
+    '/_app/projects/$key/planning': {
+      id: '/_app/projects/$key/planning'
+      path: '/planning'
+      fullPath: '/projects/$key/planning'
+      preLoaderRoute: typeof AppProjectsKeyPlanningRouteImport
       parentRoute: typeof AppProjectsKeyRoute
     }
     '/_app/projects/$key/settings': {
@@ -923,10 +923,10 @@ const AppVaultRouteWithChildren = AppVaultRoute._addFileChildren(
 )
 
 interface AppProjectsKeyRouteChildren {
-  AppProjectsKeyTabRoute: typeof AppProjectsKeyTabRoute
   AppProjectsKeyBoardRoute: typeof AppProjectsKeyBoardRoute
   AppProjectsKeyCalendarRoute: typeof AppProjectsKeyCalendarRoute
   AppProjectsKeyListRoute: typeof AppProjectsKeyListRoute
+  AppProjectsKeyPlanningRoute: typeof AppProjectsKeyPlanningRoute
   AppProjectsKeySettingsRoute: typeof AppProjectsKeySettingsRoute
   AppProjectsKeySprintsRoute: typeof AppProjectsKeySprintsRoute
   AppProjectsKeyTimelineRoute: typeof AppProjectsKeyTimelineRoute
@@ -935,10 +935,10 @@ interface AppProjectsKeyRouteChildren {
 }
 
 const AppProjectsKeyRouteChildren: AppProjectsKeyRouteChildren = {
-  AppProjectsKeyTabRoute: AppProjectsKeyTabRoute,
   AppProjectsKeyBoardRoute: AppProjectsKeyBoardRoute,
   AppProjectsKeyCalendarRoute: AppProjectsKeyCalendarRoute,
   AppProjectsKeyListRoute: AppProjectsKeyListRoute,
+  AppProjectsKeyPlanningRoute: AppProjectsKeyPlanningRoute,
   AppProjectsKeySettingsRoute: AppProjectsKeySettingsRoute,
   AppProjectsKeySprintsRoute: AppProjectsKeySprintsRoute,
   AppProjectsKeyTimelineRoute: AppProjectsKeyTimelineRoute,

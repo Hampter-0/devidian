@@ -267,6 +267,13 @@
       "when": 1798169920303,
       "tag": "0037_planning_poker",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1798171363733,
+      "tag": "0038_meetings",
+      "breakpoints": true
     }
   ]
 }

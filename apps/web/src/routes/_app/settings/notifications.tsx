@@ -2,6 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { z } from "zod";
 import { isAdmin } from "../../../features/auth/roles.js";
 import { NotificationSettingsForm } from "../../../features/notifications/components/NotificationSettingsForm.js";
+import { CalendarLink } from "../../../features/planning/components/CalendarLink.js";
+import { getCalendarFeed } from "../../../features/planning/planning.api.js";
 import { getNotificationSettings } from "../../../features/notifications/notification-settings.api.js";
 import { cn } from "../../../lib/cn.js";
 
@@ -16,14 +18,18 @@ export const Route = createFileRoute("/_app/settings/notifications")({
     if (deps.workspace && isAdmin(context.user)) {
       return { scope: "workspace" as const, page: await getNotificationSettings("workspace") };
     }
-    return { scope: "own" as const, page: await getNotificationSettings("own") };
+    if (context.user.role === "guest") {
+      return { scope: "own" as const, page: await getNotificationSettings("own") };
+    }
+    const [page, feed] = await Promise.all([getNotificationSettings("own"), getCalendarFeed()]);
+    return { scope: "own" as const, page, feed };
   },
   component: NotificationsTab,
 });
 
 function NotificationsTab() {
   const { user } = Route.useRouteContext();
-  const { scope, page } = Route.useLoaderData();
+  const { scope, page, feed } = Route.useLoaderData();
   return (
     <div className="space-y-8">
       {isAdmin(user) && (
@@ -56,6 +62,7 @@ function NotificationsTab() {
         </div>
       )}
       <NotificationSettingsForm key={scope} scope={scope} initial={page} />
+      {feed && <CalendarLink initial={feed} />}
     </div>
   );
 }

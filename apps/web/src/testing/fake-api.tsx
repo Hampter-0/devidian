@@ -17,6 +17,7 @@ import { fakeMembersState, membersResponse, type FakeMembersState } from "./fake
 import { fieldsResponse } from "./fake-fields.js";
 import { myTasksResponse } from "./fake-my-tasks.js";
 import { templatesResponse, type FakeTemplatesState } from "./fake-templates.js";
+import { calendarFeedResponse } from "./fake-planning.js";
 import { fakeSeat } from "./fake-poker.js";
 import { projectsResponse, type FakeProjectsState } from "./fake-projects.js";
 import type { FakeStoriesState } from "./fake-comments.js";
@@ -132,6 +133,7 @@ function respond(state: FakeApiState, url: string, method: string, body: unknown
     accountResponse(state, route, body) ??
     searchResponse(state, url) ??
     notificationSettingsResponse(state, url, method, body) ??
+    calendarFeedResponse(state, url, method, body) ??
     membersResponse(state, url, method, body) ??
     vaultResponse(state, url, method, body) ??
     teamsResponse(state, url, method, body) ??
@@ -209,6 +211,9 @@ export function installFakeApi(initial: Partial<Omit<FakeApiState, "requests">> 
     accounts: [{ id: "credential-1", providerId: "credential" }],
     workspace: { name: "Company", logoUrl: null },
     poker: { taskId: null, deck: "points", revealed: false, seats: [fakeSeat(testUser)] },
+    meetings: [],
+    meetingChanges: {},
+    calendarFeed: { url: null, tasks: false },
     backups: {
       state: "on",
       running: false,

@@ -81,6 +81,9 @@ function Inbox() {
           openTask(taskRef(task.projectKey, task.number), item.id, hash ?? "");
         }}
         onOpenVaultItem={openVaultItem}
+        onOpenMeeting={({ projectKey }) =>
+          void navigate({ to: "/projects/$key/planning", params: { key: projectKey } })
+        }
         onOpenSprint={({ projectKey }) =>
           void navigate({ to: "/projects/$key/sprints", params: { key: projectKey } })
         }

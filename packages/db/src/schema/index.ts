@@ -26,3 +26,11 @@ export { note, vault, vaultFile, vaultFolder, noteVersion } from "./vault.js";
 export { noteComment, shareLevel, vaultShare } from "./vault-sharing.js";
 export { projectTemplate, projectTemplateFile } from "./project-template.js";
 export { pokerSeat, pokerTable } from "./poker.js";
+export {
+  calendarFeed,
+  meeting,
+  meetingChange,
+  meetingInvite,
+  meetingPerson,
+  meetingTeam,
+} from "./meeting.js";

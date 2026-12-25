@@ -7,6 +7,12 @@ function defaultFrom(appUrl: string) {
   return `${APP_NAME} <noreply@${new URL(appUrl).hostname}>`;
 }
 
+// Only the address, without the name in front of it.
+export function senderAddress(env: Env) {
+  const from = env.MAIL_FROM ?? defaultFrom(env.APP_URL);
+  return /<([^>]+)>/.exec(from)?.[1] ?? from;
+}
+
 export function createMailer(env: Env, logger: Logger): Mailer {
   if (!env.SMTP_HOST) {
     return createLogMailer(logger, env.NODE_ENV !== "production");

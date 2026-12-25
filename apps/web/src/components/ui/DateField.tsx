@@ -20,8 +20,8 @@ export function DateField({ label, value, from, onChange }: DateFieldProps) {
   const today = todayIsoDate();
   const shown = plainDate(value, today);
   return (
-    <div className="flex-1 space-y-2">
-      <span className="block text-sm font-medium">{label}</span>
+    <div className="flex-1">
+      <span className="block text-sm/6 font-medium">{label}</span>
       <Popover.Root open={open} onOpenChange={setOpen}>
         <Popover.Trigger asChild>
           <Button
