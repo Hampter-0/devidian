@@ -2,11 +2,17 @@ import tailwindcss from "@tailwindcss/vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
+import { logos } from "./logos-plugin.js";
 
 const API_URL = "http://localhost:3000";
 
 export default defineConfig({
-  plugins: [tanstackRouter({ target: "react", autoCodeSplitting: true }), react(), tailwindcss()],
+  plugins: [
+    tanstackRouter({ target: "react", autoCodeSplitting: true }),
+    react(),
+    tailwindcss(),
+    logos(),
+  ],
   // favicons, PWA icons and the manifest are shared with the landing site later on
   publicDir: "../../public",
   server: {

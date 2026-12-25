@@ -76,6 +76,16 @@ describe("diagrams from code", () => {
     });
   });
 
+  it("shows logos by the names people use, and an icon for what it doesn't know", async () => {
+    const text = "Data [icon: postgres]\nBox [icon: hampter]\nFruit [icon: apple]";
+    const { root } = await open({ nodes: [{ ...diagram, text }], edges: [] });
+    await within(root).findByText("Data", {}, slow);
+    const logos = [...root.querySelectorAll("img")].map((logo) => logo.getAttribute("src"));
+    expect(logos).toEqual(["/logos/postgresql.svg"]);
+    expect(root.querySelector(".lucide-shapes")).not.toBeNull();
+    expect(root.querySelector(".lucide-apple")).not.toBeNull();
+  });
+
   it("starts from an example out of the insert menu", async () => {
     const { root, saved } = await open({ nodes: [], edges: [] });
     root.focus();

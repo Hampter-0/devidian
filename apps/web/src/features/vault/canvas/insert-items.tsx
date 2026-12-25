@@ -1,6 +1,7 @@
 import { CANVAS_DEVICES, CANVAS_DIAGRAMS } from "@devidian/shared";
 import {
   AppWindow,
+  Boxes,
   ChartNetwork,
   Code,
   CodeXml,
@@ -24,6 +25,7 @@ import { DEVICE_NAMES, SHAPE_NAMES, SHAPES } from "./canvas-names.js";
 import { EXAMPLES } from "./diagrams/examples.js";
 import { DIAGRAM_NAMES } from "./diagrams/names.js";
 import { STARTERS } from "./diagrams/starters.js";
+import { LOGO_NAMES, withoutPrefix } from "./logos.js";
 import {
   NEW_CODE,
   newDevice,
@@ -74,6 +76,11 @@ const iconItem = (name: string): InsertItem => ({
   make: () => newIcon(name),
 });
 
+const logoItem = (name: string): InsertItem => ({
+  ...iconItem(name),
+  label: withoutPrefix(name),
+});
+
 const REST = ICON_NAMES.filter((name) => !COMMON_ICONS.includes(name));
 
 export const CATEGORIES: InsertCategory[] = [
@@ -121,6 +128,13 @@ export const CATEGORIES: InsertCategory[] = [
     items: [...COMMON_ICONS, ...REST].map(iconItem),
   },
   {
+    id: "logos",
+    label: "Tech logo",
+    description: `Languages, databases and clouds, ${String(Math.floor(LOGO_NAMES.length / 100) * 100)}+ logos`,
+    icon: <Boxes />,
+    items: LOGO_NAMES.map(logoItem),
+  },
+  {
     id: "devices",
     label: "Device frame",
     description: "Phone, tablet, desktop and browser",
@@ -155,6 +169,7 @@ export function findItems(query: string) {
     ...itemsOf("shapes"),
     ...itemsOf("devices"),
     ...itemsOf("icons"),
+    ...itemsOf("logos"),
   ];
   const found = all.filter(({ label }) => {
     const name = label.toLowerCase().replaceAll("-", " ");
