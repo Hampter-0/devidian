@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, type RefObject } from "react";
 
 // Leaves room for the bars that lie over the canvas.
 export const FIT = {
-  padding: { top: "28px", right: "72px", bottom: "76px", left: "28px" },
+  padding: { top: "64px", right: "28px", bottom: "76px", left: "76px" },
   maxZoom: 1,
 } as const;
 const FIT_EMBEDDED = { padding: "16px", maxZoom: 1 } as const;

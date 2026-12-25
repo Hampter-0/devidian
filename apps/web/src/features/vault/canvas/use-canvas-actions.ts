@@ -1,0 +1,164 @@
+import { attachmentPath, CANVAS_TEXT_MAX } from "@devidian/shared";
+import { useReactFlow } from "@xyflow/react";
+import type { RefObject } from "react";
+import { showProblem } from "../../../components/ui/toasts.js";
+import { pickFiles } from "../../../lib/pick-files.js";
+import { canvasIn, readClipboard, textOf, writeClipboard } from "./canvas-clipboard.js";
+import { fittingText } from "./fit-text.js";
+import { nextFigureName } from "./canvas-groups.js";
+import { GRID } from "./canvas-model.js";
+import { sizeOfNew } from "./drop-place.js";
+import { copyPicture, savePicture, type PictureType } from "./export-image.js";
+import type { InsertItem } from "./insert-items.js";
+import { newFigure, NEW_TEXT, type NewNode } from "./new-items.js";
+import type { Place } from "./sketch-path.js";
+import type { DrawingState } from "./use-drawing.js";
+
+// Sends files on their way and says what each became.
+export type UploadImages = (
+  files: File[],
+  onDone: (file: { id: string; name: string }) => void,
+) => void;
+
+const TYPED_IN = new Set(["shape", "text", "table", "code"]);
+const WIDEST = 480;
+
+interface ActionsInput {
+  root: RefObject<HTMLElement | null>;
+  state: DrawingState;
+  title: string;
+  onEdit: (id: string) => void;
+  onUpload?: UploadImages;
+}
+
+function loadImage(src: string) {
+  const image = new Image();
+  image.src = src;
+  return image.decode().then(() => image);
+}
+
+export function useCanvasActions({ root, state, title, onEdit, onUpload }: ActionsInput) {
+  const flow = useReactFlow();
+
+  function put(item: NewNode, at: Place) {
+    const id = state.add(item, at);
+    if (TYPED_IN.has(item.kind)) {
+      onEdit(id);
+    }
+  }
+
+  function middle() {
+    const box = root.current?.getBoundingClientRect();
+    return flow.screenToFlowPosition({
+      x: (box?.left ?? 0) + (box?.width ?? 0) / 2,
+      y: (box?.top ?? 0) + (box?.height ?? 0) / 2,
+    });
+  }
+
+  function putAround(item: NewNode, { x, y }: Place) {
+    const { width, height } = sizeOfNew(item);
+    put(item, { x: x - width / 2, y: y - height / 2 });
+  }
+
+  function putInMiddle(item: NewNode) {
+    const at = middle();
+    const { width, height } = sizeOfNew(item);
+    const taken = () =>
+      state.drawing.nodes.some(
+        ({ position }) =>
+          Math.abs(position.x - at.x + width / 2) < GRID &&
+          Math.abs(position.y - at.y + height / 2) < GRID,
+      );
+    while (taken()) {
+      at.x += 2 * GRID;
+      at.y += 2 * GRID;
+    }
+    putAround(item, at);
+  }
+
+  async function putImage({ id, name }: { id: string; name: string }, at: Place) {
+    const src = attachmentPath(id);
+    try {
+      const { naturalWidth, naturalHeight } = await loadImage(src);
+      const scale = Math.min(1, WIDEST / Math.max(naturalWidth, naturalHeight));
+      const width = Math.max(1, Math.round(naturalWidth * scale));
+      const height = Math.max(1, Math.round(naturalHeight * scale));
+      putAround({ kind: "image", color: "default", text: name, src, width, height }, at);
+    } catch {
+      showProblem(`Could not show ${name}`);
+    }
+  }
+
+  function addImages(files: File[], at = middle()) {
+    const images = files.filter(({ type }) => type.startsWith("image/"));
+    if (images.length === 0 || !onUpload) {
+      return false;
+    }
+    let placed = 0;
+    onUpload(images, (file) => {
+      const by = placed * 2 * GRID;
+      placed += 1;
+      void putImage(file, { x: at.x + by, y: at.y + by });
+    });
+    return true;
+  }
+
+  function insert(item: InsertItem) {
+    if (item.make) {
+      putInMiddle(item.make());
+    }
+    if (item.action === "figure") {
+      putInMiddle(newFigure(nextFigureName(state.drawing.nodes)));
+    }
+    if (item.action === "image") {
+      pickFiles((files) => addImages(files), { imagesOnly: true });
+    }
+  }
+
+  // Something from a canvas comes as it was, and other words become text.
+  function pasteText(text: string) {
+    const part = canvasIn(text);
+    if (part) {
+      state.paste(part);
+      return;
+    }
+    if (text.trim()) {
+      const words = { ...NEW_TEXT, text: text.trim().slice(0, CANVAS_TEXT_MAX) };
+      state.add(fittingText(words), middle());
+    }
+  }
+
+  async function withPicture(make: (element: HTMLElement) => Promise<void>) {
+    try {
+      if (root.current) {
+        await make(root.current);
+      }
+    } catch {
+      showProblem("Could not make the picture");
+    }
+  }
+
+  const copy = () => writeClipboard(textOf(state.chosen()));
+
+  return {
+    put,
+    putAround,
+    insert,
+    addImages,
+    pasteText,
+    copy,
+    cut: async () => {
+      await copy();
+      state.remove();
+    },
+    paste: async () => {
+      pasteText(await readClipboard());
+    },
+    copyPicture: (type: PictureType) =>
+      withPicture((element) => copyPicture(element, state.drawing, type)),
+    savePicture: (type: PictureType, onlyChosen = false) =>
+      withPicture((element) => savePicture(element, state.drawing, title, type, onlyChosen)),
+  };
+}
+
+export type CanvasActions = ReturnType<typeof useCanvasActions>;

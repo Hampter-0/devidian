@@ -7,10 +7,13 @@ import {
 } from "@xyflow/react";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { createHistory } from "./canvas-history.js";
-import { grouped, reordered, ungrouped } from "./canvas-groups.js";
+import { bundled, unbundled, wholeBundles } from "./canvas-bundles.js";
+import { fitted, grouped, reordered, ungrouped, type Order } from "./canvas-groups.js";
+import { withLine, withLooseEnd, type LineEnd } from "./canvas-lines.js";
 import {
   chosenPart,
   groupsFirst,
+  tidied,
   intoGroups,
   toCanvas,
   toDrawing,
@@ -20,11 +23,16 @@ import {
   withoutChosen,
   withSelection,
   withPart,
+  withItem,
+  withPoints,
+  itemOf,
   type Drawing,
   type FlowEdge,
   type FlowNode,
 } from "./canvas-model.js";
+import { chosenNodeIds, shifted, stretched, withCopyLeft, type Box } from "./canvas-moves.js";
 import { newEdge, type NewNode } from "./new-items.js";
+import type { Place } from "./sketch-path.js";
 
 const NUDGE = { x: 20, y: 20 };
 
@@ -57,10 +65,15 @@ export function useDrawing(canvas: Canvas, onChange: (canvas: string) => void) {
     }
   }
 
-  function add(item: NewNode, at: { x: number; y: number }) {
+  function add(item: NewNode, at: Place, selected = true) {
     const id = crypto.randomUUID();
     const place = { id, x: Math.round(at.x), y: Math.round(at.y), parentId: null };
-    const node = toFlowNode({ ...item, ...place }, true);
+    const node = {
+      ...toFlowNode({ ...item, ...place }, selected),
+      // Without a size it is hidden until it is measured, and you can't type in what is hidden.
+      initialWidth: 200,
+      initialHeight: 80,
+    };
     setDrawing((before) => {
       const { nodes, edges } = unselected(before);
       return { nodes: intoGroups(groupsFirst([...nodes, node]), new Set([id])), edges };
@@ -78,17 +91,28 @@ export function useDrawing(canvas: Canvas, onChange: (canvas: string) => void) {
       show(history.redo());
     },
     add,
-    onNodesChange: (changes: NodeChangeset<FlowNode>) => {
-      setDrawing((before) => ({
-        ...before,
-        nodes: changes.applyTo(before.nodes),
-      }));
+    // Alone selects only the thing itself and not what it is bundled with.
+    onNodesChange: (changes: NodeChangeset<FlowNode>, alone: boolean) => {
+      setDrawing((before) => {
+        let { nodes } = withPoints({ ...before, nodes: changes.applyTo(before.nodes) });
+        const picked = nodes.some(({ selected }, index) => {
+          return selected && !before.nodes[index]?.selected;
+        });
+        if (picked && !alone) {
+          nodes = wholeBundles(nodes);
+        }
+        return { ...before, nodes };
+      });
     },
     onEdgesChange: (changes: EdgeChangeset<FlowEdge>) => {
-      setDrawing((before) => ({
-        ...before,
-        edges: changes.applyTo(before.edges),
-      }));
+      setDrawing((before) => {
+        const next = withPoints({ ...before, edges: changes.applyTo(before.edges) });
+        const picked = next.edges.some(({ selected }) => selected);
+        if (!picked) {
+          return next;
+        }
+        return { ...next, nodes: wholeBundles(next.nodes) };
+      });
     },
     dropped: (ids: string[]) => {
       setDrawing((before) => ({ ...before, nodes: intoGroups(before.nodes, new Set(ids)) }));
@@ -104,6 +128,32 @@ export function useDrawing(canvas: Canvas, onChange: (canvas: string) => void) {
         ...before,
         edges: reconnectEdge(edge, connection, before.edges, { shouldReplaceId: false }),
       }));
+      setDrawing(tidied);
+    },
+    addLine: (from: LineEnd, to: LineEnd, end: CanvasEdge["end"]) => {
+      setDrawing((before) => withLine(before, from, to, end));
+    },
+    loosen: (edge: FlowEdge, end: "source" | "target", place: Place) => {
+      setDrawing((before) => withLooseEnd(before, edge, end, place));
+    },
+    // While it is busy, nothing is saved yet.
+    shift: (ids: string[], by: Place, busy = false) => {
+      setDrawing((before) => {
+        const next = shifted(before, new Set(ids), by, busy);
+        if (busy) {
+          return next;
+        }
+        return { ...next, nodes: intoGroups(next.nodes, new Set(ids)) };
+      });
+    },
+    nudge: (by: Place) => {
+      setDrawing((before) => shifted(before, chosenNodeIds(before), by));
+    },
+    stretch: (before: Drawing, from: Box, to: Box, busy: boolean) => {
+      setDrawing(stretched(before, from, to, busy));
+    },
+    leaveCopy: () => {
+      setDrawing(withCopyLeft);
     },
     changeNodes: (ids: string[], change: (item: CanvasNode) => CanvasNode) => {
       setDrawing((before) => ({
@@ -112,7 +162,7 @@ export function useDrawing(canvas: Canvas, onChange: (canvas: string) => void) {
           if (!ids.includes(node.id)) {
             return node;
           }
-          return { ...node, data: { item: change(node.data.item) } };
+          return withItem(node, change(itemOf(node)));
         }),
       }));
     },
@@ -155,7 +205,44 @@ export function useDrawing(canvas: Canvas, onChange: (canvas: string) => void) {
     ungroup: () => {
       setDrawing(ungrouped);
     },
-    reorder: (to: "front" | "back") => {
+    bundle: () => {
+      setDrawing(bundled);
+    },
+    unbundle: () => {
+      setDrawing(unbundled);
+    },
+    fit: () => {
+      setDrawing(fitted);
+    },
+    select: (...ids: string[]) => {
+      setDrawing(({ nodes, edges }) => {
+        const next = withPoints({
+          nodes: nodes.map((node) => ({ ...node, selected: ids.includes(node.id) })),
+          edges: edges.map((edge) => ({ ...edge, selected: ids.includes(edge.id) })),
+        });
+        return { ...next, nodes: wholeBundles(next.nodes) };
+      });
+    },
+    drop: (id: string) => {
+      setDrawing(({ nodes, edges }) => ({
+        nodes: nodes.filter((node) => node.id !== id),
+        edges: edges.filter(({ source, target }) => source !== id && target !== id),
+      }));
+    },
+    // Makes another kind of thing of it, in the same place.
+    turnInto: (id: string, item: NewNode) => {
+      setDrawing((before) => ({
+        ...before,
+        nodes: before.nodes.map((node) => {
+          if (node.id !== id) {
+            return node;
+          }
+          const { x, y, parentId } = itemOf(node);
+          return toFlowNode({ ...item, id, x, y, parentId }, true);
+        }),
+      }));
+    },
+    reorder: (to: Order) => {
       setDrawing((before) => reordered(before, to));
     },
     selectAll: () => {

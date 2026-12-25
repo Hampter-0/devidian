@@ -2,7 +2,6 @@ import {
   NOTE_CONTENT_MAX,
   NOTE_TITLE_MAX,
   noteTitleFrom,
-  type Canvas,
   type VaultImport,
 } from "@devidian/shared";
 import { strFromU8 } from "fflate";
@@ -11,7 +10,8 @@ import type { StoredFolder } from "../vault/vault-view.js";
 import { convertLinks, type Places } from "./convert-links.js";
 import { nameGiver } from "./file-names.js";
 import { readFrontmatter } from "./frontmatter.js";
-import { fromJsonCanvas } from "./json-canvas.js";
+import { withImportedImages } from "./canvas-images.js";
+import { fromJsonCanvas, type ReadCanvas } from "./json-canvas.js";
 import type { PackedFile } from "./read-zip.js";
 import type { NewContents, WholeNote } from "./vault-zip.repository.js";
 
@@ -126,7 +126,7 @@ export function buildImport(
 
   const giveTitle = nameGiver();
   titles.forEach((title) => giveTitle(title));
-  const drawings = new Map<string, Canvas>();
+  const drawings = new Map<string, ReadCanvas>();
   const drafts = new Map<string, WholeNote & { folder: string }>();
 
   function addNote(path: string, changes: Partial<WholeNote> & { title: string }) {
@@ -171,7 +171,7 @@ export function buildImport(
     const base = withoutExtension(path);
     addNote(base, { title: title ?? posix.basename(base), properties, content });
   }
-  for (const [path, canvas] of drawings) {
+  for (const [path, { canvas }] of drawings) {
     const beside = drafts.get(lower(path));
     if (beside) {
       beside.canvas = canvas;
@@ -198,8 +198,10 @@ export function buildImport(
       return file;
     },
   };
-  const notes = [...drafts.values()].map(({ folder, ...draft }) => ({
+  const drawingAt = new Map([...drawings].map(([path, drawing]) => [lower(path), drawing]));
+  const notes = [...drafts].map(([path, { folder, ...draft }]) => ({
     ...draft,
+    canvas: withImportedImages(drawingAt.get(path), places.fileAt),
     folderId: idOfFolder(folder),
     content: convertLinks(draft.content, folder, places),
   }));

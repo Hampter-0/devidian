@@ -11,6 +11,7 @@ import {
   vaultFile,
   type Database,
 } from "@devidian/db";
+import { showsFile } from "./shows-file.js";
 
 interface NewVaultFile {
   vaultId: string;
@@ -42,12 +43,12 @@ export function createVaultFilesRepository(db: Database): VaultFilesRepository {
   const isShown = sql`(exists (
     select 1 from ${note}
     where ${note.vaultId} = ${vaultFile.vaultId}
-      and position(${vaultFile.id}::text in ${note.content}) > 0
+      and ${showsFile(vaultFile.id, note)}
   ) or exists (
     select 1 from ${noteVersion}
     inner join ${note} on ${note.id} = ${noteVersion.noteId}
     where ${note.vaultId} = ${vaultFile.vaultId}
-      and position(${vaultFile.id}::text in ${noteVersion.content}) > 0
+      and ${showsFile(vaultFile.id, noteVersion)}
   ))`;
 
   return {
@@ -77,7 +78,7 @@ export function createVaultFilesRepository(db: Database): VaultFilesRepository {
       db
         .select({ id: note.id, folderId: note.folderId })
         .from(note)
-        .where(and(eq(note.vaultId, vaultId), sql`position(${id}::text in ${note.content}) > 0`)),
+        .where(and(eq(note.vaultId, vaultId), showsFile(id, note))),
     markUnused: async (now) => {
       await db
         .update(vaultFile)

@@ -1,13 +1,14 @@
 import {
   boundsOf,
   groupsFirst,
+  placeOf,
   toFlowNode,
   withParent,
   type Drawing,
   type FlowNode,
 } from "./canvas-model.js";
 
-const ROOM = { side: 30, top: 50 };
+const ROOM = { side: 30, top: 30 };
 
 // What can go in a new group: what is selected, but not what stays in a group that is selected too.
 function looseIn(nodes: FlowNode[]) {
@@ -24,7 +25,16 @@ export function canGroup({ nodes }: Drawing) {
   return looseIn(nodes).length > 0;
 }
 
-// Draws a group around what is selected.
+export function nextFigureName(nodes: FlowNode[]) {
+  const names = new Set(nodes.map(({ data }) => data.item.text));
+  let number = 1;
+  while (names.has(`Figure ${String(number)}`)) {
+    number += 1;
+  }
+  return `Figure ${String(number)}`;
+}
+
+// Draws a figure around what is selected.
 export function grouped(drawing: Drawing): Drawing {
   const { nodes } = drawing;
   const chosen = looseIn(nodes);
@@ -36,7 +46,7 @@ export function grouped(drawing: Drawing): Drawing {
     {
       id: crypto.randomUUID(),
       kind: "group",
-      text: "Group",
+      text: nextFigureName(nodes),
       color: "gray",
       parentId: null,
       x: x - ROOM.side,
@@ -56,7 +66,7 @@ export function grouped(drawing: Drawing): Drawing {
   return { nodes: groupsFirst([group, ...inside]), edges };
 }
 
-// Takes the selected groups away and leaves what is in them.
+// Takes the selected figures away and leaves what is in them.
 export function ungrouped(drawing: Drawing): Drawing {
   const { nodes, edges } = drawing;
   const gone = new Set(
@@ -75,11 +85,57 @@ export function ungrouped(drawing: Drawing): Drawing {
   };
 }
 
-export function reordered(drawing: Drawing, to: "front" | "back"): Drawing {
+export type Order = "front" | "back" | "forward" | "backward";
+
+// One step past the nearest thing that isn't selected.
+function stepped(nodes: FlowNode[], by: 1 | -1) {
+  const next = [...nodes];
+  const places = next.map((_, index) => index);
+  if (by === 1) {
+    places.reverse();
+  }
+  for (const index of places) {
+    const [node, other] = [next[index], next[index + by]];
+    if (node?.selected && other && !other.selected) {
+      next[index] = other;
+      next[index + by] = node;
+    }
+  }
+  return next;
+}
+
+export function reordered(drawing: Drawing, to: Order): Drawing {
   const chosen = drawing.nodes.filter(({ selected }) => selected);
   const others = drawing.nodes.filter(({ selected }) => !selected);
-  if (to === "front") {
-    return { ...drawing, nodes: groupsFirst([...others, ...chosen]) };
+  const orders: Record<Order, () => FlowNode[]> = {
+    front: () => [...others, ...chosen],
+    back: () => [...chosen, ...others],
+    forward: () => stepped(drawing.nodes, 1),
+    backward: () => stepped(drawing.nodes, -1),
+  };
+  return { ...drawing, nodes: groupsFirst(orders[to]()) };
+}
+
+// Makes the selected figures as big as what is in them.
+export function fitted(drawing: Drawing): Drawing {
+  let { nodes } = drawing;
+  for (const { id, type, selected } of nodes) {
+    const inside = nodes.filter(({ parentId }) => parentId === id);
+    if (type === "group" && selected && inside.length > 0) {
+      const box = boundsOf(inside, nodes);
+      const [x, y] = [box.x - ROOM.side, box.y - ROOM.top];
+      nodes = nodes.map((node) => {
+        if (node.id === id) {
+          const width = box.width + 2 * ROOM.side;
+          return { ...node, position: { x, y }, width, height: box.height + ROOM.top + ROOM.side };
+        }
+        if (node.parentId !== id) {
+          return node;
+        }
+        const place = placeOf(node, drawing.nodes);
+        return { ...node, position: { x: place.x - x, y: place.y - y } };
+      });
+    }
   }
-  return { ...drawing, nodes: groupsFirst([...chosen, ...others]) };
+  return { ...drawing, nodes };
 }

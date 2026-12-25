@@ -1,6 +1,7 @@
 import { eq, note, vault, vaultFile, vaultFolder } from "@devidian/db";
 import {
   attachmentIdsIn,
+  canvasFileIds,
   changeCanvasText,
   fillMarkdown,
   fillTitle,
@@ -10,6 +11,8 @@ import {
   withAttachmentIds,
   type NoteProperty,
   type ProjectWords,
+  withCanvasFileIds,
+  type Canvas,
 } from "@devidian/shared";
 import type { Building } from "./build-project.js";
 import { inBatches } from "./in-batches.js";
@@ -38,7 +41,18 @@ function freeTitle(title: string, taken: Set<string>) {
   return free;
 }
 
-function noteRows({ content, words, ids, actorId }: Building, vaultId: string) {
+function fillCanvas(canvas: Canvas | null, { words, ids }: Building) {
+  if (!canvas) {
+    return null;
+  }
+  return withCanvasFileIds(
+    changeCanvasText(canvas, (text) => fillVariables(text, words)),
+    ids,
+  );
+}
+
+function noteRows(building: Building, vaultId: string) {
+  const { content, words, ids, actorId } = building;
   const taken = new Set<string>();
   return content.notes.map((source) => ({
     id: ids.get(source.id),
@@ -47,7 +61,7 @@ function noteRows({ content, words, ids, actorId }: Building, vaultId: string) {
     title: freeTitle(fillTitle(source.title, words), taken),
     content: withAttachmentIds(fillMarkdown(source.content, words), ids),
     properties: source.properties.map((property) => fillProperty(property, words)),
-    canvas: source.canvas && changeCanvasText(source.canvas, (text) => fillVariables(text, words)),
+    canvas: fillCanvas(source.canvas, building),
     createdById: actorId,
     updatedById: actorId,
   }));
@@ -61,7 +75,12 @@ export async function writeVault(building: Building) {
   }
   const [home] = await tx.insert(vault).values({ projectId }).returning({ id: vault.id });
   const vaultId = home?.id ?? "";
-  const shown = new Set(notes.flatMap((source) => attachmentIdsIn(source.content)));
+  const shown = new Set(
+    notes.flatMap((source) => [
+      ...attachmentIdsIn(source.content),
+      ...canvasFileIds(source.canvas),
+    ]),
+  );
   const own = files.filter(({ sourceId }) => shown.has(sourceId));
   [...folders, ...notes].forEach(({ id }) => ids.set(id, crypto.randomUUID()));
   own.forEach(({ sourceId }) => ids.set(sourceId, crypto.randomUUID()));
