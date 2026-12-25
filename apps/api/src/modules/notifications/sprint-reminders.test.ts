@@ -1,4 +1,5 @@
 import type { InboxNotification, Sprint, Task, Team } from "@devidian/shared";
+import { eq, user } from "@devidian/db";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { addUser } from "../../testing/members-fixture.js";
 import {
@@ -84,6 +85,11 @@ describe("reminders of a sprint", () => {
 
   it("reach people through their team, once, and nobody else", async () => {
     const hampter = await addUser(world, "Hampter", "member");
+    // Without one it is the time zone of the server.
+    await world.db
+      .update(user)
+      .set({ timezone: "Europe/Amsterdam" })
+      .where(eq(user.id, hampter.id));
     const other = await addUser(world, "Hampter Outside", "member");
     const team = (
       await world.call(world.jane, "POST", "/api/teams", { name: "Care" })
