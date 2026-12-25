@@ -66,6 +66,10 @@ import {
 import { createNoteSearchRepository } from "./modules/search/note-search.repository.js";
 import { createSearchService, type SearchService } from "./modules/search/search.service.js";
 import { createTaskSearchRepository } from "./modules/search/task-search.repository.js";
+import { backupDirOf } from "./modules/backups/backup-dir.js";
+import { createBackupStore } from "./modules/backups/backup-store.js";
+import { createBackupsService, type BackupsService } from "./modules/backups/backups.service.js";
+import { createPgTools } from "./modules/backups/pg-tools.js";
 import { createCanvasRepository } from "./modules/vault/canvas.repository.js";
 import { createCanvasService, type CanvasService } from "./modules/vault/canvas.service.js";
 import { createFoldersRepository } from "./modules/vault/folders.repository.js";
@@ -149,6 +153,7 @@ export interface Services extends NotificationServices {
   sections: SectionsService;
   sprints: SprintsService;
   search: SearchService;
+  backups: BackupsService;
   vault: VaultService;
   canvas: CanvasService;
   transfers: TransfersService;
@@ -180,6 +185,7 @@ export function createServices(
   mailer: Mailer = createMailer(env, logger),
 ): Services {
   const imageStorage = createImageStorage(env.DATA_DIR);
+  const tools = createPgTools(env.DATABASE_URL);
   const fileStorage = createFileStorage(env.DATA_DIR);
   const files = createStoredFiles(db, fileStorage, env.MAX_UPLOAD_MB * 1024 * 1024);
   const accountRepository = createAccountRepository(db);
@@ -271,6 +277,15 @@ export function createServices(
     projects: createProjectsService(projectsRepository, templatesRepository),
     projectTemplates: createProjectTemplatesService(templatesRepository, projectsRepository),
     sections: createSectionsService(projectsRepository, sectionsRepository),
+    backups: createBackupsService({
+      store: createBackupStore({ dataDir: env.DATA_DIR, backupDir: backupDirOf(env), tools }),
+      tools,
+      kept: env.BACKUPS_KEPT,
+      time: env.BACKUP_TIME,
+      onError: (error) => {
+        logger.error(error, "could not make a backup");
+      },
+    }),
     vault: createVaultService({
       vaultOf,
       homes,

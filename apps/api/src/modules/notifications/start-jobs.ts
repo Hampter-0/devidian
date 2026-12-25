@@ -29,6 +29,7 @@ function repeat(app: FastifyInstance, name: string, every: number, job: () => Pr
 type JobServices = Pick<
   Services,
   | "attachments"
+  | "backups"
   | "vaultFiles"
   | "projectTemplates"
   | "dailyTasks"
@@ -39,6 +40,7 @@ type JobServices = Pick<
 // Mornings and reminders come at a different time in every time zone, so these look often.
 export function startJobs(app: FastifyInstance, services: JobServices) {
   repeat(app, "daily tasks", 10 * MINUTE, () => services.dailyTasks.run());
+  repeat(app, "backups", 10 * MINUTE, () => services.backups.run());
   repeat(app, "unused files", 60 * MINUTE, async () => {
     await services.vaultFiles.cleanUp();
     await services.projectTemplates.cleanUp();

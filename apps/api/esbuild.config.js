@@ -1,9 +1,9 @@
 import { build } from "esbuild";
 
-// Bundles the API and every dependency into one file, so the Docker image needs no node_modules.
+// Bundles the API, and the command that puts back a backup, with every dependency, so the Docker image needs no node_modules.
 await build({
-  entryPoints: ["src/main.ts"],
-  outfile: "dist/main.js",
+  entryPoints: ["src/main.ts", "src/restore.ts"],
+  outdir: "dist",
   bundle: true,
   platform: "node",
   target: "node24",

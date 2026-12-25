@@ -65,9 +65,32 @@ MAIL_FROM="Devidian <noreply@example.com>"
 
 Port 465 uses TLS from the start; other ports upgrade with STARTTLS when the server supports it. Set `SMTP_SECURE=true` or `false` to override. Without `SMTP_HOST`, Devidian runs fine but can't send email.
 
-Attachments can be up to 100 MB each; set `MAX_UPLOAD_MB` in `.env` to change that. A reverse proxy in front of Devidian has a limit of its own (`client_max_body_size` in nginx) that needs to allow it too. Files are kept in the `devidian-data` volume, so back it up together with the database.
+Attachments can be up to 100 MB each; set `MAX_UPLOAD_MB` in `.env` to change that. A reverse proxy in front of Devidian has a limit of its own (`client_max_body_size` in nginx) that needs to allow it too. Files are kept in the `devidian-data` volume, and backups in `devidian-backups`.
 
 To let people sign in with GitHub, create an OAuth App at <https://github.com/settings/developers> with the callback URL `<APP_URL>/api/auth/callback/github`, then set `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` in `.env`. GitHub sign-in only works for people who already have an account: their verified GitHub email must match, or they link GitHub under Settings.
+
+### Backups
+
+Every night at 03:00 Devidian makes a backup of the database and all files, and keeps the last 14. Files that didn't change are shared between backups, so they don't take extra room. Set `BACKUP_TIME` and `BACKUPS_KEPT` in `.env` to change that; `BACKUPS_KEPT=0` turns it off. **Settings > Workspace** shows when the last one was made.
+
+A backup holds everything, also private projects and notes, so the app has no button to download one. Copy them to another computer or disk yourself, as a backup on a server that breaks is gone too:
+
+```sh
+docker compose -f docker-compose.prod.yml cp devidian:/app/backups ./backups
+```
+
+Run that every day from cron, for example, and sync the folder to somewhere else. Keep a copy of `.env` as well.
+
+To put one back, stop Devidian, list the backups and pick one:
+
+```sh
+docker compose -f docker-compose.prod.yml stop devidian
+docker compose -f docker-compose.prod.yml run --rm devidian node restore.js
+docker compose -f docker-compose.prod.yml run --rm devidian node restore.js devidian-2026-12-25T03-00-00Z
+docker compose -f docker-compose.prod.yml start devidian
+```
+
+It first makes a backup of how things are now, so you can always go back.
 
 ## Contributing
 

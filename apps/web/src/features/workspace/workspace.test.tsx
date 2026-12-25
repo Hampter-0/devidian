@@ -68,3 +68,26 @@ describe("workspace branding", () => {
     expect(screen.queryByLabelText("Workspace name")).toBeNull();
   });
 });
+
+describe("the backups", () => {
+  it("say when the last one was made, and can be started", async () => {
+    const api = installFakeApi();
+    renderApp("/settings/workspace");
+    expect(await screen.findByText("No backup yet", {}, slow)).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: "Back up now" }));
+    expect(await screen.findByText("Making a backup…")).toBeDefined();
+    const last = { madeAt: new Date().toISOString(), bytes: 5 * 1024 * 1024 };
+    api.backups = { ...api.backups, running: false, last, count: 1 };
+    expect(await screen.findByText(/Last backup just now, 5 MB/, {}, slow)).toBeDefined();
+  });
+
+  it("warn when they go wrong or can't be made", async () => {
+    const api = installFakeApi();
+    api.backups.failedAt = new Date().toISOString();
+    api.backups.state = "no-program";
+    renderApp("/settings/workspace");
+    expect(await screen.findByText(/went wrong/, {}, slow)).toBeDefined();
+    expect(screen.getByText(/doesn't have the program pg_dump/)).toBeDefined();
+    expect(screen.queryByRole("button", { name: "Back up now" })).toBeNull();
+  });
+});

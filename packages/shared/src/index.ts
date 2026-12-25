@@ -481,3 +481,4 @@ export {
   type CanvasShape,
   type SaveCanvasInput,
 } from "./canvas.js";
+export { backupsSchema, type Backups } from "./backups.js";
