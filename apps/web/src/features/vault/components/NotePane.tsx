@@ -1,6 +1,6 @@
 import { allows, propertyTags, type OpenNote, type Person } from "@devidian/shared";
 import { useRouter } from "@tanstack/react-router";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { UploadCards } from "../../../components/ui/files/UploadCards.js";
 import { useFileDrop } from "../../../components/ui/files/use-file-drop.js";
 import { EmbedContext, type EmbedProps } from "../../../components/ui/rich-text/embed-context.js";
@@ -26,6 +26,7 @@ import { CanvasPane } from "./CanvasPane.js";
 import { ChangedNotice } from "./ChangedNotice.js";
 import { DayBar } from "./DayBar.js";
 import { EmbeddedNote } from "./EmbeddedNote.js";
+import { HistoryDialog } from "./HistoryDialog.js";
 import { NoteBacklinks } from "./NoteBacklinks.js";
 import { NoteComments } from "./NoteComments.js";
 import { NoteFileViewer } from "./NoteFileViewer.js";
@@ -109,6 +110,7 @@ export function NotePane({ note, people, className, onClose, onReload }: NotePan
   }
   const item = { kind: "note" as const, id: note.id, name: note.title, parentId: note.folderId };
 
+  const [showingHistory, setShowingHistory] = useState(false);
   // Shows both as they are on the server, so what is typed or drawn here goes there first.
   async function reload() {
     await Promise.all([saver.flush(), drawing.saver.flush()]);
@@ -165,6 +167,9 @@ export function NotePane({ note, people, className, onClose, onReload }: NotePan
         view={view}
         wide={wide}
         onView={(next) => void chosen.setView(next)}
+        onHistory={() => {
+          setShowingHistory(true);
+        }}
         onRetry={() => {
           void saver.flush();
           void drawing.saver.flush();
@@ -227,6 +232,22 @@ export function NotePane({ note, people, className, onClose, onReload }: NotePan
           />
         )}
       </div>
+      {showingHistory && (
+        <EmbedContext.Provider value={renderEmbed}>
+          <EmbedTrailContext.Provider value={trail}>
+            <HistoryDialog
+              note={note}
+              onClose={() => {
+                setShowingHistory(false);
+              }}
+              onBeforeRestore={async () => {
+                await Promise.all([saver.flush(), drawing.saver.flush()]);
+              }}
+              onRestored={onReload}
+            />
+          </EmbedTrailContext.Provider>
+        </EmbedContext.Provider>
+      )}
       {files.viewing && (
         <NoteFileViewer text={state.text} file={files.viewing} onView={files.view} />
       )}

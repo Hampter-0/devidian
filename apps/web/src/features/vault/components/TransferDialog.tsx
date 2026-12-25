@@ -138,7 +138,8 @@ export function TransferDialog({ item }: { item: TreeItem }) {
         {readOnly && <Alert>You can only read this vault. Pick another one.</Alert>}
         {failed && <Alert>Could not open this vault. Try again.</Alert>}
         <p className="text-sm text-text-muted">
-          {canMove && "Moving keeps the comments, but ends who it was shared with here. "}
+          {canMove &&
+            "Moving keeps the comments, but not the history or who it was shared with here. "}
           Links to and from notes that stay behind stop working.
         </p>
       </div>

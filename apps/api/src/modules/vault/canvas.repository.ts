@@ -1,5 +1,6 @@
-import { and, eq, note, type Database } from "@devidian/db";
+import { eq, note, type Database } from "@devidian/db";
 import type { SaveCanvasInput } from "@devidian/shared";
+import { keepVersion, lockNote } from "./keep-version.js";
 
 export interface CanvasRepository {
   // False when someone else saved it in the meantime.
@@ -8,18 +9,23 @@ export interface CanvasRepository {
 
 export function createCanvasRepository(db: Database): CanvasRepository {
   return {
-    save: async (vaultId, id, { canvas, version }, userId) => {
-      const saved = await db
-        .update(note)
-        .set({
-          canvas,
-          canvasVersion: version + 1,
-          updatedById: userId,
-          updatedAt: new Date(),
-        })
-        .where(and(eq(note.vaultId, vaultId), eq(note.id, id), eq(note.canvasVersion, version)))
-        .returning({ id: note.id });
-      return saved.length > 0;
-    },
+    save: (vaultId, id, { canvas, version }, userId) =>
+      db.transaction(async (tx) => {
+        const row = await lockNote(tx, vaultId, id);
+        if (row?.canvasVersion !== version) {
+          return false;
+        }
+        await keepVersion(tx, row, userId);
+        await tx
+          .update(note)
+          .set({
+            canvas,
+            canvasVersion: version + 1,
+            updatedById: userId,
+            updatedAt: new Date(),
+          })
+          .where(eq(note.id, id));
+        return true;
+      }),
   };
 }

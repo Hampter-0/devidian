@@ -244,6 +244,7 @@ export function installFakeApi(initial: Partial<Omit<FakeApiState, "requests">> 
     },
     shares: [],
     comments: [],
+    versions: [],
     sharedVaults: [],
     ...initial,
   };

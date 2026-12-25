@@ -253,6 +253,13 @@
       "when": 1798158616736,
       "tag": "0035_note_canvas",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1798165997400,
+      "tag": "0036_note_versions",
+      "breakpoints": true
     }
   ]
 }

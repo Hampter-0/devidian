@@ -5,6 +5,7 @@ import {
   isNull,
   lt,
   note,
+  noteVersion,
   sql,
   storedFile,
   vaultFile,
@@ -38,11 +39,16 @@ export interface VaultFilesRepository {
 }
 
 export function createVaultFilesRepository(db: Database): VaultFilesRepository {
-  const isShown = sql`exists (
+  const isShown = sql`(exists (
     select 1 from ${note}
     where ${note.vaultId} = ${vaultFile.vaultId}
       and position(${vaultFile.id}::text in ${note.content}) > 0
-  )`;
+  ) or exists (
+    select 1 from ${noteVersion}
+    inner join ${note} on ${note.id} = ${noteVersion.noteId}
+    where ${note.vaultId} = ${vaultFile.vaultId}
+      and position(${vaultFile.id}::text in ${noteVersion.content}) > 0
+  ))`;
 
   return {
     add: async (file) => {

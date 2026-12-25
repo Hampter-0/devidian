@@ -3,6 +3,7 @@ import {
   eq,
   inArray,
   note,
+  noteVersion,
   notification,
   or,
   vault,
@@ -133,6 +134,8 @@ export function createTransfersRepository(db: Database): TransfersRepository {
             })
             .where(eq(note.id, id));
         }
+        // Older versions can have things in them that were never meant for the other vault.
+        await tx.delete(noteVersion).where(inArray(noteVersion.noteId, noteIds));
         await letGo(tx, transfer);
         // Who can open it there still finds it in their inbox.
         await tx
