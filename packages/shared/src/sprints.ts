@@ -14,6 +14,8 @@ export const sprintSchema = z.object({
   endDate: z.iso.date().nullable(),
   state: sprintStateSchema,
   completedAt: z.iso.datetime().nullable(),
+  // What was in it when it started; null before that, and for sprints from before this was kept.
+  planned: z.object({ tasks: z.number().int(), points: z.number().int() }).nullable(),
 });
 
 // Enough of a task's sprint to name it and filter on it.

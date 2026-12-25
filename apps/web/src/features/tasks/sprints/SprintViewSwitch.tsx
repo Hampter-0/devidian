@@ -14,6 +14,8 @@ export function SprintViewSwitch({ view, onChange }: SprintViewSwitchProps) {
       options={[
         { value: "board", label: "Board" },
         { value: "planning", label: "Planning" },
+        { value: "poker", label: "Poker" },
+        { value: "report", label: "Report" },
       ]}
       onChange={onChange}
     />

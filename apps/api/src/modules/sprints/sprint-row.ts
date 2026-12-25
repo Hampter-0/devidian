@@ -9,6 +9,8 @@ export const sprintColumns = {
   endDate: sprint.endDate,
   startedAt: sprint.startedAt,
   completedAt: sprint.completedAt,
+  plannedTasks: sprint.plannedTasks,
+  plannedPoints: sprint.plannedPoints,
 };
 
 interface SprintTimes {
@@ -16,7 +18,19 @@ interface SprintTimes {
   completedAt: Date | null;
 }
 
-type SprintRow = Omit<Sprint, "state" | "completedAt"> & SprintTimes;
+interface PlannedColumns {
+  plannedTasks: number | null;
+  plannedPoints: number | null;
+}
+
+type SprintRow = Omit<Sprint, "state" | "completedAt" | "planned"> & SprintTimes & PlannedColumns;
+
+function plannedIn({ plannedTasks, plannedPoints }: PlannedColumns) {
+  if (plannedTasks === null || plannedPoints === null) {
+    return null;
+  }
+  return { tasks: plannedTasks, points: plannedPoints };
+}
 
 export function sprintState({ startedAt, completedAt }: SprintTimes): SprintState {
   if (completedAt) {
@@ -28,10 +42,12 @@ export function sprintState({ startedAt, completedAt }: SprintTimes): SprintStat
   return "planned";
 }
 
-export function toSprint({ startedAt, completedAt, ...row }: SprintRow): Sprint {
+export function toSprint(from: SprintRow): Sprint {
+  const { startedAt, completedAt, plannedTasks, plannedPoints, ...row } = from;
   return {
     ...row,
     state: sprintState({ startedAt, completedAt }),
     completedAt: completedAt?.toISOString() ?? null,
+    planned: plannedIn({ plannedTasks, plannedPoints }),
   };
 }

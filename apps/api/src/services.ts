@@ -102,6 +102,8 @@ import {
   type TransfersService,
 } from "./modules/vault/transfers.service.js";
 import { createFindVault } from "./modules/vault/vault-home.js";
+import { createPokerRepository } from "./modules/poker/poker.repository.js";
+import { createPokerService, type PokerService } from "./modules/poker/poker.service.js";
 import { createTaskFileRepository } from "./modules/task-file/task-file.repository.js";
 import {
   createTaskFileService,
@@ -168,6 +170,7 @@ export interface Services extends NotificationServices {
   backups: BackupsService;
   vault: VaultService;
   canvas: CanvasService;
+  poker: PokerService;
   taskFile: TaskFileService;
   versions: VersionsService;
   vaultZip: VaultZipService;
@@ -325,6 +328,7 @@ export function createServices(
       notes,
       transfers: createTransfersRepository(db),
     }),
+    poker: createPokerService(projectsRepository, access, createPokerRepository(db)),
     taskFile: createTaskFileService(projectsRepository, createTaskFileRepository(db)),
     vaultZip: createVaultZipService({
       vaultOf,

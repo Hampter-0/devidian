@@ -1,11 +1,13 @@
-import type { Member, Person, Project } from "@devidian/shared";
+import type { Member, Person, Poker, Project } from "@devidian/shared";
 import { fieldValueResponse, projectFieldsResponse, type FakeFieldsState } from "./fake-fields.js";
 import { labelsResponse } from "./fake-labels.js";
+import { pokerResponse } from "./fake-poker.js";
 import { sectionsResponse } from "./fake-sections.js";
 import { sprintsResponse } from "./fake-sprints.js";
 import { fakeTask, tasksResponse } from "./fake-tasks.js";
 
 export interface FakeProjectsState extends FakeFieldsState {
+  poker: Poker;
   projects: Project[];
   members: Member[];
 }
@@ -96,6 +98,9 @@ export function projectsResponse(
   const project = state.projects.find((p) => p.key === key);
   if (!project) {
     return Response.json({ message: "Project not found" }, { status: 404 });
+  }
+  if (action === "poker") {
+    return pokerResponse(state.poker, url, body);
   }
   if (action === "task-file") {
     const { file, dryRun } = body as { file: { tasks?: { title: string }[] }; dryRun: boolean };

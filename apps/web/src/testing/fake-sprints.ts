@@ -19,6 +19,7 @@ export function fakeSprint(
     endDate: null,
     state: "planned",
     completedAt: null,
+    planned: null,
     ...changes,
   };
 }
