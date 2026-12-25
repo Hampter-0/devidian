@@ -1,13 +1,14 @@
 import { MoreHorizontal, Trash2 } from "lucide-react";
 import { Button } from "../../../components/ui/Button.js";
 import { DropdownMenu, type DropdownMenuItem } from "../../../components/ui/DropdownMenu.js";
-import { CANVAS_PART } from "../note-view.js";
+import { CANVAS_PART, figurePart } from "../note-view.js";
 import type { EmbedProps } from "../../../components/ui/rich-text/embed-context.js";
 
 interface EmbedMenuProps extends Omit<EmbedProps, "onHeading"> {
   headings: string[];
   // Whether it has a canvas to show.
   drawn: boolean;
+  figures: string[];
   onHeading: (heading: string) => void;
 }
 
@@ -17,6 +18,7 @@ export function EmbedMenu({
   heading,
   headings,
   drawn,
+  figures,
   onHeading,
   onRemove,
 }: EmbedMenuProps) {
@@ -34,7 +36,8 @@ export function EmbedMenu({
   }));
   const items = [choice("", "Whole note"), ...parts];
   if (drawn) {
-    items.splice(1, 0, choice(CANVAS_PART, "Canvas"));
+    const drawings = figures.map((name) => choice(figurePart(name), `Canvas › ${name}`));
+    items.splice(1, 0, choice(CANVAS_PART, "Canvas"), ...drawings);
   }
   items.push({
     id: "#remove",

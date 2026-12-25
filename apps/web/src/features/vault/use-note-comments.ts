@@ -1,13 +1,18 @@
-import type { NoteComment } from "@devidian/shared";
+import type {
+  AddNoteCommentInput,
+  ChangeNoteCommentInput,
+  CommentSpot,
+  NoteComment,
+} from "@devidian/shared";
 import { useEffect, useState } from "react";
 import {
   addNoteComment,
+  changeNoteComment,
   deleteNoteComment,
-  editNoteComment,
   listNoteComments,
 } from "./note-comments.api.js";
 
-// What people say about a note; undefined until it is loaded.
+// What people say about a note and what is drawn in it; undefined until it is loaded.
 export function useNoteComments(base: string, noteId: string) {
   const [comments, setComments] = useState<NoteComment[]>();
   const [failed, setFailed] = useState(false);
@@ -32,11 +37,19 @@ export function useNoteComments(base: string, noteId: string) {
     }
   }
 
+  const add = (comment: AddNoteCommentInput) =>
+    attempt(() => addNoteComment(base, noteId, comment));
+  const change = (id: string, changes: ChangeNoteCommentInput) =>
+    attempt(() => changeNoteComment(base, noteId, id, changes));
+
   return {
     comments,
     failed,
-    add: (text: string) => attempt(() => addNoteComment(base, noteId, text)),
-    edit: (id: string, text: string) => attempt(() => editNoteComment(base, noteId, id, text)),
+    add: (text: string) => add({ text }),
+    addAt: (spot: CommentSpot, text: string) => add({ text, spot }),
+    reply: (replyToId: string, text: string) => add({ text, replyToId }),
+    edit: (id: string, text: string) => change(id, { text }),
+    resolve: (id: string, resolved: boolean) => change(id, { resolved }),
     remove: (id: string) => attempt(() => deleteNoteComment(base, noteId, id)),
   };
 }

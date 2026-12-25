@@ -21,6 +21,7 @@ export function shortcutGroups(): ShortcutGroup[] {
         { label: "Icon", keys: "I or 8" },
         { label: "Figure", keys: "F" },
         { label: "Insert", keys: "/" },
+        { label: "Comment", keys: "C" },
       ],
     },
     {

@@ -25,11 +25,14 @@ function isDark(color: string) {
   return red * 0.3 + green * 0.59 + blue * 0.11 < 60;
 }
 
+const colorsIn = (body: string) => body.match(/#[0-9a-f]{3,8}\b/gi) ?? [];
+const isPlain = (body: string) => colorsIn(body).every(isDark);
+
 // A logo that is only black can't be seen on a dark canvas, so it becomes light.
 function visible(body: string) {
-  const colors = body.match(/#[0-9a-f]{3,8}\b/gi) ?? [];
+  const colors = colorsIn(body);
   const own = body.replaceAll("currentColor", LIGHT);
-  if (!colors.every(isDark)) {
+  if (!isPlain(body)) {
     return own;
   }
   const light = colors.reduce((text, color) => text.replaceAll(color, LIGHT), own);
@@ -39,7 +42,7 @@ function visible(body: string) {
 function readLogos() {
   const path = createRequire(import.meta.url).resolve("@iconify-json/logos/icons.json");
   const { icons, width, height } = setSchema.parse(JSON.parse(readFileSync(path, "utf8")));
-  const logos = new Map<string, string>();
+  const logos = new Map<string, { source: string; plain: boolean }>();
   for (const [name, icon] of Object.entries(icons)) {
     const short = name.replace(/-icon$/, "");
     // The picture says enough without the name that is written in the other one.
@@ -47,17 +50,15 @@ function readLogos() {
       continue;
     }
     const box = `0 0 ${String(icon.width ?? width)} ${String(icon.height ?? height)}`;
-    logos.set(
-      short,
-      `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="${box}">${visible(icon.body)}</svg>`,
-    );
+    const source = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="${box}">${visible(icon.body)}</svg>`;
+    logos.set(short, { source, plain: isPlain(icon.body) });
   }
   return logos;
 }
 
 // Puts every logo in a file of its own, so that only the ones on screen are loaded.
 export function logos(): Plugin {
-  let known: Map<string, string> | undefined;
+  let known: ReturnType<typeof readLogos> | undefined;
   const all = () => {
     known ??= readLogos();
     return known;
@@ -72,12 +73,14 @@ export function logos(): Plugin {
     },
     load: (id) => {
       if (id === `\0${NAMES}`) {
-        return `export const names = ${JSON.stringify([...all().keys()].sort())}`;
+        const names = [...all().keys()].sort();
+        const plain = names.filter((name) => all().get(name)?.plain);
+        return `export const names = ${JSON.stringify(names)};\nexport const plain = ${JSON.stringify(plain)};`;
       }
       return undefined;
     },
     generateBundle() {
-      all().forEach((source, name) => {
+      all().forEach(({ source }, name) => {
         this.emitFile({ type: "asset", fileName: `logos/${name}.svg`, source });
       });
     },
@@ -89,7 +92,7 @@ export function logos(): Plugin {
           return;
         }
         response.setHeader("Content-Type", "image/svg+xml");
-        response.end(logo);
+        response.end(logo.source);
       });
     },
   };

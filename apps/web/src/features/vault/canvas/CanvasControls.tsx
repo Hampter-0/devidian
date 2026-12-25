@@ -1,5 +1,6 @@
 import { useReactFlow, useViewport } from "@xyflow/react";
 import { ChevronDown, Download, Redo2, Undo2 } from "lucide-react";
+import type { ReactNode } from "react";
 import { DropdownMenu, type DropdownMenuItem } from "../../../components/ui/DropdownMenu.js";
 import { shortcutLabel } from "../../../lib/shortcut-label.js";
 import { CanvasButton } from "./CanvasButton.js";
@@ -11,12 +12,15 @@ interface CanvasControlsProps {
   state: DrawingState;
   actions: CanvasActions;
   editable: boolean;
+  comments: ReactNode;
+  onExport: () => void;
   onHide: () => void;
   // Lets someone move around with one finger or the left button.
   onHand: () => void;
 }
 
-export function CanvasControls({ state, actions, editable, onHide, onHand }: CanvasControlsProps) {
+export function CanvasControls(props: CanvasControlsProps) {
+  const { state, actions, editable, comments, onExport, onHide, onHand } = props;
   const flow = useReactFlow();
   const { zoom } = useViewport();
   const { nodes } = state.drawing;
@@ -59,8 +63,10 @@ export function CanvasControls({ state, actions, editable, onHide, onHand }: Can
       <DropdownMenu
         align="end"
         items={[
-          { label: "Download as PNG", onSelect: () => void actions.savePicture("png") },
-          { label: "Download as SVG", onSelect: () => void actions.savePicture("svg") },
+          { label: "Download as PNG", onSelect: () => void actions.savePicture({ type: "png" }) },
+          { label: "Download as SVG", onSelect: () => void actions.savePicture({ type: "svg" }) },
+          { label: "Download as PDF", onSelect: () => void actions.savePicture({ type: "pdf" }) },
+          { label: "More options…", separated: true, onSelect: onExport },
         ]}
         trigger={
           <CanvasButton label="Download" disabled={nodes.length === 0}>
@@ -68,6 +74,7 @@ export function CanvasControls({ state, actions, editable, onHide, onHand }: Can
           </CanvasButton>
         }
       />
+      {comments}
       <DropdownMenu
         align="end"
         items={items}

@@ -1,6 +1,6 @@
 import { allows, propertyTags, type OpenNote, type Person } from "@devidian/shared";
 import { useRouter } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { UploadCards } from "../../../components/ui/files/UploadCards.js";
 import { useFileDrop } from "../../../components/ui/files/use-file-drop.js";
 import { EmbedContext, type EmbedProps } from "../../../components/ui/rich-text/embed-context.js";
@@ -15,6 +15,8 @@ import { EmbedTrailContext } from "../embed-trail.js";
 import { useCanvasSaver } from "../use-canvas-saver.js";
 import { useFreshTags } from "../use-fresh-tags.js";
 import { useInsertTemplate } from "../use-insert-template.js";
+import { useLinkedDrawing } from "../use-linked-drawing.js";
+import { useNoteComments } from "../use-note-comments.js";
 import { useNoteFiles } from "../use-note-files.js";
 import { useNoteProperties } from "../use-note-properties.js";
 import { useNoteSaver } from "../use-note-saver.js";
@@ -94,6 +96,11 @@ export function NotePane({ note, people, className, onClose, onReload }: NotePan
   if (view === "both" && !wide) {
     view = "note";
   }
+  const comments = useNoteComments(base, note.id);
+  const { setView } = chosen;
+  const showDrawing = useCallback(() => void setView("canvas"), [setView]);
+  useLinkedDrawing(comments, view !== "note", showDrawing);
+  const talk = { state: comments, people, mayWrite: allows(note.level, "commenter") };
   useFreshTags({ noteId: note.id, text: state.text, properties, saved: saveState === "saved" });
   const insertTemplate = useInsertTemplate({
     base,
@@ -219,7 +226,7 @@ export function NotePane({ note, people, className, onClose, onReload }: NotePan
               </ul>
             )}
             <NoteBacklinks backlinks={note.backlinks} onOpen={(id) => void open(id)} />
-            <NoteComments base={base} noteId={note.id} level={note.level} people={people} />
+            <NoteComments state={comments} level={note.level} people={people} />
           </div>
         </div>
         {view !== "note" && (
@@ -228,6 +235,7 @@ export function NotePane({ note, people, className, onClose, onReload }: NotePan
             noteId={note.id}
             title={note.title}
             editable={editable}
+            talk={talk}
             saver={drawing.saver}
             saveState={drawing.state}
             onReload={() => void reload()}

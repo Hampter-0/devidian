@@ -11,7 +11,14 @@ import { chosenBox, type Box } from "./canvas-moves.js";
 import { CanvasControls } from "./CanvasControls.js";
 import { CanvasFlow } from "./CanvasFlow.js";
 import { CanvasToolbar, type InsertPlace } from "./CanvasToolbar.js";
+import { CommentButtons } from "./comments/CommentButtons.js";
+import { CommentLayer } from "./comments/CommentLayer.js";
+import { CommentList } from "./comments/CommentList.js";
+import { CommentPins } from "./comments/CommentPins.js";
+import { spotAt } from "./comments/threads.js";
+import { useCanvasComments, type CanvasTalk } from "./comments/use-canvas-comments.js";
 import { DiagramPanel } from "./diagrams/DiagramPanel.js";
+import { ExportDialog, type ExportPart } from "./ExportDialog.js";
 import { InsertMenu } from "./InsertMenu.js";
 import { NEW_TEXT, newFigure, newShape } from "./new-items.js";
 import { PenBar } from "./PenBar.js";
@@ -28,6 +35,7 @@ import { useCanvasKeys } from "./use-canvas-keys.js";
 import { useDrawing } from "./use-drawing.js";
 import { useDropped } from "./use-dropped.js";
 import { useFittedView } from "./use-fitted-view.js";
+import { useLinkedPlace } from "./use-linked-place.js";
 import { Watercolor } from "./Watercolor.js";
 
 interface CanvasEditorProps {
@@ -38,6 +46,8 @@ interface CanvasEditorProps {
   editable: boolean;
   // Inside the text of a note, where scrolling has to go on.
   embedded?: boolean;
+  // What people say about it, where that shows.
+  talk?: CanvasTalk;
   onChange: (canvas: string) => void;
   onUpload?: UploadImages;
 }
@@ -49,8 +59,16 @@ function startTool(): Tool {
   return "select";
 }
 
+// Without a mouse to scroll with, someone who only looks gets around with one finger.
+function restingTool(editable: boolean): Tool {
+  if (editable) {
+    return "select";
+  }
+  return startTool();
+}
+
 function Editor(props: CanvasEditorProps) {
-  const { canvas, title, editable, embedded = false, onChange, onUpload } = props;
+  const { canvas, title, editable, embedded = false, talk, onChange, onUpload } = props;
   const root = useRef<HTMLDivElement>(null);
   const state = useDrawing(canvas, onChange);
   const { drawing, changeNodes, changeEdges, shift, drop } = state;
@@ -59,6 +77,8 @@ function Editor(props: CanvasEditorProps) {
   const [inserting, setInserting] = useState<InsertPlace>();
   const [hidden, setHidden] = useState(false);
   const [editing, setEditing] = useState<string>();
+  const [exporting, setExporting] = useState<ExportPart>();
+  const comments = useCanvasComments(talk, drawing.nodes);
   const markers = useId();
   const box = chosenBox(drawing);
   const several = box !== undefined;
@@ -89,6 +109,7 @@ function Editor(props: CanvasEditorProps) {
     state,
     actions,
     editable,
+    comments: talk?.mayWrite ?? false,
     onTool: pick,
     onInsert: setInserting,
     onEdit: setEditing,
@@ -101,8 +122,15 @@ function Editor(props: CanvasEditorProps) {
     changed: state.canUndo,
     embedded,
   });
+  useLinkedPlace({
+    nodes: drawing.nodes,
+    comments,
+    embedded,
+    onLookAround: looksAround,
+    onSelect: state.select,
+  });
   const { startDrag, handlers } = useDropped({ actions, editable });
-  const menu = canvasMenu(state, actions);
+  const menu = canvasMenu(state, actions, setExporting);
   const anyChosen = [...drawing.nodes, ...drawing.edges].some(({ selected }) => selected);
   let groups = menu.empty;
   if (anyChosen) {
@@ -111,7 +139,7 @@ function Editor(props: CanvasEditorProps) {
   const bars = editable && !hidden;
   // The panel with the code takes the right side.
   const coding = drawing.nodes.some(({ id, type }) => id === editing && type === "diagram");
-  const layer = editable && tool !== "select" && tool !== "hand";
+  const layer = editable && tool !== "select" && tool !== "hand" && tool !== "comment";
 
   function focus() {
     root.current?.focus({ preventScroll: true });
@@ -148,6 +176,15 @@ function Editor(props: CanvasEditorProps) {
         onEdit={setEditing}
         onLookAround={looksAround}
       >
+        {talk && !hidden && <CommentPins comments={comments} talk={talk} nodes={drawing.nodes} />}
+        {tool === "comment" && (
+          <CommentLayer
+            onPick={(at) => {
+              pick(restingTool(editable));
+              comments.setDraft(spotAt(at, drawing.nodes));
+            }}
+          />
+        )}
         {editable && box && <SelectionFrame state={state} box={box} />}
         {layer && (
           <ToolLayer
@@ -222,6 +259,25 @@ function Editor(props: CanvasEditorProps) {
               state={state}
               actions={actions}
               editable={editable}
+              comments={
+                talk && (
+                  <CommentButtons
+                    comments={comments}
+                    mayWrite={talk.mayWrite}
+                    placing={tool === "comment"}
+                    onPlace={() => {
+                      if (tool === "comment") {
+                        pick(restingTool(editable));
+                        return;
+                      }
+                      pick("comment");
+                    }}
+                  />
+                )
+              }
+              onExport={() => {
+                setExporting("all");
+              }}
               onHide={toggleBars}
               onHand={() => {
                 pick("hand");
@@ -264,12 +320,22 @@ function Editor(props: CanvasEditorProps) {
               )}
             >
               {tool === "draw" && <PenBar pen={pen} onChange={setPen} />}
-              {tool !== "draw" && <SelectionBar state={state} menu={menu} onEdit={setEditing} />}
+              {tool !== "draw" && (
+                <SelectionBar
+                  state={state}
+                  menu={menu}
+                  onEdit={setEditing}
+                  onLink={(id) => void actions.copyLink(id)}
+                />
+              )}
             </div>
             <div className="absolute right-3 bottom-6">
               <ShortcutsDialog />
             </div>
           </>
+        )}
+        {talk && comments.listing && !coding && !hidden && (
+          <CommentList comments={comments} people={talk.people} />
         )}
         <TableEditor state={state} id={editing} onClose={setEditing} />
         {editable && (
@@ -283,6 +349,16 @@ function Editor(props: CanvasEditorProps) {
           />
         )}
       </div>
+      {exporting && (
+        <ExportDialog
+          part={exporting}
+          chosen={anyChosen}
+          onExport={actions.savePicture}
+          onClose={() => {
+            setExporting(undefined);
+          }}
+        />
+      )}
     </CanvasContext.Provider>
   );
 }

@@ -15,6 +15,8 @@ interface CommandsInput {
   state: DrawingState;
   actions: CanvasActions;
   editable: boolean;
+  // Whether someone may say something about it.
+  comments: boolean;
   onTool: (tool: Tool) => void;
   onInsert: (place: InsertPlace | undefined) => void;
   onEdit: (id: string) => void;
@@ -25,7 +27,7 @@ const GAP = 80;
 
 // Which keys do what. One that returns false leaves the key to the browser.
 export function useCanvasCommands(input: CommandsInput) {
-  const { state, actions, editable, onTool, onInsert, onEdit, onHide } = input;
+  const { state, actions, editable, comments, onTool, onInsert, onEdit, onHide } = input;
   const flow = useReactFlow();
   const { nodes, edges } = state.drawing;
   const chosen = nodes.filter(({ selected, type }) => selected && type !== "point");
@@ -83,8 +85,18 @@ export function useCanvasCommands(input: CommandsInput) {
     "ctrl+-": () => void flow.zoomOut(),
     "ctrl+\\": onHide,
   };
+  if (comments) {
+    view.c = () => {
+      onTool("comment");
+    };
+  }
   if (!editable) {
-    return view;
+    return {
+      ...view,
+      escape: () => {
+        onTool("hand");
+      },
+    };
   }
   const commands: Record<string, () => unknown> = {
     ...view,

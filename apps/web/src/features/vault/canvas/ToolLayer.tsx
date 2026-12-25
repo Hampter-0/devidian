@@ -25,7 +25,7 @@ export interface Drawn {
 }
 
 interface ToolLayerProps extends Drawn {
-  tool: Exclude<Tool, "select" | "hand">;
+  tool: Exclude<Tool, "select" | "hand" | "comment">;
   pen: Pen;
 }
 

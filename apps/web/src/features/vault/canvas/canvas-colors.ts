@@ -57,8 +57,11 @@ export function looksOf({ color, stroke, fill = "pastel", empty = false }: Fille
     return { fill: tint(color, 32), line, words: hexOf("default") };
   }
   let words = hexOf("default");
-  if (isLight(hexOf(color))) {
+  if (color === "default") {
     words = "#1c1c1c";
+  } else if (isLight(hexOf(color))) {
+    // Not the colour of the canvas, as these words stay dark in a light picture.
+    words = "#1b1b1b";
   }
   return { fill: hexOf(color), line, words };
 }

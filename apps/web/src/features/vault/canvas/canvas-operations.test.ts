@@ -121,7 +121,7 @@ describe("more than one at a time", () => {
 describe("the look of things", () => {
   it("fills a shape softly, fully or not at all", () => {
     const item = { ...box("a", 0), fill: "bold", color: "yellow" } as Parameters<typeof looksOf>[0];
-    expect(looksOf(item)).toEqual({ fill: "#eab308", line: "#eab308", words: "#1c1c1c" });
+    expect(looksOf(item)).toEqual({ fill: "#eab308", line: "#eab308", words: "#1b1b1b" });
     expect(looksOf({ ...item, empty: true, stroke: "#112233" })).toMatchObject({
       fill: "transparent",
       line: "#112233",
