@@ -118,6 +118,11 @@ import {
   createMeetingsService,
   type MeetingsService,
 } from "./modules/meetings/meetings.service.js";
+import { createStickiesRepository } from "./modules/stickies/stickies.repository.js";
+import {
+  createStickiesService,
+  type StickiesService,
+} from "./modules/stickies/stickies.service.js";
 import { createPokerRepository } from "./modules/poker/poker.repository.js";
 import { createPokerService, type PokerService } from "./modules/poker/poker.service.js";
 import { createTaskFileRepository } from "./modules/task-file/task-file.repository.js";
@@ -187,6 +192,7 @@ export interface Services extends NotificationServices {
   vault: VaultService;
   canvas: CanvasService;
   poker: PokerService;
+  stickies: StickiesService;
   meetings: MeetingsService;
   meetingInvites: MeetingInvitesService;
   calendarFeed: CalendarFeedService;
@@ -305,6 +311,20 @@ export function createServices(
     },
   });
 
+  const tasks = createTasksService({
+    projects: projectsRepository,
+    tasks: tasksRepository,
+    assignees: createAssigneesRepository(db),
+    sections: sectionsRepository,
+    sprints: sprintsRepository,
+    labels: labelsRepository,
+    access,
+    copies: createTaskCopyRepository(db),
+    stories,
+    present,
+    notices,
+  });
+
   return {
     ...notifications.services,
     auth,
@@ -414,18 +434,12 @@ export function createServices(
     }),
     sprints: createSprintsService(projectsRepository, sprintsRepository),
     labels: createLabelsService(projectsRepository, labelsRepository),
-    tasks: createTasksService({
+    tasks,
+    stickies: createStickiesService({
       projects: projectsRepository,
-      tasks: tasksRepository,
-      assignees: createAssigneesRepository(db),
-      sections: sectionsRepository,
-      sprints: sprintsRepository,
-      labels: labelsRepository,
+      stickies: createStickiesRepository(db),
+      tasks,
       access,
-      copies: createTaskCopyRepository(db),
-      stories,
-      present,
-      notices,
     }),
     taskProjects: createTaskProjectsService({
       projects: projectsRepository,

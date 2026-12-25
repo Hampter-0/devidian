@@ -9,6 +9,7 @@ import {
   type EditCommentInput,
   type NewCommentInput,
   type PlaceTaskInput,
+  taskStickySchema,
 } from "@devidian/shared";
 import { z } from "zod";
 import { apiFetch } from "../../lib/api.js";
@@ -105,4 +106,12 @@ export type Colleague = z.infer<typeof colleagueSchema>;
 export async function listPeople() {
   const response = await apiFetch("/api/members");
   return z.array(colleagueSchema).parse(await response.json());
+}
+
+const fromStickySchema = z.object({ sticky: taskStickySchema.nullable() });
+
+// The sticky note a task was made from, if any.
+export async function getTaskSticky(taskId: string) {
+  const response = await apiFetch(`${path(taskId)}/sticky`);
+  return fromStickySchema.parse(await response.json()).sticky;
 }

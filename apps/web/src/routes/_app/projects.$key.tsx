@@ -23,6 +23,7 @@ function ProjectLayout() {
     { to: "/projects/$key/calendar", params, label: "Calendar" },
     { to: "/projects/$key/timeline", params, label: "Timeline" },
     { to: "/projects/$key/sprints", params, label: "Sprints" },
+    { to: "/projects/$key/stickies", params, label: "Stickies" },
     { to: "/projects/$key/vault", params, label: "Vault" },
     { to: "/projects/$key/planning", params, label: "Planning" },
     { to: "/projects/$key/settings", params, label: "Settings" },

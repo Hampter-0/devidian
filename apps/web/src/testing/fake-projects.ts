@@ -5,9 +5,10 @@ import { meetingsResponse, type FakePlanningState } from "./fake-planning.js";
 import { pokerResponse } from "./fake-poker.js";
 import { sectionsResponse } from "./fake-sections.js";
 import { sprintsResponse } from "./fake-sprints.js";
+import { stickiesResponse, type FakeStickiesState } from "./fake-stickies.js";
 import { fakeTask, tasksResponse } from "./fake-tasks.js";
 
-export interface FakeProjectsState extends FakeFieldsState, FakePlanningState {
+export interface FakeProjectsState extends FakeFieldsState, FakePlanningState, FakeStickiesState {
   poker: Poker;
   projects: Project[];
   members: Member[];
@@ -130,6 +131,9 @@ export function projectsResponse(
   }
   if (action === "meetings") {
     return meetingsResponse(state, people, url, method, body);
+  }
+  if (action === "stickies") {
+    return stickiesResponse(state, project.key, url, method, body);
   }
   if (action === "sections") {
     return sectionsResponse(state, project.key, number, method, body);

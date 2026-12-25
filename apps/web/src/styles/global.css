@@ -1,6 +1,7 @@
 /* Styles of the canvas go before ours, so classes win. */
 @layer theme, base, xyflow, components, utilities;
 @import "tailwindcss";
+@import "@fontsource-variable/caveat";
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/jetbrains-mono";
 @import "./print.css";
@@ -26,6 +27,7 @@
   --color-danger: #f0566a;
 
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-hand: "Caveat Variable", cursive;
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
 }
 

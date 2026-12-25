@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@devidian/shared": "workspace:*",
+    "@fontsource-variable/caveat": "^5.3.1",
     "@fontsource-variable/inter": "^5.3.2",
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "@tanstack/react-router": "^1.171.0",

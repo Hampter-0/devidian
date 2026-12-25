@@ -14,6 +14,7 @@ import {
 } from "./fake-comments.js";
 import { filesOf, removeFile } from "./fake-files.js";
 import type { FakeProjectsState } from "./fake-projects.js";
+import { stickyOf } from "./fake-stickies.js";
 import { fakeTask, nextNumber, PERSONAL_KEY, shownTask, type FakeTask } from "./fake-tasks.js";
 
 type State = FakeProjectsState & FakeStoriesState;
@@ -150,6 +151,9 @@ export function taskExtrasResponse(
   const task = state.tasks.find((item) => item.id === id);
   if (!task) {
     return missing();
+  }
+  if (part === "sticky") {
+    return Response.json({ sticky: stickyOf(state, task) });
   }
   const on = method === "PUT";
   const handlers: Record<string, () => Response> = {

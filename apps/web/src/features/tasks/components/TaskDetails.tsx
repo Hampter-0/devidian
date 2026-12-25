@@ -17,6 +17,7 @@ import { PanelHeader } from "./PanelHeader.js";
 import { PanelProjects } from "./PanelProjects.js";
 import { CommentForm } from "./CommentForm.js";
 import { TaskActivity } from "./TaskActivity.js";
+import { StickyLink } from "./StickyLink.js";
 import { SubtaskList } from "./SubtaskList.js";
 import { TaskFields } from "./TaskFields.js";
 import { TaskTitleInput } from "./TaskTitleInput.js";
@@ -95,6 +96,7 @@ export function TaskDetails({ task, actions, onClose, page = false }: TaskDetail
           <div className="flex-1 space-y-6 pb-4">
             <div className="space-y-2">
               <ParentLink task={task} />
+              <StickyLink key={task.id} taskId={task.id} />
               <TaskTitleInput
                 key={task.title}
                 title={task.title}
