@@ -1,5 +1,10 @@
 import { asc, eq, note, vault, vaultFile, vaultFolder } from "@devidian/db";
-import { attachmentIdsIn, canvasSchema, notePropertiesSchema } from "@devidian/shared";
+import {
+  attachmentIdsIn,
+  canvasFileIds,
+  canvasSchema,
+  notePropertiesSchema,
+} from "@devidian/shared";
 import type { Writer } from "../tasks/task-numbering.js";
 import type { TemplateContent } from "./template-content.js";
 
@@ -36,7 +41,9 @@ export async function readVault(tx: Writer, projectId: string) {
     })),
     settings: { templatesFolderId, dailyFolderId, dailyTemplateId },
   };
-  const shown = new Set(notes.flatMap((row) => attachmentIdsIn(row.content)));
+  const shown = new Set(
+    content.notes.flatMap((row) => [...attachmentIdsIn(row.content), ...canvasFileIds(row.canvas)]),
+  );
   const files = await tx
     .select({ sourceId: vaultFile.id, fileId: vaultFile.fileId, name: vaultFile.name })
     .from(vaultFile)

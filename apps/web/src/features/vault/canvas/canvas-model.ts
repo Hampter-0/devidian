@@ -20,6 +20,11 @@ export function toFlowNode(item: CanvasNode, selected = false): FlowNode {
     selected,
     data: { item },
   };
+  if (item.kind === "point") {
+    // It only shows as the end of its line, which is what you pull.
+    node.className = "pointer-events-none";
+    node.focusable = false;
+  }
   if (item.kind === "group") {
     // The library draws a box of its own around what it calls a group.
     node.className = "border-0 bg-transparent p-0";
@@ -76,6 +81,13 @@ export function itemOf({ data, position, parentId, width, height }: FlowNode): C
   };
 }
 
+export function withItem(node: FlowNode, item: CanvasNode): FlowNode {
+  if (!("width" in item)) {
+    return { ...node, data: { item } };
+  }
+  return { ...node, data: { item }, width: item.width, height: item.height };
+}
+
 function lineOf({ data, source, target, sourceHandle, targetHandle }: FlowEdge): CanvasEdge[] {
   if (!data) {
     return [];
@@ -88,7 +100,10 @@ export function toCanvas({ nodes, edges }: Drawing): Canvas {
   return { nodes: nodes.map(itemOf), edges: edges.flatMap(lineOf) };
 }
 
-export function sizeOf({ width, height, measured }: FlowNode) {
+export function sizeOf({ type, width, height, measured }: FlowNode) {
+  if (type === "point") {
+    return { width: 0, height: 0 };
+  }
   return { width: width ?? measured?.width ?? 200, height: height ?? measured?.height ?? 100 };
 }
 
@@ -159,19 +174,52 @@ export function chosenIds({ nodes }: Drawing) {
   return new Set([...selected, ...inside.map(({ id }) => id)]);
 }
 
+// A loose end is selected together with its line.
+export function withPoints({ nodes, edges }: Drawing): Drawing {
+  const chosen = new Set(
+    edges.filter(({ selected }) => selected).flatMap(({ source, target }) => [source, target]),
+  );
+  return {
+    nodes: nodes.map((node) => {
+      if (node.type !== "point" || (node.selected ?? false) === chosen.has(node.id)) {
+        return node;
+      }
+      return { ...node, selected: chosen.has(node.id) };
+    }),
+    edges,
+  };
+}
+
+// A loose end is only there for its line.
+export function tidied(drawing: Drawing): Drawing {
+  const used = new Set(drawing.edges.flatMap(({ source, target }) => [source, target]));
+  const nodes = drawing.nodes.filter(({ id, type }) => type !== "point" || used.has(id));
+  if (nodes.length === drawing.nodes.length) {
+    return drawing;
+  }
+  return { ...drawing, nodes };
+}
+
 export function withoutChosen(drawing: Drawing): Drawing {
   const gone = chosenIds(drawing);
-  return {
+  return tidied({
     nodes: drawing.nodes.filter(({ id }) => !gone.has(id)),
     edges: drawing.edges.filter(
       (edge) => !edge.selected && !gone.has(edge.source) && !gone.has(edge.target),
     ),
-  };
+  });
 }
 
-// The selected part as a canvas of its own.
+// The selected part as a canvas of its own. A selected line brings its loose ends.
 export function chosenPart(drawing: Drawing): Canvas {
   const ids = chosenIds(drawing);
+  const points = new Set(drawing.nodes.filter(({ type }) => type === "point").map(({ id }) => id));
+  for (const { selected, source, target } of drawing.edges) {
+    const ends = [source, target];
+    if (selected && ends.every((id) => ids.has(id) || points.has(id))) {
+      ends.forEach((id) => ids.add(id));
+    }
+  }
   const nodes = drawing.nodes
     .filter(({ id }) => ids.has(id))
     .map((node) => {
@@ -187,9 +235,17 @@ export function chosenPart(drawing: Drawing): Canvas {
 // Adds a copy of a part, moved a little and selected instead of what was.
 export function withPart(drawing: Drawing, part: Canvas, by: { x: number; y: number }): Drawing {
   const ids = new Map(part.nodes.map(({ id }) => [id, crypto.randomUUID()]));
+  const bundles = new Map(
+    part.nodes.flatMap((item) => item.bundles ?? []).map((id) => [id, crypto.randomUUID()]),
+  );
   const added = part.nodes.map((item) => {
     const parentId = ids.get(item.parentId ?? "") ?? null;
-    const copy = { ...item, id: ids.get(item.id) ?? "", parentId };
+    const copy = {
+      ...item,
+      id: ids.get(item.id) ?? "",
+      parentId,
+      bundles: item.bundles?.map((id) => bundles.get(id) ?? id),
+    };
     if (parentId) {
       return toFlowNode(copy);
     }

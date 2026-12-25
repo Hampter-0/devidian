@@ -1,46 +1,33 @@
-import type { Canvas } from "@devidian/shared";
-import {
-  Background,
-  ConnectionLineType,
-  ConnectionMode,
-  Position,
-  ReactFlow,
-  ReactFlowProvider,
-  SelectionMode,
-  useReactFlow,
-  type FinalConnectionState,
-} from "@xyflow/react";
-import "@xyflow/react/dist/base.css";
+import type { Canvas, CanvasShape } from "@devidian/shared";
+import { ReactFlowProvider } from "@xyflow/react";
 import { useId, useMemo, useRef, useState } from "react";
-import { showProblem } from "../../../components/ui/toasts.js";
+import { Button } from "../../../components/ui/Button.js";
+import { ContextMenu } from "../../../components/ui/ContextMenu.js";
+import { cn } from "../../../lib/cn.js";
 import { CanvasContext } from "./canvas-context.js";
-import { GRID, type FlowEdge, type FlowNode } from "./canvas-model.js";
+import { nextFigureName } from "./canvas-groups.js";
+import { canvasMenu } from "./canvas-menu.js";
+import { chosenBox, type Box } from "./canvas-moves.js";
 import { CanvasControls } from "./CanvasControls.js";
-import { CanvasToolbar, type CanvasMode } from "./CanvasToolbar.js";
-import { CodeNode } from "./CodeNode.js";
-import { nextShape, pointOf, sizeOfNew } from "./drop-place.js";
-import { EdgeMarkers } from "./EdgeMarkers.js";
-import { exportImage } from "./export-image.js";
-import { GroupNode } from "./GroupNode.js";
-import { LineEdge } from "./LineEdge.js";
-import type { NewNode } from "./new-items.js";
+import { CanvasFlow } from "./CanvasFlow.js";
+import { CanvasToolbar, type InsertPlace } from "./CanvasToolbar.js";
+import { InsertMenu } from "./InsertMenu.js";
+import { NEW_TEXT, newFigure, newShape } from "./new-items.js";
+import { PenBar } from "./PenBar.js";
 import { SelectionBar } from "./SelectionBar.js";
-import { ShapeNode } from "./ShapeNode.js";
-import { TableDialog } from "./TableDialog.js";
-import { TableNode } from "./TableNode.js";
-import { TextNode } from "./TextNode.js";
+import { SelectionFrame } from "./SelectionFrame.js";
+import { ShortcutsDialog } from "./ShortcutsDialog.js";
+import { sketchOf, type Place } from "./sketch-path.js";
+import { TableEditor } from "./TableEditor.js";
+import { ToolLayer, type Pen } from "./ToolLayer.js";
+import { TOOL_SHAPES, type Tool } from "./tools.js";
+import { useCanvasActions, type UploadImages } from "./use-canvas-actions.js";
+import { useCanvasCommands } from "./use-canvas-commands.js";
 import { useCanvasKeys } from "./use-canvas-keys.js";
 import { useDrawing } from "./use-drawing.js";
+import { useDropped } from "./use-dropped.js";
 import { useFittedView } from "./use-fitted-view.js";
-
-const NODE_TYPES = {
-  shape: ShapeNode,
-  text: TextNode,
-  group: GroupNode,
-  table: TableNode,
-  code: CodeNode,
-};
-const EDGE_TYPES = { line: LineEdge };
+import { Watercolor } from "./Watercolor.js";
 
 interface CanvasEditorProps {
   // What to start with; from then on the canvas keeps its own.
@@ -51,231 +38,226 @@ interface CanvasEditorProps {
   // Inside the text of a note, where scrolling has to go on.
   embedded?: boolean;
   onChange: (canvas: string) => void;
+  onUpload?: UploadImages;
 }
 
-function startMode(): CanvasMode {
+function startTool(): Tool {
   if (window.matchMedia("(pointer: coarse)").matches) {
-    return "move";
+    return "hand";
   }
   return "select";
 }
 
-function Editor({ canvas, title, editable, embedded = false, onChange }: CanvasEditorProps) {
+function Editor(props: CanvasEditorProps) {
+  const { canvas, title, editable, embedded = false, onChange, onUpload } = props;
   const root = useRef<HTMLDivElement>(null);
-  const dragged = useRef<NewNode>(undefined);
-  const flow = useReactFlow<FlowNode, FlowEdge>();
   const state = useDrawing(canvas, onChange);
-  const { drawing, changeNodes, changeEdges } = state;
-  const [mode, setMode] = useState(startMode);
+  const { drawing, changeNodes, changeEdges, shift, drop } = state;
+  const [tool, setTool] = useState(startTool);
+  const [pen, setPen] = useState<Pen>({ brush: "pen", color: "default", lineWidth: "m" });
+  const [inserting, setInserting] = useState<InsertPlace>();
+  const [hidden, setHidden] = useState(false);
   const [editing, setEditing] = useState<string>();
   const markers = useId();
+  const box = chosenBox(drawing);
+  const several = box !== undefined;
   const context = useMemo(
-    () => ({ editable, editing, setEditing, changeNodes, changeEdges, markers }),
-    [editable, editing, changeNodes, changeEdges, markers],
+    () => ({
+      editable,
+      several,
+      editing,
+      setEditing,
+      changeNodes,
+      changeEdges,
+      shift,
+      drop,
+      markers,
+    }),
+    [editable, several, editing, changeNodes, changeEdges, shift, drop, markers],
   );
 
+  const actions = useCanvasActions({ root, state, title, onEdit: setEditing, onUpload });
+  const pick = (next: Tool) => {
+    setTool(next);
+    setInserting(undefined);
+  };
+  const toggleBars = () => {
+    setHidden((before) => !before);
+  };
+  const commands = useCanvasCommands({
+    state,
+    actions,
+    editable,
+    onTool: pick,
+    onInsert: setInserting,
+    onEdit: setEditing,
+    onHide: toggleBars,
+  });
+  const keys = useCanvasKeys({ state, actions, commands, editable });
   const looksAround = useFittedView({ root, changed: state.canUndo, embedded });
-  const keys = useCanvasKeys({ state, editable, onEdit: setEditing });
-  const selecting = editable && mode === "select";
-  const table = drawing.nodes.find(({ id }) => id === editing)?.data.item;
+  const { startDrag, handlers } = useDropped({ actions, editable });
+  const menu = canvasMenu(state, actions);
+  const anyChosen = [...drawing.nodes, ...drawing.edges].some(({ selected }) => selected);
+  let groups = menu.empty;
+  if (anyChosen) {
+    groups = menu.selection;
+  }
+  const bars = editable && !hidden;
+  const layer = editable && tool !== "select" && tool !== "hand";
 
-  function put(item: NewNode, at: { x: number; y: number }) {
-    const id = state.add(item, at);
-    setMode("select");
-    if (item.kind !== "group") {
-      setEditing(id);
-    }
+  function focus() {
+    root.current?.focus({ preventScroll: true });
   }
 
-  function addInMiddle(item: NewNode) {
-    const box = root.current?.getBoundingClientRect();
-    const middle = flow.screenToFlowPosition({
-      x: (box?.left ?? 0) + (box?.width ?? 0) / 2,
-      y: (box?.top ?? 0) + (box?.height ?? 0) / 2,
-    });
-    const { width, height } = sizeOfNew(item);
-    const at = { x: middle.x - width / 2, y: middle.y - height / 2 };
-    const taken = () =>
-      drawing.nodes.some(
-        ({ position }) => Math.abs(position.x - at.x) < 10 && Math.abs(position.y - at.y) < 10,
-      );
-    while (taken()) {
-      at.x += 2 * GRID;
-      at.y += 2 * GRID;
+  function putBox(size: Box | undefined, at: Place) {
+    const shape: CanvasShape | undefined = TOOL_SHAPES[tool];
+    let item = newShape({ shape });
+    if (tool === "figure") {
+      item = newFigure(nextFigureName(drawing.nodes));
     }
-    put(item, at);
-  }
-
-  function handleConnectEnd(event: MouseEvent | TouchEvent, connection: FinalConnectionState) {
-    const { fromNode, fromHandle, toNode } = connection;
-    const from = drawing.nodes.find(({ id }) => id === fromNode?.id);
-    if (!from || !fromHandle || toNode || connection.isValid) {
+    if (tool === "text") {
+      item = NEW_TEXT;
+    }
+    setTool("select");
+    if (!size && tool !== "text") {
+      actions.putAround(item, at);
       return;
     }
-    const at = flow.screenToFlowPosition(pointOf(event));
-    const next = nextShape(from, fromHandle.position, at);
-    const id = state.add(next.shape, next.place);
-    state.connect({
-      source: from.id,
-      sourceHandle: fromHandle.id ?? Position.Right,
-      target: id,
-      targetHandle: next.side,
-    });
-    setEditing(id);
+    if (tool === "text") {
+      actions.put(item, { x: at.x, y: at.y - 14 });
+      return;
+    }
+    actions.put({ ...item, ...size }, size ?? at);
   }
 
-  async function handleExport(type: "png" | "svg") {
-    try {
-      if (root.current) {
-        await exportImage(root.current, drawing.nodes, title, type);
-      }
-    } catch {
-      showProblem("Could not make the picture");
-    }
-  }
+  const content = (
+    <div className="size-full">
+      <CanvasFlow
+        state={state}
+        editable={editable}
+        selecting={editable && tool !== "hand"}
+        embedded={embedded}
+        onEdit={setEditing}
+        onLookAround={looksAround}
+      >
+        {editable && box && <SelectionFrame state={state} box={box} />}
+        {layer && (
+          <ToolLayer
+            tool={tool}
+            pen={pen}
+            onBox={putBox}
+            onLine={(from, to) => {
+              let end: "arrow" | "none" = "none";
+              if (tool === "arrow") {
+                end = "arrow";
+              }
+              state.addLine(from, to, end);
+              setTool("select");
+            }}
+            onSketch={(points) => {
+              const { at, size, points: flat } = sketchOf(points);
+              state.add({ kind: "sketch", text: "", ...pen, ...size, points: flat }, at, false);
+            }}
+          />
+        )}
+      </CanvasFlow>
+    </div>
+  );
 
   return (
     <CanvasContext.Provider value={context}>
       <div
         ref={root}
+        data-canvas
         role="group"
         aria-label={`Canvas of ${title}`}
         tabIndex={-1}
-        className="relative size-full overflow-hidden outline-none"
+        className="group/canvas relative size-full overflow-hidden outline-none"
         {...keys}
+        {...handlers}
         onPointerDown={({ target }) => {
           // So the keys work after a click, but not away from what is being typed.
           if (target instanceof Element && !target.closest("textarea, input, button")) {
-            root.current?.focus({ preventScroll: true });
-          }
-        }}
-        onDragOver={(event) => {
-          if (dragged.current) {
-            event.preventDefault();
-          }
-        }}
-        onDrop={(event) => {
-          const item = dragged.current;
-          dragged.current = undefined;
-          if (item) {
-            event.preventDefault();
-            const { x, y } = flow.screenToFlowPosition({ x: event.clientX, y: event.clientY });
-            const { width, height } = sizeOfNew(item);
-            put(item, { x: x - width / 2, y: y - height / 2 });
+            focus();
           }
         }}
       >
-        <EdgeMarkers />
-        <ReactFlow<FlowNode, FlowEdge>
-          nodes={drawing.nodes}
-          edges={drawing.edges}
-          nodeTypes={NODE_TYPES}
-          edgeTypes={EDGE_TYPES}
-          onNodesChange={state.onNodesChange}
-          onEdgesChange={state.onEdgesChange}
-          onConnect={state.connect}
-          onConnectEnd={handleConnectEnd}
-          onReconnect={state.reconnect}
-          onNodeDragStop={(_event, _node, moved) => {
-            state.dropped(moved.map(({ id }) => id));
-          }}
-          onSelectionDragStop={(_event, moved) => {
-            state.dropped(moved.map(({ id }) => id));
-          }}
-          onNodeDoubleClick={(_event, { id }) => {
-            if (editable) {
-              setEditing(id);
-            }
-          }}
-          onEdgeDoubleClick={(_event, { id }) => {
-            if (editable) {
-              setEditing(id);
-            }
-          }}
-          onMoveStart={(event) => {
-            // Without an event it is the canvas that moves the view.
-            if (event) {
-              looksAround();
-            }
-          }}
-          nodesDraggable={editable}
-          nodesConnectable={editable}
-          edgesReconnectable={editable}
-          elementsSelectable={editable}
-          nodesFocusable={editable}
-          edgesFocusable={editable}
-          connectionMode={ConnectionMode.Loose}
-          connectionLineType={ConnectionLineType.SmoothStep}
-          connectionRadius={24}
-          snapToGrid
-          snapGrid={[GRID, GRID]}
-          deleteKeyCode={null}
-          selectionOnDrag={selecting}
-          selectionMode={SelectionMode.Partial}
-          panOnDrag={!selecting || [1, 2]}
-          panOnScroll={!embedded}
-          zoomOnScroll={!embedded}
-          preventScrolling={!embedded}
-          zoomOnDoubleClick={false}
-          minZoom={0.1}
-          maxZoom={3}
-          proOptions={{ hideAttribution: embedded }}
-          className="bg-bg [--xy-background-color:transparent]"
-        >
-          <Background gap={2 * GRID} color="#3a3a3a" />
-        </ReactFlow>
+        <Watercolor id={`${markers}-watercolor`} />
+        {editable && <ContextMenu groups={groups}>{content}</ContextMenu>}
+        {!editable && content}
         {drawing.nodes.length === 0 && (
           <p className="pointer-events-none absolute inset-0 flex items-center justify-center px-6 text-center text-sm text-text-muted">
-            {editable && "Pick something from the bar below to start drawing."}
+            {editable && "Pick something from the bar on the left to start drawing."}
             {!editable && "Nothing was drawn here yet."}
           </p>
         )}
-        <div className="absolute top-3 right-3">
-          <CanvasControls
-            state={state}
-            editable={editable}
-            onExport={(type) => void handleExport(type)}
-          />
-        </div>
-        {editable && (
+        {hidden && (
+          <Button
+            variant="secondary"
+            size="sm"
+            className="absolute top-3 right-3"
+            onClick={toggleBars}
+          >
+            Show the bars
+          </Button>
+        )}
+        {!hidden && (
+          <div
+            className={cn(
+              "absolute top-3 right-3",
+              // A small canvas in a note needs the room, but a finger can't hover.
+              embedded &&
+                "transition-opacity pointer-fine:opacity-0 pointer-fine:group-focus-within/canvas:opacity-100 pointer-fine:group-hover/canvas:opacity-100",
+            )}
+          >
+            <CanvasControls
+              state={state}
+              actions={actions}
+              editable={editable}
+              onHide={toggleBars}
+              onHand={() => {
+                pick("hand");
+              }}
+            />
+          </div>
+        )}
+        {bars && (
           <>
-            <div className="absolute top-3 right-16 left-3 flex justify-center pointer-events-none *:pointer-events-auto">
-              <SelectionBar state={state} onEdit={setEditing} />
-            </div>
-            <div className="absolute right-3 bottom-3 left-3 flex justify-center pointer-events-none *:pointer-events-auto">
+            <div className="pointer-events-none absolute inset-y-3 left-3 flex items-center gap-2 *:pointer-events-auto">
               <CanvasToolbar
-                mode={mode}
-                onMode={setMode}
-                onAdd={addInMiddle}
-                onDrag={(item) => {
-                  dragged.current = item;
-                }}
+                tool={tool}
+                onTool={pick}
+                inserting={inserting}
+                onInsert={setInserting}
               />
+              {inserting && (
+                <InsertMenu
+                  key={inserting}
+                  place={inserting}
+                  onPick={(item) => {
+                    setInserting(undefined);
+                    setTool("select");
+                    focus();
+                    actions.insert(item);
+                  }}
+                  onDrag={startDrag}
+                  onClose={() => {
+                    setInserting(undefined);
+                    focus();
+                  }}
+                />
+              )}
+            </div>
+            <div className="pointer-events-none absolute right-3 bottom-3 left-16 flex sm:right-16 justify-center *:pointer-events-auto">
+              {tool === "draw" && <PenBar pen={pen} onChange={setPen} />}
+              {tool !== "draw" && <SelectionBar state={state} menu={menu} onEdit={setEditing} />}
+            </div>
+            <div className="absolute right-3 bottom-6">
+              <ShortcutsDialog />
             </div>
           </>
         )}
-        {table?.kind === "table" && (
-          <TableDialog
-            name={table.text}
-            columns={table.columns}
-            onClose={() => {
-              setEditing(undefined);
-            }}
-            onSave={(text, columns) => {
-              setEditing(undefined);
-              changeNodes([table.id], (before) => {
-                if (before.kind !== "table") {
-                  return before;
-                }
-                return { ...before, text, columns };
-              });
-              state.keepSides(
-                table.id,
-                columns.map(({ id }) => id),
-              );
-            }}
-          />
-        )}
+        <TableEditor state={state} id={editing} onClose={setEditing} />
       </div>
     </CanvasContext.Provider>
   );

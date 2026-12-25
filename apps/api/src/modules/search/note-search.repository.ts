@@ -15,6 +15,7 @@ import {
   type Database,
 } from "@devidian/db";
 import { canvasText } from "../vault/canvas-text.js";
+import { showsFile } from "../vault/shows-file.js";
 import { hasAll, type Page } from "./matching.js";
 import type { FileMatch } from "./task-search.repository.js";
 
@@ -100,13 +101,7 @@ export function createNoteSearchRepository(db: Database): NoteSearchRepository {
         })
         .from(vaultFile)
         .innerJoin(storedFile, eq(storedFile.id, vaultFile.fileId))
-        .innerJoin(
-          note,
-          and(
-            eq(note.vaultId, vaultFile.vaultId),
-            sql`position(${vaultFile.id}::text in ${note.content}) > 0`,
-          ),
-        )
+        .innerJoin(note, and(eq(note.vaultId, vaultFile.vaultId), showsFile(vaultFile.id, note)))
         .where(and(inArray(vaultFile.vaultId, vaultIds), hasAll(words, [vaultFile.name])))
         .orderBy(desc(vaultFile.createdAt), vaultFile.id, desc(note.updatedAt), note.id)
         .limit(limit)

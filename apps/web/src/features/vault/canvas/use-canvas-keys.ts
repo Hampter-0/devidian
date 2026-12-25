@@ -1,40 +1,57 @@
-import { canvasSchema } from "@devidian/shared";
 import type { ClipboardEvent, KeyboardEvent } from "react";
-import { z } from "zod";
+import { textOf } from "./canvas-clipboard.js";
+import type { CanvasActions } from "./use-canvas-actions.js";
 import type { DrawingState } from "./use-drawing.js";
-
-const MARK = "devidian/canvas";
-const copiedSchema = z.object({ kind: z.literal(MARK), canvas: canvasSchema });
 
 function isTyping(target: EventTarget) {
   return target instanceof HTMLElement && target.closest("input, textarea, [contenteditable]");
 }
 
-function copiedIn(text: string) {
-  try {
-    return copiedSchema.safeParse(JSON.parse(text)).data?.canvas;
-  } catch {
-    return undefined;
+const SIGNS: Record<string, string> = { ">": ".", "<": ",", "{": "[", "}": "]", "|": "\\" };
+
+// Such as "ctrl+shift+g". Shift turns a digit into a sign, which differs per keyboard.
+export function comboOf(
+  event: Pick<KeyboardEvent, "key" | "code" | "ctrlKey" | "metaKey" | "shiftKey" | "altKey">,
+) {
+  let key = event.key.toLowerCase();
+  key = SIGNS[key] ?? key;
+  if (event.shiftKey && /^Digit\d$/.test(event.code)) {
+    key = event.code.slice(5);
   }
+  if (event.altKey && /^Key[A-Z]$/.test(event.code)) {
+    key = event.code.slice(3).toLowerCase();
+  }
+  const held = [
+    { name: "ctrl", down: event.ctrlKey || event.metaKey },
+    { name: "shift", down: event.shiftKey },
+    { name: "alt", down: event.altKey },
+  ];
+  return [...held.filter(({ down }) => down).map(({ name }) => name), key].join("+");
 }
 
 interface KeysInput {
   state: DrawingState;
+  actions: CanvasActions;
+  commands: Record<string, () => unknown>;
   editable: boolean;
-  onEdit: (id: string) => void;
 }
 
 // What the keyboard does while the canvas has the focus and nobody is typing in it.
-export function useCanvasKeys({ state, editable, onEdit }: KeysInput) {
-  const shortcuts: Record<string, () => void> = {
-    z: state.undo,
-    "shift+z": state.redo,
-    y: state.redo,
-    a: state.selectAll,
-    d: state.duplicate,
-    g: state.group,
-    "shift+g": state.ungroup,
-  };
+export function useCanvasKeys({ state, actions, commands, editable }: KeysInput) {
+  function onKeyDown(event: KeyboardEvent) {
+    if (isTyping(event.target)) {
+      return;
+    }
+    const combo = comboOf(event);
+    const onButton = event.target instanceof Element && event.target.closest("button, [role=menu]");
+    if (onButton && ["enter", "tab", "escape"].includes(combo)) {
+      return;
+    }
+    const run = commands[combo];
+    if (run && run() !== false) {
+      event.preventDefault();
+    }
+  }
 
   function copy(event: ClipboardEvent) {
     const canvas = state.chosen();
@@ -42,42 +59,15 @@ export function useCanvasKeys({ state, editable, onEdit }: KeysInput) {
       return false;
     }
     event.preventDefault();
-    event.clipboardData.setData("text/plain", JSON.stringify({ kind: MARK, canvas }));
+    event.clipboardData.setData("text/plain", textOf(canvas));
     return true;
   }
 
   if (!editable) {
-    return {};
+    return { onKeyDown };
   }
   return {
-    onKeyDown: (event: KeyboardEvent) => {
-      if (isTyping(event.target)) {
-        return;
-      }
-      if (event.key === "Delete" || event.key === "Backspace") {
-        event.preventDefault();
-        state.remove();
-        return;
-      }
-      const [only, ...others] = state.drawing.nodes.filter(({ selected }) => selected);
-      if (event.key === "Enter" && only && others.length === 0) {
-        event.preventDefault();
-        onEdit(only.id);
-        return;
-      }
-      if (!event.ctrlKey && !event.metaKey) {
-        return;
-      }
-      let key = event.key.toLowerCase();
-      if (event.shiftKey) {
-        key = `shift+${key}`;
-      }
-      const run = shortcuts[key];
-      if (run) {
-        event.preventDefault();
-        run();
-      }
-    },
+    onKeyDown,
     onCopy: (event: ClipboardEvent) => {
       copy(event);
     },
@@ -87,10 +77,13 @@ export function useCanvasKeys({ state, editable, onEdit }: KeysInput) {
       }
     },
     onPaste: (event: ClipboardEvent) => {
-      const part = !isTyping(event.target) && copiedIn(event.clipboardData.getData("text/plain"));
-      if (part) {
-        event.preventDefault();
-        state.paste(part);
+      if (isTyping(event.target)) {
+        return;
+      }
+      event.preventDefault();
+      const files = [...event.clipboardData.files];
+      if (!actions.addImages(files)) {
+        actions.pasteText(event.clipboardData.getData("text/plain"));
       }
     },
   };

@@ -1,39 +1,50 @@
 import type { NodeProps } from "@xyflow/react";
-import { HEX } from "./canvas-colors.js";
+import { SquareDashed } from "lucide-react";
+import { cn } from "../../../lib/cn.js";
+import { hexOf } from "./canvas-colors.js";
 import { useCanvasContext } from "./canvas-context.js";
 import type { FlowNode } from "./canvas-model.js";
 import { EditableText } from "./EditableText.js";
 import { NodeHandles } from "./NodeHandles.js";
 import { SizeFrame } from "./SizeFrame.js";
 
+// A figure: a frame with a name around a part of the canvas.
 export function GroupNode({ id, data, selected }: NodeProps<FlowNode>) {
   const { changeNodes } = useCanvasContext();
   const { item } = data;
   if (item.kind !== "group") {
     return null;
   }
-  const color = HEX[item.color];
+  const color = hexOf(item.color);
   return (
     <div
       data-chosen={selected || undefined}
-      className="group/node relative size-full rounded-xl border-[1.5px] border-dashed px-3 py-2"
+      className="group/node relative size-full rounded-sm border"
       style={{
         borderColor: color,
-        backgroundColor: `color-mix(in srgb, ${color} 6%, transparent)`,
+        backgroundColor: `color-mix(in srgb, ${color} 3%, transparent)`,
       }}
     >
-      <SizeFrame selected={selected} minWidth={120} minHeight={80} />
-      <EditableText
-        id={id}
-        text={item.text}
-        label="Name of the group"
-        placeholder="Group"
-        maxLength={200}
-        className="text-sm font-medium"
-        onSave={(text) => {
-          changeNodes([id], (before) => ({ ...before, text }));
-        }}
-      />
+      <SizeFrame selected={selected} minWidth={80} minHeight={60} />
+      <div
+        className={cn(
+          "absolute bottom-full left-0 mb-1.5 flex max-w-full items-center gap-1.5 rounded border border-border bg-bg px-1.5 py-0.5 text-xs",
+          selected && "border-obsidian-500",
+        )}
+      >
+        <SquareDashed aria-hidden className="size-3 shrink-0" />
+        <EditableText
+          id={id}
+          text={item.text}
+          label="Name of the figure"
+          placeholder="Figure"
+          maxLength={200}
+          fits
+          onSave={(text) => {
+            changeNodes([id], (before) => ({ ...before, text }));
+          }}
+        />
+      </div>
       <NodeHandles />
     </div>
   );

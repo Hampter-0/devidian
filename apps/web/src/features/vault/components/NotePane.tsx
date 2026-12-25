@@ -224,6 +224,8 @@ export function NotePane({ note, people, className, onClose, onReload }: NotePan
         </div>
         {view !== "note" && (
           <CanvasPane
+            base={base}
+            noteId={note.id}
             title={note.title}
             editable={editable}
             saver={drawing.saver}

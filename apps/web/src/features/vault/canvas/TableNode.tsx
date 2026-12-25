@@ -3,7 +3,7 @@ import { Position, useUpdateNodeInternals, type NodeProps } from "@xyflow/react"
 import { KeyRound, Link2, Snowflake, Table2 } from "lucide-react";
 import { useEffect } from "react";
 import { cn } from "../../../lib/cn.js";
-import { HEX, tint } from "./canvas-colors.js";
+import { hexOf, tint } from "./canvas-colors.js";
 import type { FlowNode } from "./canvas-model.js";
 import { NodeHandles } from "./NodeHandles.js";
 
@@ -42,7 +42,7 @@ export function TableNode({ id, data, selected }: NodeProps<FlowNode>) {
         "group/node min-w-44 rounded-lg border bg-panel text-sm",
         selected && "outline-2 outline-obsidian-500",
       )}
-      style={{ borderColor: HEX[item.color] }}
+      style={{ borderColor: hexOf(item.color) }}
     >
       <div
         className="relative flex h-9 items-center gap-2 rounded-t-[7px] px-3 font-semibold"

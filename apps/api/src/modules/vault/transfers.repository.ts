@@ -12,7 +12,13 @@ import {
   vaultShare,
   type Database,
 } from "@devidian/db";
-import { attachmentIdsIn, withAttachmentIds } from "@devidian/shared";
+import {
+  attachmentIdsIn,
+  canvasFileIds,
+  canvasSchema,
+  withAttachmentIds,
+  withCanvasFileIds,
+} from "@devidian/shared";
 import { inBatches } from "../project-templates/in-batches.js";
 import type { Writer } from "../tasks/task-numbering.js";
 import { textsFor } from "./transfer-texts.js";
@@ -37,18 +43,26 @@ export interface TransfersRepository {
 
 // The notes as they will be in the other vault, which gets the files in them too.
 async function readNotes(tx: Writer, { from, to, noteIds, userId }: Transfer) {
-  const rows = await tx
+  const found = await tx
     .select()
     .from(note)
     .where(and(eq(note.vaultId, from), inArray(note.id, noteIds)))
     .orderBy(note.createdAt, note.id)
     .for("update");
+  const rows = found.map((row) => ({ ...row, canvas: canvasSchema.nullable().parse(row.canvas) }));
   const there = await tx.select({ title: note.title }).from(note).where(eq(note.vaultId, to));
   const texts = textsFor(
     rows,
     there.map(({ title }) => title),
   );
-  const shown = [...new Set(rows.flatMap(({ content }) => attachmentIdsIn(content)))];
+  const shown = [
+    ...new Set(
+      rows.flatMap(({ content, canvas }) => [
+        ...attachmentIdsIn(content),
+        ...canvasFileIds(canvas),
+      ]),
+    ),
+  ];
   const files = await tx
     .select({ id: vaultFile.id, fileId: vaultFile.fileId, name: vaultFile.name })
     .from(vaultFile)
@@ -67,7 +81,13 @@ async function readNotes(tx: Writer, { from, to, noteIds, userId }: Transfer) {
   );
   return rows.map((row) => {
     const { title, content } = texts.get(row.id) ?? row;
-    return { ...row, title, content: withAttachmentIds(content, newIds), before: row };
+    return {
+      ...row,
+      title,
+      content: withAttachmentIds(content, newIds),
+      canvas: row.canvas && withCanvasFileIds(row.canvas, newIds),
+      before: row,
+    };
   });
 }
 
@@ -113,7 +133,7 @@ export function createTransfersRepository(db: Database): TransfersRepository {
         if (root) {
           await tx.update(vaultFolder).set({ parentId: folderId }).where(eq(vaultFolder.id, root));
         }
-        for (const { id, title, content, version, before, ...row } of notes) {
+        for (const { id, title, content, canvas, version, before, ...row } of notes) {
           let next = version;
           if (content !== before.content) {
             next += 1;
@@ -129,6 +149,7 @@ export function createTransfersRepository(db: Database): TransfersRepository {
               folderId: place,
               title,
               content,
+              canvas,
               version: next,
               updatedAt: row.updatedAt,
             })

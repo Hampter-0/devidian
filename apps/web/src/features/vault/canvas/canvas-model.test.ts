@@ -83,7 +83,7 @@ describe("a drawing", () => {
     const made = grouped(select(toDrawing(canvas), "a", "b"));
     const id = made.nodes.find(({ selected }) => selected)?.id ?? "";
     expect(toCanvas(made).nodes.filter(({ parentId }) => parentId === id)).toHaveLength(2);
-    expect(placeIn(made, id)?.slice(0, 2)).toEqual([-30, -50]);
+    expect(placeIn(made, id)?.slice(0, 2)).toEqual([-30, -30]);
     const loose = ungrouped(made);
     expect(placeIn(loose, "a")).toEqual([0, 0, null]);
     expect(placeIn(loose, "b")).toEqual([220, 140, null]);

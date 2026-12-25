@@ -1,15 +1,27 @@
-import type { CanvasEnd, CanvasLanguage, CanvasShape } from "@devidian/shared";
+import type { CanvasDevice, CanvasEnd, CanvasLanguage, CanvasShape } from "@devidian/shared";
 
 export const SHAPE_NAMES: Record<CanvasShape, string> = {
-  rectangle: "Rectangle",
-  rounded: "Rounded rectangle",
-  pill: "Start or end",
-  circle: "Circle",
-  diamond: "Decision",
-  parallelogram: "Input or output",
-  hexagon: "Preparation",
-  cylinder: "Database",
+  rounded: "Rectangle",
+  circle: "Ellipse",
+  diamond: "Diamond",
+  triangle: "Triangle",
+  pill: "Oval",
+  parallelogram: "Parallelogram",
+  trapezoid: "Trapezoid",
+  cylinder: "Cylinder",
   document: "Document",
+  hexagon: "Hexagon",
+  star: "Star",
+  rectangle: "Sharp rectangle",
+};
+
+export const SHAPES = Object.keys(SHAPE_NAMES) as CanvasShape[];
+
+export const DEVICE_NAMES: Record<CanvasDevice, string> = {
+  phone: "Phone",
+  tablet: "Tablet",
+  desktop: "Desktop",
+  browser: "Browser",
 };
 
 export const LANGUAGE_NAMES: Record<CanvasLanguage, string> = {

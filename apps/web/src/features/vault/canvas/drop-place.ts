@@ -1,6 +1,6 @@
 import { Position } from "@xyflow/react";
 import { newShape, type NewNode } from "./new-items.js";
-import type { FlowNode } from "./canvas-model.js";
+import { itemOf, type FlowNode } from "./canvas-model.js";
 
 const OPPOSITE: Record<Position, Position> = {
   [Position.Left]: Position.Right,
@@ -18,10 +18,11 @@ export function sizeOfNew(item: NewNode) {
 
 // A line that is let go of in an empty place makes the next shape there, like the one before.
 export function nextShape(from: FlowNode, side: Position, at: { x: number; y: number }) {
-  const { item } = from.data;
-  let shape = newShape({ color: item.color });
+  const item = itemOf(from);
+  let shape = newShape();
   if (item.kind === "shape") {
-    shape = newShape({ shape: item.shape, color: item.color });
+    const { kind: _kind, ...looks } = item;
+    shape = newShape({ ...looks, text: "", icon: null, bundles: undefined });
   }
   const { width, height } = sizeOfNew(shape);
   const offsets: Record<Position, [number, number]> = {

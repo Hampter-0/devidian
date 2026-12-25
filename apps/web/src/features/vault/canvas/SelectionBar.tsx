@@ -1,190 +1,180 @@
-import { CANVAS_COLORS, CANVAS_ICONS, type CanvasEdge, type CanvasNode } from "@devidian/shared";
-import {
-  ALargeSmall,
-  Braces,
-  Copy,
-  MoreHorizontal,
-  Pencil,
-  Shapes,
-  Smile,
-  Spline,
-  Trash2,
-} from "lucide-react";
+import type { CanvasEdge, CanvasNode } from "@devidian/shared";
+import { Code, Copy, MoreHorizontal, Scan, SquareDashed, Table2, Trash2, Type } from "lucide-react";
 import { DropdownMenu } from "../../../components/ui/DropdownMenu.js";
+import { BarPopover } from "./BarPopover.js";
+import { withColor, withWords } from "./canvas-changes.js";
 import { canGroup } from "./canvas-groups.js";
+import type { CanvasMenu } from "./canvas-menu.js";
 import { CanvasButton } from "./CanvasButton.js";
-import { HEX } from "./canvas-colors.js";
-import { ICONS } from "./canvas-icons.js";
-import { PalettePopover } from "./PalettePopover.js";
-import { languageItems, lineItems, shapeItems, sizeItems } from "./selection-menus.js";
+import { CodeControls } from "./CodeControls.js";
+import { ColorDot } from "./ColorDot.js";
+import { ColorSwatches } from "./ColorSwatches.js";
+import { LineControls } from "./LineControls.js";
+import { NEW_CODE, NEW_TEXT } from "./new-items.js";
+import { PenControls } from "./PenControls.js";
+import { ShapeControls } from "./ShapeControls.js";
 import type { DrawingState } from "./use-drawing.js";
+import { WordControls } from "./WordControls.js";
+
+export const BAR =
+  "flex max-w-full flex-wrap items-center justify-center gap-0.5 rounded-lg border border-border bg-panel p-1 shadow-lg shadow-black/30";
+
+function findKind<K extends CanvasNode["kind"]>(items: CanvasNode[], kind: K) {
+  return items.find((item): item is Extract<CanvasNode, { kind: K }> => item.kind === kind);
+}
 
 interface SelectionBarProps {
   state: DrawingState;
+  menu: CanvasMenu;
   onEdit: (id: string) => void;
 }
 
-function Dot({ color }: { color: string }) {
-  return <span className="size-4 rounded-full" style={{ backgroundColor: color }} />;
-}
-
 // What you can change about what is selected.
-export function SelectionBar({ state, onEdit }: SelectionBarProps) {
+export function SelectionBar({ state, menu, onEdit }: SelectionBarProps) {
   const { drawing } = state;
-  const nodes = drawing.nodes.filter(({ selected }) => selected);
+  const nodes = drawing.nodes.filter(({ selected, type }) => selected && type !== "point");
   const edges = drawing.edges.filter(({ selected }) => selected);
   const ids = [...nodes, ...edges].map(({ id }) => id);
-  if (ids.length === 0) {
+  const items = nodes.map(({ data }) => data.item);
+  const [first] = items;
+  const line = edges[0]?.data?.item;
+  if (!first && !line) {
     return null;
   }
-  const node = nodes[0]?.data.item;
-  const edge = edges[0]?.data?.item;
-  const has = (...kinds: CanvasNode["kind"][]) =>
-    nodes.some(({ data }) => kinds.includes(data.item.kind));
-
-  const changeNode = (change: (item: CanvasNode) => CanvasNode) => {
-    state.changeNodes(ids, change);
+  const single = ids.length === 1;
+  const change = (update: (item: CanvasNode) => CanvasNode) => {
+    state.changeNodes(ids, update);
   };
-  const changeEdge = (changes: Partial<CanvasEdge>) => {
+  const changeLines = (changes: Partial<CanvasEdge>) => {
     state.changeEdges(ids, (before) => ({ ...before, ...changes }));
   };
-  const color = node?.color ?? edge?.color ?? "gray";
-  const more = [
-    { label: "Duplicate", icon: <Copy />, shortcut: "Ctrl D", onSelect: state.duplicate },
-  ];
-  const layers = [
-    {
-      label: "Bring to front",
-      separated: true,
-      onSelect: () => {
-        state.reorder("front");
-      },
-    },
-    {
-      label: "Send to back",
-      onSelect: () => {
-        state.reorder("back");
-      },
-    },
-  ];
-  const groups = [
-    { label: "Group", shortcut: "Ctrl G", shown: canGroup(drawing), onSelect: state.group },
-    {
-      label: "Ungroup",
-      shortcut: "Ctrl Shift G",
-      shown: has("group"),
-      onSelect: state.ungroup,
-    },
-  ].filter(({ shown }) => shown);
+  const shape = findKind(items, "shape");
+  const text = findKind(items, "text");
+  const code = findKind(items, "code");
+  const figure = findKind(items, "group");
+  const sketch = findKind(items, "sketch");
+  const words = shape ?? text ?? findKind(items, "icon") ?? code;
+  const allCode = nodes.length > 0 && items.every(({ kind }) => kind === "code");
+  const colored = first && !shape && first.kind !== "image";
 
   return (
-    <div
-      role="toolbar"
-      aria-label="Selection"
-      className="flex flex-wrap items-center gap-0.5 rounded-xl border border-border bg-panel p-1 shadow-lg shadow-black/30"
-    >
-      <PalettePopover
-        label="Colour"
-        side="bottom"
-        icon={<Dot color={HEX[color]} />}
-        choices={CANVAS_COLORS.map((choice) => ({
-          id: choice,
-          label: choice,
-          icon: <Dot color={HEX[choice]} />,
-          checked: choice === color,
-          onPick: () => {
-            changeNode((before) => ({ ...before, color: choice }));
-            changeEdge({ color: choice });
-          },
-        }))}
-      />
-      {has("shape") && (
-        <>
-          <DropdownMenu
-            items={shapeItems(node, changeNode)}
-            trigger={
-              <CanvasButton label="Shape">
-                <Shapes />
-              </CanvasButton>
-            }
+    <div role="toolbar" aria-label="Selection" className={BAR}>
+      {shape && <ShapeControls item={shape} onChange={change} />}
+      {colored && (
+        <BarPopover label="Colour" icon={<ColorDot color={first.color} />}>
+          <ColorSwatches
+            label="Colours"
+            color={first.color}
+            onPick={(color) => {
+              change((before) => withColor(before, color));
+              changeLines({ color });
+            }}
           />
-          <PalettePopover
-            label="Icon"
-            side="bottom"
-            icon={<Smile />}
-            choices={[null, ...CANVAS_ICONS].map((icon) => {
-              const Icon = icon && ICONS[icon].icon;
-              return {
-                id: icon ?? "none",
-                label: (icon && ICONS[icon].name) ?? "No icon",
-                icon: (Icon && <Icon />) ?? <span className="text-xs">None</span>,
-                checked: node?.kind === "shape" && node.icon === icon,
-                onPick: () => {
-                  changeNode((before) => {
-                    if (before.kind !== "shape") {
-                      return before;
-                    }
-                    return { ...before, icon };
-                  });
-                },
-              };
-            })}
-          />
-        </>
+        </BarPopover>
       )}
-      {has("shape", "text") && (
-        <DropdownMenu
-          items={sizeItems(node, changeNode)}
-          trigger={
-            <CanvasButton label="Text size">
-              <ALargeSmall />
-            </CanvasButton>
-          }
+      {single && (text ?? code) && (
+        <div role="group" aria-label="Kind" className="flex">
+          <CanvasButton
+            label="Text"
+            aria-pressed={text !== undefined}
+            onClick={() => {
+              if (code) {
+                state.turnInto(code.id, { ...NEW_TEXT, text: code.text.slice(0, 5000) });
+              }
+            }}
+          >
+            <Type />
+          </CanvasButton>
+          <CanvasButton
+            label="Code"
+            aria-pressed={code !== undefined}
+            onClick={() => {
+              if (text) {
+                state.turnInto(text.id, { ...NEW_CODE, text: text.text });
+              }
+            }}
+          >
+            <Code />
+          </CanvasButton>
+        </div>
+      )}
+      {sketch && (
+        <PenControls
+          pen={{ brush: sketch.brush, lineWidth: sketch.lineWidth ?? "m" }}
+          onChange={(changes) => {
+            change((before) => {
+              if (before.kind !== "sketch") {
+                return before;
+              }
+              return { ...before, ...changes };
+            });
+          }}
         />
       )}
-      {has("code") && (
-        <DropdownMenu
-          items={languageItems(node, changeNode)}
-          trigger={
-            <CanvasButton label="Language">
-              <Braces />
-            </CanvasButton>
-          }
+      {words && (
+        <WordControls
+          words={words}
+          fonts={words.kind !== "code"}
+          aligns={words.kind === "shape" || words.kind === "text"}
+          onChange={(changes) => {
+            change((before) => withWords(before, changes));
+          }}
         />
       )}
-      {edges.length > 0 && (
-        <DropdownMenu
-          items={lineItems(edge, changeEdge)}
-          trigger={
-            <CanvasButton label="Line">
-              <Spline />
-            </CanvasButton>
-          }
+      {code && allCode && (
+        <CodeControls
+          item={code}
+          onPick={(language) => {
+            change((before) => {
+              if (before.kind !== "code") {
+                return before;
+              }
+              return { ...before, language };
+            });
+          }}
         />
       )}
-      {ids.length === 1 && (
+      {line && <LineControls item={line} alone={!first} onChange={changeLines} />}
+      {single && first?.kind === "table" && (
         <CanvasButton
-          label="Edit"
+          label="Edit table"
           onClick={() => {
-            ids.forEach(onEdit);
+            onEdit(first.id);
           }}
         >
-          <Pencil />
+          <Table2 />
         </CanvasButton>
       )}
-      {nodes.length > 0 && (
-        <DropdownMenu
-          items={[...more, ...groups, ...layers]}
-          trigger={
-            <CanvasButton label="More">
-              <MoreHorizontal />
-            </CanvasButton>
-          }
-        />
+      {figure && (
+        <CanvasButton label="Fit to what is in it" onClick={state.fit}>
+          <Scan />
+        </CanvasButton>
       )}
+      {nodes.length > 1 && canGroup(drawing) && (
+        <CanvasButton
+          label="Create figure"
+          className="w-auto gap-1.5 px-2.5 text-sm"
+          onClick={state.group}
+        >
+          <SquareDashed /> Create figure
+        </CanvasButton>
+      )}
+      <CanvasButton label="Duplicate" onClick={state.duplicate}>
+        <Copy />
+      </CanvasButton>
       <CanvasButton label="Delete" onClick={state.remove}>
         <Trash2 />
       </CanvasButton>
+      <DropdownMenu
+        side="top"
+        align="end"
+        items={menu.more}
+        trigger={
+          <CanvasButton label="More">
+            <MoreHorizontal />
+          </CanvasButton>
+        }
+      />
     </div>
   );
 }

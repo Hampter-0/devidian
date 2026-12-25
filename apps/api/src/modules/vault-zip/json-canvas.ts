@@ -1,10 +1,12 @@
 import {
   CANVAS_TEXT_MAX,
+  attachmentPath,
   canvasSchema,
   type Canvas,
   type CanvasColor,
   type CanvasEdge,
   type CanvasNode,
+  type NamedCanvasColor,
 } from "@devidian/shared";
 import { z } from "zod";
 
@@ -12,7 +14,7 @@ import { z } from "zod";
 // whole thing goes along under a name of its own for when it comes back.
 const OWN = "devidian";
 
-const COLORS: Partial<Record<CanvasColor, string>> = {
+const COLORS: Partial<Record<NamedCanvasColor, string>> = {
   red: "1",
   orange: "2",
   yellow: "3",
@@ -23,11 +25,12 @@ const COLORS: Partial<Record<CanvasColor, string>> = {
   pink: "#ec4899",
 };
 const SIDES = ["top", "right", "bottom", "left"] as const;
+const IMAGE = /\.(png|jpe?g|gif|webp|svg|avif)$/i;
 const FALLBACK = { width: 260, height: 160 };
 
 function textOf(node: CanvasNode) {
   if (node.kind === "code") {
-    return `\`\`\`${node.language}\n${node.text}\n\`\`\``;
+    return `\`\`\`${node.language ?? ""}\n${node.text}\n\`\`\``;
   }
   if (node.kind === "table") {
     const rows = node.columns.map(({ text, type }) => `- ${text} ${type}`.trimEnd());
@@ -36,11 +39,22 @@ function textOf(node: CanvasNode) {
   return node.text;
 }
 
+function codeOf(color: CanvasColor) {
+  if (color.startsWith("#")) {
+    return color;
+  }
+  return COLORS[color as NamedCanvasColor];
+}
+
 const sideOf = (side: string) => side.split(":").at(-1);
 
-export function toJsonCanvas(canvas: Canvas) {
+// The paths are where the files of images went, by their address here.
+export function toJsonCanvas(canvas: Canvas, filePaths = new Map<string, string>()) {
   const byId = new Map(canvas.nodes.map((node) => [node.id, node]));
-  const nodes = canvas.nodes.map((node) => {
+  // These have no place in the format.
+  const known = canvas.nodes.filter(({ kind }) => kind !== "point" && kind !== "sketch");
+  const knownIds = new Set(known.map(({ id }) => id));
+  const nodes = known.map((node) => {
     const parent = byId.get(node.parentId ?? "");
     let size = FALLBACK;
     if ("width" in node) {
@@ -51,10 +65,14 @@ export function toJsonCanvas(canvas: Canvas) {
       x: node.x + (parent?.x ?? 0),
       y: node.y + (parent?.y ?? 0),
       ...size,
-      color: COLORS[node.color],
+      color: codeOf(node.color),
     };
-    if (node.kind === "group") {
+    if (node.kind === "group" || node.kind === "device") {
       return { ...place, type: "group", label: node.text };
+    }
+    const file = node.kind === "image" && filePaths.get(node.src);
+    if (file) {
+      return { ...place, type: "file", file };
     }
     return { ...place, type: "text", text: textOf(node) };
   });
@@ -64,7 +82,10 @@ export function toJsonCanvas(canvas: Canvas) {
     }
     return "arrow";
   };
-  const edges = canvas.edges.map((edge) => ({
+  const tied = canvas.edges.filter(
+    ({ source, target }) => knownIds.has(source) && knownIds.has(target),
+  );
+  const edges = tied.map((edge) => ({
     id: edge.id,
     fromNode: edge.source,
     fromSide: sideOf(edge.sourceSide),
@@ -72,7 +93,7 @@ export function toJsonCanvas(canvas: Canvas) {
     toNode: edge.target,
     toSide: sideOf(edge.targetSide),
     toEnd: end(edge.end),
-    color: COLORS[edge.color],
+    color: codeOf(edge.color),
     label: edge.text || undefined,
   }));
   return JSON.stringify({ nodes, edges, [OWN]: canvas }, null, 2);
@@ -116,8 +137,11 @@ const jsonCanvasSchema = z.object({
 });
 
 function colorOf(color: string): CanvasColor {
+  if (/^#[0-9a-f]{6}$/i.test(color)) {
+    return color.toLowerCase();
+  }
   const found = Object.entries(COLORS).find(([, code]) => code === color)?.[0];
-  return (found as CanvasColor | undefined) ?? "gray";
+  return (found as NamedCanvasColor | undefined) ?? "gray";
 }
 
 function fileLabel(path: string) {
@@ -125,8 +149,19 @@ function fileLabel(path: string) {
   return name.replace(/\.(md|canvas)$/i, "");
 }
 
+export interface ReadCanvas {
+  canvas: Canvas;
+  // Where the files of its images are, by the id of the image.
+  files: Map<string, string>;
+}
+
+function readCanvas(canvas: unknown, files: Map<string, string>): ReadCanvas | undefined {
+  const { data } = canvasSchema.safeParse(canvas);
+  return data && { canvas: data, files };
+}
+
 // Undefined for a file that isn't a drawing.
-export function fromJsonCanvas(json: string): Canvas | undefined {
+export function fromJsonCanvas(json: string): ReadCanvas | undefined {
   let values: unknown;
   try {
     values = JSON.parse(json);
@@ -134,17 +169,19 @@ export function fromJsonCanvas(json: string): Canvas | undefined {
     return undefined;
   }
   const own = z.object({ [OWN]: canvasSchema }).safeParse(values).data?.[OWN];
-  if (own) {
-    return own;
-  }
   const parsed = jsonCanvasSchema.safeParse(values).data;
+  const files = new Map<string, string>();
+  if (own) {
+    parsed?.nodes.forEach(({ id, file }) => files.set(id, file));
+    return { canvas: own, files };
+  }
   if (!parsed) {
     return undefined;
   }
   const ids = new Map(parsed.nodes.map(({ id }) => [id, crypto.randomUUID()]));
   const nodes = parsed.nodes.map((node) => {
     const place = {
-      id: ids.get(node.id),
+      id: ids.get(node.id) ?? "",
       x: Math.round(node.x),
       y: Math.round(node.y),
       width: Math.round(node.width),
@@ -154,6 +191,11 @@ export function fromJsonCanvas(json: string): Canvas | undefined {
     };
     if (node.type === "group") {
       return { ...place, kind: "group", text: node.label.slice(0, 200) };
+    }
+    if (IMAGE.test(node.file)) {
+      files.set(place.id, node.file);
+      const src = attachmentPath(crypto.randomUUID());
+      return { ...place, kind: "image", src, text: fileLabel(node.file).slice(0, 200) };
     }
     const words = node.text || fileLabel(node.file) || node.url;
     const shown = { text: words.slice(0, CANVAS_TEXT_MAX), textSize: "medium" };
@@ -186,5 +228,5 @@ export function fromJsonCanvas(json: string): Canvas | undefined {
       },
     ];
   });
-  return canvasSchema.safeParse({ nodes, edges }).data;
+  return readCanvas({ nodes, edges }, files);
 }

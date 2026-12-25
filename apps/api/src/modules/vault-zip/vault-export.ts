@@ -1,4 +1,4 @@
-import { attachmentIdsIn, attachmentPath, renameLinks } from "@devidian/shared";
+import { attachmentIdsIn, attachmentPath, canvasFileIds, renameLinks } from "@devidian/shared";
 import type { FileStorage } from "../../uploads/file-storage.js";
 import type { StoredFolder } from "../vault/vault-view.js";
 import { nameGiver, safeName, splitExtension } from "./file-names.js";
@@ -49,7 +49,9 @@ export function* exportEntries(
   storage: Pick<FileStorage, "read">,
 ): Generator<ZipEntry> {
   const paths = folderPaths(folders);
-  const shown = new Set(notes.flatMap(({ content }) => attachmentIdsIn(content)));
+  const shown = new Set(
+    notes.flatMap(({ content, canvas }) => [...attachmentIdsIn(content), ...canvasFileIds(canvas)]),
+  );
   const giveFile = nameGiver();
   const saved = files
     .filter(({ id }) => shown.has(id))
@@ -60,6 +62,7 @@ export function* exportEntries(
         path: `${FILES}/${giveFile(safeName(name), extension.replace(/[^.\p{L}\p{N}]/gu, ""))}`,
       };
     });
+  const filePaths = new Map(saved.map(({ id, path }) => [attachmentPath(id), path]));
   const giveNote = nameGiver();
   const named = notes.map((note) => ({ ...note, name: giveNote(safeName(note.title)) }));
   const renamed = named.filter(({ name, title }) => name !== title);
@@ -82,7 +85,7 @@ export function* exportEntries(
     const path = `${folder}${note.name}`;
     yield { path: `${path}.md`, content: withFrontmatter(content, note.properties, title) };
     if (note.canvas && note.canvas.nodes.length > 0) {
-      yield { path: `${path}.canvas`, content: toJsonCanvas(note.canvas) };
+      yield { path: `${path}.canvas`, content: toJsonCanvas(note.canvas, filePaths) };
     }
   }
   for (const { fileId, path } of saved) {

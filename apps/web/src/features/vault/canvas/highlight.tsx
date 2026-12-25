@@ -45,9 +45,12 @@ function render(nodes: RootContent[]): ReactNode[] {
   });
 }
 
-export function highlighted(text: string, language: CanvasLanguage): ReactNode {
+export function highlighted(text: string, language: CanvasLanguage | null): ReactNode {
   if (language === "plain") {
     return text;
+  }
+  if (!language) {
+    return render(lowlight.highlightAuto(text).children);
   }
   return render(lowlight.highlight(language, text).children);
 }

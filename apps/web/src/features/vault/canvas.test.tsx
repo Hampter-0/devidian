@@ -85,10 +85,11 @@ describe("the canvas of a note", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Canvas" }, slow));
     await canvas();
     expect(router.state.location.search).toMatchObject({ note: note.id, view: "canvas" });
-    expect(screen.getByText(/Pick something from the bar/)).toBeDefined();
+    expect(screen.getByText(/Pick something from the bar on the left/)).toBeDefined();
 
-    fireEvent.click(screen.getByRole("button", { name: "Shapes" }));
-    fireEvent.click(await screen.findByRole("button", { name: "Decision" }));
+    fireEvent.click(screen.getByRole("button", { name: "Insert" }));
+    fireEvent.click(await screen.findByRole("option", { name: "Shape" }));
+    fireEvent.click(screen.getByRole("option", { name: "Diamond" }));
     const field = await screen.findByLabelText("Text of the shape");
     fireEvent.change(field, { target: { value: "Hungry?" } });
     fireEvent.blur(field);
@@ -119,6 +120,7 @@ describe("the canvas of a note", () => {
         copied = text;
       },
       getData: () => copied,
+      files: [],
     };
     fireEvent.copy(root, { clipboardData });
     fireEvent.paste(root, { clipboardData });
@@ -128,7 +130,10 @@ describe("the canvas of a note", () => {
     await saved(note, ["Api", "hampters"]);
     press(root, "z", { ctrlKey: true });
     await saved(note, ["Api", "hampters", "Api", "hampters"]);
-    fireEvent.paste(root, { clipboardData: { getData: () => "Just some text" } });
+    fireEvent.paste(root, {
+      clipboardData: { getData: () => "Just some text", files: [] },
+    });
+    expect(await within(root).findByText("Just some text")).toBeDefined();
     expect(screen.getAllByText("hampters")).toHaveLength(2);
   });
 

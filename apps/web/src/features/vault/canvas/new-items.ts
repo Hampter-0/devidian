@@ -1,40 +1,58 @@
-import type { CanvasEdge, CanvasNode } from "@devidian/shared";
+import type { CanvasDevice, CanvasEdge, CanvasNode } from "@devidian/shared";
 
 // Leaves out what every node gets when it is put somewhere.
 type Placed = "id" | "x" | "y" | "parentId";
 type Without<T> = T extends unknown ? Omit<T, Placed> : never;
 export type NewNode = Without<CanvasNode>;
 
-const text = { text: "", textSize: "medium" } as const;
+const text = { text: "", textSize: 14 } as const;
+const SQUARE = new Set(["circle", "diamond", "triangle", "star"]);
 
 export function newShape(changes: Partial<Extract<NewNode, { kind: "shape" }>> = {}): NewNode {
   const size = { width: 160, height: 80 };
-  if (changes.shape === "circle" || changes.shape === "diamond" || changes.icon) {
-    size.height = 120;
-  }
-  if (changes.shape === "circle" || changes.icon) {
+  if (SQUARE.has(changes.shape ?? "")) {
     size.width = 120;
+    size.height = 120;
   }
   return {
     kind: "shape",
     shape: "rounded",
     icon: null,
-    color: "purple",
+    color: "default",
+    empty: true,
     ...text,
     ...size,
     ...changes,
   };
 }
 
-export const NEW_TEXT: NewNode = { kind: "text", color: "gray", ...text, width: 200, height: 40 };
-
-export const NEW_GROUP: NewNode = {
-  kind: "group",
-  color: "gray",
-  text: "Group",
-  width: 400,
-  height: 280,
+export const NEW_TEXT: Extract<NewNode, { kind: "text" }> = {
+  kind: "text",
+  color: "default",
+  ...text,
+  width: 120,
+  height: 28,
 };
+
+export function newFigure(name: string): NewNode {
+  return { kind: "group", color: "gray", text: name, width: 480, height: 320 };
+}
+
+export function newIcon(icon: string): NewNode {
+  return { kind: "icon", icon, color: "default", ...text, width: 72, height: 72 };
+}
+
+const DEVICE_SIZES: Record<CanvasDevice, [number, number]> = {
+  phone: [240, 500],
+  tablet: [420, 560],
+  desktop: [720, 450],
+  browser: [720, 480],
+};
+
+export function newDevice(device: CanvasDevice): NewNode {
+  const [width, height] = DEVICE_SIZES[device];
+  return { kind: "device", device, color: "default", text: "", width, height };
+}
 
 export function newTable(): NewNode {
   return {
@@ -45,7 +63,7 @@ export function newTable(): NewNode {
   };
 }
 
-export const NEW_CODE: NewNode = { kind: "code", color: "gray", language: "typescript", text: "" };
+export const NEW_CODE: NewNode = { kind: "code", color: "gray", language: null, text: "" };
 
 const isColumn = (side: string) => side.includes(":");
 
@@ -57,7 +75,10 @@ interface Ends {
 }
 
 // Between two columns it says how many rows belong together, elsewhere it is an arrow.
-export function newEdge({ source, target, sourceHandle, targetHandle }: Ends): CanvasEdge {
+export function newEdge(
+  { source, target, sourceHandle, targetHandle }: Ends,
+  end: CanvasEdge["end"] = "arrow",
+): CanvasEdge {
   const sourceSide = sourceHandle ?? "";
   const targetSide = targetHandle ?? "";
   const edge: CanvasEdge = {
@@ -67,11 +88,11 @@ export function newEdge({ source, target, sourceHandle, targetHandle }: Ends): C
     sourceSide,
     targetSide,
     text: "",
-    color: "gray",
+    color: "default",
     line: "solid",
     route: "steps",
     start: "none",
-    end: "arrow",
+    end,
   };
   if (isColumn(sourceSide) && isColumn(targetSide)) {
     return { ...edge, start: "many", end: "one" };
