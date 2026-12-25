@@ -1,24 +1,11 @@
-import type { Note } from "@devidian/shared";
-import { useEffect, useState, useSyncExternalStore } from "react";
-import { createNoteSaver } from "./note-saver.js";
+import { useSyncExternalStore } from "react";
+import type { Saver } from "./note-saver.js";
 import { useKeepSaved } from "./use-keep-saved.js";
 
 // Keeps a note saved while it is open, also when you leave it.
-export function useNoteSaver(base: string, note: Note, text: string, uploading: boolean) {
-  const [saver] = useState(() => createNoteSaver(base, note));
+export function useNoteSaver(saver: Saver, uploading: boolean) {
   const state = useSyncExternalStore(saver.subscribe, saver.getState);
-  const [first] = useState(text);
-  const [edited, setEdited] = useState(false);
-  if (!edited && text !== first) {
-    setEdited(true);
-  }
-
-  useEffect(() => {
-    if (edited) {
-      saver.change(text);
-    }
-  }, [saver, edited, text]);
-
+  const edited = useSyncExternalStore(saver.subscribe, saver.isEdited);
   useKeepSaved(saver, uploading);
-  return { saver, state, edited };
+  return { state, edited };
 }

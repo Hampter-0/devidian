@@ -164,3 +164,12 @@
     content: attr(data-placeholder);
   }
 }
+
+/* Where someone else is writing. */
+.text-caret {
+  @apply pointer-events-none relative -mx-px border-x break-normal;
+}
+
+.text-caret-name {
+  @apply absolute -top-4.5 -left-px rounded-sm rounded-bl-none px-1 text-[11px]/4 font-medium whitespace-nowrap select-none;
+}

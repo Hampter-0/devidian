@@ -11,6 +11,8 @@ export interface Drawing {
 
 export const GRID = 10;
 
+const isEqual = (one: unknown, other: unknown) => JSON.stringify(one) === JSON.stringify(other);
+
 export function toFlowNode(item: CanvasNode, selected = false): FlowNode {
   const node: FlowNode = {
     id: item.id,
@@ -270,13 +272,47 @@ export function unselected({ nodes, edges }: Drawing): Drawing {
   };
 }
 
-// Keeps what was selected so, where it is still there.
-export function withSelection({ nodes, edges }: Drawing, before: Drawing): Drawing {
-  const chosen = new Set(
-    [...before.nodes, ...before.edges].filter(({ selected }) => selected).map(({ id }) => id),
+const isMoving = ({ dragging, resizing }: FlowNode) => dragging === true || resizing === true;
+
+export const isBusy = ({ nodes }: Drawing) => nodes.some(isMoving);
+
+// What the canvas has now, together with what was only just changed here. Without that, `known`
+// is how it was before.
+function together<Part extends { id: string }, Item extends { id: string }>(
+  before: Part[],
+  items: Item[],
+  known: Item[],
+  make: (item: Item, old: Part | undefined) => Part,
+) {
+  const parts = new Map(before.map((part) => [part.id, part]));
+  const written = new Map(known.map((item) => [item.id, item]));
+  const there = new Set([...items, ...known].map(({ id }) => id));
+  return [
+    ...items.map((item) => {
+      const old = parts.get(item.id);
+      if (old && isEqual(written.get(item.id), item)) {
+        return old;
+      }
+      return make(item, old);
+    }),
+    ...before.filter(({ id }) => !there.has(id)),
+  ];
+}
+
+// The canvas after someone else changed it, with what you selected and hold as it is.
+export function redrawn(before: Drawing, canvas: Canvas, known: Canvas): Drawing {
+  const nodes = together(before.nodes, canvas.nodes, known.nodes, (item, old) => {
+    if (old && isMoving(old)) {
+      return old;
+    }
+    return { ...toFlowNode(item, old?.selected), measured: old?.measured };
+  });
+  const ids = new Set(nodes.map(({ id }) => id));
+  const edges = together(before.edges, canvas.edges, known.edges, (item, old) =>
+    toFlowEdge(item, old?.selected),
   );
   return {
-    nodes: nodes.map((node) => ({ ...node, selected: chosen.has(node.id) })),
-    edges: edges.map((edge) => ({ ...edge, selected: chosen.has(edge.id) })),
+    nodes: groupsFirst(nodes),
+    edges: edges.filter(({ source, target }) => ids.has(source) && ids.has(target)),
   };
 }

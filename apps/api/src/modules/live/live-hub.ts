@@ -5,11 +5,12 @@ export interface LiveConnection extends LiveVisitor {
 }
 
 // Everyone is on these, so who else is there says nothing.
-const WITHOUT_VISITORS = new Set(["workspace", "tasks"]);
+const WITHOUT_VISITORS = new Set(["workspace", "tasks", "vaults"]);
 
 // Knows which pages are open and what they watch, and tells them what happens there.
 export function createLiveHub() {
   const watching = new Map<LiveConnection, Set<string>>();
+  const typing = new Map<LiveConnection, { place: string; on: string }>();
 
   function on(place: string) {
     return [...watching.keys()].filter((connection) => watching.get(connection)?.has(place));
@@ -20,7 +21,14 @@ export function createLiveHub() {
       return;
     }
     const there = on(place);
-    const visitors = there.map(({ id, person }) => ({ id, person }));
+    const visitors = there.map((connection) => {
+      const { id, person } = connection;
+      const at = typing.get(connection);
+      if (at?.place !== place) {
+        return { id, person };
+      }
+      return { id, person, typing: at.on };
+    });
     for (const connection of there) {
       connection.send({ type: "visitors", place, visitors });
     }
@@ -33,6 +41,7 @@ export function createLiveHub() {
     leave: (connection: LiveConnection) => {
       const places = watching.get(connection) ?? [];
       watching.delete(connection);
+      typing.delete(connection);
       for (const place of places) {
         tellVisitors(place);
       }
@@ -60,6 +69,16 @@ export function createLiveHub() {
           other.send({ type: "pointer", place, id: connection.id, pointer });
         }
       }
+    },
+    type: (connection: LiveConnection, place: string, on: string | null) => {
+      if (!watching.get(connection)?.has(place)) {
+        return;
+      }
+      typing.delete(connection);
+      if (on) {
+        typing.set(connection, { place, on });
+      }
+      tellVisitors(place);
     },
     // `from` is the page that made the change, which shows it already.
     changed: (places: string[], { from, taskIds = [] }: { from?: string; taskIds?: string[] }) => {

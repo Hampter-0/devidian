@@ -1,4 +1,4 @@
-import { allows, propertyTags, type OpenNote, type Person } from "@devidian/shared";
+import { allows, canvasSchema, propertyTags, type OpenNote, type Person } from "@devidian/shared";
 import { useRouter } from "@tanstack/react-router";
 import { useCallback, useMemo, useState } from "react";
 import { UploadCards } from "../../../components/ui/files/UploadCards.js";
@@ -22,6 +22,8 @@ import { useNoteFiles } from "../use-note-files.js";
 import { useNoteProperties } from "../use-note-properties.js";
 import { useNoteSaver } from "../use-note-saver.js";
 import { useNoteView } from "../use-note-view.js";
+import { useOutsideChanges } from "../use-outside-changes.js";
+import type { SharedNote } from "../use-shared-note.js";
 import { useVaultContext } from "../vault-context.js";
 import type { SaveState } from "../note-saver.js";
 import { updateNote } from "../vault.api.js";
@@ -37,13 +39,13 @@ import { NoteHeader } from "./NoteHeader.js";
 import { NoteProperties } from "./NoteProperties.js";
 import { NoteTitle } from "./NoteTitle.js";
 
-interface NotePaneProps {
+export interface NotePaneProps {
   note: OpenNote;
   people: Person[];
   className?: string;
+  // The note as everyone who has it open changes it.
+  shared: SharedNote;
   onClose: () => void;
-  // Shows the note as it is on the server.
-  onReload: () => Promise<void>;
 }
 
 function changedBy({ updatedAt, updatedBy }: OpenNote, edited: boolean) {
@@ -65,8 +67,9 @@ function worstOf(one: SaveState, other: SaveState): SaveState {
 
 const renderEmbed = (props: EmbedProps) => <EmbeddedNote {...props} />;
 
-export function NotePane({ note, people, className, onClose, onReload }: NotePaneProps) {
+export function NotePane({ note, people, className, shared, onClose }: NotePaneProps) {
   const router = useRouter();
+  const { text: saver, canvas: drawingSaver } = shared.savers;
   const { base, vault, fresh, filter, open, openTitle } = useVaultContext();
   const titles = useMemo(
     () => vault.notes.filter(({ id }) => id !== note.id).map(({ title }) => title),
@@ -88,9 +91,25 @@ export function NotePane({ note, people, className, onClose, onReload }: NotePan
     files: files.handlers,
     notes: { titles, onOpen: (title) => void openTitle(title) },
     tags: { known, onOpen: filter.showTag },
+    shared: {
+      doc: shared.doc,
+      writer: shared.writer,
+      onText: (text, mine) => {
+        if (mine) {
+          saver.change(text);
+          return;
+        }
+        saver.follow(text);
+      },
+    },
   });
-  const { saver, state: saveState, edited } = useNoteSaver(base, note, state.text, files.uploading);
-  const drawing = useCanvasSaver(base, note);
+  const { state: saveState, edited } = useNoteSaver(saver, files.uploading);
+  const drawing = useCanvasSaver(drawingSaver, shared.doc);
+  const bringIn = useOutsideChanges({ base, note, shared, text: state, canvas: drawing.canvas });
+  const [leftover, setLeftover] = useState(() => ({
+    text: saver.takeLeftover(),
+    canvas: drawingSaver.takeLeftover(),
+  }));
   const wide = useMedia("(min-width: 64rem)");
   const chosen = useNoteView(note);
   let { view } = chosen;
@@ -121,8 +140,40 @@ export function NotePane({ note, people, className, onClose, onReload }: NotePan
   const [showingHistory, setShowingHistory] = useState(false);
   // Shows both as they are on the server, so what is typed or drawn here goes there first.
   async function reload() {
-    await Promise.all([saver.flush(), drawing.saver.flush()]);
-    await onReload();
+    await Promise.all([saver.flush(), drawingSaver.flush()]);
+    await bringIn();
+  }
+
+  function showTheirs() {
+    setLeftover((before) => ({ ...before, text: undefined }));
+    if (saveState === "changed") {
+      void bringIn();
+    }
+  }
+
+  function keepMine() {
+    if (leftover.text !== undefined) {
+      state.replace(leftover.text);
+      setLeftover((before) => ({ ...before, text: undefined }));
+      return;
+    }
+    void saver.keepMine();
+  }
+
+  function showTheirDrawing() {
+    setLeftover((before) => ({ ...before, canvas: undefined }));
+    if (drawing.state === "changed") {
+      void bringIn();
+    }
+  }
+
+  function keepMyDrawing() {
+    if (leftover.canvas !== undefined) {
+      drawing.canvas.replace(canvasSchema.parse(JSON.parse(leftover.canvas)));
+      setLeftover((before) => ({ ...before, canvas: undefined }));
+      return;
+    }
+    void drawingSaver.keepMine();
   }
 
   async function rename(title: string) {
@@ -181,7 +232,7 @@ export function NotePane({ note, people, className, onClose, onReload }: NotePan
         }}
         onRetry={() => {
           void saver.flush();
-          void drawing.saver.flush();
+          void drawingSaver.flush();
         }}
         onInsert={(id) => void insertTemplate(id)}
         onClose={onClose}
@@ -197,14 +248,8 @@ export function NotePane({ note, people, className, onClose, onReload }: NotePan
           )}
         >
           <div className="mx-auto max-w-3xl px-6 py-8">
-            {saveState === "changed" && (
-              <ChangedNotice
-                onShowTheirs={() => {
-                  saver.discard();
-                  void reload();
-                }}
-                onKeepMine={() => void saver.keepMine()}
-              />
+            {(saveState === "changed" || leftover.text !== undefined) && (
+              <ChangedNotice onShowTheirs={showTheirs} onKeepMine={keepMine} />
             )}
             {view !== "canvas" && titleOf()}
             {vault.full && isDay(note.title) && <DayBar day={note.title} />}
@@ -238,9 +283,18 @@ export function NotePane({ note, people, className, onClose, onReload }: NotePan
             title={note.title}
             editable={editable}
             talk={talk}
-            saver={drawing.saver}
-            saveState={drawing.state}
-            onReload={() => void reload()}
+            canvas={drawing.canvas}
+            notice={
+              (drawing.state === "changed" || leftover.canvas !== undefined) && (
+                <div className="px-3 pt-3">
+                  <ChangedNotice
+                    what="canvas"
+                    onShowTheirs={showTheirDrawing}
+                    onKeepMine={keepMyDrawing}
+                  />
+                </div>
+              )
+            }
           />
         )}
       </div>
@@ -253,9 +307,9 @@ export function NotePane({ note, people, className, onClose, onReload }: NotePan
                 setShowingHistory(false);
               }}
               onBeforeRestore={async () => {
-                await Promise.all([saver.flush(), drawing.saver.flush()]);
+                await Promise.all([saver.flush(), drawingSaver.flush()]);
               }}
-              onRestored={onReload}
+              onRestored={bringIn}
             />
           </EmbedTrailContext.Provider>
         </EmbedContext.Provider>

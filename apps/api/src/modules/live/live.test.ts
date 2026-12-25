@@ -3,6 +3,7 @@ import type { AddressInfo } from "node:net";
 import { LIVE_HEADER, liveEventSchema, type LiveEvent } from "@devidian/shared";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { WebSocket } from "ws";
+import * as Y from "yjs";
 import { addUser } from "../../testing/members-fixture.js";
 import { createTestServer, testEnv } from "../../testing/test-server.js";
 
@@ -195,4 +196,74 @@ test("lets nobody in without a session, or from another site", async () => {
   expect(await refused({ origin })).toBe(401);
   expect(await refused({ origin: "https://example.com", cookie: jane.cookie })).toBe(403);
   expect(await refused({ cookie: jane.cookie })).toBe(403);
+});
+
+const fromText = (text: string) => new Uint8Array(Buffer.from(text, "base64"));
+
+function textWith(words: string) {
+  const doc = new Y.Doc();
+  doc.getText("t").insert(0, words);
+  return doc;
+}
+
+const stateOf = (doc: Y.Doc) => Buffer.from(Y.encodeStateAsUpdate(doc)).toString("base64");
+
+test("lets people write in a note together, and readers only read", async () => {
+  const note = await post(jane, "/api/vault/notes", { title: "Shared" });
+  const place = `note:${note.id}`;
+  const url = "/api/vault/shares";
+  await post(jane, url, {
+    target: { noteId: note.id },
+    personIds: [john.id],
+    level: "viewer",
+  });
+  const mine = await visit(jane, [place]);
+  const reader = await visit(john, [place]);
+  const join = { type: "join", place, origin: null, update: null };
+
+  reader.socket.send(JSON.stringify(join));
+  await expect
+    .poll(() => reader.heard)
+    .toContainEqual({ type: "joined", place, origin: null, update: null });
+  mine.socket.send(JSON.stringify(join));
+  await expect.poll(() => mine.heard.some(({ type }) => type === "joined")).toBe(true);
+
+  const doc = textWith("Feed");
+  mine.socket.send(JSON.stringify({ type: "write", place, update: stateOf(doc) }));
+  const joined = () =>
+    reader.heard.filter((event) => event.type === "joined").find(({ update }) => update !== null);
+  await expect.poll(joined).toBeDefined();
+  const theirs = new Y.Doc();
+  Y.applyUpdate(theirs, fromText(joined()?.update ?? ""));
+  expect(theirs.getText("t").toJSON()).toBe("Feed");
+
+  theirs.getText("t").insert(0, "Never ");
+  reader.socket.send(JSON.stringify({ type: "write", place, update: stateOf(theirs) }));
+  doc.getText("t").insert(4, " them");
+  mine.socket.send(JSON.stringify({ type: "write", place, update: stateOf(doc) }));
+  await expect.poll(() => reader.heard.some(({ type }) => type === "write")).toBe(true);
+  expect(mine.heard.some(({ type }) => type === "write")).toBe(false);
+
+  const again = await visit(jane, [place]);
+  again.socket.send(JSON.stringify(join));
+  await expect.poll(() => again.heard.find(({ type }) => type === "joined")).toBeDefined();
+  const last = again.heard.filter((event) => event.type === "joined").at(-1);
+  const seen = new Y.Doc();
+  Y.applyUpdate(seen, fromText(last?.update ?? ""));
+  expect(seen.getText("t").toJSON()).toBe("Feed them");
+  for (const { socket } of [mine, reader, again]) {
+    socket.close();
+  }
+});
+
+test("keeps strangers out of a note", async () => {
+  const note = await post(jane, "/api/vault/notes", { title: "Private" });
+  const place = `note:${note.id}`;
+  const page = await visit(john, [place, "tasks"]);
+  page.socket.send(JSON.stringify({ type: "join", place, origin: null, update: null }));
+  await post(jane, "/api/projects/HAM/tasks", { title: "Wait" });
+  await expect.poll(page.changes).toHaveLength(1);
+  expect(page.heard.some(({ type }) => type === "visitors")).toBe(false);
+  expect(page.heard).toContainEqual({ type: "joined", place, origin: null, update: null });
+  page.socket.close();
 });

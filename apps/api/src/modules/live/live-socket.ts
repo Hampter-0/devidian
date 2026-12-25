@@ -14,6 +14,7 @@ import type { Auth } from "../auth/auth.js";
 import { toFetchHeaders } from "../auth/fetch-headers.js";
 import type { LiveAccess } from "./live-access.js";
 import type { LiveConnection, LiveHub } from "./live-hub.js";
+import type { LiveTexts } from "./live-texts.js";
 
 const PATH = "/api/live";
 const CHECK_EVERY = 30_000;
@@ -25,6 +26,7 @@ const TOO_BUSY = 4429;
 
 interface LiveSocketParts {
   hub: LiveHub;
+  texts: LiveTexts;
   access: LiveAccess;
   auth: Auth;
   // The addresses the app is opened at.
@@ -40,7 +42,7 @@ function parsedMessage(data: string): LiveMessage | undefined {
 }
 
 export function registerLiveSocket(app: FastifyInstance, parts: LiveSocketParts) {
-  const { hub, access, auth, origins } = parts;
+  const { hub, texts, access, auth, origins } = parts;
   const server = new WebSocketServer({ noServer: true, maxPayload: LIVE_MESSAGE_MAX });
 
   async function viewerOf(request: IncomingMessage) {
@@ -76,6 +78,50 @@ export function registerLiveSocket(app: FastifyInstance, parts: LiveSocketParts)
       if (asked === wanted) {
         hub.watch(connection, places);
       }
+      for (const place of texts.placesOf(connection)) {
+        texts.setRight(connection, place, await access.mayWrite(viewer, place));
+      }
+    }
+
+    async function join(message: Extract<LiveMessage, { type: "join" }>) {
+      const viewer = await viewerOf(request);
+      const mayWrite = viewer && (await access.mayWrite(viewer, message.place));
+      // They may be gone by now.
+      if (socket.readyState !== socket.OPEN) {
+        return;
+      }
+      if (mayWrite === undefined) {
+        connection.send({ type: "joined", place: message.place, origin: null, update: null });
+        return;
+      }
+      texts.join(connection, { ...message, mayWrite });
+    }
+
+    function take(message: LiveMessage) {
+      switch (message.type) {
+        case "watch":
+          wanted = message.places;
+          follow(watch());
+          break;
+        case "pointer":
+          hub.point(connection, message.place, message.pointer);
+          break;
+        case "typing":
+          hub.type(connection, message.place, message.on);
+          break;
+        case "join":
+          follow(join(message));
+          break;
+        case "leave":
+          texts.leave(connection, message.place);
+          break;
+        case "write":
+          texts.write(connection, message.place, message.update);
+          break;
+        case "caret":
+          texts.caret(connection, message.place, message.update);
+          break;
+      }
     }
 
     function follow(work: Promise<void>) {
@@ -106,12 +152,15 @@ export function registerLiveSocket(app: FastifyInstance, parts: LiveSocketParts)
         return;
       }
       const message = parsedMessage((data as Buffer).toString());
-      if (message?.type === "watch") {
-        wanted = message.places;
-        follow(watch());
+      if (!message) {
+        return;
       }
-      if (message?.type === "pointer") {
-        hub.point(connection, message.place, message.pointer);
+      try {
+        take(message);
+      } catch (error) {
+        // Not a text it can read.
+        app.log.warn(error, "closed a live connection");
+        socket.terminate();
       }
     });
     socket.on("error", () => {
@@ -120,6 +169,9 @@ export function registerLiveSocket(app: FastifyInstance, parts: LiveSocketParts)
     socket.on("close", () => {
       clearInterval(check);
       hub.leave(connection);
+      for (const place of texts.placesOf(connection)) {
+        texts.leave(connection, place);
+      }
     });
     hub.join(connection);
     connection.send({ type: "ready", id: connection.id });

@@ -305,7 +305,7 @@ export function createServices(
     vaultAccess,
     sprints: sprintEnds,
   });
-  const live = createLive(db, { projects: projectsRepository, vaultAccess });
+  const live = createLive(db, { projects: projectsRepository, vaultOf });
   const { inbox, dailyTasks, notices, noteNotices } = createInbox(db, {
     access,
     members: membersRepository,

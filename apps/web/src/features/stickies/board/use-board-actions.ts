@@ -75,10 +75,12 @@ export function useBoardActions({ state, moving, onEdit, onLook }: ActionsInput)
       changeQuietly({ notes: [{ id, text }] });
     },
     // A new note is one step to undo, with its text; one that stays empty goes away.
-    typedAll: (id: string, before: string, text: string) => {
+    typedAll: (id: string, before: string, text: string, alone: boolean) => {
       onEdit(undefined);
       if (!text.trim() && !before) {
-        changeQuietly({ notes: [{ id, removed: true }] });
+        if (alone) {
+          changeQuietly({ notes: [{ id, removed: true }] });
+        }
         return;
       }
       if (before && text !== before) {

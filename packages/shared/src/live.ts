@@ -7,12 +7,13 @@ export const livePlaceSchema = z
   .string()
   .regex(
     new RegExp(
-      `^(workspace|tasks|(project|poker):[A-Z][A-Z0-9]*|board:[A-Z][A-Z0-9]*:${UUID}|note:${UUID})$`,
+      `^(workspace|tasks|vaults|(project|poker):[A-Z][A-Z0-9]*|(board|sticky):[A-Z][A-Z0-9]*:${UUID}|(note|canvas):${UUID})$`,
     ),
   );
 
 export const LIVE_PLACES_MAX = 20;
-export const LIVE_MESSAGE_MAX = 4096;
+// Room for all of a long note at once.
+export const LIVE_MESSAGE_MAX = 8 * 1024 * 1024;
 
 // Where someone's pointer is, in the measure of the board; null when it left.
 export const livePointerSchema = z.object({ x: z.number(), y: z.number() }).nullable();
@@ -21,12 +22,28 @@ export const liveMessageSchema = z.discriminatedUnion("type", [
   // Everything the page watches from now on.
   z.object({ type: z.literal("watch"), places: z.array(livePlaceSchema).max(LIVE_PLACES_MAX) }),
   z.object({ type: z.literal("pointer"), place: livePlaceSchema, pointer: livePointerSchema }),
+  // Which note on a board they are typing in; null when they stopped.
+  z.object({ type: z.literal("typing"), place: livePlaceSchema, on: z.uuid().nullable() }),
+  // To write in a text together. Texts with the same origin can be put together; `update` is
+  // what this page has of it already.
+  z.object({
+    type: z.literal("join"),
+    place: livePlaceSchema,
+    origin: z.uuid().nullable(),
+    update: z.base64().nullable(),
+  }),
+  z.object({ type: z.literal("leave"), place: livePlaceSchema }),
+  z.object({ type: z.literal("write"), place: livePlaceSchema, update: z.base64() }),
+  // Where someone's cursor is in the text.
+  z.object({ type: z.literal("caret"), place: livePlaceSchema, update: z.base64() }),
 ]);
 
 export const liveVisitorSchema = z.object({
   // Of the page they have open; someone can have several.
   id: z.string(),
   person: z.object({ id: z.string(), name: z.string(), image: z.string().nullable() }),
+  // The note on this board they are typing in.
+  typing: z.string().optional(),
 });
 
 export const liveEventSchema = z.discriminatedUnion("type", [
@@ -45,6 +62,16 @@ export const liveEventSchema = z.discriminatedUnion("type", [
     id: z.string(),
     pointer: livePointerSchema,
   }),
+  // Without an update nobody has the text open yet, so this page puts the saved one in. Without
+  // an origin it can't, and waits for someone who may write.
+  z.object({
+    type: z.literal("joined"),
+    place: z.string(),
+    origin: z.string().nullable(),
+    update: z.string().nullable(),
+  }),
+  z.object({ type: z.literal("write"), place: z.string(), update: z.string() }),
+  z.object({ type: z.literal("caret"), place: z.string(), update: z.string() }),
 ]);
 
 // Sent along with a change, so the page that made it isn't told about it.

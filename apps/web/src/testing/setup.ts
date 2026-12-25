@@ -13,6 +13,8 @@ class StillResizeObserver implements ResizeObserver {
 
 // Nothing is on the other side in tests; one that needs a line brings its own.
 class SilentWebSocket extends EventTarget {
+  static CLOSED = 3;
+  readyState = 3;
   close() {
     return undefined;
   }

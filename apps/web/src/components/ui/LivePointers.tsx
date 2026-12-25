@@ -1,16 +1,7 @@
-import { PROJECT_COLORS } from "@devidian/shared";
 import { useViewport, ViewportPortal } from "@xyflow/react";
+import { personColor } from "../../lib/person-color.js";
 import { textColorFor } from "../../lib/text-color.js";
 import { usePointers } from "../../lib/live/use-pointers.js";
-
-// The same person has the same colour on everyone's screen.
-function colorOf(userId: string) {
-  let sum = 0;
-  for (const letter of userId) {
-    sum = (sum * 31 + letter.charCodeAt(0)) % 9973;
-  }
-  return PROJECT_COLORS[sum % PROJECT_COLORS.length] ?? "#7c5cff";
-}
 
 // The pointers of the others on a board, as big at any zoom.
 export function LivePointers({ place }: { place: string }) {
@@ -19,7 +10,7 @@ export function LivePointers({ place }: { place: string }) {
   return (
     <ViewportPortal>
       {pointers.map(({ id, person, at }) => {
-        const color = colorOf(person.id);
+        const color = personColor(person.id);
         return (
           <div
             key={id}

@@ -13,6 +13,7 @@ export interface LiveListener {
   // Something was saved there by someone else, or may have been while the line was down.
   onChanged?: (taskIds: string[] | undefined) => void;
   onVisitors?: (visitors: LiveVisitor[]) => void;
+  onText?: (event: Extract<LiveEvent, { type: "joined" | "write" | "caret" }>) => void;
   onPointer?: (id: string, pointer: LivePointer) => void;
 }
 
@@ -32,7 +33,10 @@ const states = new Set<() => void>();
 // Goes along with every change this page saves; undefined while there is no line.
 export const liveId = () => id;
 
-function send(message: LiveMessage) {
+// Before the first try there is no telling yet.
+export const isLineDown = () => socket?.readyState === WebSocket.CLOSED;
+
+export function sendLive(message: LiveMessage) {
   if (id && socket?.readyState === WebSocket.OPEN) {
     socket.send(JSON.stringify(message));
   }
@@ -56,7 +60,7 @@ function tellPlaces() {
   telling = true;
   queueMicrotask(() => {
     telling = false;
-    send({ type: "watch", places: [...places.keys()] });
+    sendLive({ type: "watch", places: [...places.keys()] });
   });
 }
 
@@ -102,8 +106,10 @@ function handle(event: LiveEvent) {
   for (const listener of places.get(event.place) ?? []) {
     if (event.type === "changed") {
       listener.onChanged?.(event.taskIds);
-    } else {
+    } else if (event.type === "pointer") {
       listener.onPointer?.(event.id, event.pointer);
+    } else {
+      listener.onText?.(event);
     }
   }
 }
@@ -186,5 +192,10 @@ export function onLiveState(listener: () => void) {
 }
 
 export function sendPointer(place: string, pointer: LivePointer) {
-  send({ type: "pointer", place, pointer });
+  sendLive({ type: "pointer", place, pointer });
+}
+
+// Which note on a board you are typing in.
+export function tellTyping(place: string, on: string | null) {
+  sendLive({ type: "typing", place, on });
 }

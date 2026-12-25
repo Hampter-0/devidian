@@ -1,22 +1,20 @@
 import type { OpenNote, Person, Vault, VaultLinks } from "@devidian/shared";
-import { useRouter } from "@tanstack/react-router";
 import { FilePlus2, PenTool, Waypoints } from "lucide-react";
-import { useState } from "react";
 import { Button } from "../../../components/ui/Button.js";
 import { EmptyState } from "../../../components/ui/EmptyState.js";
 import { VaultIcon } from "../../../components/ui/VaultIcon.js";
 import { cn } from "../../../lib/cn.js";
+import { useLiveReload } from "../../../lib/live/use-live-reload.js";
 import { GraphPane } from "../graph/GraphPane.js";
 import { canFill } from "../rights.js";
 import { useTagFilter } from "../use-tag-filter.js";
 import { useTreeDrag } from "../use-tree-drag.js";
 import { useVault } from "../use-vault.js";
-import { getNote } from "../vault.api.js";
 import { WHOLE_VAULT } from "../vault-route.js";
 import { VaultContext } from "../vault-context.js";
 import { DeleteItemDialog } from "./DeleteItemDialog.js";
 import { ImportNotesDialog } from "./ImportNotesDialog.js";
-import { NotePane } from "./NotePane.js";
+import { OpenNotePane } from "./OpenNotePane.js";
 import { FromTemplateDialog } from "./FromTemplateDialog.js";
 import { RenameTagDialog } from "./RenameTagDialog.js";
 import { ShareDialog } from "./ShareDialog.js";
@@ -52,27 +50,9 @@ function emptyDescription(canAdd: boolean) {
   return "Pick a note on the left.";
 }
 
-function newest(note: OpenNote, reloaded: OpenNote | undefined) {
-  if (
-    reloaded?.id === note.id &&
-    (reloaded.version > note.version || reloaded.canvasVersion > note.canvasVersion)
-  ) {
-    return reloaded;
-  }
-  return note;
-}
-
-function paneKey(note: OpenNote, reloaded: OpenNote | undefined) {
-  if (reloaded?.id === note.id) {
-    return `${note.id}-${String(reloaded.version)}-${String(reloaded.canvasVersion)}`;
-  }
-  return note.id;
-}
-
 // The tree of notes with the open one next to it; phones show one of the two.
 export function VaultPage(props: VaultPageProps) {
   const { base, vault, note, missing, people, graph, onOpen, onGraph, className } = props;
-  const router = useRouter();
   const state = useVault({ base, vault, openId: note?.id, onOpen });
   const drag = useTreeDrag(vault, (item, folderId) => void state.move(item, folderId));
   const filter = useTagFilter();
@@ -85,13 +65,7 @@ export function VaultPage(props: VaultPageProps) {
     return onGraph(around);
   };
   const canAdd = canFill(vault, null);
-  // The note as it was fetched again; an open note keeps its own text until this changes.
-  const [reloaded, setReloaded] = useState<OpenNote>();
-
-  async function reload(id: string) {
-    setReloaded(await getNote(base, id));
-    await router.invalidate();
-  }
+  useLiveReload("vaults");
 
   return (
     <VaultContext.Provider value={{ ...state, open, drag, filter, showGraph }}>
@@ -100,13 +74,12 @@ export function VaultPage(props: VaultPageProps) {
           className={cn("flex", (note ?? graph) && !filter.listFirst && "hidden md:flex")}
         />
         {note && (
-          <NotePane
-            key={paneKey(note, reloaded)}
-            note={newest(note, reloaded)}
+          <OpenNotePane
+            key={note.id}
+            note={note}
             people={people}
             className={cn(filter.listFirst && "hidden md:flex")}
             onClose={() => void onOpen(undefined)}
-            onReload={() => reload(note.id)}
           />
         )}
         {graph && (
