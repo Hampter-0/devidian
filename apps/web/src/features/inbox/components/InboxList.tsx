@@ -72,7 +72,7 @@ export function InboxList(props: InboxListProps) {
     groups = [{ label: "Most relevant first", items: inbox.items }];
   }
   return (
-    <div className="space-y-6">
+    <div className="max-w-[52rem] space-y-6">
       {groups.map(({ label, items }) => (
         <section key={label} aria-label={label}>
           <h2 className="mx-3 mb-1 border-b border-border pb-2 text-sm font-semibold">{label}</h2>

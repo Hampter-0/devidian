@@ -66,6 +66,9 @@ describe("duplicating a project", () => {
     fireEvent.change(within(dialog).getByLabelText("Key"), { target: { value: "cage" } });
     send();
     expect(await within(dialog).findByText("Another project already uses this key.")).toBeDefined();
-    expect(body()).toMatchObject({ key: "CAGE", parts: ["sections", "labels", "fields", "notes"] });
+    expect(body()).toMatchObject({
+      key: "CAGE",
+      parts: ["sections", "labels", "fields", "notes", "meetings"],
+    });
   });
 });
