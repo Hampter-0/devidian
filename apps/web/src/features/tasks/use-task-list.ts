@@ -5,10 +5,12 @@ import type {
   PlaceTaskInput,
   Section,
   Task,
+  TaskFilter,
   TaskSprint,
   UpdateTaskInput,
 } from "@devidian/shared";
 import { useState } from "react";
+import { useServerCopy } from "../../lib/live/use-server-copy.js";
 import { setFieldValue } from "./fields/fields.api.js";
 import { createTask, deleteTask, listTasks, updateTask } from "./tasks.api.js";
 import type { ProjectInfo } from "./task-list-context.js";
@@ -23,6 +25,7 @@ import {
   withChangedLabel,
   withoutSection,
   withReplaced,
+  withStillShown,
 } from "./task-list-helpers.js";
 import { useLabels, useOtherLabels } from "./use-labels.js";
 import { useSections } from "./use-sections.js";
@@ -37,8 +40,7 @@ interface InitialData {
   // My tasks, where tasks of projects keep a place of their own.
   mine: boolean;
   userId: string;
-  // Whether open tasks belong in the view; one of completed tasks leaves them out.
-  showsOpen: boolean;
+  show: TaskFilter;
   // The sprint new tasks go in, by id or "current".
   addTo?: string;
   // Reads every task of the view again; My tasks reads its own list.
@@ -50,8 +52,16 @@ type NewTaskMore = Pick<CreateTaskInput, "dueDate" | "sprintId">;
 // Completed tasks stay in view until the list is reloaded, so a misclick is easy to undo.
 // A task that belongs to another project has a place of its own in this view.
 export function useTaskList(projectKey: string, initial: InitialData) {
-  const [tasks, setTasks] = useState(initial.tasks);
   const [failed, setFailed] = useState(false);
+  const [saving, setSaving] = useState(0);
+  const busy = saving > 0;
+  const [tasks, setTasks] = useServerCopy(initial.tasks, (current, loaded) => {
+    // It may be from before the change that is being saved, which would undo it on the screen.
+    if (busy) {
+      return current;
+    }
+    return withStillShown(current, loaded, initial.show);
+  });
 
   function replace(updated: Task) {
     setTasks((current) => withReplaced(current, updated));
@@ -59,11 +69,13 @@ export function useTaskList(projectKey: string, initial: InitialData) {
 
   async function attempt(action: () => Promise<void>) {
     setFailed(false);
+    setSaving((count) => count + 1);
     try {
       await action();
     } catch {
       setFailed(true);
     }
+    setSaving((count) => count - 1);
   }
 
   // Brings in what the server works out, such as new ID numbers, formulas and moved tasks.
@@ -74,7 +86,7 @@ export function useTaskList(projectKey: string, initial: InitialData) {
       if (alsoNew) {
         const known = new Set(current.map(({ id }) => id));
         return fresh.filter(
-          ({ id, completed }) => known.has(id) || (initial.showsOpen && !completed),
+          ({ id, completed }) => known.has(id) || (initial.show !== "completed" && !completed),
         );
       }
       return current.map((item) => fresh.find((found) => found.id === item.id) ?? item);
@@ -222,6 +234,8 @@ export function useTaskList(projectKey: string, initial: InitialData) {
   };
 
   return {
+    // Whether a change is on its way to the server.
+    busy,
     tasks,
     projects: extras.projects,
     sections,

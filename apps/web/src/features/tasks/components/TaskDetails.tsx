@@ -98,7 +98,7 @@ export function TaskDetails({ task, actions, onClose, page = false }: TaskDetail
               <ParentLink task={task} />
               <StickyLink key={task.id} taskId={task.id} />
               <TaskTitleInput
-                key={task.title}
+                key={task.id}
                 title={task.title}
                 completed={task.completed}
                 onRename={(title) => void actions.update(task, { title })}
@@ -110,6 +110,7 @@ export function TaskDetails({ task, actions, onClose, page = false }: TaskDetail
             <DescriptionField
               key={task.id}
               description={task.description}
+              version={task.updatedAt}
               people={stories.people}
               onSave={(description) => void actions.update(task, { description })}
             />

@@ -1,5 +1,6 @@
 import { mentionedIds, type Story, type Task } from "@devidian/shared";
 import { useEffect, useState } from "react";
+import { watchPlace } from "../../lib/live/live-connection.js";
 import { parseMarkdown, plainText } from "../../components/ui/rich-text/markdown.js";
 import {
   addComment,
@@ -26,6 +27,18 @@ export function useStories(task: Task, onCountChange: () => Promise<void>) {
 
   // Goes up after every comment, to read the list again.
   const [version, setVersion] = useState(0);
+
+  useEffect(
+    () =>
+      watchPlace("tasks", {
+        onChanged: (taskIds) => {
+          if (!taskIds || taskIds.includes(taskId)) {
+            setVersion((current) => current + 1);
+          }
+        },
+      }),
+    [taskId],
+  );
 
   // The places a task has don't show in the time it was last changed.
   const places = task.projects.map((project) => project.key).join();

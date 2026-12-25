@@ -7,6 +7,7 @@ import {
   type Task,
 } from "@devidian/shared";
 import { useState } from "react";
+import { useLiveReload } from "../../lib/live/use-live-reload.js";
 import { todayIsoDate } from "../../lib/iso-date.js";
 import { taskUrl } from "./task-types.js";
 import type { TaskListContextValue } from "./task-list-context.js";
@@ -72,6 +73,14 @@ export interface TaskViewProps {
   onOpen: (task: Task | undefined) => void;
 }
 
+// A view with tasks of several projects hears about all tasks.
+function livePlace(projectKey: string, across: boolean) {
+  if (across) {
+    return "tasks";
+  }
+  return `project:${projectKey}`;
+}
+
 // What the list, the board and the calendar share: the tasks in their groups, picking, dragging and the open task.
 export function useTaskView(props: TaskViewProps) {
   const {
@@ -97,9 +106,10 @@ export function useTaskView(props: TaskViewProps) {
     mine,
     userId: props.userId,
     reload: props.reload ?? myTasksReload(mine),
-    showsOpen: settings.show !== "completed",
+    show: settings.show,
     addTo: sprintToAddTo(settings, mine, sprintsIn(props.initialTasks, mine)),
   });
+  useLiveReload(livePlace(projectKey, mine || props.reload !== undefined), list.busy);
   const { tasks, sections, labels, labelsFor, failed, actions } = list;
   const otherKeys = Object.keys(others.labels);
   const filterLabels = uniqueByName([

@@ -1,5 +1,6 @@
 import type { Section, UpdateSectionInput } from "@devidian/shared";
 import { useState } from "react";
+import { useServerCopy } from "../../lib/live/use-server-copy.js";
 import { byPosition, positionsBetween } from "./task-order.js";
 import { createSection, deleteSection, updateSection } from "./sections.api.js";
 
@@ -22,7 +23,7 @@ export function useSections(
   attempt: Attempt,
   onRemoved: (sectionId: string) => void,
 ) {
-  const [list, setList] = useState(initialSections);
+  const [list, setList] = useServerCopy(initialSections);
   // The section just added, so its name field can take the focus.
   const [fresh, setFresh] = useState<string | null>(null);
 

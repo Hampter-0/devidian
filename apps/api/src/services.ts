@@ -51,6 +51,7 @@ import {
 import { createFieldsRepository } from "./modules/fields/fields.repository.js";
 import { createFieldsService, type FieldsService } from "./modules/fields/fields.service.js";
 import { createReferencesRepository } from "./modules/fields/references.repository.js";
+import { createLive, type Live } from "./modules/live/create-live.js";
 import { createInbox, type Inbox } from "./modules/inbox/create-inbox.js";
 import {
   createNotifications,
@@ -154,7 +155,10 @@ import { createTasksService, type TasksService } from "./modules/tasks/tasks.ser
 import { createMyTasksRepository } from "./modules/my-tasks/my-tasks.repository.js";
 import { createCommentsService, type CommentsService } from "./modules/tasks/comments.service.js";
 import { createStoriesRepository } from "./modules/tasks/stories.repository.js";
-import { createTaskAccessRepository } from "./modules/tasks/task-access.repository.js";
+import {
+  createTaskAccessRepository,
+  type TaskAccessRepository,
+} from "./modules/tasks/task-access.repository.js";
 import { createTaskCopyRepository } from "./modules/tasks/task-copy.repository.js";
 import { createTaskPresenter } from "./modules/tasks/task-presenter.js";
 import { createTaskProjectsRepository } from "./modules/tasks/task-projects.repository.js";
@@ -226,6 +230,8 @@ export interface Services extends NotificationServices {
   myTasks: MyTasksService;
   fields: FieldsService;
   fieldValues: FieldValuesService;
+  live: Live;
+  taskAccess: TaskAccessRepository;
   inbox: Inbox["inbox"];
   dailyTasks: Inbox["dailyTasks"];
 }
@@ -299,6 +305,7 @@ export function createServices(
     vaultAccess,
     sprints: sprintEnds,
   });
+  const live = createLive(db, { projects: projectsRepository, vaultAccess });
   const { inbox, dailyTasks, notices, noteNotices } = createInbox(db, {
     access,
     members: membersRepository,
@@ -307,6 +314,7 @@ export function createServices(
     vaultAccess,
     sprints: sprintEnds,
     meetingNotices,
+    onAdded: live.hub.notified,
   });
   const invites = createInvitesService({
     invites: invitesRepository,
@@ -497,6 +505,8 @@ export function createServices(
     }),
     files,
     fileStorage,
+    live,
+    taskAccess: access,
     inbox,
     dailyTasks,
     myTasks: createMyTasksService(

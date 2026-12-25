@@ -49,7 +49,7 @@ echo "AUTH_SECRET=$(openssl rand -base64 32)" >> .env
 docker compose -f docker-compose.prod.yml up -d --build   # http://localhost:3000
 ```
 
-Set `APP_URL` in `.env` to the address people use to reach Devidian (for example `https://devidian.example.com`), and `DEVIDIAN_PORT` to use another port.
+Set `APP_URL` in `.env` to the address people use to reach Devidian (for example `https://devidian.example.com`), and `DEVIDIAN_PORT` to use another port. Behind a reverse proxy, let it pass on WebSockets for `/api/live`: that is how changes by others show up at once.
 
 On first start Devidian prints a one-time setup code in its logs (`docker compose -f docker-compose.prod.yml logs devidian`). Open `/setup`, enter the code, and create the workspace and the owner account. Set `SETUP_TOKEN` in `.env` to choose the code yourself. Once setup is done, the wizard is closed for good.
 

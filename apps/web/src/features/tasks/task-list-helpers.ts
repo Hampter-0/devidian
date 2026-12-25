@@ -1,4 +1,4 @@
-import type { Label, Task, UpdateTaskInput } from "@devidian/shared";
+import type { Label, Task, TaskFilter, UpdateTaskInput } from "@devidian/shared";
 import { withLabel } from "./use-labels.js";
 
 export function withReplaced(tasks: Task[], updated: Task) {
@@ -67,4 +67,13 @@ export function completion(task: Task): Pick<UpdateTaskInput, "completed" | "app
     return { completed, approval: "approved" };
   }
   return { completed, approval: "pending" };
+}
+
+// Loaded again; what was completed here stays in a view of open tasks until you leave it.
+export function withStillShown(current: Task[], loaded: Task[], show: TaskFilter) {
+  if (show !== "incomplete") {
+    return loaded;
+  }
+  const ids = new Set(loaded.map(({ id }) => id));
+  return [...loaded, ...current.filter(({ id, completed }) => completed && !ids.has(id))];
 }

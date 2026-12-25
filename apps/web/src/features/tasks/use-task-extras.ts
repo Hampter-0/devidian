@@ -6,7 +6,7 @@ import {
   type Task,
 } from "@devidian/shared";
 import { useRouter } from "@tanstack/react-router";
-import { useState } from "react";
+import { useServerCopy } from "../../lib/live/use-server-copy.js";
 import { uploadFile } from "../../lib/upload-file.js";
 import { uploadUrl } from "./files/files.api.js";
 import { createNamedProject } from "./new-project.js";
@@ -44,7 +44,7 @@ function toggled<T>(list: T[], item: T, on: boolean) {
 export function useTaskExtras(input: TaskExtrasInput) {
   const { userId, attempt, replace, refresh } = input;
   const router = useRouter();
-  const [projects, setProjects] = useState(() => Object.values(input.projects));
+  const [projects, setProjects] = useServerCopy(input.projects);
 
   function thenRefresh(action: () => Promise<unknown>) {
     return attempt(async () => {
@@ -59,9 +59,9 @@ export function useTaskExtras(input: TaskExtrasInput) {
       color,
       name: saved,
       isPrivate,
-    } = await createNamedProject(name, userId, projects.length);
+    } = await createNamedProject(name, userId, Object.keys(projects).length);
     const project = { key, color, name: saved, isPrivate };
-    setProjects((current) => [...current, project]);
+    setProjects((current) => ({ ...current, [key]: project }));
     // Only the sidebar, as the view keeps its own tasks.
     void router.invalidate({ filter: ({ routeId }) => routeId === "/_app" });
     return project;
@@ -172,5 +172,5 @@ export function useTaskExtras(input: TaskExtrasInput) {
         await updateTask(made.projectKey, made.number, { description });
       }),
   };
-  return { projects, actions };
+  return { projects: Object.values(projects), actions };
 }

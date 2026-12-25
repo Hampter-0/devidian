@@ -1,4 +1,6 @@
+import { LIVE_HEADER } from "@devidian/shared";
 import { z } from "zod";
+import { liveId } from "./live/live-connection.js";
 
 const uploadedSchema = z.object({ id: z.string() });
 const errorSchema = z.object({ message: z.string() });
@@ -23,6 +25,10 @@ export function uploadFile(url: string, file: File, { onProgress, signal }: Uplo
     const request = new XMLHttpRequest();
     request.open("POST", url);
     request.setRequestHeader("content-type", "application/octet-stream");
+    const live = liveId();
+    if (live) {
+      request.setRequestHeader(LIVE_HEADER, live);
+    }
     request.upload.onprogress = ({ loaded, total }) => {
       onProgress?.(loaded / Math.max(total, 1));
     };

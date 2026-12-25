@@ -1,5 +1,5 @@
 import { PROJECT_COLORS, type Label, type UpdateLabelInput } from "@devidian/shared";
-import { useState } from "react";
+import { useServerCopy } from "../../lib/live/use-server-copy.js";
 import { createLabel, deleteLabel, updateLabel } from "./labels.api.js";
 
 type Attempt = (action: () => Promise<void>) => Promise<void>;
@@ -69,8 +69,8 @@ export function useLabels(
   attempt: Attempt,
   onChanged: OnChanged,
 ) {
-  const [list, setList] = useState(byName(initialLabels));
-  return labelActions(projectKey, list, setList, attempt, onChanged);
+  const [list, setList] = useServerCopy(initialLabels);
+  return labelActions(projectKey, byName(list), setList, attempt, onChanged);
 }
 
 // The labels of every other project a view shows tasks from, by project key.
@@ -79,7 +79,7 @@ export function useOtherLabels(
   attempt: Attempt,
   onChanged: OnChanged,
 ) {
-  const [lists, setLists] = useState(initial);
+  const [lists, setLists] = useServerCopy(initial);
   return (projectKey: string) => {
     const setList: ListUpdate = (update) => {
       setLists((current) => ({

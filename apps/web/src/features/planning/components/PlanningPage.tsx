@@ -3,6 +3,7 @@ import { CalendarClock, Plus } from "lucide-react";
 import { useState } from "react";
 import { Button } from "../../../components/ui/Button.js";
 import { EmptyState } from "../../../components/ui/EmptyState.js";
+import { useLiveChanges } from "../../../lib/live/use-live-changes.js";
 import { showProblem } from "../../../components/ui/toasts.js";
 import { dueLabel } from "../../../lib/due-date.js";
 import { addDays, parseIsoDate } from "../../../lib/iso-date.js";
@@ -76,6 +77,11 @@ export function PlanningPage(props: PlanningPageProps) {
       showProblem("Something went wrong. Try again.");
     });
   }
+
+  useLiveChanges(`project:${projectKey}`, () => {
+    // Without a problem to show: it tries again at the next change.
+    load(days).catch(() => undefined);
+  });
 
   function close() {
     setOpen(undefined);

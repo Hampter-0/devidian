@@ -1,4 +1,6 @@
 import type { Person } from "@devidian/shared";
+import { useEffect, useEffectEvent, useRef } from "react";
+import { parseMarkdown } from "../../../components/ui/rich-text/markdown.js";
 import { FormatBar } from "../../../components/ui/rich-text/FormatBar.js";
 import { RichTextField } from "../../../components/ui/rich-text/RichTextField.js";
 import { useFocusInside } from "../../../components/ui/rich-text/use-focus-inside.js";
@@ -9,12 +11,14 @@ import { useRichText } from "../../../components/ui/rich-text/use-rich-text.js";
 
 interface DescriptionFieldProps {
   description: string;
+  // Changes with every save of the task, by anyone.
+  version: string;
   people: Person[];
   onSave: (description: string) => void;
 }
 
 // Reads as plain text under its heading; while you write, the format bar takes the heading's place.
-export function DescriptionField({ description, people, onSave }: DescriptionFieldProps) {
+export function DescriptionField({ description, version, people, onSave }: DescriptionFieldProps) {
   const files = useTaskFiles();
   const images = useTaskUploads(files.taskId, "inline");
   const state = useRichText({
@@ -36,11 +40,29 @@ export function DescriptionField({ description, people, onSave }: DescriptionFie
       onOpenFile: files.open,
     },
   });
+  // The text as it was last the same as what is saved.
+  const clean = useRef(state.text);
   const { inside, handlers } = useFocusInside(() => {
-    if (state.text !== description) {
+    if (state.text !== description && state.text !== clean.current) {
       onSave(state.text);
     }
   });
+  // Shows what someone else wrote, unless you are writing here yourself.
+  const follow = useEffectEvent(() => {
+    const { editor, text } = state;
+    if (text !== description && text === clean.current) {
+      editor.commands.setContent(parseMarkdown(description), { emitUpdate: false });
+      state.setText(description);
+      clean.current = description;
+      return;
+    }
+    if (text === description) {
+      clean.current = text;
+    }
+  });
+  useEffect(() => {
+    follow();
+  }, [version]);
   return (
     <div
       {...handlers}

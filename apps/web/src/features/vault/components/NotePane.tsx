@@ -6,6 +6,7 @@ import { useFileDrop } from "../../../components/ui/files/use-file-drop.js";
 import { EmbedContext, type EmbedProps } from "../../../components/ui/rich-text/embed-context.js";
 import { RichTextField } from "../../../components/ui/rich-text/RichTextField.js";
 import { useRichText } from "../../../components/ui/rich-text/use-rich-text.js";
+import { Visitors } from "../../../components/ui/Visitors.js";
 import { cn } from "../../../lib/cn.js";
 import { useMedia } from "../../../lib/use-media.js";
 import { timeAgo } from "../../../lib/time-ago.js";
@@ -166,6 +167,7 @@ export function NotePane({ note, people, className, onClose, onReload }: NotePan
       className={cn("flex min-h-0 min-w-0 flex-1 flex-col", className)}
     >
       <NoteHeader
+        visitors={<Visitors place={`note:${note.id}`} />}
         item={item}
         title={titleOf("px-1 text-sm")}
         level={note.level}

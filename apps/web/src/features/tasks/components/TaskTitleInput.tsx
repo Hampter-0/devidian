@@ -20,6 +20,14 @@ export function TaskTitleInput({
   autoFocus = false,
 }: TaskTitleInputProps) {
   const [draft, setDraft] = useState(title);
+  const [seen, setSeen] = useState(title);
+  if (seen !== title) {
+    setSeen(title);
+    // Someone else renamed it; what you are typing here stays.
+    if (draft === seen) {
+      setDraft(title);
+    }
+  }
 
   function save() {
     const trimmed = draft.trim();

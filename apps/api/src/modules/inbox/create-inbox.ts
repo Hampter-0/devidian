@@ -23,13 +23,14 @@ interface InboxParts {
   vaultAccess: VaultAccess;
   sprints: SprintEndsRepository;
   meetingNotices: MeetingNoticesRepository;
+  onAdded: (userIds: string[]) => void;
 }
 
 export function createInbox(db: Database, parts: InboxParts) {
   const { access, members, people, collaborators, vaultAccess, sprints, meetingNotices } = parts;
   const repository = createInboxRepository(db);
   const recipients = createRecipientsRepository(db);
-  const notify = createNotifier(repository, access, people, vaultAccess);
+  const notify = createNotifier(repository, access, people, vaultAccess, parts.onAdded);
   return {
     inbox: createInboxService(repository, access, vaultAccess, sprints, meetingNotices),
     dailyTasks: createDailyTasksService(createDailyTasksRepository(db), access, people),

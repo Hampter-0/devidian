@@ -2,10 +2,14 @@ import type { Person, StickyBoard } from "@devidian/shared";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { showProblem } from "../../../components/ui/toasts.js";
 import { ApiError } from "../../../lib/api.js";
+import { watchPlace } from "../../../lib/live/live-connection.js";
+import { useLiveLine } from "../../../lib/live/use-live-line.js";
 import { changeBoard, getBoard } from "../stickies.api.js";
 import { inverseOf, withChanges, type BoardChanges } from "./board-changes.js";
 
 const EVERY = 2000;
+// With a line to the server it hears of changes at once.
+const EVERY_LIVE = 30_000;
 const STEPS = 100;
 
 interface Waiting {
@@ -22,8 +26,9 @@ export function useBoard(projectKey: string, initial: StickyBoard, me: Person) {
   const [gone, setGone] = useState(false);
   // Counts what was sent, so an answer from before that isn't shown.
   const sent = useRef(0);
-  const line = useRef<Promise<void>>(Promise.resolve());
+  const queue = useRef<Promise<void>>(Promise.resolve());
   const { id } = initial;
+  const line = useLiveLine();
 
   const board = useMemo(
     () => waiting.reduce((shown, { changes }) => withChanges(shown, changes, me), saved),
@@ -48,12 +53,25 @@ export function useBoard(projectKey: string, initial: StickyBoard, me: Person) {
         }
       }
     }
-    const timer = setInterval(() => void look(), EVERY);
+    let every = EVERY;
+    if (line) {
+      every = EVERY_LIVE;
+    }
+    const timer = setInterval(() => void look(), every);
+    const listener = { onChanged: () => void look() };
+    const stops = [
+      watchPlace(`board:${projectKey}:${id}`, listener),
+      // Its colours are of the project, and so are the tasks its notes became.
+      watchPlace(`project:${projectKey}`, listener),
+    ];
     return () => {
       current = false;
       clearInterval(timer);
+      for (const stop of stops) {
+        stop();
+      }
     };
-  }, [projectKey, id]);
+  }, [projectKey, id, line]);
 
   async function save(own: Waiting) {
     try {
@@ -70,7 +88,7 @@ export function useBoard(projectKey: string, initial: StickyBoard, me: Person) {
     sent.current += 1;
     const own = { id: sent.current, changes };
     setWaiting((all) => [...all, own]);
-    line.current = line.current.then(() => save(own));
+    queue.current = queue.current.then(() => save(own));
   }
 
   function remember(inverse: BoardChanges) {

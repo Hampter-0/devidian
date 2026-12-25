@@ -18,6 +18,8 @@ export function createNotifier(
   access: Pick<TaskAccessRepository, "visible">,
   people: Pick<NotificationPeople, "of">,
   vaultAccess: VaultAccess,
+  // Hears whose inbox has something new.
+  onAdded: (userIds: string[]) => void = () => undefined,
 ): Notify {
   async function canOpen(userId: string, event: NotifiedEvent) {
     if ("taskId" in event) {
@@ -51,5 +53,6 @@ export function createNotifier(
         .map(({ userId, app }) => ({ userId, inApp: app, emailAt: times.get(userId) ?? null })),
       event,
     );
+    onAdded(told.filter(({ app }) => app).map(({ userId }) => userId));
   };
 }

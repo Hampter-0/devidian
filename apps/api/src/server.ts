@@ -16,6 +16,8 @@ import { registerInboxRoutes } from "./modules/inbox/inbox.routes.js";
 import { registerNotificationSettingsRoutes } from "./modules/notifications/notification-settings.routes.js";
 import { registerTaskRemindersRoutes } from "./modules/notifications/task-reminders.routes.js";
 import { registerUnsubscribeRoutes } from "./modules/notifications/unsubscribe.routes.js";
+import { registerLive } from "./modules/live/live.routes.js";
+import { trustedOrigins } from "./modules/auth/auth.js";
 import { registerLabelsRoutes } from "./modules/labels/labels.routes.js";
 import { registerSectionsRoutes } from "./modules/sections/sections.routes.js";
 import { registerProjectTemplatesRoutes } from "./modules/project-templates/project-templates.routes.js";
@@ -47,6 +49,10 @@ export async function buildServer(
   const app = fastify({ loggerInstance: logger });
 
   registerImageParser(app);
+  registerLive(app, {
+    ...services,
+    origins: trustedOrigins(env).map((url) => new URL(url).origin),
+  });
   registerHealthRoutes(app, services.health);
   registerAuthRoutes(app, services.auth);
   registerConfigRoutes(app, env);

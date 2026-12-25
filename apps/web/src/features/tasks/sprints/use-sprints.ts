@@ -1,5 +1,5 @@
 import type { CreateSprintInput, Sprint, StartSprintInput } from "@devidian/shared";
-import { useState } from "react";
+import { useServerCopy } from "../../../lib/live/use-server-copy.js";
 import {
   completeSprint,
   createSprint,
@@ -18,7 +18,7 @@ export function useSprints(
   refreshTasks: () => Promise<void>,
   onView: (view: SprintView) => void,
 ) {
-  const [list, setList] = useState(initial);
+  const [list, setList] = useServerCopy(initial);
 
   // Tasks carry the name and state of their sprint, so they are read again too.
   async function reload() {

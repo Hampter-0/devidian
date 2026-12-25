@@ -5,6 +5,7 @@ import type {
   NoteComment,
 } from "@devidian/shared";
 import { useEffect, useState } from "react";
+import { useLiveChanges } from "../../lib/live/use-live-changes.js";
 import {
   addNoteComment,
   changeNoteComment,
@@ -24,6 +25,12 @@ export function useNoteComments(base: string, noteId: string) {
         setFailed(true);
       });
   }, [base, noteId]);
+
+  useLiveChanges(`note:${noteId}`, () => {
+    listNoteComments(base, noteId)
+      .then(setComments)
+      .catch(() => undefined);
+  });
 
   async function attempt(action: () => Promise<void>) {
     setFailed(false);
