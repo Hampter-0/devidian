@@ -7,17 +7,22 @@ import { EmbedContext, type EmbedProps } from "../../../components/ui/rich-text/
 import { RichTextField } from "../../../components/ui/rich-text/RichTextField.js";
 import { useRichText } from "../../../components/ui/rich-text/use-rich-text.js";
 import { cn } from "../../../lib/cn.js";
+import { useMedia } from "../../../lib/use-media.js";
 import { timeAgo } from "../../../lib/time-ago.js";
 import { allTags } from "../tag-tree.js";
 import { isDay } from "../daily-notes.js";
 import { EmbedTrailContext } from "../embed-trail.js";
+import { useCanvasSaver } from "../use-canvas-saver.js";
 import { useFreshTags } from "../use-fresh-tags.js";
 import { useInsertTemplate } from "../use-insert-template.js";
 import { useNoteFiles } from "../use-note-files.js";
 import { useNoteProperties } from "../use-note-properties.js";
 import { useNoteSaver } from "../use-note-saver.js";
+import { useNoteView } from "../use-note-view.js";
 import { useVaultContext } from "../vault-context.js";
+import type { SaveState } from "../note-saver.js";
 import { updateNote } from "../vault.api.js";
+import { CanvasPane } from "./CanvasPane.js";
 import { ChangedNotice } from "./ChangedNotice.js";
 import { DayBar } from "./DayBar.js";
 import { EmbeddedNote } from "./EmbeddedNote.js";
@@ -48,6 +53,12 @@ function changedBy({ updatedAt, updatedBy }: OpenNote, edited: boolean) {
   return `Changed ${when.toLowerCase()} by ${updatedBy.name}`;
 }
 
+// The text and the canvas are saved apart; the one that needs you comes first.
+function worstOf(one: SaveState, other: SaveState): SaveState {
+  const order: SaveState[] = ["failed", "changed", "unsaved", "saved"];
+  return order.find((state) => state === one || state === other) ?? "saved";
+}
+
 const renderEmbed = (props: EmbedProps) => <EmbeddedNote {...props} />;
 
 export function NotePane({ note, people, className, onClose, onReload }: NotePaneProps) {
@@ -75,6 +86,13 @@ export function NotePane({ note, people, className, onClose, onReload }: NotePan
     tags: { known, onOpen: filter.showTag },
   });
   const { saver, state: saveState, edited } = useNoteSaver(base, note, state.text, files.uploading);
+  const drawing = useCanvasSaver(base, note);
+  const wide = useMedia("(min-width: 64rem)");
+  const chosen = useNoteView(note);
+  let { view } = chosen;
+  if (view === "both" && !wide) {
+    view = "note";
+  }
   useFreshTags({ noteId: note.id, text: state.text, properties, saved: saveState === "saved" });
   const insertTemplate = useInsertTemplate({
     base,
@@ -91,15 +109,46 @@ export function NotePane({ note, people, className, onClose, onReload }: NotePan
   }
   const item = { kind: "note" as const, id: note.id, name: note.title, parentId: note.folderId };
 
+  // Shows both as they are on the server, so what is typed or drawn here goes there first.
+  async function reload() {
+    await Promise.all([saver.flush(), drawing.saver.flush()]);
+    await onReload();
+  }
+
   async function rename(title: string) {
     await saver.flush();
     const renamed = await updateNote(base, note.id, { title });
     // A note that links to itself got new text along with its name.
     if (renamed.version !== saver.getVersion() && !saver.isDirty()) {
-      await onReload();
+      await reload();
       return;
     }
     await router.invalidate();
+  }
+
+  function titleOf(className?: string) {
+    if (!editable) {
+      return (
+        <h2 className={cn("truncate text-2xl font-semibold tracking-tight", className)}>
+          {note.title}
+        </h2>
+      );
+    }
+    return (
+      <NoteTitle
+        title={note.title}
+        autoFocus={fresh === note.id}
+        className={className}
+        onRename={rename}
+        onDone={() => {
+          if (view !== "canvas") {
+            state.editor.commands.focus("start");
+            return;
+          }
+          (document.activeElement as HTMLElement | null)?.blur();
+        }}
+      />
+    );
   }
 
   return (
@@ -109,62 +158,74 @@ export function NotePane({ note, people, className, onClose, onReload }: NotePan
     >
       <NoteHeader
         item={item}
+        title={titleOf("px-1 text-sm")}
         level={note.level}
         text={state}
-        saveState={saveState}
-        onRetry={() => void saver.flush()}
+        saveState={worstOf(saveState, drawing.state)}
+        view={view}
+        wide={wide}
+        onView={(next) => void chosen.setView(next)}
+        onRetry={() => {
+          void saver.flush();
+          void drawing.saver.flush();
+        }}
         onInsert={(id) => void insertTemplate(id)}
         onClose={onClose}
       />
-      <div
-        {...dropProps}
-        className={cn(
-          "min-h-0 flex-1 overflow-y-auto",
-          drop.over && "bg-obsidian-500/5 outline-2 -outline-offset-2 outline-obsidian-500",
-        )}
-      >
-        <div className="mx-auto max-w-3xl px-6 py-8">
-          {saveState === "changed" && (
-            <ChangedNotice
-              onShowTheirs={() => {
-                saver.discard();
-                void onReload();
-              }}
-              onKeepMine={() => void saver.keepMine()}
-            />
+      <div className="flex min-h-0 flex-1">
+        <div
+          {...dropProps}
+          className={cn(
+            "min-h-0 min-w-0 flex-1 overflow-y-auto",
+            view === "canvas" && "hidden",
+            view === "both" && "border-r border-border",
+            drop.over && "bg-obsidian-500/5 outline-2 -outline-offset-2 outline-obsidian-500",
           )}
-          {editable && (
-            <NoteTitle
-              title={note.title}
-              autoFocus={fresh === note.id}
-              onRename={rename}
-              onDone={() => state.editor.commands.focus("start")}
-            />
-          )}
-          {!editable && <h2 className="text-2xl font-semibold tracking-tight">{note.title}</h2>}
-          {vault.full && isDay(note.title) && <DayBar day={note.title} />}
-          <p className="pt-1 pb-4 text-xs text-text-muted">{changedBy(note, edited)}</p>
-          <NoteProperties properties={properties} editable={editable} onSave={saveProperties} />
-          <EmbedContext.Provider value={renderEmbed}>
-            <EmbedTrailContext.Provider value={trail}>
-              <RichTextField
-                state={state}
-                people={people}
-                className={cn(
-                  "[&_.rich-text]:text-base/7",
-                  editable && "[&>div>.rich-text]:min-h-[45vh]",
-                )}
+        >
+          <div className="mx-auto max-w-3xl px-6 py-8">
+            {saveState === "changed" && (
+              <ChangedNotice
+                onShowTheirs={() => {
+                  saver.discard();
+                  void reload();
+                }}
+                onKeepMine={() => void saver.keepMine()}
               />
-            </EmbedTrailContext.Provider>
-          </EmbedContext.Provider>
-          {files.uploads.length > 0 && (
-            <ul aria-label="Uploads" className="flex flex-wrap gap-2 pt-3">
-              <UploadCards uploads={files.uploads} />
-            </ul>
-          )}
-          <NoteBacklinks backlinks={note.backlinks} onOpen={(id) => void open(id)} />
-          <NoteComments base={base} noteId={note.id} level={note.level} people={people} />
+            )}
+            {view !== "canvas" && titleOf()}
+            {vault.full && isDay(note.title) && <DayBar day={note.title} />}
+            <p className="pt-1 pb-4 text-xs text-text-muted">{changedBy(note, edited)}</p>
+            <NoteProperties properties={properties} editable={editable} onSave={saveProperties} />
+            <EmbedContext.Provider value={renderEmbed}>
+              <EmbedTrailContext.Provider value={trail}>
+                <RichTextField
+                  state={state}
+                  people={people}
+                  className={cn(
+                    "[&_.rich-text]:text-base/7",
+                    editable && "[&>div>.rich-text]:min-h-[45vh]",
+                  )}
+                />
+              </EmbedTrailContext.Provider>
+            </EmbedContext.Provider>
+            {files.uploads.length > 0 && (
+              <ul aria-label="Uploads" className="flex flex-wrap gap-2 pt-3">
+                <UploadCards uploads={files.uploads} />
+              </ul>
+            )}
+            <NoteBacklinks backlinks={note.backlinks} onOpen={(id) => void open(id)} />
+            <NoteComments base={base} noteId={note.id} level={note.level} people={people} />
+          </div>
         </div>
+        {view !== "note" && (
+          <CanvasPane
+            title={note.title}
+            editable={editable}
+            saver={drawing.saver}
+            saveState={drawing.state}
+            onReload={() => void reload()}
+          />
+        )}
       </div>
       {files.viewing && (
         <NoteFileViewer text={state.text} file={files.viewing} onView={files.view} />

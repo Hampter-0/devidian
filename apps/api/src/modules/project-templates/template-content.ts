@@ -1,4 +1,5 @@
 import {
+  canvasSchema,
   fieldSchema,
   notePropertiesSchema,
   repeatSchema,
@@ -43,6 +44,8 @@ const templateNoteSchema = z.object({
   title: z.string(),
   content: z.string(),
   properties: notePropertiesSchema,
+  // Templates from before there were canvases go without.
+  canvas: canvasSchema.nullable().default(null),
 });
 
 // Everything has the id it had in the project, until a new project gives it one of its own.

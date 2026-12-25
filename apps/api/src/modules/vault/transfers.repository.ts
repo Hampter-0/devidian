@@ -167,13 +167,14 @@ export function createTransfersRepository(db: Database): TransfersRepository {
         }
         await inBatches(notes, (batch) =>
           tx.insert(note).values(
-            batch.map(({ id, title, content, properties, folderId: place }) => ({
+            batch.map(({ id, title, content, properties, canvas, folderId: place }) => ({
               id: ids.get(id),
               vaultId: to,
               folderId: placeOf(place),
               title,
               content,
               properties,
+              canvas,
               createdById: userId,
               updatedById: userId,
             })),

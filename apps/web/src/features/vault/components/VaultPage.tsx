@@ -1,6 +1,6 @@
 import type { OpenNote, Person, Vault, VaultLinks } from "@devidian/shared";
 import { useRouter } from "@tanstack/react-router";
-import { FilePlus2, Waypoints } from "lucide-react";
+import { FilePlus2, PenTool, Waypoints } from "lucide-react";
 import { useState } from "react";
 import { Button } from "../../../components/ui/Button.js";
 import { EmptyState } from "../../../components/ui/EmptyState.js";
@@ -52,7 +52,10 @@ function emptyDescription(canAdd: boolean) {
 }
 
 function newest(note: OpenNote, reloaded: OpenNote | undefined) {
-  if (reloaded?.id === note.id && reloaded.version > note.version) {
+  if (
+    reloaded?.id === note.id &&
+    (reloaded.version > note.version || reloaded.canvasVersion > note.canvasVersion)
+  ) {
     return reloaded;
   }
   return note;
@@ -60,7 +63,7 @@ function newest(note: OpenNote, reloaded: OpenNote | undefined) {
 
 function paneKey(note: OpenNote, reloaded: OpenNote | undefined) {
   if (reloaded?.id === note.id) {
-    return `${note.id}-${String(reloaded.version)}`;
+    return `${note.id}-${String(reloaded.version)}-${String(reloaded.canvasVersion)}`;
   }
   return note.id;
 }
@@ -121,10 +124,20 @@ export function VaultPage(props: VaultPageProps) {
               action={
                 <div className="flex gap-2">
                   {canAdd && (
-                    <Button size="sm" onClick={() => void state.addNote(null)}>
-                      <FilePlus2 />
-                      New note
-                    </Button>
+                    <>
+                      <Button size="sm" onClick={() => void state.addNote(null)}>
+                        <FilePlus2 />
+                        New note
+                      </Button>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => void state.addCanvas(null)}
+                      >
+                        <PenTool />
+                        New canvas
+                      </Button>
+                    </>
                   )}
                   {vault.notes.length > 0 && (
                     <Button

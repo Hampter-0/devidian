@@ -1,3 +1,5 @@
+/* Styles of the canvas go before ours, so classes win. */
+@layer theme, base, xyflow, components, utilities;
 @import "tailwindcss";
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/jetbrains-mono";

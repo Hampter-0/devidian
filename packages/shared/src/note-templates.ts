@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { changeCanvasText, type Canvas } from "./canvas.js";
 import {
   notePropertiesSchema,
   PROPERTIES_MAX,
@@ -40,6 +41,7 @@ export interface TemplateWords extends LocalMoment {
 interface TemplateText {
   content: string;
   properties: NoteProperty[];
+  canvas?: Canvas | null;
 }
 
 const VARIABLE = /\{\{\s*(title|date|time)\s*(?::([^{}\n]+))?\}\}/gi;
@@ -98,10 +100,11 @@ function fillProperty(property: NoteProperty, words: TemplateWords): NotePropert
 }
 
 // What a note made from a template starts with.
-export function fillTemplate({ content, properties }: TemplateText, words: TemplateWords) {
+export function fillTemplate({ content, properties, canvas }: TemplateText, words: TemplateWords) {
   return {
     content: fillWords(content, words),
     properties: properties.map((property) => fillProperty(property, words)),
+    canvas: (canvas && changeCanvasText(canvas, (text) => fillWords(text, words))) ?? null,
   };
 }
 

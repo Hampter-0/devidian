@@ -1,4 +1,5 @@
 import {
+  canvasTexts,
   variablesIn,
   type CreateTemplateInput,
   type ProjectTemplate,
@@ -30,9 +31,10 @@ function textsOf({ tasks, folders, notes }: TemplateContent) {
   return [
     ...tasks.flatMap(({ title, description }) => [title, description]),
     ...folders.map(({ name }) => name),
-    ...notes.flatMap(({ title, content, properties }) => [
+    ...notes.flatMap(({ title, content, properties, canvas }) => [
       title,
       content,
+      ...((canvas && canvasTexts(canvas)) ?? []),
       ...properties
         .filter(({ type }) => type === "text" || type === "list")
         .flatMap(({ value }) => [value].flat().map(String)),

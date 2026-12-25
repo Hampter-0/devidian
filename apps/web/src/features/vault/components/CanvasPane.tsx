@@ -1,0 +1,45 @@
+import { canvasSchema } from "@devidian/shared";
+import { lazy, Suspense, useState } from "react";
+import type { SaveState, Saver } from "../note-saver.js";
+import { ChangedNotice } from "./ChangedNotice.js";
+
+// Drawing takes a lot of code, which only comes along once you open a canvas.
+const CanvasEditor = lazy(async () => {
+  const { CanvasEditor: component } = await import("../canvas/CanvasEditor.js");
+  return { default: component };
+});
+
+interface CanvasPaneProps {
+  title: string;
+  editable: boolean;
+  saver: Saver;
+  saveState: SaveState;
+  // Shows the canvas as it is on the server.
+  onReload: () => void;
+}
+
+// The canvas of a note, next to its text or in place of it.
+export function CanvasPane({ title, editable, saver, saveState, onReload }: CanvasPaneProps) {
+  const [canvas] = useState(() => canvasSchema.parse(JSON.parse(saver.getText())));
+  return (
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+      {saveState === "changed" && (
+        <div className="px-3 pt-3">
+          <ChangedNotice
+            what="canvas"
+            onShowTheirs={() => {
+              saver.discard();
+              onReload();
+            }}
+            onKeepMine={() => void saver.keepMine()}
+          />
+        </div>
+      )}
+      <div className="min-h-0 flex-1">
+        <Suspense fallback={<p className="p-6 text-sm text-text-muted">Loading…</p>}>
+          <CanvasEditor canvas={canvas} title={title} editable={editable} onChange={saver.change} />
+        </Suspense>
+      </div>
+    </div>
+  );
+}

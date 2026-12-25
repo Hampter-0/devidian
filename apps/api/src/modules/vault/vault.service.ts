@@ -178,12 +178,12 @@ export function createVaultService(parts: VaultParts): VaultService {
       if (!at) {
         return "not-found";
       }
-      const { folderId, content, properties, title: original } = at.stored;
+      const { folderId, content, properties, canvas, title: original } = at.stored;
       if (!mayFill(at.room, folderId)) {
         return "forbidden";
       }
       const title = await freeTitle(at.room.vaultId, `${original.slice(0, 180)} copy`);
-      return make(at.room, { title, folderId, content, properties }, scope.actor.id);
+      return make(at.room, { title, folderId, content, properties, canvas }, scope.actor.id);
     },
     update: async (scope, id, input) => {
       const at = await enterNote(scope, id);

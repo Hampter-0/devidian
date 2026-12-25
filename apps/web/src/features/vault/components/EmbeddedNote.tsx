@@ -1,24 +1,43 @@
 import { FileText } from "lucide-react";
-import { sameTitle } from "@devidian/shared";
+import { sameTitle, type OpenNote } from "@devidian/shared";
 import { useMemo } from "react";
 import type { EmbedProps } from "../../../components/ui/rich-text/embed-context.js";
 import { headingsIn, partOf } from "../../../components/ui/rich-text/note-part.js";
 import { useEmbedTrail } from "../embed-trail.js";
+import { CANVAS_PART, hasDrawing } from "../note-view.js";
 import { canFill } from "../rights.js";
 import { useEmbeddedNote } from "../use-embedded-note.js";
 import { useVaultContext } from "../vault-context.js";
+import { EmbeddedCanvas } from "./EmbeddedCanvas.js";
 import { EmbeddedText } from "./EmbeddedText.js";
 import { EmbedMenu } from "./EmbedMenu.js";
 
 // Embeds in embeds stop here.
 const DEEPEST = 4;
 
+// A note that only has a canvas shows that.
+function canvasIn(note: OpenNote | undefined, wanted: boolean) {
+  if (!note?.canvas || !hasDrawing(note) || (!wanted && note.content.trim() !== "")) {
+    return undefined;
+  }
+  return note.canvas;
+}
+
+function partName(heading: string) {
+  if (heading === CANVAS_PART) {
+    return "Canvas";
+  }
+  return heading.replaceAll("#", " › ");
+}
+
 // A note, or a part of it, inside the text of another.
 export function EmbeddedNote({ title, heading, onHeading, onRemove }: EmbedProps) {
   const { base, vault, openTitle } = useVaultContext();
   const { ids } = useEmbedTrail();
   const id = vault.notes.find((note) => sameTitle(note.title, title))?.id;
-  const repeats = id !== undefined && ids.includes(id);
+  const wantsCanvas = heading === CANVAS_PART;
+  // The canvas of a note can show in its own text.
+  const repeats = id !== undefined && ids.includes(id) && !wantsCanvas;
   const shown = !repeats && ids.length <= DEEPEST;
   let wanted: string | undefined;
   if (shown) {
@@ -27,8 +46,9 @@ export function EmbeddedNote({ title, heading, onHeading, onRemove }: EmbedProps
   const { note, failed } = useEmbeddedNote(base, wanted, vault);
   const content = note?.content;
   const headings = useMemo(() => headingsIn(content ?? ""), [content]);
+  const canvas = canvasIn(note, wantsCanvas);
   const text = useMemo(() => {
-    if (content === undefined || heading === "") {
+    if (content === undefined || heading === "" || heading === CANVAS_PART) {
       return content;
     }
     return partOf(content, heading);
@@ -53,6 +73,9 @@ export function EmbeddedNote({ title, heading, onHeading, onRemove }: EmbedProps
     if (!note) {
       return "Loading…";
     }
+    if (wantsCanvas && !canvas) {
+      return "Nothing was drawn in this note yet.";
+    }
     if (text === undefined) {
       return `There is no part called ${heading} in this note.`;
     }
@@ -75,7 +98,7 @@ export function EmbeddedNote({ title, heading, onHeading, onRemove }: EmbedProps
           onClick={() => void openTitle(title)}
         >
           {title}
-          {heading && <span className="text-text-muted"> › {heading.replaceAll("#", " › ")}</span>}
+          {heading && <span className="text-text-muted"> › {partName(heading)}</span>}
         </button>
         {onHeading && (
           <span data-embed-inside className="ml-auto">
@@ -83,6 +106,7 @@ export function EmbeddedNote({ title, heading, onHeading, onRemove }: EmbedProps
               title={title}
               heading={heading}
               headings={headings}
+              drawn={note !== undefined && hasDrawing(note)}
               onHeading={onHeading}
               onRemove={onRemove}
             />
@@ -91,7 +115,10 @@ export function EmbeddedNote({ title, heading, onHeading, onRemove }: EmbedProps
       </div>
       <div data-embed-inside className="max-h-128 overflow-y-auto px-3 pb-3">
         {message && <p className="text-sm text-text-muted">{message}</p>}
-        {!message && note && text !== undefined && (
+        {!message && note && canvas && (
+          <EmbeddedCanvas key={note.canvasVersion} canvas={canvas} title={title} />
+        )}
+        {!message && note && !canvas && text !== undefined && (
           <EmbeddedText
             key={`${String(note.version)}-${heading}`}
             noteId={note.id}

@@ -14,6 +14,8 @@ import type { Auth } from "../auth/auth.js";
 import { requireRole, signedInUser } from "../auth/require-role.js";
 import type { VaultFilesService } from "./vault-files.service.js";
 import type { NoteCommentsService } from "./note-comments.service.js";
+import { registerCanvas } from "./canvas.routes.js";
+import type { CanvasService } from "./canvas.service.js";
 import { registerDaily } from "./daily.routes.js";
 import type { DailyService } from "./daily.service.js";
 import { registerLinks } from "./links.routes.js";
@@ -39,6 +41,7 @@ import type { VaultService } from "./vault.service.js";
 
 interface VaultRoutesParts {
   vault: VaultService;
+  canvas: CanvasService;
   daily: DailyService;
   links: LinksService;
   properties: PropertiesService;
@@ -153,6 +156,7 @@ export function registerVaultRoutes(app: FastifyInstance, parts: VaultRoutesPart
     const scopeOf = scopeReader(placeOf);
     registerVault(app, base, scopeOf, parts);
     registerLinks(app, base, scopeOf, parts);
+    registerCanvas(app, base, scopeOf, parts);
     registerDaily(app, base, scopeOf, parts);
     registerProperties(app, base, scopeOf, parts);
     registerSharing(app, base, scopeOf, parts);

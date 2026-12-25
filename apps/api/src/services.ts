@@ -66,6 +66,8 @@ import {
 import { createNoteSearchRepository } from "./modules/search/note-search.repository.js";
 import { createSearchService, type SearchService } from "./modules/search/search.service.js";
 import { createTaskSearchRepository } from "./modules/search/task-search.repository.js";
+import { createCanvasRepository } from "./modules/vault/canvas.repository.js";
+import { createCanvasService, type CanvasService } from "./modules/vault/canvas.service.js";
 import { createFoldersRepository } from "./modules/vault/folders.repository.js";
 import { createHomesRepository } from "./modules/vault/homes.repository.js";
 import { createNoteCommentsRepository } from "./modules/vault/note-comments.repository.js";
@@ -148,6 +150,7 @@ export interface Services extends NotificationServices {
   sprints: SprintsService;
   search: SearchService;
   vault: VaultService;
+  canvas: CanvasService;
   transfers: TransfersService;
   vaultFiles: VaultFilesService;
   daily: DailyService;
@@ -292,6 +295,7 @@ export function createServices(
       notes,
       transfers: createTransfersRepository(db),
     }),
+    canvas: createCanvasService({ vaultOf, notes, canvases: createCanvasRepository(db) }),
     links: createLinksService({ vaultOf, notes }),
     daily: createDailyService({ vaultOf, folders, notes, settings }),
     properties: createPropertiesService({ vaultOf, notes, tags }),

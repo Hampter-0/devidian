@@ -79,6 +79,9 @@ export const note = pgTable(
     // Matches notePropertiesSchema in @devidian/shared.
     properties: jsonb().notNull().default([]),
     version: integer().notNull().default(1),
+    // Matches canvasSchema in @devidian/shared; empty until someone draws something.
+    canvas: jsonb(),
+    canvasVersion: integer().notNull().default(1),
     createdById: uuid().references(() => user.id, { onDelete: "set null" }),
     updatedById: uuid().references(() => user.id, { onDelete: "set null" }),
     ...timestamps(),

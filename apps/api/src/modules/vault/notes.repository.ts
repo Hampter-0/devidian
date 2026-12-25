@@ -1,10 +1,13 @@
 import { and, eq, ilike, note, or, sql, user, type Database } from "@devidian/db";
 import {
+  canvasSchema,
   notePropertiesSchema,
   renameLinks,
+  type Canvas,
   type NoteProperty,
   type SaveNoteInput,
 } from "@devidian/shared";
+import { canvasText } from "./canvas-text.js";
 import type { StoredEntry, StoredNote } from "./vault-view.js";
 
 export interface NoteText extends StoredEntry {
@@ -16,6 +19,7 @@ interface NewNote {
   folderId: string | null;
   content?: string;
   properties?: NoteProperty[];
+  canvas?: Canvas | null;
 }
 
 interface NoteChanges {
@@ -60,6 +64,8 @@ export function createNotesRepository(db: Database): NotesRepository {
           content: note.content,
           properties: note.properties,
           version: note.version,
+          canvas: note.canvas,
+          canvasVersion: note.canvasVersion,
           updatedAt: note.updatedAt,
           updatedBy: { id: user.id, name: user.name, image: user.image },
         })
@@ -70,7 +76,8 @@ export function createNotesRepository(db: Database): NotesRepository {
         return undefined;
       }
       const properties = notePropertiesSchema.parse(row.properties);
-      return { ...row, properties, updatedAt: row.updatedAt.toISOString() };
+      const canvas = canvasSchema.nullable().parse(row.canvas);
+      return { ...row, properties, canvas, updatedAt: row.updatedAt.toISOString() };
     },
     create: async (vaultId, input, userId) => {
       const [row] = await db
@@ -131,7 +138,12 @@ export function createNotesRepository(db: Database): NotesRepository {
         .where(
           and(
             eq(note.vaultId, vaultId),
-            or(inTitle, ilike(note.content, pattern(words)), inProperties),
+            or(
+              inTitle,
+              ilike(note.content, pattern(words)),
+              inProperties,
+              ilike(canvasText, pattern(words)),
+            ),
           ),
         )
         .orderBy(sql`${inTitle} desc`, byTitle);

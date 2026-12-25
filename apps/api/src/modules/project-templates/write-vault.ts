@@ -1,6 +1,7 @@
 import { eq, note, vault, vaultFile, vaultFolder } from "@devidian/db";
 import {
   attachmentIdsIn,
+  changeCanvasText,
   fillMarkdown,
   fillTitle,
   fillVariables,
@@ -46,6 +47,7 @@ function noteRows({ content, words, ids, actorId }: Building, vaultId: string) {
     title: freeTitle(fillTitle(source.title, words), taken),
     content: withAttachmentIds(fillMarkdown(source.content, words), ids),
     properties: source.properties.map((property) => fillProperty(property, words)),
+    canvas: source.canvas && changeCanvasText(source.canvas, (text) => fillVariables(text, words)),
     createdById: actorId,
     updatedById: actorId,
   }));

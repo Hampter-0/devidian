@@ -1,17 +1,26 @@
-import type { Note } from "@devidian/shared";
+import { canvasSchema, type Canvas, type Note } from "@devidian/shared";
 import { ApiError } from "../../lib/api.js";
-import { getNote, saveNote } from "./vault.api.js";
+import { getNote, saveCanvas, saveNote } from "./vault.api.js";
 
 export type SaveState = "saved" | "unsaved" | "failed" | "changed";
 
 const PAUSE = 800;
 
-// Saves a note shortly after you stop typing, one save at a time. It stops when someone else
-// changed the note, until you choose which text to keep.
-export function createNoteSaver(base: string, note: Note) {
-  let saved = note.content;
-  let latest = note.content;
-  let version = note.version;
+interface Saved {
+  text: string;
+  version: number;
+  // Both give the version it has on the server.
+  save: (text: string, version: number) => Promise<number>;
+  // Undefined when it is gone.
+  current: () => Promise<number | undefined>;
+}
+
+// Saves something shortly after its last change, one save at a time. It stops when someone else
+// changed it, until you choose which one to keep.
+function createSaver(first: Saved) {
+  let saved = first.text;
+  let latest = first.text;
+  let { version } = first;
   let state: SaveState = "saved";
   let timer: ReturnType<typeof setTimeout> | undefined;
   let running: Promise<void> | undefined;
@@ -27,9 +36,8 @@ export function createNoteSaver(base: string, note: Note) {
   async function send() {
     const content = latest;
     try {
-      const result = await saveNote(base, note.id, { content, version });
+      version = await first.save(content, version);
       saved = content;
-      version = result.version;
       if (latest === saved) {
         setState("saved");
       }
@@ -67,6 +75,7 @@ export function createNoteSaver(base: string, note: Note) {
     flush,
     getState: () => state,
     getVersion: () => version,
+    getText: () => latest,
     isDirty: () => latest !== saved,
     subscribe: (listener: () => void) => {
       listeners.add(listener);
@@ -85,12 +94,12 @@ export function createNoteSaver(base: string, note: Note) {
     },
     // Puts this text over the one someone else saved.
     keepMine: async () => {
-      const current = await getNote(base, note.id);
-      if (!current) {
+      const current = await first.current();
+      if (current === undefined) {
         setState("failed");
         return;
       }
-      version = current.version;
+      version = current;
       setState("unsaved");
       await flush();
     },
@@ -102,4 +111,28 @@ export function createNoteSaver(base: string, note: Note) {
   };
 }
 
-export type NoteSaver = ReturnType<typeof createNoteSaver>;
+export type Saver = ReturnType<typeof createSaver>;
+
+export function createNoteSaver(base: string, { id, content, version }: Note) {
+  return createSaver({
+    text: content,
+    version,
+    save: async (text, on) => (await saveNote(base, id, { content: text, version: on })).version,
+    current: async () => (await getNote(base, id))?.version,
+  });
+}
+
+const EMPTY: Canvas = { nodes: [], edges: [] };
+
+// Of the canvas next to the text, as JSON.
+export function createCanvasSaver(base: string, { id, canvas, canvasVersion }: Note) {
+  return createSaver({
+    text: JSON.stringify(canvas ?? EMPTY),
+    version: canvasVersion,
+    save: async (text, version) => {
+      const input = { canvas: canvasSchema.parse(JSON.parse(text)), version };
+      return (await saveCanvas(base, id, input)).canvasVersion;
+    },
+    current: async () => (await getNote(base, id))?.canvasVersion,
+  });
+}
