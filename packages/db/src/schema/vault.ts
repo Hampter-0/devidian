@@ -93,6 +93,24 @@ export const note = pgTable(
   ],
 );
 
+// A note as it was before someone went on with it.
+export const noteVersion = pgTable(
+  "note_version",
+  {
+    id: id(),
+    noteId: uuid()
+      .notNull()
+      .references(() => note.id, { onDelete: "cascade" }),
+    content: text().notNull(),
+    canvas: jsonb(),
+    // Who changed it last by then, and when.
+    authorId: uuid().references(() => user.id, { onDelete: "set null" }),
+    savedAt: timestamp({ withTimezone: true }).notNull(),
+    keptAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index().on(table.noteId, table.keptAt), index().on(table.keptAt)],
+);
+
 // A file in the texts of a vault. Notes in it can share one, so it belongs to the vault.
 export const vaultFile = pgTable(
   "vault_file",

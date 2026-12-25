@@ -9,6 +9,7 @@ import {
   type Folder,
   type Note,
   type NoteComment,
+  type OpenNoteVersion,
   type SaveCanvasInput,
   type Share,
   type SharedVault,
@@ -28,6 +29,8 @@ export interface FakeVaultState {
   vaultInfo: Omit<Vault, "folders" | "notes" | "properties">;
   shares: Share[];
   comments: NoteComment[];
+  // Of every note.
+  versions: OpenNoteVersion[];
   sharedVaults: SharedVault[];
 }
 
@@ -132,7 +135,7 @@ function add(state: FakeVaultState, note: FakeNote) {
 
 function noteResponse(
   state: FakeVaultState,
-  [id, action]: (string | undefined)[],
+  [id, action, versionId]: (string | undefined)[],
   method: string,
   body: unknown,
 ) {
@@ -162,6 +165,18 @@ function noteResponse(
       return Response.json({ message: "Changed" }, { status: 409 });
     }
     return Response.json(shown(Object.assign(note, { canvas, canvasVersion: version + 1 })));
+  }
+  if (action === "versions") {
+    const version = state.versions.find((one) => one.id === versionId);
+    if (!version) {
+      return Response.json(state.versions);
+    }
+    if (method === "GET") {
+      return Response.json(version);
+    }
+    const { content, canvas } = version;
+    const steps = { version: note.version + 1, canvasVersion: note.canvasVersion + 1 };
+    return Response.json(shown(Object.assign(note, { content, canvas, ...steps })));
   }
   if (action === "properties") {
     return Response.json(shown(Object.assign(note, { properties: (body as Note).properties })));

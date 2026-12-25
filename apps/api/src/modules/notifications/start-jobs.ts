@@ -31,6 +31,7 @@ type JobServices = Pick<
   | "attachments"
   | "backups"
   | "vaultFiles"
+  | "versions"
   | "projectTemplates"
   | "dailyTasks"
   | "reminders"
@@ -42,6 +43,7 @@ export function startJobs(app: FastifyInstance, services: JobServices) {
   repeat(app, "daily tasks", 10 * MINUTE, () => services.dailyTasks.run());
   repeat(app, "backups", 10 * MINUTE, () => services.backups.run());
   repeat(app, "unused files", 60 * MINUTE, async () => {
+    await services.versions.cleanUp();
     await services.vaultFiles.cleanUp();
     await services.projectTemplates.cleanUp();
     await services.attachments.cleanUp();

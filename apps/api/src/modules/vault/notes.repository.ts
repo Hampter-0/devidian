@@ -8,6 +8,7 @@ import {
   type SaveNoteInput,
 } from "@devidian/shared";
 import { canvasText } from "./canvas-text.js";
+import { keepVersion, lockNote } from "./keep-version.js";
 import type { StoredEntry, StoredNote } from "./vault-view.js";
 
 export interface NoteText extends StoredEntry {
@@ -117,12 +118,18 @@ export function createNotesRepository(db: Database): NotesRepository {
       });
     },
     save: async (vaultId, id, { content, version }, userId) => {
-      const saved = await db
-        .update(note)
-        .set({ content, version: version + 1, updatedById: userId, updatedAt: new Date() })
-        .where(and(inVault(vaultId, id), eq(note.version, version)))
-        .returning({ id: note.id });
-      return saved.length > 0;
+      return db.transaction(async (tx) => {
+        const row = await lockNote(tx, vaultId, id);
+        if (row?.version !== version) {
+          return false;
+        }
+        await keepVersion(tx, row, userId);
+        await tx
+          .update(note)
+          .set({ content, version: version + 1, updatedById: userId, updatedAt: new Date() })
+          .where(eq(note.id, id));
+        return true;
+      });
     },
     remove: async (vaultId, id) => {
       const removed = await db.delete(note).where(inVault(vaultId, id)).returning({ id: note.id });

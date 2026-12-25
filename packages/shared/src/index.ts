@@ -482,3 +482,9 @@ export {
   type SaveCanvasInput,
 } from "./canvas.js";
 export { backupsSchema, type Backups } from "./backups.js";
+export {
+  noteVersionSchema,
+  openNoteVersionSchema,
+  type NoteVersion,
+  type OpenNoteVersion,
+} from "./note-versions.js";

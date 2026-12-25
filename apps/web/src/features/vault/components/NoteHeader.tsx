@@ -1,5 +1,5 @@
 import { allows, type ShareLevel } from "@devidian/shared";
-import { ArrowLeft, Eye, MoreHorizontal, UserPlus, Waypoints } from "lucide-react";
+import { ArrowLeft, Eye, History, MoreHorizontal, UserPlus, Waypoints } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button } from "../../../components/ui/Button.js";
 import { DropdownMenu } from "../../../components/ui/DropdownMenu.js";
@@ -27,6 +27,7 @@ interface NoteHeaderProps {
   // Whether there is room for the text and the canvas next to each other.
   wide: boolean;
   onView: (view: NoteView) => void;
+  onHistory: () => void;
   onRetry: () => void;
   onInsert: (templateId: string) => void;
   onClose: () => void;
@@ -49,8 +50,20 @@ function viewOptions(wide: boolean) {
 }
 
 export function NoteHeader(props: NoteHeaderProps) {
-  const { item, title, level, text, saveState, view, wide, onView, onRetry, onInsert, onClose } =
-    props;
+  const {
+    item,
+    title,
+    level,
+    text,
+    saveState,
+    view,
+    wide,
+    onView,
+    onHistory,
+    onRetry,
+    onInsert,
+    onClose,
+  } = props;
   const context = useVaultContext();
   const editable = allows(level, "editor");
   const items = itemMenu(context, item);
@@ -59,6 +72,9 @@ export function NoteHeader(props: NoteHeaderProps) {
     icon: <Waypoints />,
     onSelect: () => void context.showGraph(item.id),
   });
+  if (editable) {
+    items.splice(1, 0, { label: "History", icon: <History />, onSelect: onHistory });
+  }
   if (editable && view !== "canvas") {
     items.unshift(...insertItems(context, item.id, onInsert));
   }
