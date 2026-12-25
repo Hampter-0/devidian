@@ -59,8 +59,12 @@ export function BlockView({ block, watercolor, onDrag }: BlockViewProps) {
   if (kind === "caption") {
     const plain = look.icon !== undefined && !look.shape;
     return (
-      <div {...place} style={{ ...box, ...lookStyle(look) }}>
-        <div className="relative mx-auto" style={{ width: MARK, height: MARK }}>
+      <div
+        {...place}
+        className={cn(place.className, "flex flex-col items-center")}
+        style={{ ...box, ...lookStyle(look) }}
+      >
+        <div className="relative shrink-0" style={{ width: MARK, height: MARK }}>
           <DrawnShape look={look} width={MARK} height={MARK} watercolor={watercolor} />
           {look.icon && (
             <span className="absolute inset-0 grid place-items-center" style={{ color: words }}>
@@ -104,8 +108,8 @@ export function BlockView({ block, watercolor, onDrag }: BlockViewProps) {
         style={{ padding: roomInside(shape), paddingInline: 8 }}
       >
         {look.icon && (
-          <span style={{ width: icon, height: icon }} className="shrink-0 [&_svg]:size-full">
-            <CanvasIconView name={look.icon} />
+          <span style={{ width: icon, height: icon }} className="shrink-0">
+            <CanvasIconView name={look.icon} className="size-full" />
           </span>
         )}
         <span>

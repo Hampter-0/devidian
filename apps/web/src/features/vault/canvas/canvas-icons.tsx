@@ -1,6 +1,8 @@
 import type { CanvasIcon } from "@devidian/shared";
 import { createElement } from "react";
 import { icons, Shapes, type LucideIcon } from "lucide-react";
+import { cn } from "../../../lib/cn.js";
+import { logoAddress } from "./logos.js";
 
 // Drawings from before every icon could be used go by these names.
 const EARLIER: Partial<Record<CanvasIcon, string>> = {
@@ -73,10 +75,13 @@ export const COMMON_ICONS = [
   "search",
 ];
 
-export function iconFor(name: string): LucideIcon {
-  return ALL.get(EARLIER[name as CanvasIcon] ?? name) ?? Shapes;
-}
-
 export function CanvasIconView({ name, className }: { name: string; className?: string }) {
-  return createElement(iconFor(name), { "aria-hidden": true, className });
+  const icon = ALL.get(EARLIER[name as CanvasIcon] ?? name);
+  const logo = logoAddress(name);
+  if (!icon && logo) {
+    return (
+      <img src={logo} alt="" draggable={false} className={cn("size-5 object-contain", className)} />
+    );
+  }
+  return createElement(icon ?? Shapes, { "aria-hidden": true, className });
 }
