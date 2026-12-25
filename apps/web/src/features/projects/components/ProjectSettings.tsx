@@ -1,5 +1,9 @@
 import type { Member, Project, Team } from "@devidian/shared";
 import type { ReactNode } from "react";
+import { Button } from "../../../components/ui/Button.js";
+import { download } from "../../../lib/download.js";
+import { ImportTasksDialog } from "../task-file/ImportTasksDialog.js";
+import { taskFileUrl } from "../task-file/task-file.api.js";
 import { ArchiveProjectButton } from "./ArchiveProjectButton.js";
 import { SaveTemplateDialog } from "../templates/SaveTemplateDialog.js";
 import { DeleteProjectDialog } from "./DeleteProjectDialog.js";
@@ -50,6 +54,22 @@ export function ProjectSettings(props: ProjectSettingsProps) {
         <div className="flex flex-wrap gap-2">
           <DuplicateProjectDialog project={project} teams={teams} people={others} />
           <SaveTemplateDialog project={project} />
+        </div>
+      </Section>
+      <Section
+        title="Import and export"
+        description="Tasks with their sections, labels and subtasks, as a JSON file."
+      >
+        <div className="flex flex-wrap gap-2">
+          <Button
+            variant="secondary"
+            onClick={() => {
+              download(taskFileUrl(project.key));
+            }}
+          >
+            Export tasks
+          </Button>
+          <ImportTasksDialog project={project} />
         </div>
       </Section>
       <Section

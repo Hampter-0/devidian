@@ -15,6 +15,7 @@ import { getNote } from "../vault.api.js";
 import { WHOLE_VAULT } from "../vault-route.js";
 import { VaultContext } from "../vault-context.js";
 import { DeleteItemDialog } from "./DeleteItemDialog.js";
+import { ImportNotesDialog } from "./ImportNotesDialog.js";
 import { NotePane } from "./NotePane.js";
 import { FromTemplateDialog } from "./FromTemplateDialog.js";
 import { RenameTagDialog } from "./RenameTagDialog.js";
@@ -157,6 +158,7 @@ export function VaultPage(props: VaultPageProps) {
       </div>
       {state.configuring && vault.settings && <VaultSettingsDialog settings={vault.settings} />}
       {state.picked && <FromTemplateDialog picked={state.picked} />}
+      {state.importing && <ImportNotesDialog place={state.importing} />}
       {state.renamingTag && <RenameTagDialog tag={state.renamingTag} />}
       {state.sharing && <ShareDialog subject={state.sharing} />}
       {state.transferring && <TransferDialog item={state.transferring} />}

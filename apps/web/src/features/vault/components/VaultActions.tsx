@@ -1,10 +1,12 @@
 import {
   CalendarDays,
+  Download,
   FilePlus2,
   FolderPlus,
   MoreHorizontal,
   PenTool,
   SlidersHorizontal,
+  Upload,
   UserPlus,
   Waypoints,
 } from "lucide-react";
@@ -12,9 +14,11 @@ import type { ReactNode } from "react";
 import { Button } from "../../../components/ui/Button.js";
 import { DropdownMenu, type DropdownMenuItem } from "../../../components/ui/DropdownMenu.js";
 import { Tooltip } from "../../../components/ui/Tooltip.js";
+import { download } from "../../../lib/download.js";
 import { todayIsoDate } from "../../../lib/iso-date.js";
 import { canFill, canShare } from "../rights.js";
 import { templateItems } from "../template-menu.js";
+import { vaultExportUrl } from "../vault.api.js";
 import { WHOLE_VAULT } from "../vault-route.js";
 import { useVaultContext } from "../vault-context.js";
 
@@ -45,6 +49,23 @@ function MoreActions() {
     },
     ...templateItems(context, null),
   ];
+  if (canFill(vault, null)) {
+    items.push({
+      label: "Import notes",
+      icon: <Upload />,
+      separated: true,
+      onSelect: () => {
+        context.setImporting({ folderId: null, name: "this vault" });
+      },
+    });
+  }
+  items.push({
+    label: "Export as a zip",
+    icon: <Download />,
+    onSelect: () => {
+      download(vaultExportUrl(context.base));
+    },
+  });
   if (canShare(vault)) {
     items.push({
       label: "Share this vault",

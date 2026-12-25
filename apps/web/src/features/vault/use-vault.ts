@@ -16,6 +16,7 @@ import {
   updateFolder,
   updateNote,
 } from "./vault.api.js";
+import type { ImportPlace } from "./components/ImportNotesDialog.js";
 import { canFill } from "./rights.js";
 import type { ShareSubject } from "./share.api.js";
 import { isInside, pathTo, type TreeItem } from "./vault-tree.js";
@@ -38,6 +39,8 @@ export function useVault({ base, vault, openId, onOpen }: VaultInput) {
   const [deleting, setDeleting] = useState<TreeItem>();
   const [sharing, setSharing] = useState<ShareSubject>();
   const [renamingTag, setRenamingTag] = useState<string>();
+  // Where a zip with notes goes.
+  const [importing, setImporting] = useState<ImportPlace>();
   const idsTo = (folderId: string | null) => pathTo(vault.folders, folderId).map(({ id }) => id);
   const folderOf = (noteId: string | undefined) =>
     vault.notes.find(({ id }) => id === noteId)?.folderId ?? null;
@@ -124,6 +127,8 @@ export function useVault({ base, vault, openId, onOpen }: VaultInput) {
     setSharing,
     ...daily,
     ...transfers,
+    importing,
+    setImporting,
     renamingTag,
     setRenamingTag,
     open,

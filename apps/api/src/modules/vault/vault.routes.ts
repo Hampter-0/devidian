@@ -37,6 +37,8 @@ import {
   type PlaceOf,
   type VaultParams,
 } from "./vault-requests.js";
+import { registerVaultZip } from "../vault-zip/vault-zip.routes.js";
+import type { VaultZipService } from "../vault-zip/vault-zip.service.js";
 import { registerVersions } from "./versions.routes.js";
 import type { VersionsService } from "./versions.service.js";
 import type { VaultService } from "./vault.service.js";
@@ -51,6 +53,7 @@ interface VaultRoutesParts {
   transfers: TransfersService;
   noteComments: NoteCommentsService;
   versions: VersionsService;
+  vaultZip: VaultZipService;
   vaultFiles: VaultFilesService;
   files: StoredFiles;
   auth: Auth;
@@ -160,6 +163,7 @@ export function registerVaultRoutes(app: FastifyInstance, parts: VaultRoutesPart
     registerVault(app, base, scopeOf, parts);
     registerLinks(app, base, scopeOf, parts);
     registerCanvas(app, base, scopeOf, parts);
+    registerVaultZip(app, base, scopeOf, parts);
     registerVersions(app, base, scopeOf, parts);
     registerDaily(app, base, scopeOf, parts);
     registerProperties(app, base, scopeOf, parts);

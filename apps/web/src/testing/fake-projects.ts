@@ -3,7 +3,7 @@ import { fieldValueResponse, projectFieldsResponse, type FakeFieldsState } from 
 import { labelsResponse } from "./fake-labels.js";
 import { sectionsResponse } from "./fake-sections.js";
 import { sprintsResponse } from "./fake-sprints.js";
-import { tasksResponse } from "./fake-tasks.js";
+import { fakeTask, tasksResponse } from "./fake-tasks.js";
 
 export interface FakeProjectsState extends FakeFieldsState {
   projects: Project[];
@@ -96,6 +96,20 @@ export function projectsResponse(
   const project = state.projects.find((p) => p.key === key);
   if (!project) {
     return Response.json({ message: "Project not found" }, { status: 404 });
+  }
+  if (action === "task-file") {
+    const { file, dryRun } = body as { file: { tasks?: { title: string }[] }; dryRun: boolean };
+    if (!file.tasks) {
+      return Response.json({ message: "tasks: Required" }, { status: 400 });
+    }
+    if (!dryRun) {
+      state.tasks.push(
+        ...file.tasks.map(({ title }, index) => fakeTask(project.key, 100 + index, title)),
+      );
+    }
+    const skipped = [{ task: "Bad date", reason: "dueDate: Invalid" }];
+    const counts = { tasks: file.tasks.length, subtasks: 0 };
+    return Response.json({ ...counts, sections: ["To do"], labels: [], skipped });
   }
   if (action === "duplicate") {
     return create(state, userId, body as ProjectBody);

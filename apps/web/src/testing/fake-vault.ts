@@ -305,6 +305,14 @@ export function vaultResponse(state: FakeVaultState, url: string, method: string
   if (more[1] === "transfer") {
     return transferResponse(state, more[0] ?? "", body as TransferInput);
   }
+  if (kind === "import") {
+    if (!(body instanceof Blob) || body.size === 0) {
+      return Response.json({ message: "This file isn't a zip that can be read" }, { status: 400 });
+    }
+    state.notes.push(fakeNote("Imported", "", new URLSearchParams(query).get("folderId")));
+    const skipped = [{ path: "img/unused.png", reason: "no note shows it" }];
+    return Response.json({ notes: 1, folders: 0, files: 2, skipped }, { status: 201 });
+  }
   if (kind === "folders") {
     return folderResponse(state, more[0], method, body);
   }
