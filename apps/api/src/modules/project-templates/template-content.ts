@@ -48,6 +48,21 @@ const templateNoteSchema = z.object({
   canvas: canvasSchema.nullable().default(null),
 });
 
+// One that comes back. It starts again when the new project does, for as many days.
+const templateMeetingSchema = z.object({
+  title: z.string(),
+  description: z.string(),
+  location: z.string(),
+  startTime: z.string(),
+  minutes: z.number().int(),
+  timezone: z.string(),
+  repeat: repeatSchema,
+  days: z.number().int().nullable(),
+  everyone: z.boolean(),
+  personIds: z.array(z.string()),
+  teamIds: z.array(z.string()),
+});
+
 // Everything has the id it had in the project, until a new project gives it one of its own.
 export const templateContentSchema = z.object({
   color: z.string(),
@@ -62,6 +77,8 @@ export const templateContentSchema = z.object({
   folders: z.array(z.object({ id: z.string(), parentId: z.string().nullable(), name: z.string() })),
   notes: z.array(templateNoteSchema),
   settings: vaultSettingsSchema,
+  // Templates from before there were meetings go without.
+  meetings: z.array(templateMeetingSchema).default([]),
 });
 
 export type TemplateContent = z.infer<typeof templateContentSchema>;
@@ -94,6 +111,7 @@ export function emptyContent(
     waits: [],
     folders: [],
     notes: [],
+    meetings: [],
     settings: { templatesFolderId: null, dailyFolderId: null, dailyTemplateId: null },
   };
 }

@@ -25,6 +25,8 @@ const GROUP_LABELS: Record<GroupKey, string> = {
 interface GroupMenuProps {
   settings: ViewSettings;
   myTasks: boolean;
+  // Tasks of every project, which have no sections in common.
+  across: boolean;
   fields: Field[];
   onChange: (changes: ViewChanges) => void;
 }
@@ -41,10 +43,17 @@ function buttonLabel(group: GroupChoice | undefined, fields: Field[]) {
 }
 
 // Sections by default; any other grouping is only a way of looking, nothing moves.
-export function GroupMenu({ settings, myTasks, fields, onChange }: GroupMenuProps) {
+export function GroupMenu({ settings, myTasks, across, fields, onChange }: GroupMenuProps) {
   const keys = (Object.keys(GROUP_LABELS) as GroupKey[]).filter(
     (key) => myTasks || key !== "project",
   );
+  const sections = {
+    label: "Sections",
+    checked: !settings.group,
+    onSelect: () => {
+      onChange({ group: undefined });
+    },
+  };
   const groupable = fields.filter((field) => GROUPABLE.includes(field.type));
   return (
     <DropdownMenu
@@ -56,13 +65,7 @@ export function GroupMenu({ settings, myTasks, fields, onChange }: GroupMenuProp
         </Button>
       }
       items={[
-        {
-          label: "Sections",
-          checked: !settings.group,
-          onSelect: () => {
-            onChange({ group: undefined });
-          },
-        },
+        ...[sections].filter(() => !across),
         ...keys.map((key) => ({
           label: GROUP_LABELS[key],
           checked: settings.group === key,

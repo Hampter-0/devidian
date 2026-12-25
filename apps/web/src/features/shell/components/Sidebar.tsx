@@ -1,6 +1,6 @@
 import type { Workspace } from "@devidian/shared";
 import type { ReactNode } from "react";
-import { CheckSquare, Home, Inbox, PanelLeft, Settings, X } from "lucide-react";
+import { CheckSquare, Home, Inbox, Layers, PanelLeft, Settings, X } from "lucide-react";
 import { Button } from "../../../components/ui/Button.js";
 import { WorkspaceLogo } from "../../../components/ui/WorkspaceLogo.js";
 import { cn } from "../../../lib/cn.js";
@@ -73,6 +73,7 @@ export function Sidebar({
           {...linkProps}
         />
         <SidebarLink to="/my-tasks" icon={<CheckSquare />} label="My tasks" {...linkProps} />
+        <SidebarLink to="/views" icon={<Layers />} label="Views" exact={false} {...linkProps} />
         <SidebarLink to="/vault" icon={<VaultIcon />} label="Vaults" exact={false} {...linkProps} />
       </nav>
 

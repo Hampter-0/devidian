@@ -23,6 +23,8 @@ interface FilterButtonProps {
   settings: ViewSettings;
   options: FilterOptions;
   myTasks: boolean;
+  // Tasks of every project, for anyone.
+  across?: boolean;
   fields: Field[];
   onChange: (changes: ViewChanges) => void;
 }
@@ -39,6 +41,7 @@ export function FilterButton({
   settings,
   options,
   myTasks,
+  across = false,
   fields: custom,
   onChange,
 }: FilterButtonProps) {
@@ -121,7 +124,7 @@ export function FilterButton({
           <p className="text-xs text-text-muted">Quick filters</p>
           <QuickFilters
             settings={settings}
-            showMine={!myTasks}
+            showMine={!myTasks || across}
             showSprint={options.sprints.some(({ state }) => state === "active")}
             onChange={onChange}
           />

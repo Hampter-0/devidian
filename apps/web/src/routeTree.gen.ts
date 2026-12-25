@@ -34,12 +34,15 @@ import { Route as AppSettingsIndexRouteImport } from './routes/_app/settings/ind
 import { Route as AppSettingsAccountRouteImport } from './routes/_app/settings/account'
 import { Route as AppSettingsMembersRouteImport } from './routes/_app/settings/members'
 import { Route as AppSettingsNotificationsRouteImport } from './routes/_app/settings/notifications'
+import { Route as AppSettingsRolesRouteImport } from './routes/_app/settings/roles'
 import { Route as AppSettingsTeamsRouteImport } from './routes/_app/settings/teams'
 import { Route as AppSettingsTemplatesRouteImport } from './routes/_app/settings/templates'
 import { Route as AppSettingsWorkspaceRouteImport } from './routes/_app/settings/workspace'
 import { Route as AppTasksRefRouteImport } from './routes/_app/tasks.$ref'
 import { Route as AppVaultIndexRouteImport } from './routes/_app/vault.index'
 import { Route as AppVaultCompanyRouteImport } from './routes/_app/vault.company'
+import { Route as AppViewsIndexRouteImport } from './routes/_app/views.index'
+import { Route as AppViewsIdRouteImport } from './routes/_app/views.$id'
 import { Route as AppProjectsKeyIndexRouteImport } from './routes/_app/projects.$key.index'
 import { Route as AppProjectsKeyBoardRouteImport } from './routes/_app/projects.$key.board'
 import { Route as AppProjectsKeyCalendarRouteImport } from './routes/_app/projects.$key.calendar'
@@ -179,6 +182,11 @@ const AppSettingsNotificationsRoute =
     path: '/notifications',
     getParentRoute: () => AppSettingsRoute,
   } as any)
+const AppSettingsRolesRoute = AppSettingsRolesRouteImport.update({
+  id: '/roles',
+  path: '/roles',
+  getParentRoute: () => AppSettingsRoute,
+} as any)
 const AppSettingsTeamsRoute = AppSettingsTeamsRouteImport.update({
   id: '/teams',
   path: '/teams',
@@ -208,6 +216,16 @@ const AppVaultCompanyRoute = AppVaultCompanyRouteImport.update({
   id: '/company',
   path: '/company',
   getParentRoute: () => AppVaultRoute,
+} as any)
+const AppViewsIndexRoute = AppViewsIndexRouteImport.update({
+  id: '/views/',
+  path: '/views/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppViewsIdRoute = AppViewsIdRouteImport.update({
+  id: '/views/$id',
+  path: '/views/$id',
+  getParentRoute: () => AppRoute,
 } as any)
 const AppProjectsKeyIndexRoute = AppProjectsKeyIndexRouteImport.update({
   id: '/',
@@ -297,15 +315,18 @@ export interface FileRoutesByFullPath {
   '/settings/account': typeof AppSettingsAccountRoute
   '/settings/members': typeof AppSettingsMembersRoute
   '/settings/notifications': typeof AppSettingsNotificationsRoute
+  '/settings/roles': typeof AppSettingsRolesRoute
   '/settings/teams': typeof AppSettingsTeamsRoute
   '/settings/templates': typeof AppSettingsTemplatesRoute
   '/settings/workspace': typeof AppSettingsWorkspaceRoute
   '/tasks/$ref': typeof AppTasksRefRoute
   '/vault/company': typeof AppVaultCompanyRoute
+  '/views/$id': typeof AppViewsIdRoute
   '/inbox/': typeof AppInboxIndexRoute
   '/my-tasks/': typeof AppMyTasksIndexRoute
   '/settings/': typeof AppSettingsIndexRoute
   '/vault/': typeof AppVaultIndexRoute
+  '/views/': typeof AppViewsIndexRoute
   '/projects/$key/board': typeof AppProjectsKeyBoardRoute
   '/projects/$key/calendar': typeof AppProjectsKeyCalendarRoute
   '/projects/$key/list': typeof AppProjectsKeyListRoute
@@ -337,15 +358,18 @@ export interface FileRoutesByTo {
   '/settings/account': typeof AppSettingsAccountRoute
   '/settings/members': typeof AppSettingsMembersRoute
   '/settings/notifications': typeof AppSettingsNotificationsRoute
+  '/settings/roles': typeof AppSettingsRolesRoute
   '/settings/teams': typeof AppSettingsTeamsRoute
   '/settings/templates': typeof AppSettingsTemplatesRoute
   '/settings/workspace': typeof AppSettingsWorkspaceRoute
   '/tasks/$ref': typeof AppTasksRefRoute
   '/vault/company': typeof AppVaultCompanyRoute
+  '/views/$id': typeof AppViewsIdRoute
   '/inbox': typeof AppInboxIndexRoute
   '/my-tasks': typeof AppMyTasksIndexRoute
   '/settings': typeof AppSettingsIndexRoute
   '/vault': typeof AppVaultIndexRoute
+  '/views': typeof AppViewsIndexRoute
   '/projects/$key/board': typeof AppProjectsKeyBoardRoute
   '/projects/$key/calendar': typeof AppProjectsKeyCalendarRoute
   '/projects/$key/list': typeof AppProjectsKeyListRoute
@@ -384,15 +408,18 @@ export interface FileRoutesById {
   '/_app/settings/account': typeof AppSettingsAccountRoute
   '/_app/settings/members': typeof AppSettingsMembersRoute
   '/_app/settings/notifications': typeof AppSettingsNotificationsRoute
+  '/_app/settings/roles': typeof AppSettingsRolesRoute
   '/_app/settings/teams': typeof AppSettingsTeamsRoute
   '/_app/settings/templates': typeof AppSettingsTemplatesRoute
   '/_app/settings/workspace': typeof AppSettingsWorkspaceRoute
   '/_app/tasks/$ref': typeof AppTasksRefRoute
   '/_app/vault/company': typeof AppVaultCompanyRoute
+  '/_app/views/$id': typeof AppViewsIdRoute
   '/_app/inbox/': typeof AppInboxIndexRoute
   '/_app/my-tasks/': typeof AppMyTasksIndexRoute
   '/_app/settings/': typeof AppSettingsIndexRoute
   '/_app/vault/': typeof AppVaultIndexRoute
+  '/_app/views/': typeof AppViewsIndexRoute
   '/_app/projects/$key/board': typeof AppProjectsKeyBoardRoute
   '/_app/projects/$key/calendar': typeof AppProjectsKeyCalendarRoute
   '/_app/projects/$key/list': typeof AppProjectsKeyListRoute
@@ -431,15 +458,18 @@ export interface FileRouteTypes {
     | '/settings/account'
     | '/settings/members'
     | '/settings/notifications'
+    | '/settings/roles'
     | '/settings/teams'
     | '/settings/templates'
     | '/settings/workspace'
     | '/tasks/$ref'
     | '/vault/company'
+    | '/views/$id'
     | '/inbox/'
     | '/my-tasks/'
     | '/settings/'
     | '/vault/'
+    | '/views/'
     | '/projects/$key/board'
     | '/projects/$key/calendar'
     | '/projects/$key/list'
@@ -471,15 +501,18 @@ export interface FileRouteTypes {
     | '/settings/account'
     | '/settings/members'
     | '/settings/notifications'
+    | '/settings/roles'
     | '/settings/teams'
     | '/settings/templates'
     | '/settings/workspace'
     | '/tasks/$ref'
     | '/vault/company'
+    | '/views/$id'
     | '/inbox'
     | '/my-tasks'
     | '/settings'
     | '/vault'
+    | '/views'
     | '/projects/$key/board'
     | '/projects/$key/calendar'
     | '/projects/$key/list'
@@ -517,15 +550,18 @@ export interface FileRouteTypes {
     | '/_app/settings/account'
     | '/_app/settings/members'
     | '/_app/settings/notifications'
+    | '/_app/settings/roles'
     | '/_app/settings/teams'
     | '/_app/settings/templates'
     | '/_app/settings/workspace'
     | '/_app/tasks/$ref'
     | '/_app/vault/company'
+    | '/_app/views/$id'
     | '/_app/inbox/'
     | '/_app/my-tasks/'
     | '/_app/settings/'
     | '/_app/vault/'
+    | '/_app/views/'
     | '/_app/projects/$key/board'
     | '/_app/projects/$key/calendar'
     | '/_app/projects/$key/list'
@@ -729,6 +765,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsNotificationsRouteImport
       parentRoute: typeof AppSettingsRoute
     }
+    '/_app/settings/roles': {
+      id: '/_app/settings/roles'
+      path: '/roles'
+      fullPath: '/settings/roles'
+      preLoaderRoute: typeof AppSettingsRolesRouteImport
+      parentRoute: typeof AppSettingsRoute
+    }
     '/_app/settings/teams': {
       id: '/_app/settings/teams'
       path: '/teams'
@@ -770,6 +813,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/vault/company'
       preLoaderRoute: typeof AppVaultCompanyRouteImport
       parentRoute: typeof AppVaultRoute
+    }
+    '/_app/views/': {
+      id: '/_app/views/'
+      path: '/views'
+      fullPath: '/views/'
+      preLoaderRoute: typeof AppViewsIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/views/$id': {
+      id: '/_app/views/$id'
+      path: '/views/$id'
+      fullPath: '/views/$id'
+      preLoaderRoute: typeof AppViewsIdRouteImport
+      parentRoute: typeof AppRoute
     }
     '/_app/projects/$key/': {
       id: '/_app/projects/$key/'
@@ -901,6 +958,7 @@ interface AppSettingsRouteChildren {
   AppSettingsAccountRoute: typeof AppSettingsAccountRoute
   AppSettingsMembersRoute: typeof AppSettingsMembersRoute
   AppSettingsNotificationsRoute: typeof AppSettingsNotificationsRoute
+  AppSettingsRolesRoute: typeof AppSettingsRolesRoute
   AppSettingsTeamsRoute: typeof AppSettingsTeamsRoute
   AppSettingsTemplatesRoute: typeof AppSettingsTemplatesRoute
   AppSettingsWorkspaceRoute: typeof AppSettingsWorkspaceRoute
@@ -911,6 +969,7 @@ const AppSettingsRouteChildren: AppSettingsRouteChildren = {
   AppSettingsAccountRoute: AppSettingsAccountRoute,
   AppSettingsMembersRoute: AppSettingsMembersRoute,
   AppSettingsNotificationsRoute: AppSettingsNotificationsRoute,
+  AppSettingsRolesRoute: AppSettingsRolesRoute,
   AppSettingsTeamsRoute: AppSettingsTeamsRoute,
   AppSettingsTemplatesRoute: AppSettingsTemplatesRoute,
   AppSettingsWorkspaceRoute: AppSettingsWorkspaceRoute,
@@ -980,6 +1039,8 @@ interface AppRouteChildren {
   AppProjectsKeyRoute: typeof AppProjectsKeyRouteWithChildren
   AppProjectsArchivedRoute: typeof AppProjectsArchivedRoute
   AppTasksRefRoute: typeof AppTasksRefRoute
+  AppViewsIdRoute: typeof AppViewsIdRoute
+  AppViewsIndexRoute: typeof AppViewsIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -991,6 +1052,8 @@ const AppRouteChildren: AppRouteChildren = {
   AppProjectsKeyRoute: AppProjectsKeyRouteWithChildren,
   AppProjectsArchivedRoute: AppProjectsArchivedRoute,
   AppTasksRefRoute: AppTasksRefRoute,
+  AppViewsIdRoute: AppViewsIdRoute,
+  AppViewsIndexRoute: AppViewsIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

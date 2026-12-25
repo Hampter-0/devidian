@@ -26,6 +26,8 @@ export interface TaskReader {
   find: (projectId: string, number: number) => Promise<Task | undefined>;
   // Tasks and subtasks assigned to the user outside their own project, soonest due date first.
   assignedTo: (userId: string, filter: TaskFilter) => Promise<Task[]>;
+  // Of these projects, also when it is another project's own task; each task once.
+  inProjects: (projectIds: string[], filter: TaskFilter) => Promise<Task[]>;
   subtasks: (parentId: string) => Promise<Task[]>;
 }
 
@@ -122,6 +124,28 @@ export function createTaskReader(db: Database): TaskReader {
           ),
         )
         .orderBy(asc(position));
+      return withAssignees(rows);
+    },
+    inProjects: async (projectIds, filter) => {
+      const linked = db
+        .select({ id: taskProject.taskId })
+        .from(taskProject)
+        .where(inArray(taskProject.projectId, projectIds));
+      const rows = await db
+        .select(taskColumns)
+        .from(task)
+        .innerJoin(project, eq(project.id, task.projectId))
+        .where(
+          and(
+            or(
+              inArray(task.projectId, projectIds),
+              inArray(task.id, linked),
+              inArray(task.parentId, linked),
+            ),
+            filterCondition(filter),
+          ),
+        )
+        .orderBy(sql`${task.dueDate} asc nulls last`, asc(project.key), asc(task.position));
       return withAssignees(rows);
     },
     subtasks: async (parentId) => {

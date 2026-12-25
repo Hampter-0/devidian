@@ -35,3 +35,5 @@ export {
   meetingTeam,
 } from "./meeting.js";
 export { stickyBoard, stickyNote, stickyPalette, stickySection } from "./sticky.js";
+export { savedView } from "./view.js";
+export { projectRole, projectRolePerson } from "./project-role.js";

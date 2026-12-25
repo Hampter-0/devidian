@@ -40,6 +40,8 @@ export interface TaskListContextValue {
   urlOf: (task: Task) => string;
   // My tasks: tasks from everywhere in sections of your own.
   myTasks: boolean;
+  // Tasks of every project, for anyone. Most of My tasks goes for it too, so that is also on.
+  across: boolean;
   // The id a row shows; My tasks leaves out the key of its own tasks.
   shownRef: (task: Task) => string;
   actions: TaskActions;

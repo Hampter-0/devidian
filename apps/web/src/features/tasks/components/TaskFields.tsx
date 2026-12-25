@@ -56,7 +56,7 @@ export function TaskFields({ task, actions }: { task: Task; actions: TaskActions
             onClick={() => void actions.update(task, { assigneeIds: [] })}
           />
         )}
-        {context.myTasks && !task.parentId && <SectionField task={task} />}
+        {context.myTasks && !context.across && !task.parentId && <SectionField task={task} />}
       </Field>
       <Field label="Due date">
         <DueDateField

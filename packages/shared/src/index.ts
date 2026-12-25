@@ -575,3 +575,25 @@ export {
   type TaskSticky,
   type UpdateStickyBoardInput,
 } from "./stickies.js";
+export {
+  createViewSchema,
+  savedViewSchema,
+  updateViewSchema,
+  VIEW_LAYOUTS,
+  viewLayoutSchema,
+  type CreateViewInput,
+  type SavedView,
+  type UpdateViewInput,
+  type ViewLayout,
+} from "./views.js";
+export {
+  projectPersonSchema,
+  projectRoleSchema,
+  saveProjectRoleSchema,
+  setProjectRolesSchema,
+  updateProjectRoleSchema,
+  type ProjectPerson,
+  type ProjectRole,
+  type SaveProjectRoleInput,
+  type UpdateProjectRoleInput,
+} from "./project-roles.js";

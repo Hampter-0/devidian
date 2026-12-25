@@ -10,7 +10,7 @@ afterEach(() => {
 });
 
 const john = fakeMember("John Doe", "member");
-const ALL = ["sections", "labels", "fields", "tasks", "dates", "assignees", "notes"];
+const ALL = ["sections", "labels", "fields", "tasks", "dates", "assignees", "notes", "meetings"];
 
 async function openDuplicating() {
   const project = fakeProject("Hampter cage", "CAGE", {

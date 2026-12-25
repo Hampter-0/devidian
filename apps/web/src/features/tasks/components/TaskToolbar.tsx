@@ -28,7 +28,7 @@ interface TaskToolbarProps {
 export function TaskToolbar(props: TaskToolbarProps) {
   const { view, settings, layout, onAdd, onSettingsChange } = props;
   const { context } = view;
-  const myTasks = context.myTasks;
+  const { myTasks, across } = context;
   const filterOptions = {
     people: view.people,
     labels: context.filterLabels,
@@ -51,15 +51,17 @@ export function TaskToolbar(props: TaskToolbarProps) {
             settings={settings}
             options={filterOptions}
             myTasks={myTasks}
+            across={across}
             fields={context.viewFields}
             onChange={onSettingsChange}
           />
           <SortMenu {...menus} />
-          <GroupMenu {...menus} />
+          <GroupMenu {...menus} across={across} />
           <ViewOptions
             options={view.options}
             layout={layout}
             myTasks={myTasks}
+            across={across}
             fields={context.viewFields}
           />
           <TaskSearch query={view.query} onChange={view.setQuery} />

@@ -123,6 +123,13 @@ import {
   createStickiesService,
   type StickiesService,
 } from "./modules/stickies/stickies.service.js";
+import { createProjectRolesRepository } from "./modules/project-roles/project-roles.repository.js";
+import {
+  createProjectRolesService,
+  type ProjectRolesService,
+} from "./modules/project-roles/project-roles.service.js";
+import { createViewsRepository } from "./modules/views/views.repository.js";
+import { createViewsService, type ViewsService } from "./modules/views/views.service.js";
 import { createPokerRepository } from "./modules/poker/poker.repository.js";
 import { createPokerService, type PokerService } from "./modules/poker/poker.service.js";
 import { createTaskFileRepository } from "./modules/task-file/task-file.repository.js";
@@ -193,6 +200,8 @@ export interface Services extends NotificationServices {
   canvas: CanvasService;
   poker: PokerService;
   stickies: StickiesService;
+  views: ViewsService;
+  projectRoles: ProjectRolesService;
   meetings: MeetingsService;
   meetingInvites: MeetingInvitesService;
   calendarFeed: CalendarFeedService;
@@ -311,10 +320,11 @@ export function createServices(
     },
   });
 
+  const assignees = createAssigneesRepository(db);
   const tasks = createTasksService({
     projects: projectsRepository,
     tasks: tasksRepository,
-    assignees: createAssigneesRepository(db),
+    assignees,
     sections: sectionsRepository,
     sprints: sprintsRepository,
     labels: labelsRepository,
@@ -328,6 +338,18 @@ export function createServices(
   return {
     ...notifications.services,
     auth,
+    views: createViewsService({
+      views: createViewsRepository(db),
+      projects: projectsRepository,
+      tasks: tasksRepository,
+      personal: myTasksRepository,
+      present,
+    }),
+    projectRoles: createProjectRolesService(
+      createProjectRolesRepository(db),
+      projectsRepository,
+      assignees,
+    ),
     health: createHealthService(createHealthRepository(db)),
     setup: createSetupService(createSetupRepository(db), env.SETUP_TOKEN ?? generateSetupCode()),
     workspace,

@@ -4,6 +4,7 @@ import {
   type Label,
   type Note,
   type OpenNote,
+  type Planning,
   type ProjectTemplate,
   type Task,
   type Vault,
@@ -17,7 +18,7 @@ import {
   type TestUser,
 } from "../../testing/notifications-fixture.js";
 
-const ALL = ["sections", "labels", "fields", "tasks", "dates", "assignees", "notes"];
+const ALL = ["sections", "labels", "fields", "tasks", "dates", "assignees", "notes", "meetings"];
 const URL = "/api/project-templates";
 
 let world: NotificationsFixture;
@@ -346,5 +347,43 @@ describe("who can use a template", () => {
     await world.services.projectTemplates.cleanUp();
     const left = await world.db.select({ name: projectTemplate.name }).from(projectTemplate);
     expect(left).toEqual([{ name: "For all" }]);
+  });
+
+  it("starts the meetings that come back again, for who is in the new project", async () => {
+    const meeting = {
+      title: "Standup {{project}}",
+      description: "",
+      location: "",
+      startDate: "2026-12-01",
+      startTime: "09:15",
+      minutes: 15,
+      timezone: "Europe/Amsterdam",
+      repeat: { kind: "weekly", days: [1] },
+      untilDate: "2026-12-29",
+      everyone: false,
+      personIds: [world.john.id],
+      teamIds: [],
+    };
+    const url = "/api/projects/DEV/meetings";
+    await world.call(world.jane, "POST", url, meeting);
+    const once = { ...meeting, title: "Demo", repeat: null, untilDate: null };
+    await world.call(world.jane, "POST", url, once);
+    const template = await save();
+    expect(template.counts.meetings).toBe(1);
+
+    await start(template);
+    const planning = await read<Planning>(
+      "/api/projects/NEW/meetings?from=2027-03-01&to=2027-04-30",
+    );
+    expect(planning.meetings).toMatchObject([
+      {
+        title: "Standup New | cage",
+        startDate: "2027-03-02",
+        untilDate: "2027-03-30",
+        everyone: true,
+        personIds: [],
+      },
+    ]);
+    expect(planning.occurrences).toHaveLength(5);
   });
 });

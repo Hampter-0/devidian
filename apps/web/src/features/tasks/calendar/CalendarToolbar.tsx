@@ -29,7 +29,7 @@ interface CalendarToolbarProps {
 export function CalendarToolbar(props: CalendarToolbarProps) {
   const { view, settings, place, today, undated, undatedOpen, onSettingsChange } = props;
   const { context, options } = view;
-  const { myTasks, viewFields } = context;
+  const { myTasks, across, viewFields } = context;
   const { zoom } = options.calendar;
   return (
     <>
@@ -77,6 +77,7 @@ export function CalendarToolbar(props: CalendarToolbarProps) {
               sprints: view.sprints,
             }}
             myTasks={myTasks}
+            across={across}
             fields={viewFields}
             onChange={onSettingsChange}
           />
