@@ -1,5 +1,5 @@
 import { allows, canvasSchema, propertyTags, type OpenNote, type Person } from "@devidian/shared";
-import { useRouter } from "@tanstack/react-router";
+import { getRouteApi, useRouter } from "@tanstack/react-router";
 import { useCallback, useMemo, useState } from "react";
 import { UploadCards } from "../../../components/ui/files/UploadCards.js";
 import { useFileDrop } from "../../../components/ui/files/use-file-drop.js";
@@ -24,6 +24,7 @@ import { useNoteSaver } from "../use-note-saver.js";
 import { useNoteView } from "../use-note-view.js";
 import { useOutsideChanges } from "../use-outside-changes.js";
 import type { SharedNote } from "../use-shared-note.js";
+import { useViewKeys } from "../use-view-keys.js";
 import { useVaultContext } from "../vault-context.js";
 import type { SaveState } from "../note-saver.js";
 import { updateNote } from "../vault.api.js";
@@ -38,6 +39,8 @@ import { NoteFileViewer } from "./NoteFileViewer.js";
 import { NoteHeader } from "./NoteHeader.js";
 import { NoteProperties } from "./NoteProperties.js";
 import { NoteTitle } from "./NoteTitle.js";
+
+const app = getRouteApi("/_app");
 
 export interface NotePaneProps {
   note: OpenNote;
@@ -120,7 +123,9 @@ export function NotePane({ note, people, className, shared, onClose }: NotePaneP
   const { setView } = chosen;
   const showDrawing = useCallback(() => void setView("canvas"), [setView]);
   useLinkedDrawing(comments, view !== "note", showDrawing);
-  const talk = { state: comments, people, mayWrite: allows(note.level, "commenter") };
+  const { user: me } = app.useRouteContext();
+  const talk = { state: comments, people, me, mayWrite: allows(note.level, "commenter") };
+  useViewKeys(wide, chosen.setView);
   useFreshTags({ noteId: note.id, text: state.text, properties, saved: saveState === "saved" });
   const insertTemplate = useInsertTemplate({
     base,

@@ -24,6 +24,9 @@ export interface Look {
 }
 
 const PIXELS = { small: 13, medium: 17, large: 22 };
+export const pixelsNamed = (size = "") =>
+  Object.entries(PIXELS).find(([name]) => name === size.toLowerCase())?.[1];
+
 const OTHER_NAMES: Record<string, CanvasShape> = {
   rectangle: "rounded",
   ellipse: "circle",

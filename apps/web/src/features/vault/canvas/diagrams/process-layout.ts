@@ -1,6 +1,6 @@
 import type { Graph, GraphPart } from "./graph.js";
 import { lineOf } from "./elk-layout.js";
-import { captionSize, lineLook, shapeSize, wordsSize } from "./measure.js";
+import { captionSize, lineLook, shapeSize, sizedLook, wordsSize } from "./measure.js";
 import { ranksOf, rowsOf } from "./process-rows.js";
 import { areasOf, findRoutes, headOf } from "./find-routes.js";
 import type { Area, Scene, SceneBlock, SceneFrame, SceneLine } from "./scene.js";
@@ -127,7 +127,7 @@ export function layoutProcess(graph: Graph): Scene {
     known: [],
     areas: new Map(scene.blocks.map((block) => [block.key, block])),
     obstacles: [...scene.blocks.flatMap(areasOf), ...scene.frames.map(headOf)],
-    sizeOf: ({ label }) => wordsSize(label, look),
+    sizeOf: (line) => wordsSize(line.label, sizedLook(look, line)),
   });
   return { ...scene, legend: graph.legend };
 }

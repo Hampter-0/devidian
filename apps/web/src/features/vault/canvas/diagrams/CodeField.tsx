@@ -11,12 +11,14 @@ interface CodeFieldProps {
   value: string;
   // The lines that something is wrong with.
   wrong: Set<number>;
+  // The line of what is selected on the canvas.
+  marked: number | undefined;
   onChange: (value: string) => void;
   onLeave: () => void;
 }
 
 // A field over the same words in colour, so typing works like in any other field.
-export function CodeField({ value, wrong, onChange, onLeave }: CodeFieldProps) {
+export function CodeField({ value, wrong, marked, onChange, onLeave }: CodeFieldProps) {
   const lines = value.split("\n");
   const field = useRef<HTMLTextAreaElement>(null);
   const problems = wrong.size;
@@ -37,6 +39,13 @@ export function CodeField({ value, wrong, onChange, onLeave }: CodeFieldProps) {
       scroller.scrollTop = bottom - scroller.clientHeight;
     }
   }, [value, problems]);
+
+  useEffect(() => {
+    const scroller = field.current?.closest("[data-scroller]");
+    if (scroller && marked !== undefined) {
+      scroller.scrollTop = Math.max(0, marked * LINE - scroller.clientHeight / 2);
+    }
+  }, [marked]);
 
   function insert(into: HTMLTextAreaElement, text: string) {
     into.setRangeText(text, into.selectionStart, into.selectionEnd, "end");
@@ -87,6 +96,7 @@ export function CodeField({ value, wrong, onChange, onLeave }: CodeFieldProps) {
               key={index}
               className={cn(
                 "block min-h-5",
+                marked === index + 1 && "-mx-1 rounded-sm bg-obsidian-500/25 px-1",
                 wrong.has(index + 1) &&
                   "underline decoration-danger decoration-wavy underline-offset-4",
               )}

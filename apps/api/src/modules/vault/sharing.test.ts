@@ -299,6 +299,10 @@ describe("comments on a note", () => {
     expect(done.json<NoteComment>()).toMatchObject({ resolved: true, editedAt: null });
     const open = await call(hampter, "PATCH", `${theirs}/${first.id}`, { resolved: false });
     expect(open.json<NoteComment>()).toMatchObject({ resolved: false });
+    const next = { x: 40, y: 2, item: null };
+    const moved = await call(hampter, "PATCH", `${theirs}/${first.id}`, { spot: next });
+    expect(moved.json<NoteComment>()).toMatchObject({ spot: next, text: "Too small" });
+    expect(await status(hampter, "PATCH", `${theirs}/${under.id}`, { spot: next })).toBe(404);
 
     expect(await status(jane, "DELETE", `${mine}/${first.id}`)).toBe(204);
     const left = (await call(jane, "GET", mine)).json<NoteComment[]>();

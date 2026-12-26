@@ -1,10 +1,10 @@
 import type { CommentSpot } from "@devidian/shared";
 import { Alert } from "../../../../components/ui/Alert.js";
-import { NoteCommentForm } from "../../components/NoteCommentForm.js";
 import type { Place } from "../sketch-path.js";
 import { Pin } from "./Pin.js";
 import { PinPopover } from "./PinPopover.js";
 import { PlacedPin } from "./PlacedPin.js";
+import { ShortCommentForm } from "./ShortCommentForm.js";
 import type { CanvasTalk } from "./use-canvas-comments.js";
 
 interface DraftPinProps {
@@ -18,7 +18,7 @@ interface DraftPinProps {
 export function DraftPin({ at, spot, talk, onClose }: DraftPinProps) {
   const { state, people } = talk;
   return (
-    <PlacedPin at={at}>
+    <PlacedPin at={at} corner>
       <PinPopover
         label="New comment"
         open
@@ -29,7 +29,9 @@ export function DraftPin({ at, spot, talk, onClose }: DraftPinProps) {
         }}
         pin={<Pin label="New comment" />}
       >
-        <NoteCommentForm
+        <ShortCommentForm
+          label="Comment"
+          hint="Add a comment. @ to mention"
           autoFocus
           people={people}
           onSave={async (text) => {

@@ -1,6 +1,6 @@
 import type { Place } from "../sketch-path.js";
 import { areasOf, findRoutes } from "./find-routes.js";
-import { lineLook, wordsSize } from "./measure.js";
+import { lineLook, sizedLook, wordsSize } from "./measure.js";
 import { withEndsOnto } from "./onto-shape.js";
 import { routeOf, throughPoints, tiedArea, type Route } from "./routes.js";
 import {
@@ -12,7 +12,15 @@ import {
   type SceneLine,
 } from "./scene.js";
 
-export type Moves = Record<string, Place>;
+// How much larger a group is than what is in it.
+export interface Grow {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
+export type Moves = Record<string, Place & { grow?: Grow }>;
 
 export interface DrawnLine extends SceneLine, Route {
   labelAt: Place;
@@ -28,6 +36,18 @@ const ROOM = { side: 24, top: 48 };
 const plus = (place: Place, by: Place): Place => ({ x: place.x + by.x, y: place.y + by.y });
 
 type Parts = Pick<Scene, "blocks" | "frames">;
+
+function grown({ x, y, width, height }: Area, grow: Grow | undefined): Area {
+  if (!grow) {
+    return { x, y, width, height };
+  }
+  return {
+    x: x - grow.left,
+    y: y - grow.top,
+    width: width + grow.left + grow.right,
+    height: height + grow.top + grow.bottom,
+  };
+}
 
 function blocksIn(scene: Parts, key: string): SceneBlock[] {
   const frames = scene.frames.filter(({ parent }) => parent === key);
@@ -62,12 +82,19 @@ function withFrames(scene: Scene, moves: Moves): SceneFrame[] {
   const { blocks } = scene;
 
   function areaOf(frame: SceneFrame): Area {
+    return grown(fittedArea(frame), moves[frame.key]?.grow);
+  }
+
+  function fittedArea(frame: SceneFrame): Area {
     const own = moves[frame.key] ?? STAYS;
     const moved = { ...frame, ...plus(frame, own) };
-    const together = blocksIn(scene, frame.key).every(({ key }) => {
-      const { x, y } = moves[key] ?? STAYS;
-      return x === own.x && y === own.y;
-    });
+    const inside = keysIn(scene, frame.key).slice(1);
+    const together =
+      inside.every((key) => !moves[key]?.grow) &&
+      blocksIn(scene, frame.key).every(({ key }) => {
+        const { x, y } = moves[key] ?? STAYS;
+        return x === own.x && y === own.y;
+      });
     if (frame.kind === "lane") {
       return laneArea(scene, moved);
     }
@@ -112,11 +139,16 @@ export function withMoves(scene: Scene, moves: Moves): DrawnScene {
     }
     return { x: to.x - from.x, y: to.y - from.y };
   };
+  const isResized = (key = "") => {
+    const [from, to] = [before.get(key), now.get(key)];
+    return from?.width !== to?.width || from?.height !== to?.height;
+  };
   const [stay, loose]: [SceneLine[], SceneLine[]] = [[], []];
   for (const line of scene.lines) {
     const [from, to] = [shiftOf(line.from?.key), shiftOf(line.to?.key)];
     const { points, labelAt } = line;
-    if (from.x !== to.x || from.y !== to.y) {
+    const resized = isResized(line.from?.key) || isResized(line.to?.key);
+    if (resized || from.x !== to.x || from.y !== to.y) {
       loose.push({ ...line, points: undefined, labelAt: undefined });
     } else {
       stay.push({
@@ -132,7 +164,7 @@ export function withMoves(scene: Scene, moves: Moves): DrawnScene {
     known: stay,
     areas: now,
     obstacles: blocks.flatMap(areasOf),
-    sizeOf: ({ label }) => wordsSize(label, look),
+    sizeOf: (line) => wordsSize(line.label, sizedLook(look, line)),
   });
   const others = loose.filter(({ route }) => route !== "elbow");
   const lines = [...stay, ...found, ...others].flatMap((line): DrawnLine[] => {

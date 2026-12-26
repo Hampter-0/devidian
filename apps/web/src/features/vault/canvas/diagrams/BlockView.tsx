@@ -37,18 +37,25 @@ function DrawnShape({ look, width, height, watercolor }: DrawnShapeProps) {
 interface BlockViewProps {
   block: SceneBlock;
   watercolor: string;
+  chosen?: boolean;
   // Left out when it can't be dragged.
   onDrag?: (event: PointerEvent<HTMLElement>, keys: string[]) => void;
 }
 
-export function BlockView({ block, watercolor, onDrag }: BlockViewProps) {
-  const { key, kind, look, x, y, width, height, rows } = block;
+export function BlockView({ block, watercolor, chosen, onDrag }: BlockViewProps) {
+  const { key, kind, look, x, y, width, height, rows, parent } = block;
   const { words } = blockColors(look);
   const shape = look.shape ?? "rounded";
   const place = {
-    className: cn("absolute", onDrag && "nodrag nopan cursor-move"),
+    className: cn(
+      "absolute rounded-sm",
+      onDrag && "nodrag nopan cursor-move",
+      chosen && "outline-2 outline-offset-4 outline-obsidian-500",
+    ),
     onPointerDown: (event: PointerEvent<HTMLElement>) => onDrag?.(event, [key]),
     "data-part": key,
+    "data-in": parent,
+    "data-chosen-part": chosen,
   };
   let icon = ICON;
   if (kind === "head") {

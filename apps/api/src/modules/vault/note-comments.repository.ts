@@ -1,5 +1,10 @@
 import { and, asc, eq, noteComment, user, type Database } from "@devidian/db";
-import { commentSpotSchema, type AddNoteCommentInput, type NoteComment } from "@devidian/shared";
+import {
+  commentSpotSchema,
+  type AddNoteCommentInput,
+  type CommentSpot,
+  type NoteComment,
+} from "@devidian/shared";
 
 export type StoredComment = Omit<NoteComment, "canEdit" | "canDelete">;
 
@@ -9,6 +14,7 @@ export interface NoteCommentsRepository {
   add: (noteId: string, authorId: string, comment: AddNoteCommentInput) => Promise<string>;
   edit: (id: string, text: string) => Promise<void>;
   resolve: (id: string, resolved: boolean) => Promise<void>;
+  place: (id: string, spot: CommentSpot) => Promise<void>;
   remove: (id: string) => Promise<void>;
 }
 
@@ -64,6 +70,9 @@ export function createNoteCommentsRepository(db: Database): NoteCommentsReposito
         resolvedAt = new Date();
       }
       await db.update(noteComment).set({ resolvedAt }).where(eq(noteComment.id, id));
+    },
+    place: async (id, spot) => {
+      await db.update(noteComment).set({ spot }).where(eq(noteComment.id, id));
     },
     remove: async (id) => {
       await db.delete(noteComment).where(eq(noteComment.id, id));

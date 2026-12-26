@@ -87,7 +87,7 @@ export function createNoteCommentsService(parts: NoteCommentsParts): NoteComment
       await notices.commented(scope.actor.id, at.ref, id, comment.text);
       return read(at, noteId, id);
     },
-    change: async (scope, noteId, id, { text, resolved }) => {
+    change: async (scope, noteId, id, { text, resolved, spot }) => {
       const at = await enter(scope, noteId);
       const comment = at && (await read(at, noteId, id));
       if (!comment || comment === "not-found") {
@@ -96,8 +96,11 @@ export function createNoteCommentsService(parts: NoteCommentsParts): NoteComment
       if (!at.mayWrite || (text !== undefined && !comment.canEdit)) {
         return "forbidden";
       }
-      if (resolved !== undefined && !comment.spot) {
+      if ((resolved !== undefined || spot) && !comment.spot) {
         return "not-found";
+      }
+      if (spot) {
+        await comments.place(id, spot);
       }
       if (resolved !== undefined) {
         await comments.resolve(id, resolved);

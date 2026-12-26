@@ -7,7 +7,6 @@ import {
   CodeXml,
   Droplet,
   Hash,
-  Pencil,
   Type,
   Undo2,
 } from "lucide-react";
@@ -18,14 +17,13 @@ import { CanvasButton } from "../CanvasButton.js";
 import { ChoiceRow } from "../ChoiceRow.js";
 import { RoutePreview } from "../RoutePreview.js";
 import { readDiagram } from "./draw-diagram.js";
+import { PartField } from "./parts/PartField.js";
 import { SETTINGS_OF, withSetting, type Setting, type Settings } from "./settings.js";
-import { TitleField } from "./TitleField.js";
 import { withCode, withoutMoves } from "./with-code.js";
 
 type DiagramItem = Extract<CanvasNode, { kind: "diagram" }>;
 
 const WAYS = { down: "Down", right: "Right", up: "Up", left: "Left" };
-const WAYS_OF_PROCESS = { right: "Right", down: "Down" };
 const WAY_ICONS = {
   down: <ArrowDown />,
   right: <ArrowRight />,
@@ -55,47 +53,50 @@ export function DiagramControls({ item, onChange, onCode }: DiagramControlsProps
   const set = <K extends keyof Settings>(name: K, value: Settings[K] | undefined) => {
     onChange((before) => withCode(before, withSetting(text, name, value)));
   };
-  let ways: Partial<typeof WAYS> = WAYS;
+  let ways: (keyof typeof WAYS)[] = ["down", "right", "up", "left"];
   if (diagram === "process") {
-    ways = WAYS_OF_PROCESS;
+    ways = ["right", "down"];
   }
 
   return (
     <>
-      {item.moved && (
-        <CanvasButton
-          label="Reset layout"
-          className="w-auto gap-1.5 px-2.5 text-sm"
-          onClick={() => {
-            onChange(withoutMoves);
-          }}
-        >
-          <Undo2 /> Reset layout
-        </CanvasButton>
-      )}
+      <CanvasButton
+        label="Reset layout"
+        className="w-auto gap-1.5 px-2.5 text-sm"
+        disabled={!item.moved}
+        onClick={() => {
+          onChange(withoutMoves);
+        }}
+      >
+        <Undo2 /> Reset layout
+      </CanvasButton>
       <CanvasButton label="Code" className="w-auto gap-1.5 px-2.5 text-sm" onClick={onCode}>
         <CodeXml /> Code
       </CanvasButton>
-      <BarPopover label="Title" icon={<Pencil />}>
-        <TitleField
-          key={settings.title}
-          title={settings.title}
-          onSave={(title) => {
-            set("title", title);
-          }}
-        />
-      </BarPopover>
+      <PartField
+        label="Title of the diagram"
+        placeholder="Title"
+        value={settings.title}
+        className="w-32"
+        onSave={(title) => {
+          set("title", title || undefined);
+        }}
+      />
       {has("direction") && (
-        <BarPopover label="Direction" icon={WAY_ICONS[settings.direction]} className="w-60">
-          <ChoiceRow
-            label="Direction"
-            names={ways as typeof WAYS}
-            value={settings.direction}
-            onPick={(direction) => {
-              set("direction", direction);
-            }}
-          />
-        </BarPopover>
+        <div role="group" aria-label="Direction" className="flex">
+          {ways.map((way) => (
+            <CanvasButton
+              key={way}
+              label={WAYS[way]}
+              aria-pressed={settings.direction === way}
+              onClick={() => {
+                set("direction", way);
+              }}
+            >
+              {WAY_ICONS[way]}
+            </CanvasButton>
+          ))}
+        </div>
       )}
       {has("connectorStyle") && (
         <BarPopover

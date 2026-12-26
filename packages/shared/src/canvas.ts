@@ -213,7 +213,17 @@ export const canvasNodeSchema = z.discriminatedUnion("kind", [
     diagram: z.enum(CANVAS_DIAGRAMS),
     text: z.string().max(CANVAS_CODE_MAX),
     // How far parts were dragged from where they would be, by name.
-    moved: z.record(z.string().max(200), z.object({ x: place, y: place })).optional(),
+    moved: z
+      .record(
+        z.string().max(200),
+        // A group can be larger than what is in it, by so much on every side.
+        z.object({
+          x: place,
+          y: place,
+          grow: z.object({ left: place, top: place, right: place, bottom: place }).optional(),
+        }),
+      )
+      .optional(),
   }),
 ]);
 

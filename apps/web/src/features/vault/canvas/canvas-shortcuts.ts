@@ -22,6 +22,7 @@ export function shortcutGroups(): ShortcutGroup[] {
         { label: "Figure", keys: "F" },
         { label: "Insert", keys: "/" },
         { label: "Comment", keys: "C" },
+        { label: "Comment on the selection", keys: ctrl("Shift M") },
       ],
     },
     {
@@ -33,6 +34,11 @@ export function shortcutGroups(): ShortcutGroup[] {
         { label: "Show everything", keys: "Shift 1" },
         { label: "Show the selection", keys: "Shift 2" },
         { label: "Hide the bars", keys: ctrl("\\") },
+        { label: "Show or hide the comments", keys: "Alt C" },
+        { label: "Only the note", keys: "Alt 1" },
+        { label: "The note and the canvas", keys: "Alt 2" },
+        { label: "Only the canvas", keys: "Alt 3" },
+        { label: "Keyboard shortcuts", keys: ctrl("/") },
       ],
     },
     {
@@ -73,6 +79,38 @@ export function shortcutGroups(): ShortcutGroup[] {
       ],
     },
     {
+      title: "Lining up",
+      shortcuts: [
+        { label: "Align left", keys: ctrl("Shift ←") },
+        { label: "Align right", keys: ctrl("Shift →") },
+        { label: "Align top", keys: ctrl("Shift ↑") },
+        { label: "Align bottom", keys: ctrl("Shift ↓") },
+        { label: "Distribute horizontally", keys: "Alt H" },
+        { label: "Distribute vertically", keys: "Alt V" },
+      ],
+    },
+    {
+      title: "In a diagram",
+      shortcuts: [
+        { label: "Oval, rectangle, diamond", keys: "O, R, D" },
+        { label: "Activity, event, gateway", keys: "R, E, G" },
+        { label: "Icon", keys: "I" },
+        { label: "Arrow", keys: "A" },
+        { label: "Group", keys: "G" },
+        { label: "Pool, lane", keys: "P, L" },
+        { label: "Group the selection", keys: ctrl("G") },
+        { label: "Leave the diagram", keys: "Esc" },
+      ],
+    },
+    {
+      title: "Comments",
+      shortcuts: [
+        { label: "Send", keys: ctrl("Enter") },
+        { label: "Resolve the thread", keys: "Alt R" },
+        { label: "Delete the thread", keys: "Alt D" },
+      ],
+    },
+    {
       title: "Order and copying",
       shortcuts: [
         { label: "Bring to front", keys: "]" },
@@ -80,6 +118,10 @@ export function shortcutGroups(): ShortcutGroup[] {
         { label: "Send backward", keys: ctrl("[") },
         { label: "Send to back", keys: "[" },
         { label: "Copy as PNG", keys: "Shift Alt C" },
+        { label: "Copy link", keys: ctrl("Shift K") },
+        { label: "Copy style", keys: ctrl("Alt C") },
+        { label: "Paste style", keys: ctrl("Alt V") },
+        { label: "Export", keys: ctrl("E") },
       ],
     },
   ];

@@ -1,24 +1,34 @@
-import { MessageCirclePlus, MessagesSquare } from "lucide-react";
+import { Eye, EyeOff, MessageCirclePlus, MessagesSquare } from "lucide-react";
 import { CanvasButton } from "../CanvasButton.js";
 import type { CanvasCommentsState } from "./use-canvas-comments.js";
 
 interface CommentButtonsProps {
   comments: CanvasCommentsState;
-  mayWrite: boolean;
+  // Off when the button is with the tools already.
+  addable: boolean;
   // Whether the next click places a comment.
   placing: boolean;
   onPlace: () => void;
 }
 
-export function CommentButtons({ comments, mayWrite, placing, onPlace }: CommentButtonsProps) {
+export function CommentButtons({ comments, addable, placing, onPlace }: CommentButtonsProps) {
   const open = comments.threads.filter(({ first }) => !first.resolved).length;
   return (
     <>
-      {mayWrite && (
+      {addable && (
         <CanvasButton label="Add a comment (C)" aria-pressed={placing} onClick={onPlace}>
           <MessageCirclePlus />
         </CanvasButton>
       )}
+      <CanvasButton
+        label="Show the comments"
+        title="Show or hide the comments (Alt C)"
+        aria-pressed={!comments.hidden}
+        onClick={comments.toggle}
+      >
+        {comments.hidden && <EyeOff />}
+        {!comments.hidden && <Eye />}
+      </CanvasButton>
       <CanvasButton
         label="All comments"
         aria-pressed={comments.listing}

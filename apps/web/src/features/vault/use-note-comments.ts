@@ -57,6 +57,7 @@ export function useNoteComments(base: string, noteId: string) {
     reply: (replyToId: string, text: string) => add({ text, replyToId }),
     edit: (id: string, text: string) => change(id, { text }),
     resolve: (id: string, resolved: boolean) => change(id, { resolved }),
+    place: (id: string, spot: CommentSpot) => change(id, { spot }),
     remove: (id: string) => attempt(() => deleteNoteComment(base, noteId, id)),
   };
 }

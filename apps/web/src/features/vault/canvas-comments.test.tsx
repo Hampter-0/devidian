@@ -40,11 +40,12 @@ describe("comments on a canvas", () => {
   it("get a place, replies and an end", async () => {
     const { api, note } = setUp([]);
     renderApp(`/vault?note=${note.id}&view=canvas`);
-    fireEvent.click(await screen.findByRole("button", { name: "Add a comment (C)" }, slow));
+    const tools = within(await screen.findByRole("toolbar", { name: "Draw" }, slow));
+    fireEvent.click(tools.getByRole("button", { name: "Comment" }));
     fireEvent.click(screen.getByTestId("comment-layer"), { clientX: 30, clientY: 40 });
     const draft = within(await screen.findByRole("dialog", { name: "New comment" }));
-    write(await draft.findByRole("textbox", { name: "Add a comment" }, slow), "Too small");
-    fireEvent.click(draft.getByRole("button", { name: "Comment" }));
+    write(await draft.findByRole("textbox", { name: "Comment" }, slow), "Too small");
+    fireEvent.click(draft.getByRole("button", { name: "Send comment" }));
     await waitFor(() => {
       expect(api.comments).toMatchObject([{ text: "Too small", replyToId: null }]);
     });
@@ -52,11 +53,14 @@ describe("comments on a canvas", () => {
 
     fireEvent.click(await screen.findByRole("button", { name: "Comment of Jane Doe" }));
     write(await screen.findByRole("textbox", { name: "Reply" }, slow), "Agreed");
-    fireEvent.click(screen.getByRole("button", { name: "Reply" }));
+    fireEvent.click(screen.getByRole("button", { name: "Send reply" }));
     await screen.findByText("Agreed");
     expect(api.comments[1]).toMatchObject({ text: "Agreed", replyToId: api.comments[0]?.id });
 
-    fireEvent.click(screen.getByRole("button", { name: "Resolve" }));
+    fireEvent.keyDown(screen.getByRole("textbox", { name: "Reply" }), {
+      code: "KeyR",
+      altKey: true,
+    });
     await waitFor(() => {
       expect(screen.queryByRole("button", { name: "Comment of Jane Doe" })).toBeNull();
     });
@@ -64,7 +68,9 @@ describe("comments on a canvas", () => {
     fireEvent.click(screen.getByRole("button", { name: "Resolved" }));
     expect(screen.getByText("1 reply")).toBeDefined();
     fireEvent.click(screen.getByRole("button", { name: "Go to the comment of Jane Doe" }));
-    fireEvent.click(await screen.findByRole("button", { name: "Open again" }));
+    const [menu] = await screen.findAllByRole("button", { name: /^Actions for the comment/ });
+    fireEvent.pointerDown(menu as Element, { button: 0, ctrlKey: false });
+    fireEvent.click(await screen.findByRole("menuitem", { name: /^Open again/ }));
     await waitFor(() => {
       expect(api.comments[0]?.resolved).toBe(false);
     });
@@ -82,13 +88,45 @@ describe("comments on a canvas", () => {
   });
 
   it("lets a viewer read them only", async () => {
-    const { note } = setUp([{ ...fakeComment("Look"), spot }], "viewer");
+    const { api, note } = setUp([{ ...fakeComment("Look"), spot }], "viewer");
     renderApp(`/vault?note=${note.id}&view=canvas`);
     fireEvent.click(await screen.findByRole("button", { name: "Comment of Jane Doe" }, slow));
     expect(await screen.findByText("Look")).toBeDefined();
-    expect(screen.queryByRole("button", { name: "Resolve" })).toBeNull();
+    fireEvent.keyDown(screen.getByText("Look"), { code: "KeyR", altKey: true });
+    expect(api.comments[0]?.resolved).toBe(false);
     expect(screen.queryByRole("textbox", { name: "Reply" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Add a comment (C)" })).toBeNull();
+  });
+});
+
+describe("the pins of comments", () => {
+  it("hide together, and only then are gone", async () => {
+    const { note } = setUp([{ ...fakeComment("Look"), spot }]);
+    renderApp(`/vault?note=${note.id}&view=canvas`);
+    const root = await screen.findByRole("group", { name: "Canvas of Cage" }, slow);
+    await screen.findByRole("button", { name: "Comment of Jane Doe" });
+    fireEvent.keyDown(root, { key: "c", code: "KeyC", altKey: true });
+    expect(screen.queryByRole("button", { name: "Comment of Jane Doe" })).toBeNull();
+    expect(await screen.findByText("Comments are hidden")).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: "Show the comments" }));
+    expect(screen.getByRole("button", { name: "Comment of Jane Doe" })).toBeDefined();
+  });
+
+  it("can be dragged, and show what they say under the pointer", async () => {
+    const { api, note } = setUp([{ ...fakeComment("Look here"), spot }]);
+    renderApp(`/vault?note=${note.id}&view=canvas`);
+    const pin = await screen.findByRole("button", { name: "Comment of Jane Doe" }, slow);
+    Object.assign(pin, { setPointerCapture: () => undefined });
+    fireEvent.pointerOver(pin, { pointerType: "mouse" });
+    expect((await screen.findByRole("tooltip")).textContent).toContain("Look here");
+    fireEvent.pointerDown(pin, { button: 0, clientX: 10, clientY: 10 });
+    fireEvent.pointerMove(pin, { clientX: 60, clientY: 10 });
+    fireEvent.pointerUp(pin, { clientX: 60, clientY: 10 });
+    fireEvent.click(pin);
+    await waitFor(() => {
+      expect(api.comments[0]?.spot?.x).not.toBe(10);
+    });
+    expect(screen.queryByRole("dialog", { name: "Comment of Jane Doe" })).toBeNull();
   });
 });
 

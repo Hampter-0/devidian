@@ -1,4 +1,9 @@
 import { useReactFlow, type Position } from "@xyflow/react";
+import { ALIGNMENTS } from "./align.js";
+import { usePartCommands } from "./diagrams/parts/use-part-commands.js";
+import type { PartsState } from "./diagrams/parts/use-parts.js";
+import type { ExportPart } from "./ExportDialog.js";
+import { copyStyle } from "./styles.js";
 import { stepped } from "./canvas-text.js";
 import { withKind, withWords } from "./canvas-changes.js";
 import { GRID, type FlowNode } from "./canvas-model.js";
@@ -21,13 +26,20 @@ interface CommandsInput {
   onInsert: (place: InsertPlace | undefined) => void;
   onEdit: (id: string) => void;
   onHide: () => void;
+  onExport: (part: ExportPart) => void;
+  onHelp: () => void;
+  // Starts a comment on what is selected.
+  onComment: () => void;
+  onToggleComments: () => void;
+  parts: PartsState;
 }
 
 const GAP = 80;
 
 // Which keys do what. One that returns false leaves the key to the browser.
 export function useCanvasCommands(input: CommandsInput) {
-  const { state, actions, editable, comments, onTool, onInsert, onEdit, onHide } = input;
+  const { state, actions, editable, comments, onTool, onInsert, onEdit, onHide, parts } = input;
+  const partCommands = usePartCommands(parts);
   const flow = useReactFlow();
   const { nodes, edges } = state.drawing;
   const chosen = nodes.filter(({ selected, type }) => selected && type !== "point");
@@ -84,11 +96,14 @@ export function useCanvasCommands(input: CommandsInput) {
     "ctrl++": () => void flow.zoomIn(),
     "ctrl+-": () => void flow.zoomOut(),
     "ctrl+\\": onHide,
+    "ctrl+/": input.onHelp,
+    "alt+c": input.onToggleComments,
   };
   if (comments) {
     view.c = () => {
       onTool("comment");
     };
+    view["ctrl+shift+m"] = input.onComment;
   }
   if (!editable) {
     return {
@@ -138,6 +153,25 @@ export function useCanvasCommands(input: CommandsInput) {
     "ctrl+[": () => {
       state.reorder("backward");
     },
+    "ctrl+e": () => {
+      if (ids.length > 0) {
+        input.onExport("selection");
+        return;
+      }
+      input.onExport("all");
+    },
+    "ctrl+shift+k": () => {
+      const [id] = ids;
+      if (id === undefined || ids.length > 1) {
+        return false;
+      }
+      void actions.copyLink(id);
+      return true;
+    },
+    "ctrl+alt+c": () => {
+      copyStyle(state.drawing);
+    },
+    "ctrl+alt+v": state.pasteStyle,
     "shift+alt+c": () => void actions.copyPicture("png"),
     "ctrl+shift+.": () => {
       resize(1);
@@ -177,5 +211,12 @@ export function useCanvasCommands(input: CommandsInput) {
       walk(way);
     };
   }
-  return commands;
+  if (chosen.length > 1) {
+    for (const { to, keys } of ALIGNMENTS) {
+      commands[keys] = () => {
+        state.align(to);
+      };
+    }
+  }
+  return { ...commands, ...partCommands };
 }

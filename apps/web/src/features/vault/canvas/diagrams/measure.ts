@@ -19,6 +19,14 @@ export const lineLook = (look: Look | undefined, wrap: boolean): Look => ({
   wrap,
 });
 
+// With the size of its own words, when it has one.
+export function sizedLook(look: Look, { pixels }: { pixels?: number }): Look {
+  if (pixels === undefined) {
+    return look;
+  }
+  return { ...look, pixels: Math.max(11, pixels - 1) };
+}
+
 export const WIDEST = 180;
 
 // How much room words take, on more than one line when they get too wide.

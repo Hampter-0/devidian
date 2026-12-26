@@ -1,6 +1,7 @@
 import type { CommentSpot, Person } from "@devidian/shared";
 import { useReactFlow } from "@xyflow/react";
 import { useMemo, useState } from "react";
+import { showToast } from "../../../../components/ui/toasts.js";
 import type { NoteCommentsState } from "../../use-note-comments.js";
 import type { FlowNode } from "../canvas-model.js";
 import { placeOfSpot, threadsOf, type CommentThread } from "./threads.js";
@@ -10,6 +11,8 @@ export interface CanvasTalk {
   state: NoteCommentsState;
   people: Person[];
   mayWrite: boolean;
+  // Who is looking.
+  me: { name: string; image?: string | null };
 }
 
 export function useCanvasComments(talk: CanvasTalk | undefined, nodes: FlowNode[]) {
@@ -17,6 +20,7 @@ export function useCanvasComments(talk: CanvasTalk | undefined, nodes: FlowNode[
   const [openId, setOpenId] = useState<string>();
   const [draft, setDraft] = useState<CommentSpot>();
   const [listing, setListing] = useState(false);
+  const [hidden, setHidden] = useState(false);
   const comments = talk?.state.comments;
   const threads = useMemo(() => threadsOf(comments ?? []), [comments]);
 
@@ -25,6 +29,15 @@ export function useCanvasComments(talk: CanvasTalk | undefined, nodes: FlowNode[
     openId,
     draft,
     listing,
+    hidden,
+    toggle: () => {
+      setHidden(!hidden);
+      if (hidden) {
+        showToast("Comments are shown");
+      } else {
+        showToast("Comments are hidden");
+      }
+    },
     setDraft,
     setListing,
     // Leaves it alone when another one was opened meanwhile.

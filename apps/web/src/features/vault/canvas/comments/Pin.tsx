@@ -1,5 +1,5 @@
 import type { NoteComment } from "@devidian/shared";
-import { Check, MessageCircle } from "lucide-react";
+import { Check } from "lucide-react";
 import type { ComponentProps } from "react";
 import { Avatar } from "../../../../components/ui/Avatar.js";
 import { cn } from "../../../../lib/cn.js";
@@ -11,23 +11,26 @@ interface PinProps extends ComponentProps<"button"> {
   replies?: number;
 }
 
-// Shows that there is a comment here. Its sharp corner is at the place itself.
+// Shows that there is a comment here: a balloon while it is written, and then who wrote it.
 export function Pin({ label, comment, replies = 0, className, ...props }: PinProps) {
   return (
     <button
       type="button"
       aria-label={label}
       className={cn(
-        "nodrag nopan pointer-events-auto relative flex size-9 cursor-pointer items-center justify-center rounded-full rounded-bl-none border-2 border-panel bg-obsidian-500 text-white shadow-lg shadow-black/40 data-[state=open]:ring-2 data-[state=open]:ring-obsidian-300",
-        comment?.resolved && "bg-border",
+        "nodrag nopan pointer-events-auto relative flex size-8 cursor-pointer touch-none items-center justify-center rounded-full bg-panel shadow-lg ring-2 shadow-black/40 ring-panel select-none data-[state=open]:ring-obsidian-500",
+        !comment && "size-7 rounded-bl-none bg-white ring-0",
         className,
       )}
       {...props}
     >
-      {!comment && <MessageCircle aria-hidden className="size-4" />}
       {comment?.resolved && <Check aria-hidden className="size-4" />}
       {comment && !comment.resolved && (
-        <Avatar name={comment.author?.name ?? "Someone"} src={comment.author?.image} size="sm" />
+        <Avatar
+          name={comment.author?.name ?? "Someone"}
+          src={comment.author?.image}
+          className="size-8"
+        />
       )}
       {replies > 0 && (
         <span

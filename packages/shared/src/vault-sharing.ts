@@ -74,9 +74,13 @@ export const addNoteCommentSchema = writeNoteCommentSchema
   .refine(({ spot, replyToId }) => !spot || !replyToId, "A reply has no place of its own");
 
 export const changeNoteCommentSchema = writeNoteCommentSchema
-  .extend({ resolved: z.boolean() })
+  .extend({ resolved: z.boolean(), spot: commentSpotSchema })
   .partial()
-  .refine(({ text, resolved }) => text !== undefined || resolved !== undefined, "Change something");
+  .refine(
+    ({ text, resolved, spot }) =>
+      text !== undefined || resolved !== undefined || spot !== undefined,
+    "Change something",
+  );
 
 export type ShareTarget = z.infer<typeof shareTargetSchema>;
 export type Share = z.infer<typeof shareSchema>;

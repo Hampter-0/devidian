@@ -1,5 +1,4 @@
 import type { ClipboardEvent, KeyboardEvent } from "react";
-import { textOf } from "./canvas-clipboard.js";
 import type { CanvasActions } from "./use-canvas-actions.js";
 import type { DrawingState } from "./use-drawing.js";
 
@@ -59,7 +58,7 @@ export function useCanvasKeys({ state, actions, commands, editable }: KeysInput)
       return false;
     }
     event.preventDefault();
-    event.clipboardData.setData("text/plain", textOf(canvas));
+    event.clipboardData.setData("text/plain", actions.chosenText());
     return true;
   }
 
@@ -73,7 +72,7 @@ export function useCanvasKeys({ state, actions, commands, editable }: KeysInput)
     },
     onCut: (event: ClipboardEvent) => {
       if (copy(event)) {
-        state.remove();
+        actions.remove();
       }
     },
     onPaste: (event: ClipboardEvent) => {

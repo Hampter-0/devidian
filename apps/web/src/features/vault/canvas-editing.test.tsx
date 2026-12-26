@@ -212,4 +212,33 @@ describe("changing what is selected", () => {
     fireEvent.click(screen.getByRole("button", { name: "Show the bars" }));
     expect(screen.getByRole("toolbar", { name: "Draw" })).toBeDefined();
   });
+
+  it("gives something the looks of something else, and lines things up", async () => {
+    const wheel: CanvasNode = { ...box("Wheel", 300), y: 50, color: "red" };
+    const { root, saved } = await open({ nodes: [box("Cage", 0), wheel], edges: [] });
+    const cage = await screen.findByText("Cage");
+    fireEvent.click(cage);
+    press(root, "c", { code: "KeyC", ctrlKey: true, altKey: true });
+    press(root, "a", { ctrlKey: true });
+    press(root, "v", { code: "KeyV", ctrlKey: true, altKey: true });
+    await saved(({ nodes }) => {
+      expect(nodes[1]).toMatchObject({ text: "Wheel", color: "blue", y: 50 });
+    });
+    fireEvent.contextMenu(cage);
+    fireEvent.keyDown(await screen.findByRole("menuitem", { name: "Align" }), { key: "Enter" });
+    fireEvent.click(await screen.findByRole("menuitem", { name: /^Align top/ }));
+    await saved(({ nodes }) => {
+      expect(nodes.map(({ y }) => y)).toEqual([0, 0]);
+    });
+  });
+
+  it("switches between the note and the canvas with Alt and a number", async () => {
+    await open(both);
+    fireEvent.keyDown(window, { code: "Digit1", altKey: true });
+    await waitFor(() => {
+      expect(screen.queryByRole("group", { name: "Canvas of Plan" })).toBeNull();
+    }, slow);
+    fireEvent.keyDown(window, { code: "Digit3", altKey: true });
+    expect(await screen.findByRole("group", { name: "Canvas of Plan" }, slow)).toBeDefined();
+  });
 });

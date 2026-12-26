@@ -74,6 +74,16 @@ describe("diagrams from code", () => {
     await saved(([node]) => {
       expect(node).not.toHaveProperty("moved");
     });
+    const reset = screen.getByRole<HTMLButtonElement>("button", { name: "Reset layout" });
+    expect(reset.disabled).toBe(true);
+    const title = screen.getByRole("textbox", { name: "Title of the diagram" });
+    fireEvent.change(title, { target: { value: "Cage" } });
+    fireEvent.blur(title);
+    fireEvent.click(screen.getByRole("button", { name: "Up" }));
+    await saved(([node]) => {
+      expect(node?.text).toContain("title Cage");
+      expect(node?.text).toContain("direction up");
+    });
   });
 
   it("shows logos by the names people use, and an icon for what it doesn't know", async () => {

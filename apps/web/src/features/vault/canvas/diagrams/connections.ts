@@ -20,7 +20,7 @@ export interface Connection {
 }
 
 // Names can have a dash in them, so a line needs room around it.
-const CONNECTOR = /<-->|<--|-->|<>|<|>|(?<=\s)--?(?=\s)/g;
+export const CONNECTOR = /<-->|<--|-->|<>|<|>|(?<=\s)--?(?=\s)/g;
 
 export function connectorOf(text: string): Connector {
   return { start: text.startsWith("<"), end: text.endsWith(">"), dashed: text.includes("--") };

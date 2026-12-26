@@ -17,6 +17,7 @@ interface PanelProps {
   size: { width?: number; height?: number } | undefined;
   diagram: CanvasDiagram;
   code: string;
+  line: number | undefined;
   onChange: (code: string) => void;
   onClose: () => void;
 }
@@ -30,7 +31,7 @@ function saveCode(name: string, code: string) {
   URL.revokeObjectURL(address);
 }
 
-function Panel({ id, size, diagram, code, onChange, onClose }: PanelProps) {
+function Panel({ id, size, diagram, code, line, onChange, onClose }: PanelProps) {
   useInSight({ id, width: size?.width, height: size?.height, code });
   const [draft, setDraft] = useState(code);
   const [known, setKnown] = useState(code);
@@ -92,6 +93,7 @@ function Panel({ id, size, diagram, code, onChange, onClose }: PanelProps) {
       <div data-scroller className="min-h-0 flex-1 overflow-auto">
         <CodeField
           value={draft}
+          marked={line}
           wrong={new Set(problems.map(({ line }) => line))}
           onChange={setDraft}
           onLeave={() => {
@@ -131,10 +133,12 @@ interface DiagramPanelProps {
   state: DrawingState;
   // What is being changed, which may be something else than a diagram.
   id: string | undefined;
+  // Where the code says what is selected on the canvas.
+  line: number | undefined;
   onClose: () => void;
 }
 
-export function DiagramPanel({ state, id, onClose }: DiagramPanelProps) {
+export function DiagramPanel({ state, id, line, onClose }: DiagramPanelProps) {
   const node = state.drawing.nodes.find((other) => other.id === id);
   const item = node?.data.item;
   if (item?.kind !== "diagram") {
@@ -147,6 +151,7 @@ export function DiagramPanel({ state, id, onClose }: DiagramPanelProps) {
       size={node?.measured}
       diagram={item.diagram}
       code={item.text}
+      line={line}
       onClose={onClose}
       onChange={(text) => {
         state.changeNodes([item.id], (before) => withCode(before, text));
