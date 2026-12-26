@@ -14,9 +14,14 @@ interface NoteCommentRowProps {
   comment: NoteComment;
   people: Person[];
   state: NoteCommentsState;
+  // What its menu has instead of changing and deleting.
+  menu?: DropdownMenuItem[];
+  // Puts the button to change it next to its name.
+  quick?: boolean;
 }
 
-export function NoteCommentRow({ comment, people, state }: NoteCommentRowProps) {
+export function NoteCommentRow(props: NoteCommentRowProps) {
+  const { comment, people, state, menu, quick = menu !== undefined } = props;
   const [editing, setEditing] = useState(false);
   const row = useRef<HTMLLIElement>(null);
   const linked = isLinkedComment(comment.id);
@@ -28,8 +33,8 @@ export function NoteCommentRow({ comment, people, state }: NoteCommentRowProps) 
   }, [linked]);
 
   const name = comment.author?.name ?? "Someone";
-  const items: DropdownMenuItem[] = [];
-  if (comment.canEdit) {
+  const items: DropdownMenuItem[] = [...(menu ?? [])];
+  if (comment.canEdit && !quick) {
     items.push({
       label: "Edit",
       icon: <Pencil />,
@@ -38,7 +43,7 @@ export function NoteCommentRow({ comment, people, state }: NoteCommentRowProps) 
       },
     });
   }
-  if (comment.canDelete) {
+  if (comment.canDelete && !menu) {
     items.push({
       label: "Delete",
       icon: <Trash2 />,
@@ -50,7 +55,10 @@ export function NoteCommentRow({ comment, people, state }: NoteCommentRowProps) 
     <li
       ref={row}
       id={commentAnchor(comment.id)}
-      className={cn("flex gap-2", linked && "-mx-2 rounded bg-obsidian-500/15 px-2 py-1")}
+      className={cn(
+        "group/comment flex gap-2",
+        linked && "-mx-2 rounded bg-obsidian-500/15 px-2 py-1",
+      )}
     >
       <Avatar name={name} src={comment.author?.image} size="sm" className="mt-0.5" />
       <div className="min-w-0 flex-1 text-sm/5.5">
@@ -60,6 +68,18 @@ export function NoteCommentRow({ comment, people, state }: NoteCommentRowProps) 
             {timeAgo(comment.createdAt)}
             {comment.editedAt && " (edited)"}
           </time>
+          <span className="flex-1" />
+          {quick && comment.canEdit && !editing && (
+            <button
+              type="button"
+              className="cursor-pointer rounded px-1.5 text-xs text-text-muted group-hover/comment:opacity-100 hover:bg-border/70 hover:text-text focus-visible:opacity-100 pointer-fine:opacity-0"
+              onClick={() => {
+                setEditing(true);
+              }}
+            >
+              Edit
+            </button>
+          )}
           {items.length > 0 && (
             <DropdownMenu
               align="end"
@@ -68,7 +88,7 @@ export function NoteCommentRow({ comment, people, state }: NoteCommentRowProps) 
                 <button
                   type="button"
                   aria-label={`Actions for the comment of ${name}`}
-                  className="ml-auto flex size-6 shrink-0 cursor-pointer items-center justify-center rounded text-text-muted hover:bg-border/70 hover:text-text [&_svg]:size-4"
+                  className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded text-text-muted hover:bg-border/70 hover:text-text [&_svg]:size-4"
                 >
                   <MoreHorizontal />
                 </button>

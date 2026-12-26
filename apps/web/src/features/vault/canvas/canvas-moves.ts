@@ -1,3 +1,4 @@
+import { shiftsTo, type Alignment } from "./align.js";
 import {
   boundsOf,
   chosenPart,
@@ -55,6 +56,32 @@ export function withCopyLeft(drawing: Drawing): Drawing {
 function looseLines(lines: FlowEdge[], nodes: FlowNode[]) {
   const points = new Set(nodes.filter(({ type }) => type === "point").map(({ id }) => id));
   return lines.filter(({ source, target }) => points.has(source) || points.has(target)).length;
+}
+
+// Without what is in a selected figure, which goes along with that.
+export function alignable({ nodes }: Drawing) {
+  const chosen = nodes.filter(({ selected, type }) => selected && type !== "point");
+  const ids = new Set(chosen.map(({ id }) => id));
+  return chosen.filter(({ parentId }) => !ids.has(parentId ?? ""));
+}
+
+export function aligned(drawing: Drawing, to: Alignment): Drawing {
+  const { nodes } = drawing;
+  const chosen = alignable(drawing);
+  const boxes = chosen.map(
+    (node) => [node.id, { ...placeOf(node, nodes), ...sizeOf(node) }] as const,
+  );
+  const shifts = shiftsTo(new Map(boxes), to);
+  return {
+    ...drawing,
+    nodes: nodes.map((node) => {
+      const by = shifts.get(node.id);
+      if (!by) {
+        return node;
+      }
+      return { ...node, position: { x: node.position.x + by.x, y: node.position.y + by.y } };
+    }),
+  };
 }
 
 export function chosenBox({ nodes, edges }: Drawing): Box | undefined {

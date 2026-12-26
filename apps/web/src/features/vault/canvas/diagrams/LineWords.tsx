@@ -9,6 +9,8 @@ interface LineWordsProps {
   look: Pick<Look, "font" | "pixels">;
   // Above the line instead of over it.
   bare: boolean;
+  // Whether a click on them selects the line.
+  pickable?: boolean;
 }
 
 const NOTE = 12;
@@ -22,9 +24,9 @@ function noteAt({ x, y }: Place, other: Place) {
   return { left, top: y - 10 };
 }
 
-export function LineWords({ line, look, bare }: LineWordsProps) {
+export function LineWords({ line, look, bare, pickable }: LineWordsProps) {
   const { label, labelAt, notes, startAt, finishAt, wrap } = line;
-  const style = lookStyle({ ...look, pixels: Math.max(11, look.pixels - 1) });
+  const style = lookStyle({ ...look, pixels: Math.max(11, (line.pixels ?? look.pixels) - 1) });
   let maxWidth = WIDEST + 10;
   if (bare) {
     maxWidth = 230;
@@ -34,8 +36,10 @@ export function LineWords({ line, look, bare }: LineWordsProps) {
     <>
       {label && (
         <p
+          data-line={line.id}
           className={cn(
             middle,
+            pickable && "pointer-events-auto cursor-pointer",
             "text-center",
             !bare && "rounded bg-bg px-1",
             wrap && "w-max wrap-anywhere whitespace-pre-wrap",

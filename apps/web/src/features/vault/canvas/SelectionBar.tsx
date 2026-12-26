@@ -10,6 +10,7 @@ import {
   Trash2,
   Type,
 } from "lucide-react";
+import type { ReactNode } from "react";
 import { DropdownMenu } from "../../../components/ui/DropdownMenu.js";
 import { BarPopover } from "./BarPopover.js";
 import { withColor, withWords } from "./canvas-changes.js";
@@ -39,10 +40,11 @@ interface SelectionBarProps {
   menu: CanvasMenu;
   onEdit: (id: string) => void;
   onLink: (id: string) => void;
+  comment: ReactNode;
 }
 
 // What you can change about what is selected.
-export function SelectionBar({ state, menu, onEdit, onLink }: SelectionBarProps) {
+export function SelectionBar({ state, menu, onEdit, onLink, comment }: SelectionBarProps) {
   const { drawing } = state;
   const nodes = drawing.nodes.filter(({ selected, type }) => selected && type !== "point");
   const edges = drawing.edges.filter(({ selected }) => selected);
@@ -191,6 +193,7 @@ export function SelectionBar({ state, menu, onEdit, onLink }: SelectionBarProps)
           <SquareDashed /> Create figure
         </CanvasButton>
       )}
+      {comment}
       <CanvasButton label="Duplicate" onClick={state.duplicate}>
         <Copy />
       </CanvasButton>

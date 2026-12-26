@@ -33,7 +33,7 @@ export function PinPopover({ label, open, onOpenChange, pin, children }: PinPopo
       <Popover.Trigger asChild>{pin}</Popover.Trigger>
       <PopoverPanel
         aria-label={label}
-        side="right"
+        side="left"
         align="start"
         // The pin moves along with the canvas.
         updatePositionStrategy="always"

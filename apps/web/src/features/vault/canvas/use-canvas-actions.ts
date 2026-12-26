@@ -4,7 +4,7 @@ import type { RefObject } from "react";
 import { showProblem, showToast } from "../../../components/ui/toasts.js";
 import { pickFiles } from "../../../lib/pick-files.js";
 import { figurePart } from "../note-view.js";
-import { canvasIn, readClipboard, textOf, writeClipboard } from "./canvas-clipboard.js";
+import { canvasIn, readClipboard, remembered, textOf, writeClipboard } from "./canvas-clipboard.js";
 import { fittingText } from "./fit-text.js";
 import { nextFigureName } from "./canvas-groups.js";
 import { GRID } from "./canvas-model.js";
@@ -13,7 +13,9 @@ import { copyPicture, savePicture, USUAL_PICTURE, type PictureOptions } from "./
 import { itemUrl } from "./item-link.js";
 import { loadImage } from "./load-image.js";
 import type { InsertItem } from "./insert-items.js";
-import { newFigure, NEW_TEXT, type NewNode } from "./new-items.js";
+import { newDiagram, newFigure, NEW_TEXT, type NewNode } from "./new-items.js";
+import { pieceIn } from "./diagrams/parts/piece.js";
+import type { PartsState } from "./diagrams/parts/use-parts.js";
 import type { Place } from "./sketch-path.js";
 import type { DrawingState } from "./use-drawing.js";
 
@@ -32,6 +34,8 @@ interface ActionsInput {
   title: string;
   onEdit: (id: string) => void;
   onUpload?: UploadImages;
+  // The parts of a diagram that are selected, which go before the rest of the canvas.
+  parts: PartsState;
 }
 
 async function copyWords(text: string, done: string) {
@@ -43,7 +47,7 @@ async function copyWords(text: string, done: string) {
   }
 }
 
-export function useCanvasActions({ root, state, title, onEdit, onUpload }: ActionsInput) {
+export function useCanvasActions({ root, state, title, onEdit, onUpload, parts }: ActionsInput) {
   const flow = useReactFlow();
 
   function put(item: NewNode, at: Place) {
@@ -138,6 +142,14 @@ export function useCanvasActions({ root, state, title, onEdit, onUpload }: Actio
 
   // Something from a canvas comes as it was, and other words become text.
   function pasteText(text: string) {
+    if (parts.paste(text)) {
+      return;
+    }
+    const piece = pieceIn(text);
+    if (piece) {
+      putInMiddle(newDiagram(piece.diagram, piece.code));
+      return;
+    }
     const part = canvasIn(text);
     if (part) {
       state.paste(part);
@@ -159,7 +171,20 @@ export function useCanvasActions({ root, state, title, onEdit, onUpload }: Actio
     }
   }
 
-  const copy = () => writeClipboard(textOf(state.chosen()));
+  const chosenText = () => {
+    if (parts.keys.length > 0) {
+      return remembered(parts.copied());
+    }
+    return textOf(state.chosen());
+  };
+  const copy = () => writeClipboard(chosenText());
+  const remove = () => {
+    if (parts.any) {
+      parts.remove();
+      return;
+    }
+    state.remove();
+  };
 
   return {
     put,
@@ -168,9 +193,11 @@ export function useCanvasActions({ root, state, title, onEdit, onUpload }: Actio
     addImages,
     pasteText,
     copy,
+    chosenText,
+    remove,
     cut: async () => {
       await copy();
-      state.remove();
+      remove();
     },
     paste: async () => {
       pasteText(await readClipboard());

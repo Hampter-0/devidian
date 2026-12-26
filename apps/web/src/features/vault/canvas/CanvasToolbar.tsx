@@ -1,6 +1,7 @@
 import {
   Circle,
   Hand,
+  MessageCircle,
   MousePointer2,
   MoveUpRight,
   Pencil,
@@ -37,9 +38,12 @@ interface CanvasToolbarProps {
   onTool: (tool: Tool) => void;
   inserting: InsertPlace | undefined;
   onInsert: (place: InsertPlace | undefined) => void;
+  // Whether someone may say something about it.
+  comments: boolean;
 }
 
-export function CanvasToolbar({ tool, onTool, inserting, onInsert }: CanvasToolbarProps) {
+export function CanvasToolbar(props: CanvasToolbarProps) {
+  const { tool, onTool, inserting, onInsert, comments } = props;
   const toggle = (place: InsertPlace) => () => {
     if (inserting === place) {
       onInsert(undefined);
@@ -99,6 +103,8 @@ export function CanvasToolbar({ tool, onTool, inserting, onInsert }: CanvasToolb
       </div>
       <div className={BLOCK}>
         {button({ tool: "figure", label: "Figure", shortcut: "F", icon: <SquareDashed /> })}
+        {comments &&
+          button({ tool: "comment", label: "Comment", shortcut: "C", icon: <MessageCircle /> })}
       </div>
     </div>
   );

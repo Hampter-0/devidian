@@ -30,7 +30,16 @@ import {
   type FlowEdge,
   type FlowNode,
 } from "./canvas-model.js";
-import { chosenNodeIds, shifted, stretched, withCopyLeft, type Box } from "./canvas-moves.js";
+import type { Alignment } from "./align.js";
+import {
+  aligned,
+  chosenNodeIds,
+  shifted,
+  stretched,
+  withCopyLeft,
+  type Box,
+} from "./canvas-moves.js";
+import { withLineStyle, withStyle } from "./styles.js";
 import { newEdge, type NewNode } from "./new-items.js";
 import { isDrawnHere, type SharedCanvas } from "./shared-canvas.js";
 import type { Place } from "./sketch-path.js";
@@ -144,6 +153,9 @@ export function useDrawing(canvas: SharedCanvas) {
         return { ...next, nodes: intoGroups(next.nodes, new Set(ids)) };
       });
     },
+    align: (to: Alignment) => {
+      setDrawing((before) => aligned(before, to));
+    },
     nudge: (by: Place) => {
       setDrawing((before) => shifted(before, chosenNodeIds(before), by));
     },
@@ -172,6 +184,22 @@ export function useDrawing(canvas: SharedCanvas) {
             return edge;
           }
           return { ...edge, data: { item: change(edge.data.item) } };
+        }),
+      }));
+    },
+    pasteStyle: () => {
+      setDrawing((before) => ({
+        nodes: before.nodes.map((node) => {
+          if (!node.selected) {
+            return node;
+          }
+          return withItem(node, withStyle(itemOf(node)));
+        }),
+        edges: before.edges.map((edge) => {
+          if (!edge.data || !edge.selected) {
+            return edge;
+          }
+          return { ...edge, data: { item: withLineStyle(edge.data.item) } };
         }),
       }));
     },

@@ -55,30 +55,45 @@ function closing(text: string, from: number, close: string | undefined): number 
   return -1;
 }
 
-export function splitAt(text: string, separator: string) {
+export interface Span {
+  from: number;
+  to: number;
+}
+
+export function spansBetween(text: string, separator: string): Span[] {
   const mask = masked(text);
-  const parts: string[] = [];
+  const spans: Span[] = [];
   let from = 0;
   for (let at = mask.indexOf(separator); at >= 0; at = mask.indexOf(separator, from)) {
-    parts.push(text.slice(from, at));
+    spans.push({ from, to: at });
     from = at + separator.length;
   }
-  parts.push(text.slice(from));
-  return parts;
+  spans.push({ from, to: text.length });
+  return spans;
+}
+
+export function splitAt(text: string, separator: string) {
+  return spansBetween(text, separator).map(({ from, to }) => text.slice(from, to));
 }
 
 export function plain(text: string) {
   return text.trim().replace(/^"(.*)"$/s, "$1");
 }
 
+// Where the properties behind a name start and end. Without any that is one place.
+export function propsSpan(text: string): Span {
+  const mask = masked(text).trimEnd();
+  let from = mask.length;
+  while (mask.charAt(from - 1) === BLANKS["["]) {
+    from -= 1;
+  }
+  return { from, to: mask.length };
+}
+
 // Names have their properties behind them: Name [color: blue, icon: user].
 export function withProps(text: string): { name: string; props: Props } {
-  const mask = masked(text).trimEnd();
-  let start = mask.length;
-  while (mask.charAt(start - 1) === BLANKS["["]) {
-    start -= 1;
-  }
-  const last = text.slice(start, mask.length);
+  const { from: start, to } = propsSpan(text);
+  const last = text.slice(start, to);
   if (!last) {
     return { name: plain(text), props: {} };
   }
@@ -92,7 +107,7 @@ export function withProps(text: string): { name: string; props: Props } {
   return { name: plain(text.slice(0, start)), props };
 }
 
-function withoutComment(line: string) {
+export function withoutComment(line: string) {
   const mask = masked(line);
   // Not the slashes of an address.
   const at = /(^|[^:])\/\//.exec(mask);

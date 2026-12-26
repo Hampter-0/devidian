@@ -7,10 +7,12 @@ const copiedSchema = z.object({ kind: z.literal(MARK), canvas: canvasSchema });
 // A browser may keep the clipboard to itself, and then this still knows what was copied here.
 let last = "";
 
-export function textOf(canvas: Canvas) {
-  last = JSON.stringify({ kind: MARK, canvas });
-  return last;
+export function remembered(text: string) {
+  last = text;
+  return text;
 }
+
+export const textOf = (canvas: Canvas) => remembered(JSON.stringify({ kind: MARK, canvas }));
 
 export function canvasIn(text: string) {
   try {

@@ -1,7 +1,7 @@
 import type { ELK, ElkNode, ElkExtendedEdge } from "elkjs/lib/elk-api.js";
 import type { Graph, GraphLine, GraphPart } from "./graph.js";
 import type { Look } from "./looks.js";
-import { captionSize, lineLook, shapeSize, wordsSize } from "./measure.js";
+import { captionSize, lineLook, shapeSize, sizedLook, wordsSize } from "./measure.js";
 import type { Scene, SceneLine } from "./scene.js";
 
 let engine: Promise<ELK> | undefined;
@@ -74,7 +74,7 @@ export function edgeOf(
   if (!line.label) {
     return edge;
   }
-  const { width, height } = wordsSize(line.label, look);
+  const { width, height } = wordsSize(line.label, sizedLook(look, line));
   const labels = [
     {
       text: line.label,
@@ -104,6 +104,7 @@ export function lineOf(line: GraphLine): SceneLine {
     end: mark(line.connector.end),
     dashed: line.connector.dashed,
     color: line.color,
+    pixels: line.pixels,
     wrap: line.wrap,
   };
 }

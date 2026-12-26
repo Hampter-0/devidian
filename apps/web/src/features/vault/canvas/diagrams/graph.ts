@@ -1,7 +1,7 @@
 import type { CanvasDiagram } from "@devidian/shared";
 import { readConnections, type Connection, type Connector, type NamedEnd } from "./connections.js";
 import { readLegend, type Legend } from "./legend.js";
-import { colorNamed, lookOf, type Look } from "./looks.js";
+import { colorNamed, lookOf, pixelsNamed, type Look } from "./looks.js";
 import {
   readCode,
   splitAt,
@@ -15,6 +15,8 @@ import { defaultsOf, readSetting, type Settings } from "./settings.js";
 export interface GraphPart {
   key: string;
   look: Look;
+  // As they are written, from which the look is made.
+  props: Props;
   parent?: string;
   // Of a part of a process: activity, event or gateway.
   type: string;
@@ -30,6 +32,8 @@ export interface GraphLine {
   label: string;
   connector: Connector;
   color?: Look["color"];
+  // Of the words, when it has a size of its own.
+  pixels?: number;
   style: Settings["connectorStyle"];
   wrap: boolean;
 }
@@ -58,6 +62,7 @@ export function readGraph(code: string, diagram: CanvasDiagram): Graph {
     parts.set(name, {
       key: name,
       look: lookOf(name, props, settings),
+      props,
       type: props.type ?? "activity",
       ...more,
     });
@@ -107,6 +112,7 @@ export function readGraph(code: string, diagram: CanvasDiagram): Graph {
       label: label.replaceAll("\\n", "\n"),
       connector,
       color: colorNamed(props.color),
+      pixels: pixelsNamed(props.textsize),
       style: STYLES.find((style) => style === props.connectorstyle) ?? settings.connectorStyle,
       wrap: (props.wrap ?? settings.wrap) !== "off",
     });

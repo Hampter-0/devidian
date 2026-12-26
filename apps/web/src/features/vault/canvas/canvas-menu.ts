@@ -2,6 +2,9 @@ import type { ContextMenuGroups } from "../../../components/ui/ContextMenu.js";
 import type { DropdownMenuItem } from "../../../components/ui/DropdownMenu.js";
 import { shortcutLabel } from "../../../lib/shortcut-label.js";
 import { figureName } from "../note-view.js";
+import { alignMenu } from "./align-menu.js";
+import { alignable } from "./canvas-moves.js";
+import { copyStyle, hasStyle } from "./styles.js";
 import { canBundle, canUnbundle } from "./canvas-bundles.js";
 import { withKind } from "./canvas-changes.js";
 import { canGroup } from "./canvas-groups.js";
@@ -23,11 +26,15 @@ type Item = DropdownMenuItem & { shown?: boolean };
 const shownOnly = (items: Item[]): DropdownMenuItem[] =>
   items.filter(({ shown }) => shown !== false);
 
-export function canvasMenu(
-  state: DrawingState,
-  actions: CanvasActions,
-  onExport: (part: ExportPart) => void,
-): CanvasMenu {
+interface MenuInput {
+  state: DrawingState;
+  actions: CanvasActions;
+  onExport: (part: ExportPart) => void;
+  // Left out when someone can't say anything.
+  onComment?: () => void;
+}
+
+export function canvasMenu({ state, actions, onExport, onComment }: MenuInput): CanvasMenu {
   const { drawing } = state;
   const chosen = drawing.nodes.filter(({ selected }) => selected);
   const has = (kind: string) => chosen.some(({ type }) => type === kind);
@@ -62,7 +69,11 @@ export function canvasMenu(
   const [single] = chosen;
   const links: DropdownMenuItem[] = [];
   if (single && chosen.length === 1) {
-    links.push({ label: "Link", onSelect: () => void actions.copyLink(single.id) });
+    links.push({
+      label: "Copy link",
+      shortcut: shortcutLabel("Shift K"),
+      onSelect: () => void actions.copyLink(single.id),
+    });
   }
   if (single && chosen.length === 1 && figureName(single.data.item.text) && has("group")) {
     links.push({
@@ -70,17 +81,35 @@ export function canvasMenu(
       onSelect: () => void actions.copyEmbed(single.data.item.text),
     });
   }
+  const styles: DropdownMenuItem[] = [
+    {
+      label: "Copy style",
+      shortcut: shortcutLabel("Alt C"),
+      separated: true,
+      onSelect: () => {
+        copyStyle(drawing);
+      },
+    },
+  ];
+  if (hasStyle()) {
+    styles.push({
+      label: "Paste style",
+      shortcut: shortcutLabel("Alt V"),
+      onSelect: state.pasteStyle,
+    });
+  }
   const pictures: DropdownMenuItem[] = [
     {
-      label: "Copy as",
+      label: "Copy/Paste as",
       items: [
         {
-          label: "PNG",
+          label: "Copy as PNG",
           shortcut: "Shift Alt C",
           onSelect: () => void actions.copyPicture("png"),
         },
-        { label: "SVG", onSelect: () => void actions.copyPicture("svg") },
+        { label: "Copy as SVG", onSelect: () => void actions.copyPicture("svg") },
         ...links,
+        ...styles,
       ],
     },
     {
@@ -109,6 +138,12 @@ export function canvasMenu(
   ];
   const together = shownOnly([
     {
+      label: "Add comment",
+      shortcut: shortcutLabel("Shift M"),
+      shown: onComment !== undefined,
+      onSelect: onComment,
+    },
+    {
       label: "Group",
       shortcut: shortcutLabel("G"),
       shown: canBundle(drawing),
@@ -120,6 +155,7 @@ export function canvasMenu(
       shown: canUnbundle(drawing),
       onSelect: state.unbundle,
     },
+    { ...alignMenu(state.align), shown: alignable(drawing).length > 1 },
     {
       label: "Create figure",
       shortcut: "Shift F",

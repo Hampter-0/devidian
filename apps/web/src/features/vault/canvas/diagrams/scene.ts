@@ -46,6 +46,7 @@ export interface SceneLine {
   points?: Place[];
   label: string;
   labelAt?: Place;
+  pixels?: number;
   start: CanvasEnd;
   end: CanvasEnd;
   // Written next to the ends.

@@ -8,11 +8,14 @@ import type { SceneFrame } from "./scene.js";
 
 interface FrameViewProps {
   frame: SceneFrame;
+  chosen?: boolean;
+  // Something new would go in here.
+  under?: boolean;
   onDrag?: (event: PointerEvent<HTMLElement>) => void;
 }
 
 // A group, a pool, a lane or a block of a sequence.
-export function FrameView({ frame, onDrag }: FrameViewProps) {
+export function FrameView({ frame, chosen, under, onDrag }: FrameViewProps) {
   const { key, kind, look, x, y, width, height, upright, tag, dashed } = frame;
   const { fill, line } = frameColors(look);
   const lane = kind === "lane";
@@ -23,7 +26,14 @@ export function FrameView({ frame, onDrag }: FrameViewProps) {
   return (
     <div
       data-part={key}
-      className={cn("absolute border", !lane && "rounded-lg", onDrag && "nodrag nopan cursor-move")}
+      data-in={key}
+      data-chosen-part={chosen}
+      className={cn(
+        "absolute border",
+        !lane && "rounded-lg",
+        onDrag && "nodrag nopan cursor-move",
+        [chosen, under].includes(true) && "outline-2 outline-obsidian-500",
+      )}
       style={{
         left: x,
         top: y,
