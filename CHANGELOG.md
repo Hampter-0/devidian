@@ -1,5 +1,47 @@
 # Changelog
 
+## [0.4.0](https://github.com/Hampter-0/devidian/compare/v0.3.0...v0.4.0) (2026-12-26)
+
+
+### Features
+
+* add a graph of the notes in a vault ([#68](https://github.com/Hampter-0/devidian/issues/68)) ([f7f96b5](https://github.com/Hampter-0/devidian/commit/f7f96b581b6eb0784dd88e98c34f4940ab899f46))
+* add attachments and images ([#55](https://github.com/Hampter-0/devidian/issues/55)) ([67ff8b3](https://github.com/Hampter-0/devidian/commit/67ff8b392f0c36a4714e19ec33933abc043ccbd9))
+* add checklists and files to notes ([#61](https://github.com/Hampter-0/devidian/issues/61)) ([26f7afb](https://github.com/Hampter-0/devidian/commit/26f7afb24a40080f8d662ecabb1ae8802f1e2dbb))
+* add daily notes and note templates ([#67](https://github.com/Hampter-0/devidian/issues/67)) ([0a59f19](https://github.com/Hampter-0/devidian/commit/0a59f19462f436c127ff2c025b9c0ffb7d9db69c))
+* add sprints and the backlog ([#59](https://github.com/Hampter-0/devidian/issues/59)) ([90821da](https://github.com/Hampter-0/devidian/commit/90821da883a944d37a9e5c9eb8d2008e14a6805b))
+* add tags and properties to notes ([#66](https://github.com/Hampter-0/devidian/issues/66)) ([cf8b537](https://github.com/Hampter-0/devidian/commit/cf8b5371660ae393b4f37cbd926d188ba0246c6f))
+* add team and workspace vaults ([#63](https://github.com/Hampter-0/devidian/issues/63)) ([8ac7bd6](https://github.com/Hampter-0/devidian/commit/8ac7bd6c01d29751db84bb86b2e3e3df1fa0ab77))
+* add the calendar ([#58](https://github.com/Hampter-0/devidian/issues/58)) ([63395be](https://github.com/Hampter-0/devidian/commit/63395be97f55f1d78ad687563cbfb31b4ded693d))
+* add vaults with linked notes ([#60](https://github.com/Hampter-0/devidian/issues/60)) ([fce5d78](https://github.com/Hampter-0/devidian/commit/fce5d7813ac3d2cffe471c14e317ae894c902f49))
+* chat with your project, team and each other ([#92](https://github.com/Hampter-0/devidian/issues/92)) ([96dce7d](https://github.com/Hampter-0/devidian/commit/96dce7d23b2f1b88c82133e087541c1d8ace09be))
+* comment on a canvas and share its figures ([#89](https://github.com/Hampter-0/devidian/issues/89)) ([f565847](https://github.com/Hampter-0/devidian/commit/f565847592cbc12c89054b2af1e2fc32bb19a56f))
+* draw diagrams from code ([#87](https://github.com/Hampter-0/devidian/issues/87)) ([3983fd3](https://github.com/Hampter-0/devidian/commit/3983fd3cad89e578b3a8a94b5c54291f0ba8e95d))
+* draw freely on the canvas ([#86](https://github.com/Hampter-0/devidian/issues/86)) ([bc57d3a](https://github.com/Hampter-0/devidian/commit/bc57d3afac1407efc321d07d1d02614024a32640))
+* draw on a canvas next to every note ([#76](https://github.com/Hampter-0/devidian/issues/76)) ([2060e25](https://github.com/Hampter-0/devidian/commit/2060e25207e286edf4f8c052176be48dfc704686))
+* duplicate a project ([#73](https://github.com/Hampter-0/devidian/issues/73)) ([73289ec](https://github.com/Hampter-0/devidian/commit/73289ecaac7c1e6094397b798f9e3668356b72ed))
+* edit diagrams and comments right on the canvas ([#93](https://github.com/Hampter-0/devidian/issues/93)) ([01f7b36](https://github.com/Hampter-0/devidian/commit/01f7b36f407a88ad079dd3db32bbdd5baa705fb2))
+* embed notes in notes ([#69](https://github.com/Hampter-0/devidian/issues/69)) ([42a98a0](https://github.com/Hampter-0/devidian/commit/42a98a0d4b9134c3568491662f33724830521801))
+* estimate together and report on sprints ([#82](https://github.com/Hampter-0/devidian/issues/82)) ([fe695db](https://github.com/Hampter-0/devidian/commit/fe695db2666a752b836c96510e1a55a31070630e))
+* import and export notes and tasks ([#80](https://github.com/Hampter-0/devidian/issues/80)) ([2abdc67](https://github.com/Hampter-0/devidian/commit/2abdc679d4ae6ee0f7a86e3dce52b6758e527213))
+* keep older versions of notes ([#79](https://github.com/Hampter-0/devidian/issues/79)) ([a634616](https://github.com/Hampter-0/devidian/commit/a6346168a44be2950362340fac1800141ae8b774))
+* make a backup every night ([#78](https://github.com/Hampter-0/devidian/issues/78)) ([8c64619](https://github.com/Hampter-0/devidian/commit/8c6461901810124382c332a7a6b4472b2c4afd3c))
+* move and copy notes between vaults ([#74](https://github.com/Hampter-0/devidian/issues/74)) ([8ec1ccb](https://github.com/Hampter-0/devidian/commit/8ec1ccbf73eb947288964d08acf3c97fdaea470b))
+* notify about shared notes, comments and mentions ([#65](https://github.com/Hampter-0/devidian/issues/65)) ([1f5e8bc](https://github.com/Hampter-0/devidian/commit/1f5e8bc363e1cea8504534bc6be83d1d3e67b960))
+* plan meetings with a project ([#83](https://github.com/Hampter-0/devidian/issues/83)) ([dcd6a23](https://github.com/Hampter-0/devidian/commit/dcd6a2362f17d15d692e9a53ef9a65094d9c68f1))
+* preview spreadsheets, Markdown and PDFs on phones ([#70](https://github.com/Hampter-0/devidian/issues/70)) ([5c5038a](https://github.com/Hampter-0/devidian/commit/5c5038a12865b1828178e3f0d4a263298cc8ad31))
+* remind people that a sprint ends ([#75](https://github.com/Hampter-0/devidian/issues/75)) ([42f5f27](https://github.com/Hampter-0/devidian/commit/42f5f271019bb90fdbd070108150063af98f72c2))
+* save views across projects and give people project roles ([#85](https://github.com/Hampter-0/devidian/issues/85)) ([611c091](https://github.com/Hampter-0/devidian/commit/611c09117256c1e3bfc687f7f6de37cc3bb276f4))
+* search everything with Ctrl+K ([#71](https://github.com/Hampter-0/devidian/issues/71)) ([fe84b6f](https://github.com/Hampter-0/devidian/commit/fe84b6f9d830d6b0ad951323c7457da529dff4c8))
+* see changes and visitors live ([#90](https://github.com/Hampter-0/devidian/issues/90)) ([f9fd949](https://github.com/Hampter-0/devidian/commit/f9fd949b5a763578cfda9c232855e6756d0d50eb))
+* share notes, folders and vaults ([#64](https://github.com/Hampter-0/devidian/issues/64)) ([ded277f](https://github.com/Hampter-0/devidian/commit/ded277f43a50f82451d925a7fe6cf9085faf40ab))
+* show a project on a timeline ([#81](https://github.com/Hampter-0/devidian/issues/81)) ([711b91f](https://github.com/Hampter-0/devidian/commit/711b91f61e69d11c539d612d45e24450da2649fa))
+* show the running sprint as a board ([#62](https://github.com/Hampter-0/devidian/issues/62)) ([d8d8276](https://github.com/Hampter-0/devidian/commit/d8d827652db9689c6627e62977f5e2a68d9d56de))
+* start projects from templates ([#72](https://github.com/Hampter-0/devidian/issues/72)) ([79faaa8](https://github.com/Hampter-0/devidian/commit/79faaa8347ff48523be21988f9a16c6417d12b9e))
+* use tech and cloud logos on a canvas ([#88](https://github.com/Hampter-0/devidian/issues/88)) ([f9958c9](https://github.com/Hampter-0/devidian/commit/f9958c9f8943b508784bf9b89e8ee00b03b1e632))
+* work together with sticky notes ([#84](https://github.com/Hampter-0/devidian/issues/84)) ([037a3df](https://github.com/Hampter-0/devidian/commit/037a3dfc9800b15790bc3e3ab327a6e040cbde17))
+* write and draw together ([#91](https://github.com/Hampter-0/devidian/issues/91)) ([744b975](https://github.com/Hampter-0/devidian/commit/744b975d866626435733fe28025fe52ad0f6ad33))
+
 ## [0.3.0](https://github.com/Hampter-0/devidian/compare/v0.2.0...v0.3.0) (2026-12-23)
 
 
