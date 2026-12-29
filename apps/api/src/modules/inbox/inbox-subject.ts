@@ -8,15 +8,19 @@ export interface ChatSubject {
   threadId?: string | null;
 }
 
-// A task, something in a vault, or a message in a chat.
+// A task, something in a vault, a message in a chat, or a decision.
 export type Subject =
   | ChatSubject
+  | { pollId: string }
   | { taskId: string; storyId?: string | undefined }
   | (VaultRef & { noteCommentId?: string | undefined });
 
 export function isAbout(subject: Subject) {
   if ("taskId" in subject) {
     return eq(notification.taskId, subject.taskId);
+  }
+  if ("pollId" in subject) {
+    return eq(notification.pollId, subject.pollId);
   }
   if ("chatRoomId" in subject) {
     return and(
@@ -37,6 +41,9 @@ export function isAbout(subject: Subject) {
 export function isAboutComment(subject: Subject) {
   if ("taskId" in subject) {
     return subject.storyId !== undefined;
+  }
+  if ("pollId" in subject) {
+    return false;
   }
   if ("chatRoomId" in subject) {
     return subject.threadId === undefined;

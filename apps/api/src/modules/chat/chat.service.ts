@@ -11,6 +11,7 @@ import type { z } from "zod";
 import type { editMessageSchema, readChatSchema, sendMessageSchema } from "@devidian/shared";
 import type { StoredFiles } from "../../uploads/stored-files.js";
 import type { LiveHub } from "../live/live-hub.js";
+import type { PollsRepository } from "../polls/polls.repository.js";
 import type { StoredMessage } from "./chat-message-rows.js";
 import type { ChatMessagesRepository, MessagePlace } from "./chat-messages.repository.js";
 import type { ChatNotices } from "./chat-notices.js";
@@ -55,6 +56,7 @@ interface ChatParts {
   chats: ChatRooms;
   rooms: ChatRoomsRepository;
   messages: ChatMessagesRepository;
+  polls: Pick<PollsRepository, "ofMessages">;
   tasks: ChatTasks;
   notices: ChatNotices;
   files: Pick<StoredFiles, "discard">;
@@ -64,7 +66,7 @@ interface ChatParts {
 const FOUND_MAX = 50;
 
 export function createChatService(parts: ChatParts): ChatService {
-  const { chats, rooms, messages, tasks, notices, files, hub } = parts;
+  const { chats, rooms, messages, polls, tasks, notices, files, hub } = parts;
 
   function tell(room: Room) {
     hub.talked(
@@ -78,10 +80,18 @@ export function createChatService(parts: ChatParts): ChatService {
       actor,
       list.flatMap(({ taskId }) => taskId ?? []),
     );
-    return list.map(({ taskId, ...message }) => ({
-      ...message,
-      task: links.get(taskId ?? "") ?? null,
-    }));
+    const asked = await polls.ofMessages(
+      list.map(({ id }) => id),
+      actor.id,
+    );
+    return list.map(({ taskId, ...message }) => {
+      const poll = asked.get(message.id);
+      return {
+        ...message,
+        task: links.get(taskId ?? "") ?? null,
+        poll: (poll && { ...poll, mayEdit: message.author?.id === actor.id }) ?? null,
+      };
+    });
   }
 
   async function locate(actor: SessionUser, id: string) {
@@ -199,7 +209,7 @@ export function createChatService(parts: ChatParts): ChatService {
       );
       return shown(actor, found);
     },
-    send: async (actor, roomId, { text, fileIds, parentId }) => {
+    send: async (actor, roomId, { text, fileIds, parentId, poll }) => {
       const room = await chats.find(actor.id, roomId);
       const thread = parentId && (await threadOf(roomId, parentId));
       if (!room || (parentId && !thread)) {
@@ -208,6 +218,7 @@ export function createChatService(parts: ChatParts): ChatService {
       const id = await messages.add(
         { roomId, authorId: actor.id, text, parentId: thread },
         fileIds,
+        poll,
       );
       const message = id && (await messages.find(id));
       if (!message) {

@@ -6,6 +6,7 @@ import {
   eq,
   noteComment,
   notification,
+  poll,
   project,
   sql,
   task,
@@ -17,6 +18,7 @@ import {
 } from "@devidian/db";
 import type {
   InboxChat,
+  InboxDecision,
   InboxMeeting,
   InboxNotification,
   InboxSort,
@@ -32,7 +34,7 @@ export type NotificationRow = Awaited<ReturnType<typeof selectRows>>[number];
 
 const kindRank = sql`case
   when ${notification.kind} in ('mentioned', 'assigned') then 0
-  when ${notification.kind} in ('today', 'reminder', 'unblocked', 'due', 'shared', 'sprint', 'meeting', 'chat') then 1
+  when ${notification.kind} in ('today', 'reminder', 'unblocked', 'due', 'shared', 'sprint', 'meeting', 'chat', 'decision') then 1
   else 2 end`;
 
 // Relevance puts what you haven't read first, and there what asks something of you.
@@ -44,13 +46,19 @@ function orderOf(sort: InboxSort) {
   return [sql`${notification.readAt} is not null`, kindRank, ...newest];
 }
 
-// A comment can be only files, which then speak for it.
+// A comment can be only files or a poll, which then speak for it.
 const commentText = sql<string | null>`case
   when ${notification.noteCommentId} is not null then ${noteComment.text}
   when ${chatMessage.text} <> '' then ${chatMessage.text}
-  when ${chatMessage.id} is not null then (
-    select string_agg(${chatFile.name}, ', ' order by ${chatFile.createdAt})
-    from ${chatFile} where ${chatFile.messageId} = ${chatMessage.id}
+  when ${chatMessage.id} is not null then coalesce(
+    (
+      select ${poll.question} from ${poll}
+      where ${poll.chatMessageId} = ${chatMessage.id}
+    ),
+    (
+      select string_agg(${chatFile.name}, ', ' order by ${chatFile.createdAt})
+      from ${chatFile} where ${chatFile.messageId} = ${chatMessage.id}
+    )
   )
   when ${taskStory.text} <> '' then ${taskStory.text}
   else (
@@ -128,6 +136,7 @@ export function toNotification(
   sprints: Map<string, InboxSprint>,
   meetings: Map<string, InboxMeeting>,
   chats: Map<string, Room>,
+  decisions: Map<string, InboxDecision>,
 ): InboxNotification {
   const { item, comment, actor } = row;
   return {
@@ -138,6 +147,7 @@ export function toNotification(
     sprint: sprints.get(item.sprintId ?? "") ?? null,
     meeting: meetings.get(item.meetingId ?? "") ?? null,
     chat: chatOf(row, chats),
+    decision: decisions.get(item.pollId ?? "") ?? null,
     actor,
     text: comment ?? item.text,
     storyId: item.storyId,

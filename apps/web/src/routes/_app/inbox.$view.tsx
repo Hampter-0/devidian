@@ -91,6 +91,13 @@ function Inbox() {
             search: { message: messageId, thread: threadId ?? undefined },
           })
         }
+        onOpenDecision={({ id, projectKey }) =>
+          void navigate({
+            to: "/projects/$key/decisions",
+            params: { key: projectKey },
+            search: { decision: id },
+          })
+        }
         onOpenSprint={({ projectKey }) =>
           void navigate({ to: "/projects/$key/sprints", params: { key: projectKey } })
         }

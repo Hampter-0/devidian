@@ -26,6 +26,7 @@ const LABELS: Record<SettingKind, [string, string]> = {
   today: ["Your tasks for today", "One list every morning, with what is overdue"],
   meeting: ["Meetings", "You are invited, or one changes or is called off"],
   chat: ["Chat", "Someone writes to you, or replies in a thread you are in"],
+  decision: ["Decisions", "Your project asks for your vote, or made a decision"],
   sprint: ["Sprint ends", "A week and a day before, for your projects"],
 };
 

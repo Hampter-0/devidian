@@ -1,8 +1,20 @@
-import { allows, canvasSchema, propertyTags, type OpenNote, type Person } from "@devidian/shared";
+import {
+  allows,
+  canvasSchema,
+  pollEmbed,
+  pollInEmbed,
+  propertyTags,
+  type OpenNote,
+  type Person,
+} from "@devidian/shared";
 import { getRouteApi, useRouter } from "@tanstack/react-router";
 import { useCallback, useMemo, useState } from "react";
 import { UploadCards } from "../../../components/ui/files/UploadCards.js";
 import { useFileDrop } from "../../../components/ui/files/use-file-drop.js";
+import { EmbeddedPoll } from "../../../components/ui/polls/EmbeddedPoll.js";
+import { inputOf } from "../../../components/ui/polls/poll-draft.js";
+import { PollDialog } from "../../../components/ui/polls/PollDialog.js";
+import { createNotePoll } from "../../../components/ui/polls/polls.api.js";
 import { EmbedContext, type EmbedProps } from "../../../components/ui/rich-text/embed-context.js";
 import { RichTextField } from "../../../components/ui/rich-text/RichTextField.js";
 import { useRichText } from "../../../components/ui/rich-text/use-rich-text.js";
@@ -68,7 +80,13 @@ function worstOf(one: SaveState, other: SaveState): SaveState {
   return order.find((state) => state === one || state === other) ?? "saved";
 }
 
-const renderEmbed = (props: EmbedProps) => <EmbeddedNote {...props} />;
+function renderEmbed(props: EmbedProps) {
+  const pollId = pollInEmbed(props.title);
+  if (pollId) {
+    return <EmbeddedPoll key={pollId} id={pollId} onRemove={props.onRemove} />;
+  }
+  return <EmbeddedNote {...props} />;
+}
 
 export function NotePane({ note, people, className, shared, onClose }: NotePaneProps) {
   const router = useRouter();
@@ -85,6 +103,7 @@ export function NotePane({ note, people, className, shared, onClose }: NotePaneP
   );
   const editable = allows(note.level, "editor");
   const files = useNoteFiles(base, note.id);
+  const [asking, setAsking] = useState(false);
   const state = useRichText({
     label: "Note",
     placeholder: "Write something, or type [[ to link to another note",
@@ -93,6 +112,9 @@ export function NotePane({ note, people, className, shared, onClose }: NotePaneP
     people,
     files: files.handlers,
     notes: { titles, vaultId: vault.id, onOpen: (title) => void openTitle(title) },
+    onAskPoll: () => {
+      setAsking(true);
+    },
     tags: { known, onOpen: filter.showTag },
     shared: {
       doc: shared.doc,
@@ -318,6 +340,18 @@ export function NotePane({ note, people, className, shared, onClose }: NotePaneP
             />
           </EmbedTrailContext.Provider>
         </EmbedContext.Provider>
+      )}
+      {asking && (
+        <PollDialog
+          onClose={() => {
+            setAsking(false);
+          }}
+          onSave={async (draft) => {
+            const { id } = await createNotePoll(note.id, inputOf(draft));
+            const embed = { type: "noteEmbed", attrs: { title: pollEmbed(id) } };
+            state.editor.chain().focus().insertContent(embed).run();
+          }}
+        />
       )}
       {files.viewing && (
         <NoteFileViewer text={state.text} file={files.viewing} onView={files.view} />

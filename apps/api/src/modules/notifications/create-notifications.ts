@@ -6,6 +6,7 @@ import type { Mailer } from "../email/mailer.js";
 import type { SprintEndsRepository } from "../sprints/sprint-ends.repository.js";
 import type { TaskAccessRepository } from "../tasks/task-access.repository.js";
 import type { ChatRooms } from "../chat/chat-rooms.js";
+import type { DecisionAccess } from "../polls/decision-access.js";
 import type { VaultAccess } from "../vault/vault-access.js";
 import type { WorkspaceService } from "../workspace/workspace.service.js";
 import { createNotificationMailRepository } from "./notification-mail.repository.js";
@@ -28,10 +29,11 @@ interface NotificationsParts {
   vaultAccess: VaultAccess;
   sprints: SprintEndsRepository;
   chats: ChatRooms;
+  decisions: DecisionAccess;
 }
 
 export function createNotifications(db: Database, parts: NotificationsParts) {
-  const { env, logger, mailer, workspace, access, vaultAccess, sprints, chats } = parts;
+  const { env, logger, mailer, workspace, access, vaultAccess, sprints, chats, decisions } = parts;
   // In development emails without a server end up in the log.
   const mail = env.SMTP_HOST !== undefined || env.NODE_ENV !== "production";
   const settingsRepository = createNotificationSettingsRepository(db);
@@ -63,6 +65,7 @@ export function createNotifications(db: Database, parts: NotificationsParts) {
         vaultAccess,
         sprints,
         chats,
+        decisions,
         mailer,
         unsubscribe,
         brand: () => emailBrand(workspace, env),

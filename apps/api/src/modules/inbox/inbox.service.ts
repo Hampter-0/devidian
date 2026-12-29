@@ -9,6 +9,7 @@ import { chatsBehind, type ChatRooms } from "../chat/chat-rooms.js";
 import type { MeetingNoticesRepository } from "../meetings/meeting-notices.repository.js";
 import type { SprintEndsRepository } from "../sprints/sprint-ends.repository.js";
 import type { TaskAccessRepository } from "../tasks/task-access.repository.js";
+import type { DecisionAccess } from "../polls/decision-access.js";
 import type { VaultAccess } from "../vault/vault-access.js";
 import { taskIdsOf, toNotification, vaultItemOf, vaultRefsOf } from "./inbox-rows.js";
 import type { InboxRepository } from "./inbox.repository.js";
@@ -27,16 +28,21 @@ interface InboxServiceParts {
   sprints: Pick<SprintEndsRepository, "visible">;
   meetings: Pick<MeetingNoticesRepository, "visible">;
   chats: Pick<ChatRooms, "of">;
+  decisions: DecisionAccess;
 }
 
 // Notifications about something you can no longer open stay hidden.
 export function createInboxService(parts: InboxServiceParts): InboxService {
-  const { inbox, access, vaultAccess, sprints, meetings, chats } = parts;
+  const { inbox, access, vaultAccess, sprints, meetings, chats, decisions } = parts;
 
   return {
     list: async (actor, query) => {
       const rows = await inbox.list(actor.id, query, query.limit + 1);
       const shown = rows.slice(0, query.limit);
+      const seenDecisions = await decisions.visible(
+        actor.id,
+        shown.flatMap(({ item }) => item.pollId ?? []),
+      );
       const [visible, vaultItems, seenSprints, seenMeetings, seenChats] = await Promise.all([
         access.visible(actor.id, [...new Set(shown.flatMap(taskIdsOf))]),
         vaultAccess.visible(
@@ -59,10 +65,21 @@ export function createInboxService(parts: InboxServiceParts): InboxService {
       ]);
       const tasks = await inbox.tasks([...visible]);
       const items = shown
-        .map((row) => toNotification(row, tasks, vaultItems, seenSprints, seenMeetings, seenChats))
+        .map((row) =>
+          toNotification(
+            row,
+            tasks,
+            vaultItems,
+            seenSprints,
+            seenMeetings,
+            seenChats,
+            seenDecisions,
+          ),
+        )
         .filter(
-          ({ kind, task, vaultItem, sprint, meeting, chat }) =>
-            kind === "today" || (task ?? vaultItem ?? sprint ?? meeting ?? chat) !== null,
+          ({ kind, task, vaultItem, sprint, meeting, chat, decision }) =>
+            kind === "today" ||
+            (task ?? vaultItem ?? sprint ?? meeting ?? chat ?? decision) !== null,
         );
       return { items, more: rows.length > query.limit };
     },
@@ -84,6 +101,10 @@ export function createInboxService(parts: InboxServiceParts): InboxService {
         ),
         chatsBehind(chats, actor.id, rows),
       ]);
+      const seenDecisions = await decisions.visible(
+        actor.id,
+        rows.flatMap(({ pollId }) => pollId ?? []),
+      );
       const count = rows
         .filter((row) => {
           if (row.vaultId) {
@@ -91,6 +112,9 @@ export function createInboxService(parts: InboxServiceParts): InboxService {
           }
           if (row.chatRoomId) {
             return seenChats.has(row.chatRoomId);
+          }
+          if (row.pollId) {
+            return seenDecisions.has(row.pollId);
           }
           if (row.meetingId) {
             return seenMeetings.has(row.meetingId);

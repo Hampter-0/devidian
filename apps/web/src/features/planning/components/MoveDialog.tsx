@@ -5,7 +5,7 @@ import { Button } from "../../../components/ui/Button.js";
 import { DateField } from "../../../components/ui/DateField.js";
 import { Dialog } from "../../../components/ui/Dialog.js";
 import { placeOf } from "../meeting-times.js";
-import { useSubmit } from "../use-submit.js";
+import { useSubmit } from "../../../components/ui/use-submit.js";
 import { TimeField } from "./TimeField.js";
 
 interface MoveDialogProps {

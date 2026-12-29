@@ -18,6 +18,7 @@ export const NOTIFICATION_TOPICS: Record<NotificationKind, string> = {
   sprint: "sprints that end",
   meeting: "meetings",
   chat: "direct messages and replies in threads",
+  decision: "decisions",
 };
 
 type FormatDay = (isoDate: string) => string;
@@ -26,6 +27,11 @@ const MEETING_NEWS: Record<string, string> = {
   invited: "invited you to this meeting",
   changed: "changed this meeting",
   cancelled: "called off this meeting",
+};
+
+const DECISION_NEWS: Record<string, string> = {
+  asked: "asks what you think",
+  decided: "made this decision",
 };
 
 const ACTIONS: Record<SettingKind, (text: string, formatDay: FormatDay) => string> = {
@@ -48,6 +54,7 @@ const ACTIONS: Record<SettingKind, (text: string, formatDay: FormatDay) => strin
   sprint: () => "",
   meeting: (news) => MEETING_NEWS[news] ?? "changed this meeting",
   chat: () => "wrote",
+  decision: (news) => DECISION_NEWS[news] ?? "changed this decision",
 };
 
 // What someone did, to put after their name.

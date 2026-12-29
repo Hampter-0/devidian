@@ -134,6 +134,10 @@ import { createChatRooms } from "./modules/chat/chat-rooms.js";
 import { createChatRoomsRepository } from "./modules/chat/chat-rooms.repository.js";
 import { createViewsRepository } from "./modules/views/views.repository.js";
 import { createViewsService, type ViewsService } from "./modules/views/views.service.js";
+import { createDecisionAccess } from "./modules/polls/decision-access.js";
+import { createPollAccess } from "./modules/polls/poll-access.js";
+import { createPollsRepository } from "./modules/polls/polls.repository.js";
+import { createPollsService, type PollsService } from "./modules/polls/polls.service.js";
 import { createPokerRepository } from "./modules/poker/poker.repository.js";
 import { createPokerService, type PokerService } from "./modules/poker/poker.service.js";
 import { createTaskFileRepository } from "./modules/task-file/task-file.repository.js";
@@ -206,6 +210,7 @@ export interface Services extends NotificationServices, ChatServices {
   vault: VaultService;
   canvas: CanvasService;
   poker: PokerService;
+  polls: PollsService;
   stickies: StickiesService;
   views: ViewsService;
   projectRoles: ProjectRolesService;
@@ -305,6 +310,8 @@ export function createServices(
     projects: projectsRepository,
     teams: teamsRepository,
   });
+  const decisions = createDecisionAccess(db, projectsRepository);
+  const pollsRepository = createPollsRepository(db);
   const notifications = createNotifications(db, {
     env,
     logger,
@@ -314,6 +321,7 @@ export function createServices(
     vaultAccess,
     sprints: sprintEnds,
     chats,
+    decisions,
   });
   const live = createLive(db, { projects: projectsRepository, vaultOf, chats });
   const { inbox, dailyTasks, notices, noteNotices, ...inboxParts } = createInbox(db, {
@@ -325,6 +333,7 @@ export function createServices(
     sprints: sprintEnds,
     meetingNotices,
     chats,
+    decisions,
     onAdded: live.hub.notified,
   });
   const invites = createInvitesService({
@@ -359,6 +368,7 @@ export function createServices(
     ...createChat(db, {
       chats,
       rooms: roomsRepository,
+      polls: pollsRepository,
       tasks,
       access,
       attachments,
@@ -369,6 +379,20 @@ export function createServices(
       appUrl: env.APP_URL,
     }),
     auth,
+    polls: createPollsService({
+      polls: pollsRepository,
+      access: createPollAccess({
+        polls: pollsRepository,
+        projects: projectsRepository,
+        chats,
+        vaultOf,
+        hub: live.hub,
+      }),
+      projects: projectsRepository,
+      live: live.repository,
+      vaultOf,
+      notify: inboxParts.notify,
+    }),
     views: createViewsService({
       views: createViewsRepository(db),
       projects: projectsRepository,

@@ -15,7 +15,7 @@ import type { ChatFile, ChatMessage, Person } from "@devidian/shared";
 
 type Row = typeof chatMessage.$inferSelect;
 
-export interface StoredMessage extends Omit<ChatMessage, "task"> {
+export interface StoredMessage extends Omit<ChatMessage, "task" | "poll"> {
   taskId: string | null;
 }
 

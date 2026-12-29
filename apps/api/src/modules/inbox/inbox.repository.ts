@@ -39,6 +39,7 @@ interface UnreadRow {
   sprintId: string | null;
   meetingId: string | null;
   chatRoomId: string | null;
+  pollId: string | null;
   total: number;
 }
 
@@ -81,6 +82,7 @@ const about = {
   sprintId: notification.sprintId,
   meetingId: notification.meetingId,
   chatRoomId: notification.chatRoomId,
+  pollId: notification.pollId,
 };
 
 const VIEWS: Record<InboxView, ReturnType<typeof and>> = {

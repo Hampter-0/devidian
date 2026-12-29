@@ -1,6 +1,7 @@
 import type { ChainedCommands } from "@tiptap/core";
 import {
   AtSign,
+  ChartBarBig,
   Code2,
   Heading1,
   Heading2,
@@ -31,6 +32,8 @@ export interface TextCommand {
   picks?: "images" | "files";
   // Only for a text that can link to notes.
   notes?: boolean;
+  // Asks for a poll, in a text that can hold one.
+  polls?: boolean;
 }
 
 export const LISTS: TextCommand[] = [
@@ -94,18 +97,24 @@ export const COMMANDS: TextCommand[] = [
     notes: true,
     run: (chain) => chain.insertContent("![["),
   },
+  { label: "Poll", icon: <ChartBarBig />, group: 3, polls: true },
   ...BLOCKS,
 ];
 
 interface TextAbilities {
   takesFiles: boolean;
   linksNotes: boolean;
+  holdsPolls: boolean;
 }
 
-export function matchingCommands(query: string, { takesFiles, linksNotes }: TextAbilities) {
+export function matchingCommands(query: string, abilities: TextAbilities) {
+  const { takesFiles, linksNotes, holdsPolls } = abilities;
   const needle = query.toLowerCase();
   return COMMANDS.filter(
-    ({ label, picks, notes }) =>
-      (takesFiles || !picks) && (linksNotes || !notes) && label.toLowerCase().includes(needle),
+    ({ label, picks, notes, polls }) =>
+      (takesFiles || !picks) &&
+      (linksNotes || !notes) &&
+      (holdsPolls || !polls) &&
+      label.toLowerCase().includes(needle),
   );
 }

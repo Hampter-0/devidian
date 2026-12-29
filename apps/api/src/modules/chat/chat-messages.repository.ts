@@ -11,11 +11,13 @@ import {
   inArray,
   isNull,
   or,
+  poll,
   sql,
   type Database,
   type SQL,
 } from "@devidian/db";
-import type { ChatPageQuery } from "@devidian/shared";
+import type { ChatPageQuery, NewPoll } from "@devidian/shared";
+import { insertPoll } from "../polls/polls.repository.js";
 import { withParts, type StoredMessage } from "./chat-message-rows.js";
 
 export interface MessagePlace {
@@ -47,7 +49,7 @@ export interface ChatMessagesRepository {
   search: (roomIds: string[], text: string, limit: number) => Promise<StoredMessage[]>;
   find: (id: string) => Promise<MessagePlace | undefined>;
   // Undefined when there would be nothing in it.
-  add: (message: NewMessage, fileIds: string[]) => Promise<string | undefined>;
+  add: (message: NewMessage, fileIds: string[], asked?: NewPoll) => Promise<string | undefined>;
   // Adds the new files. False when nothing would be left of it.
   edit: (message: MessagePlace, text: string, fileIds: string[]) => Promise<boolean>;
   // Gives the files that went with it.
@@ -167,11 +169,15 @@ export function createChatMessagesRepository(db: Database): ChatMessagesReposito
         .select({ one: sql`1` })
         .from(chatFile)
         .where(and(eq(chatFile.messageId, chatMessage.id), ilike(chatFile.name, pattern)));
+      const inPoll = db
+        .select({ one: sql`1` })
+        .from(poll)
+        .where(and(eq(poll.chatMessageId, chatMessage.id), ilike(poll.question, pattern)));
       const rows = await select(
         and(
           inArray(chatMessage.roomId, roomIds),
           isNull(chatMessage.deletedAt),
-          or(ilike(chatMessage.text, pattern), exists(inFiles)),
+          or(ilike(chatMessage.text, pattern), exists(inFiles), exists(inPoll)),
         ),
         newestFirst,
         limit,
@@ -186,16 +192,19 @@ export function createChatMessagesRepository(db: Database): ChatMessagesReposito
       );
       return row;
     },
-    add: (message, fileIds) =>
+    add: (message, fileIds, asked) =>
       db.transaction(async (tx) => {
         const [made] = await tx.insert(chatMessage).values(message).returning();
         if (!made) {
           throw new Error("Could not add the message");
         }
         const files = await claimFiles(tx, made, fileIds);
-        if (message.text === "" && files.length === 0) {
+        if (message.text === "" && files.length === 0 && !asked) {
           await tx.delete(chatMessage).where(eq(chatMessage.id, made.id));
           return undefined;
+        }
+        if (asked) {
+          await insertPoll(tx, { chatMessageId: made.id }, asked, message.authorId);
         }
         return made.id;
       }),
@@ -205,7 +214,11 @@ export function createChatMessagesRepository(db: Database): ChatMessagesReposito
         .select({ id: chatFile.id })
         .from(chatFile)
         .where(eq(chatFile.messageId, message.id));
-      if (text === "" && files.length === 0) {
+      const polls = await db
+        .select({ id: poll.id })
+        .from(poll)
+        .where(eq(poll.chatMessageId, message.id));
+      if (text === "" && files.length + polls.length === 0) {
         return false;
       }
       if (text !== message.text || added.length > 0) {
@@ -222,6 +235,7 @@ export function createChatMessagesRepository(db: Database): ChatMessagesReposito
           .update(chatMessage)
           .set({ deletedAt: new Date(), text: "", taskId: null })
           .where(eq(chatMessage.id, id));
+        await tx.delete(poll).where(eq(poll.chatMessageId, id));
         await tx.delete(chatReaction).where(eq(chatReaction.messageId, id));
         const files = await tx
           .delete(chatFile)

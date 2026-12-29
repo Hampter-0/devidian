@@ -2,7 +2,7 @@ import type { Meeting } from "@devidian/shared";
 import { Alert } from "../../../components/ui/Alert.js";
 import { Button } from "../../../components/ui/Button.js";
 import { Dialog } from "../../../components/ui/Dialog.js";
-import { useSubmit } from "../use-submit.js";
+import { useSubmit } from "../../../components/ui/use-submit.js";
 
 interface CancelDialogProps {
   meeting: Meeting;

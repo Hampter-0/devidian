@@ -26,6 +26,7 @@ import { registerSearchRoutes } from "./modules/search/search.routes.js";
 import { registerBackupsRoutes } from "./modules/backups/backups.routes.js";
 import { registerMeetingsRoutes } from "./modules/meetings/meetings.routes.js";
 import { registerStickiesRoutes } from "./modules/stickies/stickies.routes.js";
+import { registerPollsRoutes } from "./modules/polls/polls.routes.js";
 import { registerPokerRoutes } from "./modules/poker/poker.routes.js";
 import { registerTaskFileRoutes } from "./modules/task-file/task-file.routes.js";
 import { registerVaultRoutes } from "./modules/vault/vault.routes.js";
@@ -67,6 +68,7 @@ export async function buildServer(
   registerBackupsRoutes(app, services.backups, services.auth);
   registerMeetingsRoutes(app, services);
   registerStickiesRoutes(app, services.stickies, services.auth);
+  registerPollsRoutes(app, services.polls, services.auth);
   registerPokerRoutes(app, services.poker, services.auth);
   registerTaskFileRoutes(app, services.taskFile, services.auth);
   registerVaultRoutes(app, services);

@@ -14,6 +14,7 @@ import { user } from "./auth.js";
 import { chatMessage, chatRoom } from "./chat.js";
 import { id } from "./columns.js";
 import { meeting } from "./meeting.js";
+import { poll } from "./poll.js";
 import { sprint } from "./sprint.js";
 import { taskStory } from "./task-links.js";
 import { task } from "./task.js";
@@ -37,6 +38,7 @@ export const notificationKind = pgEnum("notification_kind", [
   "sprint",
   "meeting",
   "chat",
+  "decision",
 ]);
 
 // What someone finds in their inbox.
@@ -65,6 +67,8 @@ export const notification = pgTable(
     // The room and message of the chat.
     chatRoomId: uuid().references(() => chatRoom.id, { onDelete: "cascade" }),
     chatMessageId: uuid().references(() => chatMessage.id, { onDelete: "cascade" }),
+    // The decision to make in a project.
+    pollId: uuid().references(() => poll.id, { onDelete: "cascade" }),
     // The new due date, the changed field or what was shared.
     text: text().notNull().default(""),
     // Only for the daily list: its day and the tasks that were due.
@@ -88,6 +92,7 @@ export const notification = pgTable(
     index().on(table.vaultId),
     index().on(table.noteId),
     index().on(table.chatRoomId),
+    index().on(table.pollId),
     index().on(table.emailAt),
     // One daily list a day, also when two servers make it at once.
     unique().on(table.userId, table.day),

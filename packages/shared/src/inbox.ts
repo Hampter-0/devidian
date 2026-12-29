@@ -20,6 +20,7 @@ export const NOTIFICATION_KINDS = [
   "sprint",
   "meeting",
   "chat",
+  "decision",
 ] as const;
 export const notificationKindSchema = z.enum(NOTIFICATION_KINDS);
 
@@ -61,15 +62,23 @@ export const inboxChatSchema = z.object({
   threadId: z.string().nullable(),
 });
 
+export const inboxDecisionSchema = z.object({
+  id: z.string(),
+  question: z.string(),
+  projectKey: z.string(),
+  projectName: z.string(),
+});
+
 export const notificationSchema = z.object({
   id: z.string(),
   kind: notificationKindSchema,
-  // One of the five; all are null for the daily list.
+  // One of the six; all are null for the daily list.
   task: inboxTaskSchema.nullable(),
   vaultItem: inboxVaultItemSchema.nullable(),
   sprint: inboxSprintSchema.nullable(),
   meeting: inboxMeetingSchema.nullable(),
   chat: inboxChatSchema.nullable(),
+  decision: inboxDecisionSchema.nullable(),
   // Who did it; null when nobody did or the account is gone.
   actor: personSchema.nullable(),
   // The comment, the new due date, the field that changed, or what was shared.
@@ -133,6 +142,7 @@ export type InboxNotification = z.infer<typeof notificationSchema>;
 export type InboxTask = z.infer<typeof inboxTaskSchema>;
 export type InboxMeeting = z.infer<typeof inboxMeetingSchema>;
 export type InboxChat = z.infer<typeof inboxChatSchema>;
+export type InboxDecision = z.infer<typeof inboxDecisionSchema>;
 export type InboxSprint = z.infer<typeof inboxSprintSchema>;
 export type InboxVaultItem = z.infer<typeof inboxVaultItemSchema>;
 export type InboxView = z.infer<typeof inboxViewSchema>;

@@ -1,4 +1,4 @@
-import { CHAT_MESSAGE_MAX, type Person } from "@devidian/shared";
+import { CHAT_MESSAGE_MAX, type CreatePollInput, type Person } from "@devidian/shared";
 import { useState } from "react";
 import { useDraftFiles } from "../../components/ui/files/use-draft-files.js";
 import { useRichText } from "../../components/ui/rich-text/use-rich-text.js";
@@ -7,6 +7,7 @@ import { chatUploadUrl, deleteChatFile } from "./chat.api.js";
 export interface WrittenMessage {
   text: string;
   fileIds: string[];
+  poll?: CreatePollInput;
 }
 
 export interface ComposerOptions {
@@ -16,7 +17,7 @@ export interface ComposerOptions {
   people: Person[];
   initial: string;
   autoFocus: boolean;
-  // Files it already has, so its text can be empty.
+  // Files or a poll it already has, so its text can be empty.
   hasFiles: boolean;
   // Resolves with whether it was saved.
   onSave: (message: WrittenMessage) => Promise<boolean>;

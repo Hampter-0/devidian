@@ -38,6 +38,8 @@ interface RichTextOptions {
   files?: TextFilesHandlers;
   // Left out for a text that can't link to notes.
   notes?: LinkedNotes;
+  // Asks for a poll to put at the cursor. Left out for a text that can't hold one.
+  onAskPoll?: () => void;
   // Left out for a text without tags.
   tags?: TextTags;
   // For a text people write in together; it is in there already.
@@ -80,7 +82,7 @@ export function useRichText(options: RichTextOptions) {
     files,
     notes,
   } = options;
-  const { readOnly = false, tags, shared } = options;
+  const { readOnly = false, tags, shared, onAskPoll } = options;
   const embeds = notes !== undefined;
   const [panel, setPanel] = useState<Panel>();
   const [text, setText] = useState(initial);
@@ -153,6 +155,7 @@ export function useRichText(options: RichTextOptions) {
     vaultId: notes?.vaultId,
     knownTags: tags?.known,
     takesFiles: files !== undefined,
+    onAskPoll,
     // Gives the text as it is written from then on.
     replace: (markdown: string) => {
       editor.commands.setContent(parseMarkdown(markdown, { embeds }));
