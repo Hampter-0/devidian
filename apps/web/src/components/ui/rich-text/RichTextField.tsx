@@ -10,6 +10,7 @@ import { MentionList } from "./MentionList.js";
 import { NoteList } from "./NoteList.js";
 import { TagList } from "./TagList.js";
 import type { RichTextState } from "./use-rich-text.js";
+import { usePersonCard } from "./use-person-card.js";
 import { useSuggestions } from "./use-suggestions.js";
 
 interface RichTextFieldProps {
@@ -33,7 +34,8 @@ function keepFocus(event: Event) {
 export function RichTextField({ state, people, className, onKey }: RichTextFieldProps) {
   const { editor, panel, setPanel } = state;
   const suggestions = useSuggestions(state, people);
-  const { commands, persons, notes, tags, active } = suggestions;
+  const { commands, persons, found, notes, tags, active } = suggestions;
+  const person = usePersonCard();
   const cursor = useMemo(
     () => ({ current: { getBoundingClientRect: () => atCursor(editor) } }),
     [editor],
@@ -42,7 +44,8 @@ export function RichTextField({ state, people, className, onKey }: RichTextField
   if (suggestions.trigger?.embed) {
     notesLabel = "Notes to embed";
   }
-  const listing = !panel && commands.length + persons.length + notes.length + tags.length > 0;
+  const mentions = persons.length + found.length;
+  const listing = !panel && commands.length + mentions + notes.length + tags.length > 0;
   function close() {
     setPanel(undefined);
   }
@@ -55,8 +58,9 @@ export function RichTextField({ state, people, className, onKey }: RichTextField
   }
 
   return (
-    <div className={cn("min-w-0", className)} onKeyDownCapture={handleKey}>
+    <div className={cn("min-w-0", className)} onKeyDownCapture={handleKey} {...person.handlers}>
       <EditorContent editor={editor} />
+      {person.card}
       <Popover.Root
         open={listing || panel !== undefined}
         onOpenChange={(open) => {
@@ -94,8 +98,14 @@ export function RichTextField({ state, people, className, onKey }: RichTextField
             {listing && commands.length > 0 && (
               <CommandList commands={commands} active={active} onPick={suggestions.pickCommand} />
             )}
-            {listing && persons.length > 0 && (
-              <MentionList people={persons} active={active} onPick={suggestions.pickPerson} />
+            {listing && mentions > 0 && (
+              <MentionList
+                people={persons}
+                found={found}
+                active={active}
+                onPick={suggestions.pickPerson}
+                onPickFound={suggestions.pickFound}
+              />
             )}
             {listing && notes.length > 0 && (
               <NoteList

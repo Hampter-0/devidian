@@ -7,6 +7,7 @@ import { Decoration, DecorationSet } from "@tiptap/pm/view";
 // What a text can link to with [[a title]].
 export interface LinkedNotes {
   titles: string[];
+  vaultId?: string;
   // Also for a title without a note yet.
   onOpen: (title: string) => void;
 }

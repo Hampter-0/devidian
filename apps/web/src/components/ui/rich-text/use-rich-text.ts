@@ -1,11 +1,12 @@
 import type { Person } from "@devidian/shared";
 import Placeholder from "@tiptap/extension-placeholder";
 import { useEditor } from "@tiptap/react";
-import { useEffect, useMemo, useState } from "react";
+import { useContext, useEffect, useMemo, useState } from "react";
 import { RICH_TEXT } from "./extensions.js";
 import { parseMarkdown, toMarkdown } from "./markdown.js";
-import { MentionNames, mentionPeople } from "./mention-names.js";
+import { MentionNames, setNames } from "./mention-names.js";
 import { NoteNames, setLinkedNotes, setNoteTitles, type LinkedNotes } from "./note-names.js";
+import { TaskKeysContext } from "./task-refs.js";
 import { setTextTags, TagNames, type TextTags } from "./tag-names.js";
 import type { SharedDoc } from "../../../lib/live/shared-doc.js";
 import { isFromElsewhere, sharedExtensions, type Writer } from "./shared-text.js";
@@ -123,9 +124,10 @@ export function useRichText(options: RichTextOptions) {
     },
   });
 
+  const keys = useContext(TaskKeysContext);
   useEffect(() => {
-    editor.view.dispatch(editor.state.tr.setMeta(mentionPeople, people));
-  }, [editor, people]);
+    setNames(editor, { people, keys });
+  }, [editor, people, keys]);
 
   useEffect(() => {
     setTextFiles(editor, files);
@@ -147,6 +149,8 @@ export function useRichText(options: RichTextOptions) {
     panel,
     setPanel,
     noteTitles: titles,
+    // The vault it can link to notes in.
+    vaultId: notes?.vaultId,
     knownTags: tags?.known,
     takesFiles: files !== undefined,
     // Gives the text as it is written from then on.

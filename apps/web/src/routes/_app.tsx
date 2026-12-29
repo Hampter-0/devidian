@@ -1,18 +1,21 @@
 import type { SessionUser } from "@devidian/shared";
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { isAdmin } from "../features/auth/roles.js";
 import { getSessionUser } from "../features/auth/session.api.js";
 import { UserMenu } from "../features/auth/components/UserMenu.js";
+import { useMessagePerson } from "../features/chat/use-message-person.js";
 import { useRoomUpdates, useUnreadMessages } from "../features/chat/rooms.js";
 import { TaskKeysContext } from "../components/ui/rich-text/task-refs.js";
 import { useLive } from "../lib/live/use-live.js";
 import { useUnread, useUnreadUpdates } from "../features/inbox/unread.js";
 import { useReportTimezone } from "../features/notifications/use-report-timezone.js";
+import { MentionsProvider } from "../features/members/components/MentionsProvider.js";
 import { listMembers } from "../features/members/members.api.js";
 import { NewProjectDialog } from "../features/projects/components/NewProjectDialog.js";
 import { SidebarProjects } from "../features/projects/components/SidebarProjects.js";
 import { listProjects } from "../features/projects/projects.api.js";
+import { findMentions } from "../features/search/find-mentions.js";
 import { SearchDialog } from "../features/search/components/SearchDialog.js";
 import { searchPages } from "../features/search/search-pages.js";
 import { useSearchActions } from "../features/search/use-search-actions.js";
@@ -70,6 +73,16 @@ function AppLayout() {
   const searchActions = useSearchActions(() => {
     setAddingProject(true);
   });
+  const message = useMessagePerson();
+  const viewer = useMemo(
+    () => ({ userId: user.id, workspaceName: workspace.name }),
+    [user.id, workspace.name],
+  );
+  const find = useCallback((query: string) => findMentions(query, viewer), [viewer]);
+  let findForUser: typeof find | undefined;
+  if (!isGuest) {
+    findForUser = find;
+  }
   const people = members.filter((member) => member.id !== user.id);
 
   return (
@@ -91,12 +104,20 @@ function AppLayout() {
       )}
     >
       <TaskKeysContext.Provider value={taskKeys}>
-        <Outlet />
+        <MentionsProvider
+          members={members}
+          teams={teams}
+          userId={user.id}
+          find={findForUser}
+          onMessage={(id) => void message(id)}
+        >
+          <Outlet />
+        </MentionsProvider>
       </TaskKeysContext.Provider>
       <SearchDialog
         open={search.open}
         onOpenChange={search.setOpen}
-        viewer={{ userId: user.id, workspaceName: workspace.name }}
+        viewer={viewer}
         canSearch={!isGuest}
         projects={projects}
         pages={searchPages({

@@ -73,7 +73,7 @@ function shownRef({ projectName, projectKey, number }: TaskLink) {
   return taskRef(projectKey, number);
 }
 
-function vaultName({ home }: FoundNote, { userId, workspaceName }: Viewer) {
+export function vaultName({ home }: FoundNote, { userId, workspaceName }: Viewer) {
   if (home.kind === "company") {
     return workspaceName;
   }

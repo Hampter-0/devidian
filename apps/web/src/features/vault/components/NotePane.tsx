@@ -92,7 +92,7 @@ export function NotePane({ note, people, className, shared, onClose }: NotePaneP
     readOnly: !editable,
     people,
     files: files.handlers,
-    notes: { titles, onOpen: (title) => void openTitle(title) },
+    notes: { titles, vaultId: vault.id, onOpen: (title) => void openTitle(title) },
     tags: { known, onOpen: filter.showTag },
     shared: {
       doc: shared.doc,

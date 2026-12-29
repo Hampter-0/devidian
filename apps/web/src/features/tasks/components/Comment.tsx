@@ -2,6 +2,7 @@ import type { Story, Task } from "@devidian/shared";
 import { Paperclip } from "lucide-react";
 import { useState } from "react";
 import { RichText } from "../../../components/ui/rich-text/RichText.js";
+import { PersonName } from "../../../components/ui/PersonName.js";
 import { ReactionBar } from "../../../components/ui/ReactionBar.js";
 import { Avatar } from "../../../components/ui/Avatar.js";
 import { timeAgo } from "../../../lib/time-ago.js";
@@ -31,7 +32,7 @@ export function Comment({ task, story, stories, onReply }: CommentProps) {
       <Avatar name={name} src={story.author?.image} size="sm" className="mt-0.5" />
       <div className="min-w-0 flex-1 text-sm/5.5">
         <p className="flex items-baseline pr-24 md:pr-0">
-          <span className="truncate font-bold">{name}</span>
+          <PersonName person={story.author} className="font-bold" />
           {attached && (
             <span className="ml-1 flex shrink-0 items-center gap-1 self-center">
               <Paperclip aria-hidden className="size-3.5 text-text-muted" />
