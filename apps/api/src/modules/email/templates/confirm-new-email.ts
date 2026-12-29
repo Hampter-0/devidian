@@ -1,3 +1,4 @@
+import { DEFAULT_ACCENT } from "@devidian/shared";
 import type { Email } from "../mailer.js";
 import { escapeHtml } from "./escape.js";
 import { button, heading, paragraph, renderLayout, subcopy, type EmailBrand } from "./layout.js";
@@ -26,7 +27,7 @@ export function confirmNewEmail({
     button("Confirm email", url),
     paragraph(expiry),
     subcopy(
-      `If the button doesn't work, copy this link into your browser:<br><a href="${escapeHtml(url)}" style="color:#7c5cff;">${escapeHtml(url)}</a>`,
+      `If the button doesn't work, copy this link into your browser:<br><a href="${escapeHtml(url)}" style="color:${DEFAULT_ACCENT};">${escapeHtml(url)}</a>`,
     ),
   ].join("\n");
 

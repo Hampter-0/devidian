@@ -83,6 +83,14 @@ People join when an admin invites or adds them. To let them create an account th
 
 Everyone can add passkeys under **Settings > Account** to sign in with a fingerprint, face, PIN or security key. Passkeys belong to the domain in `APP_URL`: after moving Devidian to another domain, people sign in with their password once and add new ones. Browsers only offer passkeys over `https://`, or on `localhost`.
 
+### Your own name, colours and domain
+
+Under **Settings > Workspace** an admin sets the name, logo, icon and accent colour. They show in the app, on the sign-in page, in the browser tab, in emails and in the app people install on their phone or computer. Phones and computers may keep the old name and icon until someone installs it again.
+
+The name people see as the sender of emails is the one in `MAIL_FROM`, such as `"Hampter Inc <noreply@example.com>"`.
+
+To use your own domain, point it at the server, let your reverse proxy ask for its certificate, set `APP_URL` to the new address and restart Devidian. Links in emails, invites and calendars use that address from then on. If you use them, also change the callback URL of GitHub sign-in and the webhooks of connected repositories.
+
 ### Backups
 
 Every night at 03:00 Devidian makes a backup of the database and all files, and keeps the last 14. Files that didn't change are shared between backups, so they don't take extra room. Set `BACKUP_TIME` and `BACKUPS_KEPT` in `.env` to change that; `BACKUPS_KEPT=0` turns it off. **Settings > Workspace** shows when the last one was made.

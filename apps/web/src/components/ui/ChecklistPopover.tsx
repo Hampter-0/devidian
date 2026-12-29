@@ -59,7 +59,7 @@ export function ChecklistPopover({
             {option.icon}
             <span className="min-w-0 flex-1 truncate">{option.label}</span>
             <Check
-              className={cn("text-obsidian-400", !picked.includes(option.value) && "invisible")}
+              className={cn("text-obsidian-300", !picked.includes(option.value) && "invisible")}
             />
           </button>
         ))}

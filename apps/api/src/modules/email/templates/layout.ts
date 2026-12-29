@@ -1,8 +1,10 @@
+import { accentOnWhite, DEFAULT_ACCENT } from "@devidian/shared";
 import { escapeHtml } from "./escape.js";
 
 export interface EmailBrand {
   name: string;
   appUrl: string;
+  accent: string | null;
   // Absolute URL of a PNG/JPG logo; mail clients don't render SVG, so it can be absent.
   logoUrl?: string;
 }
@@ -27,7 +29,7 @@ export function heading(text: string) {
 
 export function button(label: string, url: string) {
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:30px 0;"><tr><td align="center">
-<a href="${escapeHtml(url)}" style="display:inline-block;background-color:#7c5cff;border:solid #7c5cff;border-width:10px 20px;border-radius:6px;color:#ffffff;font-size:16px;font-weight:600;text-decoration:none;">${escapeHtml(label)}</a>
+<a href="${escapeHtml(url)}" style="display:inline-block;background-color:${DEFAULT_ACCENT};border:solid ${DEFAULT_ACCENT};border-width:10px 20px;border-radius:6px;color:#ffffff;font-size:16px;font-weight:600;text-decoration:none;">${escapeHtml(label)}</a>
 </td></tr></table>`;
 }
 
@@ -35,7 +37,9 @@ export function subcopy(html: string) {
   return `<p style="margin:25px 0 0;padding-top:25px;border-top:1px solid #e8e5ef;color:#718096;font-size:13px;line-height:1.5;word-break:break-all;">${html}</p>`;
 }
 
-export function renderLayout(brand: EmailBrand, title: string, body: string) {
+// The parts of an email are written in the default accent; here they get the one of the workspace.
+export function renderLayout(brand: EmailBrand, title: string, content: string) {
+  const body = content.replaceAll(DEFAULT_ACCENT, accentOnWhite(brand.accent));
   const year = String(new Date().getFullYear());
   return `<!DOCTYPE html>
 <html lang="en">

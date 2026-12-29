@@ -8,7 +8,7 @@ function messageFor(error: unknown) {
   if (isServerUnreachable(error)) {
     return {
       title: "Can't reach the server",
-      description: "Devidian's API is not responding. Check that it is running, then try again.",
+      description: "It isn't responding. Check that it is running, then try again.",
     };
   }
   return {

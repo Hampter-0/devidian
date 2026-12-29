@@ -1,4 +1,4 @@
-import { INVITE_TTL_DAYS } from "@devidian/shared";
+import { DEFAULT_ACCENT, INVITE_TTL_DAYS } from "@devidian/shared";
 import type { Email } from "../mailer.js";
 import { escapeHtml } from "./escape.js";
 import { button, heading, paragraph, renderLayout, subcopy, type EmailBrand } from "./layout.js";
@@ -12,7 +12,7 @@ interface InviteEmail {
 
 export function inviteEmail({ brand, to, invitedBy, url }: InviteEmail): Email {
   const subject = `${invitedBy} invited you to ${brand.name}`;
-  const intro = `${invitedBy} invited you to join ${brand.name} on Devidian.`;
+  const intro = `${invitedBy} invited you to join ${brand.name}.`;
   const expiry = `This invite expires in ${String(INVITE_TTL_DAYS)} days and works once.`;
   const body = [
     heading("You're invited"),
@@ -20,7 +20,7 @@ export function inviteEmail({ brand, to, invitedBy, url }: InviteEmail): Email {
     button("Accept invite", url),
     paragraph(expiry),
     subcopy(
-      `If the button doesn't work, copy this link into your browser:<br><a href="${escapeHtml(url)}" style="color:#7c5cff;">${escapeHtml(url)}</a>`,
+      `If the button doesn't work, copy this link into your browser:<br><a href="${escapeHtml(url)}" style="color:${DEFAULT_ACCENT};">${escapeHtml(url)}</a>`,
     ),
   ].join("\n");
 

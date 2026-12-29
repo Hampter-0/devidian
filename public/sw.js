@@ -1,5 +1,5 @@
 // Shows push messages while the app is closed, and a page of its own when there is no connection.
-const CACHE = "offline-1";
+const CACHE = "offline-2";
 const OFFLINE = "/offline.html";
 
 // Safari takes the permission back when a push message shows nothing.

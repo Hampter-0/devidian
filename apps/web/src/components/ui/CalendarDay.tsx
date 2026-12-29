@@ -41,7 +41,7 @@ export function CalendarDay({ day, place, outside, today, onSelect }: CalendarDa
         "group/day relative flex h-7 cursor-pointer items-center justify-center text-xs tabular-nums outline-none focus-visible:ring-1 focus-visible:ring-obsidian-500",
         (outside || resting) && plain && "text-text-muted",
         outside && plain && "text-text-muted/70",
-        picked && "font-medium text-white",
+        picked && "font-medium text-on-accent",
         today && "font-bold",
       )}
     >

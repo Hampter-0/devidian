@@ -26,7 +26,7 @@ export function FontChoices({ font, align, onFont, onAlign }: FontChoicesProps) 
           type="button"
           aria-pressed={choice === font}
           style={textStyle({ font: choice })}
-          className="block w-32 cursor-pointer rounded px-2 py-1.5 hover:bg-border/70 aria-pressed:bg-obsidian-500 aria-pressed:text-white"
+          className="block w-32 cursor-pointer rounded px-2 py-1.5 hover:bg-border/70 aria-pressed:bg-obsidian-500 aria-pressed:text-on-accent"
           onClick={() => {
             onFont(choice);
           }}

@@ -45,7 +45,7 @@ export const TimelineHeader = memo(function TimelineHeader(props: TimelineHeader
               <span
                 className={cn(
                   "flex h-5 min-w-5 items-center justify-center rounded-full px-1 tabular-nums",
-                  day === today && "bg-obsidian-500 text-white",
+                  day === today && "bg-obsidian-500 text-on-accent",
                 )}
               >
                 {parseIsoDate(day).getDate()}

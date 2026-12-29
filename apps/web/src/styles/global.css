@@ -14,6 +14,8 @@
   --color-obsidian-500: #7c5cff;
   --color-obsidian-700: #4c27c4;
   --color-obsidian-900: #2a1270;
+  /* text on obsidian-500 */
+  --color-on-accent: #ffffff;
 
   --color-bg: #1c1c1c;
   --color-panel: #212121;

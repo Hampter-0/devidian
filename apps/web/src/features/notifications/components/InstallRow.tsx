@@ -12,7 +12,7 @@ export function InstallRow() {
       <div className="flex items-center gap-4 border-b border-border pb-4">
         <div className="min-w-0 flex-1 text-sm">
           <p>Install the app</p>
-          <p className="text-text-muted">Devidian in a window of its own, with its own icon.</p>
+          <p className="text-text-muted">In a window of its own, with its own icon.</p>
         </div>
         <Button variant="secondary" onClick={() => void install()}>
           Install

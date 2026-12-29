@@ -2,6 +2,7 @@ import type { FastifyInstance } from "fastify";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createTestServer, testEnv } from "../../testing/test-server.js";
 import type { Services } from "../../services.js";
+import { emailBrand } from "../email/email-brand.js";
 import { createUserWithPassword } from "../auth/auth.service.js";
 
 const SETUP_TOKEN = "hampter-setup-code";
@@ -22,14 +23,25 @@ async function cookieFor(credentials: { email: string; password: string }) {
   return cookies.find((cookie) => cookie.includes("session_token="))?.split(";")[0] ?? "";
 }
 
-function uploadLogo(cookie: string, body: Buffer, contentType = "image/png") {
+function upload(kind: "logo" | "icon", cookie: string, payload: Buffer) {
   return app.inject({
     method: "PUT",
-    url: "/api/workspace/logo",
-    headers: { cookie, "content-type": contentType },
-    payload: body,
+    url: `/api/workspace/${kind}`,
+    headers: { cookie, "content-type": "image/png" },
+    payload,
   });
 }
+
+const uploadLogo = (cookie: string, body: Buffer) => upload("logo", cookie, body);
+
+function pngOf(width: number, height: number) {
+  const size = Buffer.alloc(8);
+  size.writeUInt32BE(width);
+  size.writeUInt32BE(height, 4);
+  return Buffer.concat([png, Buffer.alloc(8), size]);
+}
+
+const plain = { name: "Company", logoUrl: null, iconUrl: null, accent: null };
 
 beforeEach(async () => {
   const server = await createTestServer({}, { ...testEnv, SETUP_TOKEN });
@@ -51,7 +63,7 @@ describe("workspace", () => {
   it("returns the name and no logo by default", async () => {
     const response = await app.inject({ method: "GET", url: "/api/workspace" });
 
-    expect(response.json<unknown>()).toEqual({ name: "Company", logoUrl: null });
+    expect(response.json<unknown>()).toEqual(plain);
   });
 
   it("lets an owner rename the workspace", async () => {
@@ -92,8 +104,35 @@ describe("workspace", () => {
 
     expect(served.headers["content-type"]).toBe("image/png");
     expect(served.rawPayload.equals(png)).toBe(true);
-    expect(removed.json<unknown>()).toEqual({ name: "Company", logoUrl: null });
+    expect(removed.json<unknown>()).toEqual(plain);
     expect(gone.statusCode).toBe(404);
+  });
+
+  it("has a colour of its own, until someone takes it away", async () => {
+    const cookie = await cookieFor(owner);
+    const change = (accent: string | null) =>
+      app.inject({
+        method: "PATCH",
+        url: "/api/workspace",
+        headers: { cookie },
+        payload: { accent },
+      });
+
+    expect((await change("#E11D48")).json<unknown>()).toEqual({ ...plain, accent: "#e11d48" });
+    expect((await change("red;}")).statusCode).toBe(400);
+    expect((await change(null)).json<unknown>()).toEqual(plain);
+  });
+
+  it("takes a square PNG as its icon, and uses it in emails", async () => {
+    const cookie = await cookieFor(owner);
+
+    expect((await upload("icon", cookie, png)).statusCode).toBe(415);
+    expect((await upload("icon", cookie, pngOf(512, 100))).statusCode).toBe(415);
+    const uploaded = await upload("icon", cookie, pngOf(512, 512));
+
+    const { iconUrl } = uploaded.json<{ iconUrl: string }>();
+    expect((await app.inject({ method: "GET", url: iconUrl })).statusCode).toBe(200);
+    expect((await emailBrand(services.workspace, testEnv)).logoUrl).toBe(testEnv.APP_URL + iconUrl);
   });
 
   it("rejects files that are not images, whatever their content type says", async () => {

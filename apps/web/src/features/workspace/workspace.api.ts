@@ -19,14 +19,16 @@ export function clearWorkspaceCache() {
   cached = undefined;
 }
 
-export async function renameWorkspace(input: UpdateWorkspaceInput) {
+export async function updateWorkspace(input: UpdateWorkspaceInput) {
   return store(await apiFetch("/api/workspace", "PATCH", input));
 }
 
-export async function uploadLogo(file: File) {
-  return store(await apiFetch("/api/workspace/logo", "PUT", file));
+export type BrandImage = "logo" | "icon";
+
+export async function uploadImage(kind: BrandImage, file: Blob) {
+  return store(await apiFetch(`/api/workspace/${kind}`, "PUT", file));
 }
 
-export async function removeLogo() {
-  return store(await apiFetch("/api/workspace/logo", "DELETE"));
+export async function removeImage(kind: BrandImage) {
+  return store(await apiFetch(`/api/workspace/${kind}`, "DELETE"));
 }

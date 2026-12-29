@@ -1,3 +1,4 @@
+import { DEFAULT_ACCENT } from "@devidian/shared";
 import type { Email } from "../mailer.js";
 import { escapeHtml } from "./escape.js";
 import { button, renderLayout, subcopy, type EmailBrand } from "./layout.js";
@@ -23,7 +24,7 @@ interface NotificationsEmail {
   stopAllUrl: string;
 }
 
-const LINK = "color:#7c5cff;text-decoration:none;";
+const LINK = `color:${DEFAULT_ACCENT};text-decoration:none;`;
 
 function link(label: string, url: string, style = LINK) {
   return `<a href="${escapeHtml(url)}" style="${style}">${escapeHtml(label)}</a>`;
@@ -36,7 +37,7 @@ function entryHtml({ title, line, excerpt, tasks = [], url }: NotificationEntry)
   ];
   if (excerpt) {
     parts.push(
-      `<div style="margin-top:8px;padding:8px 12px;border-left:3px solid #7c5cff;background-color:#f7f5ff;color:#3d4852;font-size:14px;line-height:1.5;white-space:pre-line;">${escapeHtml(excerpt)}</div>`,
+      `<div style="margin-top:8px;padding:8px 12px;border-left:3px solid ${DEFAULT_ACCENT};background-color:#f7f7fa;color:#3d4852;font-size:14px;line-height:1.5;white-space:pre-line;">${escapeHtml(excerpt)}</div>`,
     );
   }
   for (const task of tasks) {

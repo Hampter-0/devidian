@@ -22,7 +22,7 @@ export function LikeButton({ task, className }: { task: Task; className?: string
       onClick={() => void actions.toggleLike(task)}
       className={cn(
         "flex min-w-7 shrink-0 cursor-pointer items-center justify-center gap-1 rounded-md px-1.5 text-xs text-text-muted tabular-nums hover:bg-border/70 hover:text-text",
-        liked && "text-obsidian-400 hover:text-obsidian-400",
+        liked && "text-obsidian-300 hover:text-obsidian-300",
         className,
       )}
     >

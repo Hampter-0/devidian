@@ -111,7 +111,11 @@ export async function buildServer(
   registerInvitesRoutes(app, services.invites, services.auth, env.APP_URL.startsWith("https:"));
 
   if (env.WEB_DIST_DIR) {
-    await registerWebApp(app, env.WEB_DIST_DIR);
+    await registerWebApp(app, {
+      root: env.WEB_DIST_DIR,
+      appUrl: env.APP_URL,
+      workspace: services.workspace,
+    });
   }
 
   return app;

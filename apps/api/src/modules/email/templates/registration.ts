@@ -1,4 +1,4 @@
-import { INVITE_TTL_DAYS } from "@devidian/shared";
+import { DEFAULT_ACCENT, INVITE_TTL_DAYS } from "@devidian/shared";
 import type { Email } from "../mailer.js";
 import { escapeHtml } from "./escape.js";
 import { button, heading, paragraph, renderLayout, subcopy, type EmailBrand } from "./layout.js";
@@ -15,7 +15,7 @@ export function confirmRegistrationEmail({ brand, to, url }: RegistrationEmail):
   const subject = `Finish creating your ${brand.name} account`;
   const intro = `Confirm that this is your email address to join ${brand.name}.`;
   const expiry = `The link expires in ${String(INVITE_TTL_DAYS)} days and works once. ${IGNORE}`;
-  const link = `<a href="${escapeHtml(url)}" style="color:#7c5cff;">${escapeHtml(url)}</a>`;
+  const link = `<a href="${escapeHtml(url)}" style="color:${DEFAULT_ACCENT};">${escapeHtml(url)}</a>`;
   const body = [
     heading("Almost there"),
     paragraph(escapeHtml(intro)),

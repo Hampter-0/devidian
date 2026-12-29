@@ -3,7 +3,7 @@ import { cn } from "../../lib/cn.js";
 
 const variants = {
   primary:
-    "border border-white/10 bg-obsidian-500 text-white shadow-sm shadow-obsidian-900/40 hover:bg-obsidian-500/90 active:bg-obsidian-700",
+    "border border-white/10 bg-obsidian-500 text-on-accent shadow-sm shadow-obsidian-900/40 hover:bg-obsidian-500/90 active:bg-obsidian-700",
   secondary:
     "border border-border bg-panel-raised text-text hover:border-text-muted/30 hover:bg-border/70",
   ghost: "text-text-muted hover:bg-panel-raised hover:text-text",

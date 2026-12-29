@@ -1,4 +1,4 @@
-import type { Backups, SessionUser } from "@devidian/shared";
+import type { Backups, SessionUser, Workspace } from "@devidian/shared";
 import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
 import { render } from "@testing-library/react";
 import { vi } from "vitest";
@@ -79,7 +79,7 @@ interface FakeApiState
   role: SessionUser["role"];
   github: boolean;
   uploads: "working" | "waiting" | "failing";
-  workspace: { name: string; logoUrl: string | null };
+  workspace: Workspace;
   backups: Backups;
   requests: { url: string; method: string; body: unknown }[];
 }
@@ -106,15 +106,19 @@ function signIn(state: FakeApiState, body: unknown) {
   return Response.json({});
 }
 
-function workspaceResponse(state: FakeApiState, method: string, body: unknown) {
+function workspaceResponse(state: FakeApiState, url: string, method: string, body: unknown) {
+  let image: "logoUrl" | "iconUrl" = "logoUrl";
+  if (url.endsWith("/icon")) {
+    image = "iconUrl";
+  }
   if (method === "PATCH") {
-    state.workspace.name = (body as { name: string }).name;
+    state.workspace = { ...state.workspace, ...(body as Partial<Workspace>) };
   }
   if (method === "PUT") {
-    state.workspace.logoUrl = "/api/workspace/logo/new-logo.png";
+    state.workspace[image] = `${url}/new-logo.png`;
   }
   if (method === "DELETE") {
-    state.workspace.logoUrl = null;
+    state.workspace[image] = null;
   }
   return Response.json(state.workspace);
 }
@@ -198,7 +202,7 @@ function respond(state: FakeApiState, url: string, method: string, body: unknown
     return Response.json(state.backups);
   }
   if (url.startsWith("/api/workspace")) {
-    return workspaceResponse(state, method, body);
+    return workspaceResponse(state, url, method, body);
   }
   if (route === "GET /api/config") {
     return Response.json({ github: state.github, maxUploadMb: 1 });
@@ -238,7 +242,7 @@ export function installFakeApi(initial: Partial<Omit<FakeApiState, "requests">> 
     github: false,
     uploads: "working",
     accounts: [{ id: "credential-1", providerId: "credential" }],
-    workspace: { name: "Company", logoUrl: null },
+    workspace: { name: "Company", logoUrl: null, iconUrl: null, accent: null },
     poker: { taskId: null, deck: "points", revealed: false, seats: [fakeSeat(testUser)] },
     meetings: [],
     stickyBoards: [],

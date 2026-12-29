@@ -7,6 +7,10 @@ export const workspace = pgTable("workspace", {
   name: text().notNull(),
   // File name inside DATA_DIR/uploads; null means the Devidian logo is shown.
   logo: text(),
+  // Same place; a square PNG for the browser tab and the installed app.
+  icon: text(),
+  // Like #7c5cff; null means the colour of Devidian.
+  accent: text(),
   // Changes to the built-in notification settings; matches notificationChangesSchema.
   notificationDefaults: jsonb(),
   // Whether people can make an account without an invite, and with which email domains.

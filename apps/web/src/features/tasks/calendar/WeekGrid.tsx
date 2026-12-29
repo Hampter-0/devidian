@@ -28,7 +28,7 @@ export function WeekGrid({ monday }: { monday: string }) {
                 aria-current={day === today && "date"}
                 className={cn(
                   "-ml-1.5 inline-flex h-8 min-w-8 items-center rounded-md px-1.5 text-lg font-medium tabular-nums",
-                  day === today && "justify-center bg-obsidian-500 text-white",
+                  day === today && "justify-center bg-obsidian-500 text-on-accent",
                 )}
               >
                 {parseIsoDate(day).getDate()}
