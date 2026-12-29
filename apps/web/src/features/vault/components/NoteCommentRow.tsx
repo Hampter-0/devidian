@@ -3,6 +3,7 @@ import { MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Avatar } from "../../../components/ui/Avatar.js";
 import { DropdownMenu, type DropdownMenuItem } from "../../../components/ui/DropdownMenu.js";
+import { PersonName } from "../../../components/ui/PersonName.js";
 import { RichText } from "../../../components/ui/rich-text/RichText.js";
 import { cn } from "../../../lib/cn.js";
 import { commentAnchor, isLinkedComment } from "../../../lib/comment-anchor.js";
@@ -63,7 +64,7 @@ export function NoteCommentRow(props: NoteCommentRowProps) {
       <Avatar name={name} src={comment.author?.image} size="sm" className="mt-0.5" />
       <div className="min-w-0 flex-1 text-sm/5.5">
         <div className="flex min-h-6 items-center gap-1.5">
-          <span className="truncate font-bold">{name}</span>
+          <PersonName person={comment.author} className="font-bold" />
           <time dateTime={comment.createdAt} className="shrink-0 text-xs text-text-muted">
             {timeAgo(comment.createdAt)}
             {comment.editedAt && " (edited)"}

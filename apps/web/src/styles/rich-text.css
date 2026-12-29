@@ -68,6 +68,10 @@
     @apply text-obsidian-300;
   }
 
+  span[data-person]:not([data-person=""]) {
+    @apply cursor-pointer hover:underline;
+  }
+
   [data-tag] {
     @apply cursor-pointer rounded-full bg-obsidian-500/15 px-1.5 py-0.5 text-[0.9em] text-obsidian-300 hover:bg-obsidian-500/30;
   }

@@ -31,6 +31,7 @@ import { Route as AppMyTasksIndexRouteImport } from './routes/_app/my-tasks.inde
 import { Route as AppMyTasksBoardRouteImport } from './routes/_app/my-tasks.board'
 import { Route as AppMyTasksCalendarRouteImport } from './routes/_app/my-tasks.calendar'
 import { Route as AppMyTasksListRouteImport } from './routes/_app/my-tasks.list'
+import { Route as AppPeopleIdRouteImport } from './routes/_app/people.$id'
 import { Route as AppProjectsKeyRouteImport } from './routes/_app/projects.$key'
 import { Route as AppProjectsArchivedRouteImport } from './routes/_app/projects.archived'
 import { Route as AppSettingsIndexRouteImport } from './routes/_app/settings/index'
@@ -169,6 +170,11 @@ const AppMyTasksListRoute = AppMyTasksListRouteImport.update({
   id: '/list',
   path: '/list',
   getParentRoute: () => AppMyTasksRoute,
+} as any)
+const AppPeopleIdRoute = AppPeopleIdRouteImport.update({
+  id: '/people/$id',
+  path: '/people/$id',
+  getParentRoute: () => AppRoute,
 } as any)
 const AppProjectsKeyRoute = AppProjectsKeyRouteImport.update({
   id: '/projects/$key',
@@ -336,6 +342,7 @@ export interface FileRoutesByFullPath {
   '/my-tasks/board': typeof AppMyTasksBoardRoute
   '/my-tasks/calendar': typeof AppMyTasksCalendarRoute
   '/my-tasks/list': typeof AppMyTasksListRoute
+  '/people/$id': typeof AppPeopleIdRoute
   '/projects/$key': typeof AppProjectsKeyRouteWithChildren
   '/projects/archived': typeof AppProjectsArchivedRoute
   '/settings/account': typeof AppSettingsAccountRoute
@@ -383,6 +390,7 @@ export interface FileRoutesByTo {
   '/my-tasks/board': typeof AppMyTasksBoardRoute
   '/my-tasks/calendar': typeof AppMyTasksCalendarRoute
   '/my-tasks/list': typeof AppMyTasksListRoute
+  '/people/$id': typeof AppPeopleIdRoute
   '/projects/archived': typeof AppProjectsArchivedRoute
   '/settings/account': typeof AppSettingsAccountRoute
   '/settings/members': typeof AppSettingsMembersRoute
@@ -436,6 +444,7 @@ export interface FileRoutesById {
   '/_app/my-tasks/board': typeof AppMyTasksBoardRoute
   '/_app/my-tasks/calendar': typeof AppMyTasksCalendarRoute
   '/_app/my-tasks/list': typeof AppMyTasksListRoute
+  '/_app/people/$id': typeof AppPeopleIdRoute
   '/_app/projects/$key': typeof AppProjectsKeyRouteWithChildren
   '/_app/projects/archived': typeof AppProjectsArchivedRoute
   '/_app/settings/account': typeof AppSettingsAccountRoute
@@ -490,6 +499,7 @@ export interface FileRouteTypes {
     | '/my-tasks/board'
     | '/my-tasks/calendar'
     | '/my-tasks/list'
+    | '/people/$id'
     | '/projects/$key'
     | '/projects/archived'
     | '/settings/account'
@@ -537,6 +547,7 @@ export interface FileRouteTypes {
     | '/my-tasks/board'
     | '/my-tasks/calendar'
     | '/my-tasks/list'
+    | '/people/$id'
     | '/projects/archived'
     | '/settings/account'
     | '/settings/members'
@@ -589,6 +600,7 @@ export interface FileRouteTypes {
     | '/_app/my-tasks/board'
     | '/_app/my-tasks/calendar'
     | '/_app/my-tasks/list'
+    | '/_app/people/$id'
     | '/_app/projects/$key'
     | '/_app/projects/archived'
     | '/_app/settings/account'
@@ -789,6 +801,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/my-tasks/list'
       preLoaderRoute: typeof AppMyTasksListRouteImport
       parentRoute: typeof AppMyTasksRoute
+    }
+    '/_app/people/$id': {
+      id: '/_app/people/$id'
+      path: '/people/$id'
+      fullPath: '/people/$id'
+      preLoaderRoute: typeof AppPeopleIdRouteImport
+      parentRoute: typeof AppRoute
     }
     '/_app/projects/$key': {
       id: '/_app/projects/$key'
@@ -1126,6 +1145,7 @@ interface AppRouteChildren {
   AppSettingsRoute: typeof AppSettingsRouteWithChildren
   AppVaultRoute: typeof AppVaultRouteWithChildren
   AppIndexRoute: typeof AppIndexRoute
+  AppPeopleIdRoute: typeof AppPeopleIdRoute
   AppProjectsKeyRoute: typeof AppProjectsKeyRouteWithChildren
   AppProjectsArchivedRoute: typeof AppProjectsArchivedRoute
   AppTasksRefRoute: typeof AppTasksRefRoute
@@ -1140,6 +1160,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppSettingsRoute: AppSettingsRouteWithChildren,
   AppVaultRoute: AppVaultRouteWithChildren,
   AppIndexRoute: AppIndexRoute,
+  AppPeopleIdRoute: AppPeopleIdRoute,
   AppProjectsKeyRoute: AppProjectsKeyRouteWithChildren,
   AppProjectsArchivedRoute: AppProjectsArchivedRoute,
   AppTasksRefRoute: AppTasksRefRoute,

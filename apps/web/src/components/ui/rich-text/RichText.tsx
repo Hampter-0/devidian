@@ -5,6 +5,9 @@ import { fileIdOf } from "../../../lib/file-links.js";
 import { splitTaskRefs, TaskKeysContext } from "./task-refs.js";
 import { TaskRef } from "./TaskRef.js";
 import { isSafeHref } from "./links.js";
+import { PersonLink } from "./PersonLink.js";
+import { TextLink } from "./TextLink.js";
+import { usePersonCard } from "./use-person-card.js";
 import { parseMarkdown, plainText } from "./markdown.js";
 
 type Mark = NonNullable<JSONContent["marks"]>[number];
@@ -32,11 +35,7 @@ const HEADINGS = ["h1", "h2", "h3"] as const;
 function marked(content: ReactNode, mark: Mark) {
   const href: unknown = mark.attrs?.href;
   if (mark.type === "link" && isSafeHref(href)) {
-    return (
-      <a href={href} target="_blank" rel="noreferrer">
-        {content}
-      </a>
-    );
+    return <TextLink href={href}>{content}</TextLink>;
   }
   const Tag = MARKS[mark.type];
   if (!Tag) {
@@ -60,9 +59,9 @@ function words(text: string, people: Person[], keys: string[]) {
       return <Fragment key={index}>{withTaskRefs(part, keys)}</Fragment>;
     }
     return (
-      <span key={index} data-mention>
+      <PersonLink key={index} id={people.find(({ name }) => part === `@${name}`)?.id ?? ""} mention>
         {part}
-      </span>
+      </PersonLink>
     );
   });
 }
@@ -192,9 +191,11 @@ interface RichTextProps extends Partial<Reading> {
 
 export function RichText({ text, people = [], onImage }: RichTextProps) {
   const content = useMemo(() => parseMarkdown(text), [text]);
+  const { handlers, card } = usePersonCard();
   return (
-    <div className="rich-text">
+    <div className="rich-text" {...handlers}>
       <Block node={content} people={people} onImage={onImage} />
+      {card}
     </div>
   );
 }

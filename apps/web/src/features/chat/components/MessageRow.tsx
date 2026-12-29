@@ -1,6 +1,7 @@
 import type { ChatMessage } from "@devidian/shared";
 import { Trash2 } from "lucide-react";
 import { Avatar } from "../../../components/ui/Avatar.js";
+import { PersonName } from "../../../components/ui/PersonName.js";
 import { ReactionBar } from "../../../components/ui/ReactionBar.js";
 import { RichText } from "../../../components/ui/rich-text/RichText.js";
 import { cn } from "../../../lib/cn.js";
@@ -54,7 +55,7 @@ export function MessageRow(props: MessageRowProps) {
       <div className="min-w-0 flex-1 pr-14 text-sm/5.5 md:pr-0">
         {!follows && (
           <p className="flex items-baseline gap-2">
-            <span className="truncate font-bold">{name}</span>
+            <PersonName person={message.author} fallback={name} className="font-bold" />
             <MessageTime message={message} />
           </p>
         )}

@@ -2,8 +2,10 @@ import { sameTag, tagPlaces, uniqueTags, type Person } from "@devidian/shared";
 import { useEditorState } from "@tiptap/react";
 import { useState, type KeyboardEvent } from "react";
 import { matchingCommands, type TextCommand } from "./commands.js";
+import type { FoundMention } from "./mention-context.js";
 import { matchingPeople } from "./mentions.js";
 import { triggerAt } from "./trigger.js";
+import { useFoundMentions } from "./use-found-mentions.js";
 import type { RichTextState } from "./use-rich-text.js";
 
 const PEOPLE_SHOWN = 6;
@@ -43,7 +45,7 @@ function step(key: string, active: number, count: number) {
 
 // The commands, people, tags or notes that fit what is typed after a /, @, # or [[.
 export function useSuggestions(
-  { editor, setPanel, takesFiles, pickFor, noteTitles, knownTags, text }: RichTextState,
+  { editor, setPanel, takesFiles, pickFor, noteTitles, vaultId, knownTags, text }: RichTextState,
   people: Person[],
 ) {
   const trigger = useEditorState({
@@ -61,6 +63,11 @@ export function useSuggestions(
     setDismissed(undefined);
   }
 
+  let mentioned: string | undefined;
+  if (trigger?.kind === "mention" && trigger.from !== dismissed) {
+    mentioned = trigger.query;
+  }
+  const found = useFoundMentions(mentioned, people);
   let commands: TextCommand[] = [];
   let persons: Person[] = [];
   let notes: string[] = [];
@@ -71,8 +78,8 @@ export function useSuggestions(
       linksNotes: noteTitles !== undefined,
     });
   }
-  if (trigger?.kind === "mention" && trigger.from !== dismissed) {
-    persons = matchingPeople(people, trigger.query).slice(0, PEOPLE_SHOWN);
+  if (mentioned !== undefined) {
+    persons = matchingPeople(people, mentioned).slice(0, PEOPLE_SHOWN);
   }
   if (trigger?.kind === "note" && trigger.from !== dismissed) {
     notes = matchingNames(noteTitles ?? [], trigger.query);
@@ -81,7 +88,7 @@ export function useSuggestions(
     const all = uniqueTags([...(knownTags ?? []), ...otherTags(text, trigger.query)]);
     tags = matchingTags(all, trigger.query);
   }
-  const count = commands.length + persons.length + notes.length + tags.length;
+  const count = commands.length + persons.length + found.length + notes.length + tags.length;
   let active = 0;
   if (choice.query === trigger?.query && choice.index < count) {
     active = choice.index;
@@ -107,6 +114,26 @@ export function useSuggestions(
     replaced().insertContent(`@${person.name} `).run();
   }
 
+  function pickFound({ kind, label, reference, href, vaultId: home }: FoundMention) {
+    if (kind === "task") {
+      replaced()
+        .insertContent(`${reference ?? label} `)
+        .run();
+      return;
+    }
+    // A note next to this one is linked by its name, so it stays right when that changes.
+    if (home !== undefined && home === vaultId && noteTitles?.includes(label)) {
+      replaced().insertContent(`[[${label}]] `).run();
+      return;
+    }
+    replaced()
+      .insertContent([
+        { type: "text", text: label, marks: [{ type: "link", attrs: { href } }] },
+        { type: "text", text: " " },
+      ])
+      .run();
+  }
+
   function pickNote(title: string) {
     if (trigger?.embed) {
       replaced().insertContent({ type: "noteEmbed", attrs: { title } }).run();
@@ -126,6 +153,10 @@ export function useSuggestions(
   function pick() {
     const [command, person, title] = [commands[active], persons[active], notes[active]];
     const tag = tags[active];
+    const other = found[active - persons.length];
+    if (other) {
+      pickFound(other);
+    }
     if (tag) {
       pickTag(tag);
     }
@@ -168,11 +199,13 @@ export function useSuggestions(
     trigger,
     commands,
     persons,
+    found,
     notes,
     tags,
     active,
     pickCommand,
     pickPerson,
+    pickFound,
     pickNote,
     pickTag,
     handleKey,

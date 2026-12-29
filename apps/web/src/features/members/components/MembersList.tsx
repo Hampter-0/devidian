@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Alert } from "../../../components/ui/Alert.js";
 import { Avatar } from "../../../components/ui/Avatar.js";
 import { Badge } from "../../../components/ui/Badge.js";
+import { PersonName } from "../../../components/ui/PersonName.js";
 import { Card } from "../../../components/ui/Card.js";
 import { ROLE_LABELS } from "../role-labels.js";
 import { MemberActions } from "./MemberActions.js";
@@ -35,7 +36,7 @@ export function MembersList({ actor, members }: MembersListProps) {
             <Avatar name={member.name} src={member.image} />
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-medium">
-                {member.name}
+                <PersonName person={member} />
                 {member.id === actor.id && <span className="text-text-muted"> (you)</span>}
               </p>
               <p className="truncate text-sm text-text-muted">{member.email}</p>
