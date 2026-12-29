@@ -22,6 +22,7 @@ import type {
   NotificationChanges,
   NotificationKind,
 } from "@devidian/shared";
+import type { Delivery } from "../notifications/delivery.js";
 import { isAbout, isAboutComment, type Subject } from "./inbox-subject.js";
 import { inboxTasks, selectRows, type NotificationRow } from "./inbox-rows.js";
 
@@ -43,10 +44,8 @@ interface UnreadRow {
   total: number;
 }
 
-export interface Recipient {
+export interface Recipient extends Delivery {
   userId: string;
-  inApp: boolean;
-  emailAt: Date | null;
 }
 
 export interface InboxRepository {

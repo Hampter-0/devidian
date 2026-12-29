@@ -9,6 +9,7 @@ import { useRoomUpdates, useUnreadMessages } from "../features/chat/rooms.js";
 import { TaskKeysContext } from "../components/ui/rich-text/task-refs.js";
 import { useLive } from "../lib/live/use-live.js";
 import { useUnread, useUnreadUpdates } from "../features/inbox/unread.js";
+import { usePushMessages } from "../features/notifications/use-push-messages.js";
 import { useReportTimezone } from "../features/notifications/use-report-timezone.js";
 import { MentionsProvider } from "../features/members/components/MentionsProvider.js";
 import { listMembers } from "../features/members/members.api.js";
@@ -59,6 +60,7 @@ function AppLayout() {
   useLive();
   useUnreadUpdates();
   useReportTimezone(user);
+  usePushMessages(user.id);
   const isGuest = user.role === "guest";
   useRoomUpdates(!isGuest);
   const messages = useUnreadMessages();

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>No connection</title>
+    <meta name="theme-color" content="#1c1c1c" />
+    <style>
+      body {
+        min-height: 100vh;
+        margin: 0;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 12px;
+        padding: 24px;
+        box-sizing: border-box;
+        background: #1c1c1c;
+        color: #e6e6e6;
+        font: 15px/1.5 system-ui, sans-serif;
+        text-align: center;
+      }
+      h1 {
+        margin: 0;
+        font-size: 20px;
+      }
+      p {
+        margin: 0;
+        color: #a3a3a3;
+      }
+      button {
+        margin-top: 8px;
+        padding: 9px 16px;
+        border: 0;
+        border-radius: 8px;
+        background: #7c5cff;
+        color: #fff;
+        font: inherit;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>No connection</h1>
+    <p>The server can't be reached right now.</p>
+    <button onclick="location.reload()">Try again</button>
+    <script>
+      addEventListener("online", () => location.reload());
+    </script>
+  </body>
+</html>

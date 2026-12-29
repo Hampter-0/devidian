@@ -1,4 +1,5 @@
 import { clockIn } from "../notifications/clock.js";
+import { deliveryOf, goesSomewhere } from "../notifications/delivery.js";
 import type { NotificationPeople, NotifiedPerson } from "../notifications/notification-people.js";
 import type { TaskAccessRepository } from "../tasks/task-access.repository.js";
 import type { DailyTasksRepository } from "./daily-tasks.repository.js";
@@ -14,11 +15,8 @@ export interface DailyTasksService {
 const MORNING = { from: 7, until: 12 };
 
 function whereTo(person: NotifiedPerson, now: Date) {
-  const { app, email } = person.channels(person.settings.channels.today);
-  if (email) {
-    return { userId: person.id, inApp: app, emailAt: now };
-  }
-  return { userId: person.id, inApp: app, emailAt: null };
+  const channels = person.channels(person.settings.channels.today);
+  return { userId: person.id, ...deliveryOf(channels, now) };
 }
 
 export function createDailyTasksService(
@@ -49,7 +47,7 @@ export function createDailyTasksService(
         .filter(({ role }) => role !== "guest")
         .map((person) => ({ ...clockIn(person.timezone, now), recipient: whereTo(person, now) }))
         .filter(({ hour }) => hour >= MORNING.from && hour < MORNING.until)
-        .filter(({ recipient }) => recipient.inApp || recipient.emailAt);
+        .filter(({ recipient }) => goesSomewhere(recipient));
       for (const day of new Set(awake.map((one) => one.day))) {
         await give(
           day,

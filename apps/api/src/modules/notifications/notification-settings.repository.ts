@@ -1,7 +1,12 @@
 import {
+  and,
   eq,
+  exists,
+  gt,
   inArray,
   notificationPreference,
+  pushDevice,
+  session,
   sql,
   user,
   workspace,
@@ -20,6 +25,8 @@ export interface PersonRow {
   email: string;
   timezone: string | null;
   role: "owner" | "admin" | "member" | "guest";
+  // Whether there is a device to push to.
+  canPush: boolean;
   changes: NotificationChangesInput;
 }
 
@@ -38,6 +45,12 @@ export interface NotificationSettingsRepository {
 const stored = notificationChangesSchema.catch({});
 
 export function createNotificationSettingsRepository(db: Database): NotificationSettingsRepository {
+  const devices = db
+    .select({ one: sql`1` })
+    .from(pushDevice)
+    .innerJoin(session, eq(session.id, pushDevice.sessionId))
+    .where(and(eq(pushDevice.userId, user.id), gt(session.expiresAt, sql`now()`)));
+
   async function select(where: SQL | undefined) {
     const rows = await db
       .select({
@@ -47,6 +60,7 @@ export function createNotificationSettingsRepository(db: Database): Notification
         role: user.role,
         timezone: sql<string | null>`coalesce(${user.timezone}, ${user.browserTimezone})`,
         changes: notificationPreference.settings,
+        canPush: sql<boolean>`${exists(devices)}`,
       })
       .from(user)
       .leftJoin(notificationPreference, eq(notificationPreference.userId, user.id))

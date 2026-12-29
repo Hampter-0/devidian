@@ -1,6 +1,7 @@
 import { shiftDay, type ReminderMoment } from "@devidian/shared";
 import type { SprintEndsRepository } from "../sprints/sprint-ends.repository.js";
 import { clockIn } from "./clock.js";
+import { deliveryOf, goesSomewhere } from "./delivery.js";
 import type { NotifiedPerson } from "./notification-people.js";
 import { reminderAt } from "./reminder-times.js";
 import type { NewReminder } from "./reminders.repository.js";
@@ -12,7 +13,7 @@ export type SprintReminders = (
   now: Date,
 ) => Promise<NewReminder[]>;
 
-const before = { amount: 1, after: false, app: true, email: true };
+const before = { amount: 1, after: false, app: true, email: true, push: true };
 const MOMENTS: ReminderMoment[] = [
   { ...before, unit: "weeks" },
   { ...before, unit: "days" },
@@ -38,15 +39,11 @@ export function createSprintReminders(
         const at = reminderAt(moment, { dueDate: endDate, dueTime: null }, clock);
         return at !== undefined && at > since && at <= now;
       });
-      const { app, email } = person.channels(person.settings.channels.sprint);
-      if (!isNow || (!app && !email)) {
+      const delivery = deliveryOf(person.channels(person.settings.channels.sprint), now);
+      if (!isNow || !goesSomewhere(delivery)) {
         return [];
       }
-      let emailAt: Date | null = null;
-      if (email) {
-        emailAt = now;
-      }
-      return [{ about: { sprintId }, userId, inApp: app, emailAt }];
+      return [{ about: { sprintId }, userId, ...delivery }];
     });
   };
 }

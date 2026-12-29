@@ -1,6 +1,7 @@
 import { shiftDay, type ReminderMoment } from "@devidian/shared";
 import type { TaskAccessRepository } from "../tasks/task-access.repository.js";
 import { clockIn } from "./clock.js";
+import { deliveryOf, goesSomewhere } from "./delivery.js";
 import type { NotificationPeople, NotifiedPerson } from "./notification-people.js";
 import type { SprintReminders } from "./sprint-reminders.js";
 import { daysFromDue, reminderAt } from "./reminder-times.js";
@@ -53,18 +54,16 @@ export function createRemindersService(
       const at = reminderAt(moment, item, clock);
       return at !== undefined && at > since && at <= now;
     });
-    const { app, email } = person.channels({
+    const channels = person.channels({
       app: come.some((moment) => moment.app),
       email: come.some((moment) => moment.email),
+      push: come.some((moment) => moment.push),
     });
-    if (!app && !email) {
+    const delivery = deliveryOf(channels, now);
+    if (!goesSomewhere(delivery)) {
       return [];
     }
-    let emailAt: Date | null = null;
-    if (email) {
-      emailAt = now;
-    }
-    return [{ about: { taskId: item.taskId }, userId: person.id, inApp: app, emailAt }];
+    return [{ about: { taskId: item.taskId }, userId: person.id, ...delivery }];
   }
 
   async function onlyVisible(found: TaskReminder[]) {

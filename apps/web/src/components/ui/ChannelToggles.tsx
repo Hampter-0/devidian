@@ -1,5 +1,5 @@
 import type { Channels } from "@devidian/shared";
-import { Inbox, Mail } from "lucide-react";
+import { BellRing, Inbox, Mail } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "../../lib/cn.js";
 
@@ -40,9 +40,9 @@ function Toggle({ on, label, title, disabled, icon, onClick }: ToggleProps) {
   );
 }
 
-// Whether something comes in the inbox, by email, both or not at all.
+// Whether something comes in the inbox, by email, as a push message, or not at all.
 export function ChannelToggles({ label, channels, mail, onChange }: ChannelTogglesProps) {
-  const { app, email } = channels;
+  const { app, email, push } = channels;
   return (
     <span className="flex shrink-0 gap-1.5">
       <Toggle
@@ -51,7 +51,7 @@ export function ChannelToggles({ label, channels, mail, onChange }: ChannelToggl
         title="In the app"
         icon={<Inbox />}
         onClick={() => {
-          onChange({ app: !app, email });
+          onChange({ app: !app, email, push });
         }}
       />
       <Toggle
@@ -61,7 +61,16 @@ export function ChannelToggles({ label, channels, mail, onChange }: ChannelToggl
         disabled={!mail}
         icon={<Mail />}
         onClick={() => {
-          onChange({ app, email: !email });
+          onChange({ app, email: !email, push });
+        }}
+      />
+      <Toggle
+        on={push}
+        label={label}
+        title="Push on your devices"
+        icon={<BellRing />}
+        onClick={() => {
+          onChange({ app, email, push: !push });
         }}
       />
     </span>

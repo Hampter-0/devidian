@@ -83,6 +83,9 @@ export const notification = pgTable(
     // When it goes out by email; empty when it has been sent or never will be.
     emailAt: timestamp({ withTimezone: true }),
     emailTries: smallint().notNull().default(0),
+    // The same for push.
+    pushAt: timestamp({ withTimezone: true }),
+    pushTries: smallint().notNull().default(0),
   },
   (table) => [
     index().on(table.userId, table.createdAt),
@@ -94,6 +97,7 @@ export const notification = pgTable(
     index().on(table.chatRoomId),
     index().on(table.pollId),
     index().on(table.emailAt),
+    index().on(table.pushAt),
     // One daily list a day, also when two servers make it at once.
     unique().on(table.userId, table.day),
   ],
