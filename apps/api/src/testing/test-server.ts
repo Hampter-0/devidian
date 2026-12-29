@@ -9,6 +9,7 @@ import { createLogger } from "../config/logger.js";
 import { createServices, type Services } from "../services.js";
 import type { PushResult, SendPush } from "../modules/push/push-sender.js";
 import type { WebhookRequest } from "../modules/webhooks/webhook-sender.js";
+import { fakeGitlab } from "./fake-gitlab.js";
 import { createTestMailer } from "./test-mailer.js";
 
 export const testEnv = parseEnv({
@@ -42,8 +43,9 @@ export async function createTestServer(overrides: Partial<Services> = {}, baseEn
     }
     return Promise.resolve(webhook.answer);
   };
+  const { project: gitlab, ask } = fakeGitlab();
   const services = {
-    ...createServices(database.db, env, logger, mailer, sendPush, sendWebhook),
+    ...createServices(database.db, env, logger, mailer, sendPush, sendWebhook, ask),
     ...overrides,
   };
   const app = await buildServer(env, services, logger);
@@ -53,5 +55,5 @@ export async function createTestServer(overrides: Partial<Services> = {}, baseEn
     rmSync(dataDir, { recursive: true, force: true });
   });
 
-  return { app, services, db: database.db, dataDir, emails, pushes, push, posts, webhook };
+  return { app, services, db: database.db, dataDir, emails, pushes, push, posts, webhook, gitlab };
 }

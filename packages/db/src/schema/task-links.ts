@@ -122,6 +122,8 @@ export const storyKind = pgEnum("story_kind", [
   "merged",
   "attached",
   "sprint",
+  "pull_opened",
+  "pull_merged",
 ]);
 
 // What happened to a task: comments people wrote and changes worth remembering.

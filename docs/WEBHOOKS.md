@@ -63,4 +63,4 @@ Answer with a status in the 200s within 10 seconds. Otherwise it is sent again a
 
 ## Your own network
 
-Every member can add a webhook, so the server doesn't send to addresses inside its own network. Name the hosts that are fine in `WEBHOOK_ALLOWED_HOSTS`.
+Every member can add a webhook, so the server doesn't send to addresses inside its own network. Name the hosts that are fine in `ALLOWED_PRIVATE_HOSTS`.

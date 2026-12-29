@@ -21,6 +21,7 @@ interface ProjectSettingsProps {
   people: ProjectPerson[];
   userId: string;
   canDelete: boolean;
+  code: ReactNode;
   webhooks: ReactNode;
 }
 
@@ -45,7 +46,7 @@ function Section({
 }
 
 export function ProjectSettings(props: ProjectSettingsProps) {
-  const { project, teams, members, roles, people, userId, canDelete, webhooks } = props;
+  const { project, teams, members, roles, people, userId, canDelete, code, webhooks } = props;
   const others = members.filter(({ id }) => id !== userId);
   return (
     <div className="max-w-xl space-y-8 px-6 md:px-10">
@@ -60,6 +61,12 @@ export function ProjectSettings(props: ProjectSettingsProps) {
         description="Who does what here. It doesn't change what anyone may do."
       >
         <ProjectRolesForm projectKey={project.key} roles={roles} people={people} />
+      </Section>
+      <Section
+        title="Code"
+        description={`Branches and pull requests that name a task, such as ${project.key}-42, show up on it.`}
+      >
+        {code}
       </Section>
       <Section
         title="Webhooks"

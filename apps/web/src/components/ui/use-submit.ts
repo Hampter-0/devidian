@@ -1,12 +1,5 @@
 import { useState } from "react";
-import { ApiError } from "../../lib/api.js";
-
-function messageOf(error: unknown) {
-  if (error instanceof ApiError && error.status < 500) {
-    return error.message;
-  }
-  return "Something went wrong. Try again.";
-}
+import { reasonOf } from "../../lib/api.js";
 
 // Runs what a dialog is for and closes it, or says why that didn't work.
 export function useSubmit(onDone: () => void) {
@@ -22,7 +15,7 @@ export function useSubmit(onDone: () => void) {
         await action();
         onDone();
       } catch (error) {
-        setFailure(messageOf(error));
+        setFailure(reasonOf(error));
         setPending(false);
       }
     },

@@ -190,6 +190,12 @@ import { createTeamsService, type TeamsService } from "./modules/teams/teams.ser
 import { createFileStorage, type FileStorage } from "./uploads/file-storage.js";
 import { createStoredFiles, type StoredFiles } from "./uploads/stored-files.js";
 import { createImageStorage, type ImageStorage } from "./uploads/image-storage.js";
+import {
+  createRepositories,
+  type RepositoryServices,
+} from "./modules/repositories/create-repositories.js";
+import type { AskHost } from "./modules/repositories/gitlab-host.js";
+import { safeRequest } from "./network/safe-request.js";
 import { createWebhooks, type WebhookServices } from "./modules/webhooks/create-webhooks.js";
 import { createSendWebhook, type SendWebhook } from "./modules/webhooks/webhook-sender.js";
 import { createWorkspaceRepository } from "./modules/workspace/workspace.repository.js";
@@ -198,7 +204,8 @@ import {
   type WorkspaceService,
 } from "./modules/workspace/workspace.service.js";
 
-export interface Services extends NotificationServices, ChatServices, WebhookServices {
+export interface Services
+  extends NotificationServices, ChatServices, WebhookServices, RepositoryServices {
   auth: Auth;
   health: HealthService;
   setup: SetupService;
@@ -259,7 +266,8 @@ export function createServices(
   logger: Logger = createLogger(env),
   mailer: Mailer = createMailer(env, logger),
   sendPush: SendPush = createSendPush(env),
-  sendWebhook: SendWebhook = createSendWebhook(env.WEBHOOK_ALLOWED_HOSTS),
+  sendWebhook: SendWebhook = createSendWebhook(env.ALLOWED_PRIVATE_HOSTS),
+  askHost: AskHost = (request) => safeRequest(request, env.ALLOWED_PRIVATE_HOSTS),
 ): Services {
   const imageStorage = createImageStorage(env.DATA_DIR);
   const tools = createPgTools(env.DATABASE_URL);
@@ -390,6 +398,17 @@ export function createServices(
   return {
     ...notifications.services,
     ...webhooks.services,
+    ...createRepositories(db, {
+      env,
+      logger,
+      ask: askHost,
+      projects: projectsRepository,
+      sections: sectionsRepository,
+      access,
+      tasks,
+      stories,
+      hub: live.hub,
+    }),
     ...createChat(db, {
       chats,
       rooms: roomsRepository,

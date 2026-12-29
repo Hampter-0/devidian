@@ -19,6 +19,7 @@ import { CommentForm } from "./CommentForm.js";
 import { TaskActivity } from "./TaskActivity.js";
 import { StickyLink } from "./StickyLink.js";
 import { SubtaskList } from "./SubtaskList.js";
+import { TaskCode } from "./TaskCode.js";
 import { TaskFields } from "./TaskFields.js";
 import { TaskTitleInput } from "./TaskTitleInput.js";
 
@@ -117,6 +118,7 @@ export function TaskDetails({ task, actions, onClose, page = false }: TaskDetail
             {!task.parentId && (
               <SubtaskList parent={task} adding={addingSubtask} onAddingChange={setAddingSubtask} />
             )}
+            <TaskCode key={task.id} task={task} />
             <AttachmentsSection />
             <TaskActivity task={task} stories={stories} />
           </div>

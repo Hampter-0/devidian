@@ -41,6 +41,7 @@ type JobServices = Pick<
   | "notificationMail"
   | "push"
   | "webhookDelivery"
+  | "repoSync"
 >;
 
 // Mornings and reminders come at a different time in every time zone, so these look often.
@@ -62,5 +63,6 @@ export function startJobs(app: FastifyInstance, services: JobServices) {
     await services.webhookDelivery.cleanUp();
   });
   repeat(app, "push messages", 3 * SECOND, () => services.push.run());
+  repeat(app, "repositories", 3 * SECOND, () => services.repoSync.run());
   repeat(app, "webhooks", 3 * SECOND, () => services.webhookDelivery.run());
 }
