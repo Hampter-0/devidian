@@ -116,3 +116,28 @@ export const repoPull = pgTable(
   },
   (table) => [primaryKey({ columns: [table.repositoryId, table.number] })],
 );
+
+// Someone's own account on GitHub or GitLab, to review and merge as themselves.
+export const codeAccount = pgTable(
+  "code_account",
+  {
+    id: id(),
+    userId: uuid()
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    provider: repoProvider().notNull(),
+    host: text().notNull(),
+    // Their number there, to know them from what happens in a repository.
+    externalId: text().notNull(),
+    name: text().notNull(),
+    // Both encrypted. Only GitHub gives a token to get the next one with.
+    token: text().notNull(),
+    refreshToken: text(),
+    expiresAt: timestamp({ withTimezone: true }),
+    ...timestamps(),
+  },
+  (table) => [
+    unique().on(table.userId, table.provider, table.host),
+    index().on(table.provider, table.host, table.externalId),
+  ],
+);

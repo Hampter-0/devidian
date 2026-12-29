@@ -12,6 +12,8 @@ export interface RepoSync {
   run: () => Promise<void>;
   // Gives what went wrong, if anything did.
   sync: (row: RepositoryRow) => Promise<string | null>;
+  // After something was changed there: what is being read now may be from before that.
+  again: (row: RepositoryRow) => Promise<string | null>;
 }
 
 interface SyncParts {
@@ -135,6 +137,10 @@ export function createRepoSync(parts: SyncParts): RepoSync {
 
   return {
     sync,
+    again: async (row) => {
+      await busy.get(row.id);
+      return sync(row);
+    },
     run: async () => {
       const now = Date.now();
       const app = await apps.find();

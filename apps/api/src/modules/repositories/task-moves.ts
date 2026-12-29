@@ -49,23 +49,20 @@ export function newsIn(row: RepositoryRow, known: KnownCode, found: HostSnapshot
 }
 
 interface MovesParts {
-  repositories: Pick<
-    RepositoriesRepository,
-    "taskIds" | "hasOpenPull" | "person" | "personOnGithub"
-  >;
+  repositories: Pick<RepositoriesRepository, "taskIds" | "hasOpenPull" | "person" | "personWith">;
   tasks: Pick<TasksService, "get" | "update">;
   stories: Pick<StoriesRepository, "add">;
 }
 
 export function createTaskMoves({ repositories, tasks, stories }: MovesParts) {
-  // Whoever did it on GitHub when that is known, otherwise the person who connected the repository.
+  // Whoever did it there when that is known, otherwise the person who connected the repository.
   async function actorsFor(row: RepositoryRow, { kind, pull }: TaskNews) {
     let accountId = pull?.accountIds.opened;
     if (kind === "merged") {
       accountId = pull?.accountIds.merged;
     }
     const found: SessionUser[] = [];
-    const someone = accountId && (await repositories.personOnGithub(accountId));
+    const someone = accountId && (await repositories.personWith(row, accountId));
     if (someone) {
       found.push(someone);
     }

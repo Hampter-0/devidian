@@ -8,9 +8,12 @@ import type { SectionsRepository } from "../sections/sections.repository.js";
 import type { StoriesRepository } from "../tasks/stories.repository.js";
 import type { TaskAccessRepository } from "../tasks/task-access.repository.js";
 import type { TasksService } from "../tasks/tasks.service.js";
+import { createCodeAccountsRepository } from "./code-accounts.repository.js";
+import { createCodeAccountsService } from "./code-accounts.service.js";
 import { createGithubAppRepository } from "./github-app.repository.js";
 import { createGithubAppService } from "./github-app.service.js";
 import type { AskHost } from "./gitlab-host.js";
+import { createPullsService } from "./pulls.service.js";
 import { isReachable } from "./reachable.js";
 import { createRepoHosts } from "./repo-hosts.js";
 import { createRepoSync } from "./repo-sync.js";
@@ -54,20 +57,36 @@ export function createRepositories(db: Database, parts: CreateRepositoriesParts)
       logger.error(error, "could not read a repository");
     },
   });
+  const service = createRepositoriesService({
+    repositories,
+    projects,
+    sections,
+    access,
+    github: githubApp,
+    hosts,
+    sync: repoSync,
+    box,
+    hookBase: hookBaseOf(env.APP_URL),
+  });
+  const codeAccounts = createCodeAccountsService({
+    accounts: createCodeAccountsRepository(db),
+    apps,
+    ask,
+    box,
+    appUrl: env.APP_URL,
+  });
   return {
     githubApp,
     repoSync,
+    codeAccounts,
     repositoriesStore: repositories,
-    repositories: createRepositoriesService({
+    repositories: service,
+    pulls: createPullsService({
       repositories,
-      projects,
-      sections,
-      access,
-      github: githubApp,
-      hosts,
+      open: service.open,
+      accounts: codeAccounts,
       sync: repoSync,
-      box,
-      hookBase: hookBaseOf(env.APP_URL),
+      ask,
     }),
   };
 }

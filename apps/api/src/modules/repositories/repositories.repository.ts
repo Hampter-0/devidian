@@ -2,6 +2,7 @@ import {
   account,
   and,
   asc,
+  codeAccount,
   desc,
   eq,
   inArray,
@@ -68,8 +69,11 @@ export interface RepositoriesRepository {
   refsOf: (taskId: string) => Promise<{ projectId: string; key: string; number: number }[]>;
   hasOpenPull: (projectId: string, ref: string) => Promise<boolean>;
   person: (userId: string) => Promise<SessionUser | undefined>;
-  // Who signs in with this account on GitHub.
-  personOnGithub: (accountId: string) => Promise<SessionUser | undefined>;
+  // Whose account this is where the repository is.
+  personWith: (
+    place: Pick<RepositoryRow, "provider" | "host">,
+    accountId: string,
+  ) => Promise<SessionUser | undefined>;
 }
 
 const CLOSED_SHOWN = 100;
@@ -216,7 +220,21 @@ export function createRepositoriesRepository(db: Database): RepositoriesReposito
       const [row] = await db.select(person).from(user).where(eq(user.id, userId));
       return row;
     },
-    personOnGithub: async (accountId) => {
+    personWith: async ({ provider, host }, accountId) => {
+      const isTheirs = and(
+        eq(codeAccount.provider, provider),
+        eq(codeAccount.host, host),
+        eq(codeAccount.externalId, accountId),
+      );
+      const [connected] = await db
+        .select(person)
+        .from(codeAccount)
+        .innerJoin(user, eq(user.id, codeAccount.userId))
+        .where(isTheirs)
+        .limit(1);
+      if (connected || provider !== "github") {
+        return connected;
+      }
       const [row] = await db
         .select(person)
         .from(account)

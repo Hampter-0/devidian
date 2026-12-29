@@ -3,13 +3,13 @@ import {
   makeGithubAppSchema,
   updateRepositorySchema,
 } from "@devidian/shared";
-import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import type { FastifyInstance, FastifyRequest } from "fastify";
 import { z } from "zod";
 import type { Auth } from "../auth/auth.js";
 import { requireRole, signedInUser } from "../auth/require-role.js";
+import { answer, refuse } from "./answers.js";
 import type { GithubAppService } from "./github-app.service.js";
-import { RepoHostError } from "./repo-host.js";
-import { RepositoryProblem, type RepositoriesService } from "./repositories.service.js";
+import type { RepositoriesService } from "./repositories.service.js";
 
 interface RoutesParts {
   repositories: RepositoriesService;
@@ -26,28 +26,6 @@ const branchSchema = z.object({ branch: z.string().min(1).max(500) });
 const madeSchema = z.object({ code: z.string().min(1), state: z.string().min(1) });
 
 const paramsOf = (request: FastifyRequest) => paramsSchema.parse(request.params);
-
-async function answer(reply: FastifyReply, work: () => Promise<object | undefined>, code = 200) {
-  try {
-    const result = await work();
-    if (!result) {
-      return await reply.code(404).send({ message: "Not found" });
-    }
-    return await reply.code(code).send(result);
-  } catch (error) {
-    if (error instanceof RepositoryProblem) {
-      return reply.code(error.code).send({ message: error.message });
-    }
-    if (error instanceof RepoHostError) {
-      return reply.code(409).send({ message: error.message });
-    }
-    throw error;
-  }
-}
-
-function refuse(reply: FastifyReply, error: z.ZodError) {
-  return reply.code(400).send({ message: z.prettifyError(error) });
-}
 
 const NOT_CONNECTED = "/settings/integrations?github=failed";
 

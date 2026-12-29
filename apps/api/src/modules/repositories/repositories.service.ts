@@ -8,12 +8,11 @@ import type {
   UpdateRepositoryInput,
 } from "@devidian/shared";
 import type { SecretBox } from "../../config/secret-box.js";
-import { PrivateAddressError } from "../../network/public-address.js";
 import type { ProjectsRepository } from "../projects/projects.repository.js";
 import type { SectionsRepository } from "../sections/sections.repository.js";
 import type { TaskAccessRepository } from "../tasks/task-access.repository.js";
+import { explained, RepositoryProblem } from "./explained.js";
 import type { GithubAppService } from "./github-app.service.js";
-import { RepoHostError } from "./repo-host.js";
 import type { RepoHosts } from "./repo-hosts.js";
 import type { RepoSync } from "./repo-sync.js";
 import type {
@@ -23,18 +22,10 @@ import type {
   RepositoryRow,
 } from "./repositories.repository.js";
 
-// Something else than not finding it, said in a way the person can do something with.
-export class RepositoryProblem extends Error {
-  constructor(
-    message: string,
-    readonly code = 409,
-  ) {
-    super(message);
-  }
-}
-
 // Undefined means not found.
 export interface RepositoriesService {
+  // A repository of a project they can see.
+  open: (actor: SessionUser, id: string) => Promise<RepositoryRow | undefined>;
   code: (actor: SessionUser, key: string) => Promise<ProjectCode | undefined>;
   ofTask: (actor: SessionUser, taskId: string) => Promise<ProjectCode | undefined>;
   connect: (
@@ -70,10 +61,11 @@ interface RepositoriesParts {
 const isAdmin = ({ role }: SessionUser) => role === "owner" || role === "admin";
 
 function toRepository(row: RepositoryRow): Repository {
-  const { id, provider, path, url, defaultBranch, completesTasks, problem } = row;
+  const { id, projectKey, provider, path, url, defaultBranch, completesTasks, problem } = row;
   const { startedSectionId, openedSectionId, mergedSectionId } = row;
   return {
     id,
+    projectKey,
     provider,
     path,
     url,
@@ -89,7 +81,7 @@ function toRepository(row: RepositoryRow): Repository {
 
 const toBranch = (row: BranchRow) => ({ ...row, committedAt: row.committedAt.toISOString() });
 
-function toPull(row: PullRow): ProjectCode["pulls"][number] {
+export function toPull(row: PullRow): ProjectCode["pulls"][number] {
   return {
     ...row,
     author: row.author as { name: string; image: string | null } | null,
@@ -109,18 +101,6 @@ function gitlabPlace(address: string) {
     throw new RepositoryProblem("Use the address of a project, with its group in it", 400);
   }
   return { host: origin, project };
-}
-
-// What talks to the host can fail for reasons the person can do something about.
-async function explained<T>(work: () => Promise<T>) {
-  try {
-    return await work();
-  } catch (error) {
-    if (error instanceof RepoHostError || error instanceof PrivateAddressError) {
-      throw new RepositoryProblem(error.message);
-    }
-    throw error;
-  }
 }
 
 // A repository on GitHub shows what the app of the workspace can see, so only admins choose which
@@ -217,6 +197,7 @@ export function createRepositoriesService(parts: RepositoriesParts): Repositorie
   }
 
   return {
+    open,
     code: async (actor, key) => {
       const project = await projectOf(actor, key);
       return project && codeOf(await repositories.list(project.id));

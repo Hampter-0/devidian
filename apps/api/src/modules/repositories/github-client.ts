@@ -14,8 +14,8 @@ export interface GithubClient {
 }
 
 const API = "https://api.github.com";
-const TIMEOUT = 20_000;
-const HEADERS = {
+export const GITHUB_TIMEOUT = 20_000;
+export const GITHUB_HEADERS = {
   accept: "application/vnd.github+json",
   "content-type": "application/json",
   "user-agent": "Devidian",
@@ -53,9 +53,12 @@ function problemFor(status: number) {
 }
 
 export async function askGithub(path: string, token: string | null, body?: object) {
-  const init: RequestInit = { headers: HEADERS, signal: AbortSignal.timeout(TIMEOUT) };
+  const init: RequestInit = {
+    headers: GITHUB_HEADERS,
+    signal: AbortSignal.timeout(GITHUB_TIMEOUT),
+  };
   if (token) {
-    init.headers = { ...HEADERS, authorization: `Bearer ${token}` };
+    init.headers = { ...GITHUB_HEADERS, authorization: `Bearer ${token}` };
   }
   if (body) {
     init.method = "POST";

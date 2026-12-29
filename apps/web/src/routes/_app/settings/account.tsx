@@ -8,6 +8,8 @@ import { ProfileSettings } from "../../../features/account/components/ProfileSet
 import { TwoFactorSettings } from "../../../features/account/components/TwoFactorSettings.js";
 import { getTwoFactorStatus } from "../../../features/account/two-factor.api.js";
 import { getServerConfig } from "../../../lib/server-config.api.js";
+import { CodeAccounts } from "../../../features/code/CodeAccounts.js";
+import { listCodeAccounts } from "../../../components/ui/code/code-accounts.api.js";
 import { ConnectedAccounts } from "../../../features/auth/components/ConnectedAccounts.js";
 import { listLinkedAccounts } from "../../../features/auth/github.api.js";
 
@@ -16,15 +18,17 @@ export const Route = createFileRoute("/_app/settings/account")({
   validateSearch: z.object({
     error: z.string().optional(),
     emailChange: z.literal("done").optional(),
+    github: z.literal("failed").optional().catch(undefined),
   }),
   loader: async () => {
-    const [authConfig, accounts, twoFactor, sessions] = await Promise.all([
+    const [authConfig, accounts, twoFactor, sessions, codeAccounts] = await Promise.all([
       getServerConfig(),
       listLinkedAccounts(),
       getTwoFactorStatus(),
       listSessions(),
+      listCodeAccounts(),
     ]);
-    return { github: authConfig.github, accounts, twoFactor, sessions };
+    return { github: authConfig.github, accounts, twoFactor, sessions, codeAccounts };
   },
   component: AccountSettings,
 });
@@ -42,8 +46,9 @@ function splitErrors(search: { error?: string; emailChange?: "done" }) {
 
 function AccountSettings() {
   const { user, workspace } = Route.useRouteContext();
-  const { github, accounts, twoFactor, sessions } = Route.useLoaderData();
-  const { githubError, confirmation } = splitErrors(Route.useSearch());
+  const { github, accounts, twoFactor, sessions, codeAccounts } = Route.useLoaderData();
+  const search = Route.useSearch();
+  const { githubError, confirmation } = splitErrors(search);
   const hasPassword = accounts.some((account) => account.providerId === "credential");
 
   return (
@@ -58,6 +63,7 @@ function AccountSettings() {
         workspaceName={workspace.name}
       />
       <SessionsSettings sessions={sessions} />
+      <CodeAccounts accounts={codeAccounts} failed={search.github === "failed"} />
       {github && <ConnectedAccounts accounts={accounts} error={githubError} />}
     </div>
   );

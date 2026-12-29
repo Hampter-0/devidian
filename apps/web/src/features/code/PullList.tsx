@@ -11,7 +11,12 @@ const WHICH: { value: Which; label: string }[] = [
   { value: "closed", label: "Closed" },
 ];
 
-export function PullList({ code }: { code: ProjectCode }) {
+interface PullListProps {
+  projectKey: string;
+  code: ProjectCode;
+}
+
+export function PullList({ projectKey, code }: PullListProps) {
   const [which, setWhich] = useState<Which>("open");
   const names = repositoryNames(code.repositories);
   const shown = code.pulls.filter(
@@ -32,6 +37,7 @@ export function PullList({ code }: { code: ProjectCode }) {
               <PullRow
                 key={`${pull.repositoryId} ${pull.number.toString()}`}
                 pull={pull}
+                projectKey={projectKey}
                 repository={names.get(pull.repositoryId)}
               />
             ))}
