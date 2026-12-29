@@ -1,5 +1,6 @@
-// Checked in order: Edge and Opera also say "Chrome", Chrome also says "Safari".
+// Checked in order: the first three also say "Chrome", Chrome also says "Safari".
 const browsers: [RegExp, string][] = [
+  [/DevidianApp\//, "Devidian app"],
   [/Edg\//, "Edge"],
   [/OPR\//, "Opera"],
   [/Firefox\/|FxiOS\//, "Firefox"],

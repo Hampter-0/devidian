@@ -2,9 +2,11 @@ import type { PushPage } from "@devidian/shared";
 import { Link } from "@tanstack/react-router";
 import { Alert } from "../../../components/ui/Alert.js";
 import { Button } from "../../../components/ui/Button.js";
+import { isAndroidApp } from "../../../lib/android-app.js";
 import type { PushSupport } from "../push-device.js";
 import { usePush } from "../use-push.js";
 import { InstallRow } from "./InstallRow.js";
+import { ServerRow } from "./ServerRow.js";
 import { SettingsSection } from "./SettingsSection.js";
 import { SwitchRow } from "./SwitchRow.js";
 
@@ -18,14 +20,23 @@ const HINTS: Record<PushSupport, string> = {
   "install-first": "Add Devidian to your home screen first, and open it from there.",
   blocked: "Your browser blocks notifications from this site. Allow them in its site settings.",
   no: "This browser can't show push notifications, or the address doesn't start with https.",
+  "no-firebase": "This server isn't set up for push in the Android app. An admin can do that.",
 };
+
+function description() {
+  if (isAndroidApp()) {
+    return "Only for the app on this phone.";
+  }
+  return "Only for the browser you use right now.";
+}
 
 export function DeviceSettings({ userId, initial }: DeviceSettingsProps) {
   const { support, on, others, busy, problem, turn, test } = usePush(userId, initial);
   return (
-    <SettingsSection title="On this device" description="Only for the browser you use right now.">
+    <SettingsSection title="On this device" description={description()}>
       <div className="space-y-4">
         <InstallRow />
+        <ServerRow />
         <SwitchRow
           label="Push notifications"
           hint={HINTS[support]}

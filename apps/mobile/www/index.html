@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Devidian</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        min-height: 100vh;
+        margin: 0;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 12px;
+        padding: 24px;
+        background: #1c1c1c;
+        color: #e6e6e6;
+        font:
+          15px/1.5 system-ui,
+          sans-serif;
+        text-align: center;
+      }
+      h1 {
+        margin: 0;
+        font-size: 20px;
+      }
+      p {
+        max-width: 320px;
+        margin: 0;
+        color: #a3a3a3;
+      }
+      button {
+        width: 100%;
+        min-height: 44px;
+        padding: 9px 16px;
+        border: 0;
+        border-radius: 8px;
+        background: #7c5cff;
+        color: #fff;
+        font: inherit;
+      }
+      button:disabled {
+        opacity: 0.6;
+      }
+      form {
+        display: grid;
+        gap: 12px;
+        width: min(320px, calc(100vw - 48px));
+        margin-top: 12px;
+        text-align: left;
+      }
+      input {
+        width: 100%;
+        min-height: 44px;
+        margin-top: 6px;
+        padding: 9px 12px;
+        border: 1px solid #3a3a3a;
+        border-radius: 8px;
+        background: #262626;
+        color: inherit;
+        font: inherit;
+      }
+      input:focus {
+        border-color: #7c5cff;
+        outline: none;
+      }
+      [role="alert"] {
+        color: #f87171;
+      }
+    </style>
+  </head>
+  <body>
+    <img src="logo.svg" alt="" width="64" height="64" />
+    <h1>Welcome to Devidian</h1>
+    <p>Which server does your team use?</p>
+    <form>
+      <label>
+        Server address
+        <input
+          name="address"
+          inputmode="url"
+          autocapitalize="none"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="devidian.example.com"
+          required
+        />
+      </label>
+      <p role="alert" hidden></p>
+      <button>Connect</button>
+    </form>
+    <script src="connect.js"></script>
+  </body>
+</html>

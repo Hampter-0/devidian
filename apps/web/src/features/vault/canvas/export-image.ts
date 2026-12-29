@@ -1,3 +1,4 @@
+import { saveFile } from "../../../lib/save-file.js";
 import { boundsOf, chosenIds, type Drawing } from "./canvas-model.js";
 import { withLight } from "./light-picture.js";
 import { loadImage } from "./load-image.js";
@@ -103,13 +104,6 @@ async function pdfOf({ address, width, height }: Drawn) {
   return pdfPage({ jpeg, width: naturalWidth, height: naturalHeight }, { width, height });
 }
 
-function download(address: string, name: string) {
-  const link = document.createElement("a");
-  link.download = name;
-  link.href = address;
-  link.click();
-}
-
 export async function savePicture(
   root: HTMLElement,
   drawing: Drawing,
@@ -120,15 +114,13 @@ export async function savePicture(
   if (!drawn) {
     return;
   }
-  if (picture.type !== "pdf") {
-    download(drawn.address, `${name}.${picture.type}`);
-    return;
+  let file: Blob;
+  if (picture.type === "pdf") {
+    file = await pdfOf(drawn);
+  } else {
+    file = await (await fetch(drawn.address)).blob();
   }
-  const address = URL.createObjectURL(await pdfOf(drawn));
-  download(address, `${name}.pdf`);
-  setTimeout(() => {
-    URL.revokeObjectURL(address);
-  }, 60_000);
+  await saveFile(file, `${name}.${picture.type}`);
 }
 
 export async function copyPicture(root: HTMLElement, drawing: Drawing, type: "png" | "svg") {

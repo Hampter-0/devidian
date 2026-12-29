@@ -26,6 +26,11 @@ coverage/
 # uploaded files in development
 apps/api/data/
 
+# keys of the Android app
+*.jks
+*.keystore
+google-services.json
+
 # logs
 *.log
 npm-debug.log*

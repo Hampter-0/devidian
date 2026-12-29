@@ -1,8 +1,9 @@
 import { and, asc, eq, gt, pushDevice, session, type Database } from "@devidian/db";
 import type { AddPushDeviceInput } from "@devidian/shared";
 
-export interface PushDeviceRow extends AddPushDeviceInput {
+export interface PushDeviceRow {
   id: string;
+  device: AddPushDeviceInput;
   sessionId: string;
   userAgent: string | null;
 }
@@ -16,6 +17,26 @@ export interface PushRepository {
   remove: (id: string) => Promise<void>;
 }
 
+interface StoredDevice {
+  endpoint: string;
+  p256dh: string | null;
+  auth: string | null;
+}
+
+function toStored(device: AddPushDeviceInput): StoredDevice {
+  if ("token" in device) {
+    return { endpoint: device.token, p256dh: null, auth: null };
+  }
+  return { endpoint: device.endpoint, ...device.keys };
+}
+
+function fromStored({ endpoint, p256dh, auth }: StoredDevice): AddPushDeviceInput {
+  if (p256dh === null || auth === null) {
+    return { token: endpoint };
+  }
+  return { endpoint, keys: { p256dh, auth } };
+}
+
 export function createPushRepository(db: Database): PushRepository {
   return {
     devices: async (userId) => {
@@ -25,23 +46,22 @@ export function createPushRepository(db: Database): PushRepository {
         .innerJoin(session, eq(session.id, pushDevice.sessionId))
         .where(and(eq(pushDevice.userId, userId), gt(session.expiresAt, new Date())))
         .orderBy(asc(pushDevice.createdAt));
-      return rows.map(({ device: { id, sessionId, endpoint, p256dh, auth }, userAgent }) => ({
-        id,
-        sessionId,
-        endpoint,
-        keys: { p256dh, auth },
+      return rows.map(({ device, userAgent }) => ({
+        id: device.id,
+        sessionId: device.sessionId,
+        device: fromStored(device),
         userAgent,
       }));
     },
-    save: async (userId, sessionId, { endpoint, keys }) => {
-      const owner = { userId, sessionId, ...keys };
+    save: async (userId, sessionId, device) => {
+      const values = { userId, sessionId, ...toStored(device) };
       await db.transaction(async (tx) => {
         // The address of a browser changes now and then; the old one is of no use anymore.
         await tx.delete(pushDevice).where(eq(pushDevice.sessionId, sessionId));
         await tx
           .insert(pushDevice)
-          .values({ ...owner, endpoint })
-          .onConflictDoUpdate({ target: pushDevice.endpoint, set: owner });
+          .values(values)
+          .onConflictDoUpdate({ target: pushDevice.endpoint, set: values });
       });
     },
     removeOfSession: async (sessionId) => {

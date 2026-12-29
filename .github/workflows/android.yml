@@ -1,0 +1,48 @@
+name: Android
+
+on:
+  pull_request:
+    paths:
+      - apps/mobile/**
+      - pnpm-lock.yaml
+      - .github/workflows/android.yml
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Android app
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - run: pnpm install --frozen-lockfile --filter @devidian/mobile
+
+      - run: pnpm --filter @devidian/mobile sync
+
+      - name: Test and build
+        working-directory: apps/mobile/android
+        run: ./gradlew testDebugUnitTest assembleDebug assembleRelease
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: devidian-debug-apk
+          path: apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk
