@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { firebaseConfigSchema, serviceAccountSchema } from "./firebase-env.js";
 
 function emptyAsUndefined(value: unknown) {
   if (value === "") {
@@ -54,6 +55,8 @@ const envSchema = z
     MAIL_FROM: z.preprocess(emptyAsUndefined, z.string().min(3).optional()),
     GITHUB_CLIENT_ID: z.preprocess(emptyAsUndefined, z.string().trim().min(1).optional()),
     GITHUB_CLIENT_SECRET: z.preprocess(emptyAsUndefined, z.string().trim().min(1).optional()),
+    FIREBASE_SERVICE_ACCOUNT: z.preprocess(emptyAsUndefined, serviceAccountSchema.optional()),
+    FIREBASE_ANDROID_CONFIG: z.preprocess(emptyAsUndefined, firebaseConfigSchema.optional()),
     APP_URL: z.url({ protocol: /^https?$/ }).default("http://localhost:3000"),
     AUTH_SECRET: z.string().min(32, "AUTH_SECRET must be at least 32 characters"),
     // Compose passes unset variables as empty strings.
@@ -65,7 +68,16 @@ const envSchema = z
   .refine((env) => !env.GITHUB_CLIENT_ID === !env.GITHUB_CLIENT_SECRET, {
     error: "Set both GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET, or neither",
     path: ["GITHUB_CLIENT_SECRET"],
-  });
+  })
+  .refine(
+    ({ FIREBASE_SERVICE_ACCOUNT: account, FIREBASE_ANDROID_CONFIG: app }) =>
+      account?.projectId === app?.projectId,
+    {
+      error:
+        "Set both FIREBASE_SERVICE_ACCOUNT and FIREBASE_ANDROID_CONFIG, of the same project, or neither",
+      path: ["FIREBASE_ANDROID_CONFIG"],
+    },
+  );
 
 export type Env = z.infer<typeof envSchema>;
 

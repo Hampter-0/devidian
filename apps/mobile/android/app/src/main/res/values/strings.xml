@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Devidian</string>
+    <string name="title_activity_main">Devidian</string>
+    <string name="package_name">nl.devidian.app</string>
+    <string name="custom_url_scheme">nl.devidian.app</string>
+    <string name="updates_channel" translatable="false">updates</string>
+    <string name="updates_name">Updates</string>
+    <string name="downloading">Downloading %1$s</string>
+</resources>

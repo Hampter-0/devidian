@@ -209,6 +209,25 @@ describe("devices", () => {
   });
 });
 
+describe("the Android app", () => {
+  const app = { token: "cHampter_1:APA91b-wheel_cage" };
+
+  it("gets the same messages, without keys", async () => {
+    const { call, john } = fixture;
+    await call(john, "PUT", "/api/push/device", app);
+    await assign();
+    await run();
+    expect(fixture.pushes.map(({ device }) => device)).toEqual([app]);
+    expect((await page(john)).firebase).toBeNull();
+  });
+
+  it("needs a real token", async () => {
+    const token = "https://example.com/not-a-token";
+    const response = await fixture.call(fixture.john, "PUT", "/api/push/device", { token });
+    expect(response.statusCode).toBe(400);
+  });
+});
+
 describe("the key of the server", () => {
   const secret = "test-secret-that-is-at-least-32-characters-long";
 

@@ -10,6 +10,7 @@ import { safeRedirectTarget } from "../redirect-target.js";
 import { GitHubButton } from "../../../components/ui/GitHubButton.js";
 import { sendEmailCode } from "../two-factor.api.js";
 import { LoginForm } from "./LoginForm.js";
+import { OtherServer } from "./OtherServer.js";
 import { TwoFactorForm } from "./TwoFactorForm.js";
 
 interface LoginPageProps {
@@ -70,6 +71,7 @@ export function LoginPage({ workspace, github, redirectTo, error }: LoginPagePro
           </>
         )}
         <LoginForm onSignedIn={goBack} onTwoFactor={startTwoFactor} />
+        <OtherServer />
       </div>
     </CenteredPage>
   );

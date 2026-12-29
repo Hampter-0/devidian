@@ -1,6 +1,7 @@
 import type { CanvasDiagram } from "@devidian/shared";
 import { Download, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { saveFile } from "../../../../lib/save-file.js";
 import { CanvasButton } from "../CanvasButton.js";
 import type { DrawingState } from "../use-drawing.js";
 import { CodeField } from "./CodeField.js";
@@ -20,15 +21,6 @@ interface PanelProps {
   line: number | undefined;
   onChange: (code: string) => void;
   onClose: () => void;
-}
-
-function saveCode(name: string, code: string) {
-  const address = URL.createObjectURL(new Blob([code], { type: "text/plain" }));
-  const link = document.createElement("a");
-  link.href = address;
-  link.download = `${name}.txt`;
-  link.click();
-  URL.revokeObjectURL(address);
 }
 
 function Panel({ id, size, diagram, code, line, onChange, onClose }: PanelProps) {
@@ -75,7 +67,8 @@ function Panel({ id, size, diagram, code, line, onChange, onClose }: PanelProps)
         <CanvasButton
           label="Download the code"
           onClick={() => {
-            saveCode(settings.title || name, draft);
+            const code = new Blob([draft], { type: "text/plain" });
+            void saveFile(code, `${settings.title || name}.txt`);
           }}
         >
           <Download />

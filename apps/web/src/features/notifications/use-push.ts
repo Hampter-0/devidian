@@ -1,13 +1,16 @@
 import type { PushPage } from "@devidian/shared";
 import { useState } from "react";
 import { showToast } from "../../components/ui/toasts.js";
+import { isAndroidApp } from "../../lib/android-app.js";
 import { getPush, sendTestPush } from "./push.api.js";
 import { pushSupport, turnOffPush, turnOnPush } from "./push-device.js";
 
-// Push in this browser, for the settings.
+const NOT_ALLOWED = "Allow notifications for Devidian in the settings of your phone first.";
+
+// Push on this device, for the settings.
 export function usePush(userId: string, initial: PushPage) {
   const [page, setPage] = useState(initial);
-  const [support, setSupport] = useState(pushSupport);
+  const [support, setSupport] = useState(() => pushSupport(initial));
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string>();
 
@@ -19,14 +22,18 @@ export function usePush(userId: string, initial: PushPage) {
     } catch {
       setProblem(message);
     }
-    setSupport(pushSupport());
+    setSupport(pushSupport(page));
     setBusy(false);
   }
 
   async function turn(on: boolean) {
     if (!on) {
       await turnOffPush();
-    } else if (!(await turnOnPush(userId, page.publicKey))) {
+    } else if (!(await turnOnPush(userId, page))) {
+      // A browser that was refused says so by itself.
+      if (isAndroidApp()) {
+        setProblem(NOT_ALLOWED);
+      }
       return;
     }
     setPage(await getPush());

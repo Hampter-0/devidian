@@ -90,6 +90,7 @@ export function createNotifications(db: Database, parts: NotificationsParts) {
         write,
         send: sendPush,
         publicKey: createVapid(env).publicKey,
+        firebase: env.FIREBASE_ANDROID_CONFIG ?? null,
         appUrl: env.APP_URL,
         workspaceName: async () => (await workspace.get()).name,
         onError: (error) => {

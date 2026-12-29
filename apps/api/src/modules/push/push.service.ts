@@ -1,4 +1,10 @@
-import type { AddPushDeviceInput, PushMessage, PushPage, SessionUser } from "@devidian/shared";
+import type {
+  AddPushDeviceInput,
+  FirebaseApp,
+  PushMessage,
+  PushPage,
+  SessionUser,
+} from "@devidian/shared";
 import type { NotificationRow } from "../inbox/inbox-rows.js";
 import { clockIn } from "../notifications/clock.js";
 import type { WriteNotifications } from "../notifications/notification-content.js";
@@ -29,6 +35,7 @@ interface PushParts {
   write: WriteNotifications;
   send: SendPush;
   publicKey: string;
+  firebase: FirebaseApp | null;
   appUrl: string;
   workspaceName: () => Promise<string>;
   onError: (error: unknown) => void;
@@ -43,13 +50,12 @@ function isStillWanted({ item }: NotificationRow, { settings }: NotifiedPerson) 
 }
 
 export function createPushService(parts: PushParts): PushService {
-  const { repository, outbox, people, write, publicKey, appUrl } = parts;
+  const { repository, outbox, people, write, publicKey, firebase, appUrl } = parts;
 
   // Tells whether it arrived.
   async function deliver(device: PushDeviceRow, message: PushMessage) {
     try {
-      const { endpoint, keys } = device;
-      if ((await parts.send({ endpoint, keys }, message)) === "sent") {
+      if ((await parts.send(device.device, message)) === "sent") {
         return true;
       }
       await repository.remove(device.id);
@@ -87,6 +93,7 @@ export function createPushService(parts: PushParts): PushService {
       const devices = await repository.devices(actor.id);
       return {
         publicKey,
+        firebase,
         devices: devices.map((device) => {
           const { label, mobile } = describeDevice(device.userAgent);
           return { id: device.id, device: label, mobile, current: device.sessionId === sessionId };

@@ -67,6 +67,8 @@ Port 465 uses TLS from the start; other ports upgrade with STARTTLS when the ser
 
 Devidian can be installed as an app from the browser, and sends push notifications to phones and computers. There is nothing to set up, but `APP_URL` has to start with `https://` and the server needs to reach the push services of the browsers. Everyone turns push on for their own device under **Settings > Notifications**; on an iPhone or iPad, add Devidian to the home screen first.
 
+There is also an [Android app](apps/mobile/README.md) that works with any server. For push notifications in it, the server needs a free Firebase project.
+
 Attachments can be up to 100 MB each; set `MAX_UPLOAD_MB` in `.env` to change that. A reverse proxy in front of Devidian has a limit of its own (`client_max_body_size` in nginx) that needs to allow it too. Files are kept in the `devidian-data` volume, and backups in `devidian-backups`.
 
 To let people sign in with GitHub, create an OAuth App at <https://github.com/settings/developers> with the callback URL `<APP_URL>/api/auth/callback/github`, then set `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` in `.env`. GitHub sign-in only works for people who already have an account: their verified GitHub email must match, or they link GitHub under Settings.

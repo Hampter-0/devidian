@@ -1,0 +1,12 @@
+{
+  "appId": "nl.devidian.app",
+  "appName": "Devidian",
+  "webDir": "www",
+  "backgroundColor": "#1c1c1c",
+  "appendUserAgent": "DevidianApp/1",
+  "plugins": {
+    "SystemBars": {
+      "style": "DARK"
+    }
+  }
+}

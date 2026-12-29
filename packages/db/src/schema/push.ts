@@ -13,10 +13,11 @@ export const pushDevice = pgTable(
     sessionId: uuid()
       .notNull()
       .references(() => session.id, { onDelete: "cascade" }),
+    // Of a browser its address, of the Android app its token.
     endpoint: text().notNull().unique(),
-    // The keys of the browser, to encrypt with.
-    p256dh: text().notNull(),
-    auth: text().notNull(),
+    // The keys of the browser, to encrypt with. The app has none.
+    p256dh: text(),
+    auth: text(),
     ...timestamps(),
   },
   (table) => [index().on(table.userId), index().on(table.sessionId)],

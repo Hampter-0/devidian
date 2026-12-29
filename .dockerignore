@@ -3,6 +3,7 @@
 **/coverage
 **/.vite
 **/*.tsbuildinfo
+apps/mobile/android
 *.log
 
 .git

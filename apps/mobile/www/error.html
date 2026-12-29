@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>No connection</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        min-height: 100vh;
+        margin: 0;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 12px;
+        padding: 24px;
+        background: #1c1c1c;
+        color: #e6e6e6;
+        font:
+          15px/1.5 system-ui,
+          sans-serif;
+        text-align: center;
+      }
+      h1 {
+        margin: 0;
+        font-size: 20px;
+      }
+      p {
+        max-width: 320px;
+        margin: 0;
+        color: #a3a3a3;
+      }
+      button {
+        width: 100%;
+        min-height: 44px;
+        padding: 9px 16px;
+        border: 0;
+        border-radius: 8px;
+        background: #7c5cff;
+        color: #fff;
+        font: inherit;
+      }
+      button:disabled {
+        opacity: 0.6;
+      }
+      button {
+        width: auto;
+        margin-top: 8px;
+      }
+      .other {
+        margin: 0;
+        background: none;
+        color: #a3a3a3;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>No connection</h1>
+    <p>The server can't be reached right now.</p>
+    <button onclick="retry()">Try again</button>
+    <button class="other" onclick="leave()">Use another server</button>
+    <script>
+      const { nativePromise, nativeCallback } = window.Capacitor;
+      const button = document.querySelector("button");
+
+      function retry() {
+        button.disabled = true;
+        button.textContent = "Connecting…";
+        void nativePromise("Devidian", "openServer", {});
+      }
+
+      const leave = () => nativePromise("Devidian", "leaveServer", {});
+      addEventListener("online", retry);
+      nativeCallback("App", "addListener", { eventName: "backButton" }, () => {
+        void nativePromise("App", "minimizeApp", {});
+      });
+    </script>
+  </body>
+</html>

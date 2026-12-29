@@ -12,6 +12,7 @@ export default tseslint.config(
       "**/node_modules/**",
       "brand/**",
       "public/**",
+      "apps/mobile/android/**",
       "**/routeTree.gen.ts",
     ],
   },
@@ -49,6 +50,10 @@ export default tseslint.config(
         { argsIgnorePattern: "^_", varsIgnorePattern: "^_" },
       ],
     },
+  },
+  {
+    files: ["apps/mobile/www/**/*.js"],
+    languageOptions: { globals: { ...globals.browser } },
   },
   {
     files: ["apps/web/src/**/*.{ts,tsx}"],

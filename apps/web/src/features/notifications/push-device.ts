@@ -1,14 +1,25 @@
-import { addPushDeviceSchema } from "@devidian/shared";
+import type { AddPushDeviceInput, PushPage } from "@devidian/shared";
+import { isAndroidApp } from "../../lib/android-app.js";
 import { isAppleMobile, isInstalled } from "../../lib/install-app.js";
 import { serviceWorkers } from "../../lib/service-worker.js";
 import { getPush, removePushDevice, savePushDevice } from "./push.api.js";
+import { browserDevice, clearInBrowser, forgetBrowser, listenInBrowser } from "./push-browser.js";
 
-// Who wants push in this browser, so it comes back after signing in again.
+// Who wants push on this device, so it comes back after signing in again.
 const WANTED_BY = "devidian-push";
 
-export type PushSupport = "yes" | "install-first" | "blocked" | "no";
+export type PushSupport = "yes" | "install-first" | "blocked" | "no" | "no-firebase";
+type PushKeys = Pick<PushPage, "publicKey" | "firebase">;
 
-export function pushSupport(): PushSupport {
+const inApp = () => import("./push-app.js");
+
+export function pushSupport({ firebase }: Pick<PushPage, "firebase">): PushSupport {
+  if (isAndroidApp()) {
+    if (firebase) {
+      return "yes";
+    }
+    return "no-firebase";
+  }
   // On iPhones and iPads only an app on the home screen can have it.
   if (isAppleMobile() && !isInstalled()) {
     return "install-first";
@@ -22,58 +33,70 @@ export function pushSupport(): PushSupport {
   return "yes";
 }
 
-function sameKey(subscription: PushSubscription, publicKey: string) {
-  const key = subscription.options.applicationServerKey;
-  if (!key) {
-    return false;
+async function mayPush(ask: boolean) {
+  if (isAndroidApp()) {
+    return (await inApp()).mayPushInApp(ask);
   }
-  const text = btoa(String.fromCharCode(...new Uint8Array(key)));
-  return text.replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "") === publicKey;
+  if (ask) {
+    return (await Notification.requestPermission()) === "granted";
+  }
+  return Notification.permission === "granted";
 }
 
-async function subscribe(publicKey: string) {
-  const registration = await serviceWorkers()?.ready;
-  if (!registration) {
-    throw new Error("There is no service worker");
+async function thisDevice({ publicKey, firebase }: PushKeys): Promise<AddPushDeviceInput> {
+  if (isAndroidApp() && firebase) {
+    return (await inApp()).appDevice(firebase);
   }
-  const current = await registration.pushManager.getSubscription();
-  if (current && sameKey(current, publicKey)) {
-    return current;
-  }
-  // From before the server got another secret.
-  await current?.unsubscribe();
-  return registration.pushManager.subscribe({
-    userVisibleOnly: true,
-    applicationServerKey: publicKey,
-  });
+  return browserDevice(publicKey);
 }
 
-async function register(userId: string, publicKey: string) {
-  const subscription = await subscribe(publicKey);
-  await savePushDevice(addPushDeviceSchema.parse(subscription.toJSON()));
+async function register(userId: string, keys: PushKeys) {
+  await savePushDevice(await thisDevice(keys));
   localStorage.setItem(WANTED_BY, userId);
 }
 
 // False when they don't allow it.
-export async function turnOnPush(userId: string, publicKey: string) {
-  if ((await Notification.requestPermission()) !== "granted") {
+export async function turnOnPush(userId: string, keys: PushKeys) {
+  if (!(await mayPush(true))) {
     return false;
   }
-  await register(userId, publicKey);
+  await register(userId, keys);
   return true;
 }
 
 export async function turnOffPush() {
   localStorage.removeItem(WANTED_BY);
   await removePushDevice();
-  const registration = await serviceWorkers()?.getRegistration();
-  const subscription = await registration?.pushManager.getSubscription();
-  await subscription?.unsubscribe();
+  if (isAndroidApp()) {
+    await (await inApp()).forgetApp();
+    return;
+  }
+  await forgetBrowser();
 }
 
 export async function renewPush(userId: string) {
-  const wanted = localStorage.getItem(WANTED_BY) === userId && pushSupport() === "yes";
-  if (wanted && Notification.permission === "granted") {
-    await register(userId, (await getPush()).publicKey);
+  if (localStorage.getItem(WANTED_BY) !== userId) {
+    return;
   }
+  const page = await getPush();
+  if (pushSupport(page) === "yes" && (await mayPush(false))) {
+    await register(userId, page);
+  }
+}
+
+// What is in the inbox doesn't have to stay on the screen of the device too.
+export async function clearShown() {
+  if (isAndroidApp()) {
+    await (await inApp()).clearInApp();
+    return;
+  }
+  await clearInBrowser();
+}
+
+// Tells what someone clicks on. Returns how to stop.
+export async function listenToPush(open: (message: unknown) => void) {
+  if (isAndroidApp()) {
+    return (await inApp()).listenInApp(open);
+  }
+  return listenInBrowser(open);
 }

@@ -1,23 +1,11 @@
 import { useRouter } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { z } from "zod";
-import { serviceWorkers } from "../../lib/service-worker.js";
-import { renewPush } from "./push-device.js";
+import { clearShown, listenToPush, renewPush } from "./push-device.js";
 
 const openSchema = z.object({ type: z.literal("open"), path: z.string().startsWith("/") });
 
-// What is in the inbox doesn't have to stay on the screen of the device too.
-async function clearShown() {
-  if (document.visibilityState !== "visible") {
-    return;
-  }
-  const registration = await serviceWorkers()?.getRegistration();
-  for (const notification of (await registration?.getNotifications()) ?? []) {
-    notification.close();
-  }
-}
-
-// Keeps push working in this browser, and opens what someone clicks on.
+// Keeps push working on this device, and opens what someone clicks on.
 export function usePushMessages(userId: string) {
   const router = useRouter();
 
@@ -28,23 +16,24 @@ export function usePushMessages(userId: string) {
   }, [userId]);
 
   useEffect(() => {
-    const workers = serviceWorkers();
-    if (!workers) {
-      return;
-    }
-    const open = (event: MessageEvent) => {
-      const message = openSchema.safeParse(event.data);
+    const clear = () => {
+      if (document.visibilityState === "visible") {
+        void clearShown();
+      }
+    };
+    clear();
+    document.addEventListener("visibilitychange", clear);
+    const listening = listenToPush((data) => {
+      const message = openSchema.safeParse(data);
       if (message.success) {
         router.history.push(message.data.path);
       }
-    };
-    const clear = () => void clearShown();
-    clear();
-    workers.addEventListener("message", open);
-    document.addEventListener("visibilitychange", clear);
+    });
     return () => {
-      workers.removeEventListener("message", open);
       document.removeEventListener("visibilitychange", clear);
+      void listening.then((stop) => {
+        stop();
+      });
     };
   }, [router]);
 }

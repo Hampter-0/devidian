@@ -694,8 +694,12 @@ export {
 } from "./polls.js";
 export {
   addPushDeviceSchema,
+  firebaseAppSchema,
   pushPageSchema,
   type AddPushDeviceInput,
+  type AppDevice,
+  type BrowserDevice,
+  type FirebaseApp,
   type PushDevice,
   type PushMessage,
   type PushPage,
