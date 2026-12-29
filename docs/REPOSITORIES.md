@@ -8,7 +8,7 @@ An owner or admin connects GitHub once, under **Settings > Integrations**. GitHu
 
 After that, owners and admins connect a repository in the settings of a project. Members can't, because the app may see private repositories that aren't meant for them.
 
-The app can also write to code and pull requests. Devidian only reads for now; the permission is there so you don't have to approve the app again later.
+The app itself only reads. It can also write to code and pull requests, so that people can do that with [their own account](#reviewing-merging-and-creating-branches).
 
 ## GitLab
 
@@ -18,6 +18,17 @@ Any member of a project can connect a repository on gitlab.com or your own GitLa
 - with the role Maintainer and the scope `api`, Devidian adds a webhook so changes show up right away.
 
 A GitLab inside your own network has to be named in `ALLOWED_PRIVATE_HOSTS`, as the server doesn't send to private addresses otherwise.
+
+## Reviewing, merging and creating branches
+
+Open a pull request under **Code** to read its description, comments, checks and changes, review it line by line and merge it. **Create branch** on a task makes a branch named after it.
+
+Everyone does this with their own account, so GitHub or GitLab decides what each person may see and do, and shows their name with it. Without an account you only see the title and state of a pull request.
+
+- **GitHub:** the button takes you to GitHub to say yes, and back. The app has to be installed on the repository.
+- **GitLab:** make a [personal access token](https://docs.gitlab.com/user/profile/personal_access_tokens/) with the scope `api`. It is sent to the GitLab of that repository only.
+
+Comments on lines stay on your device until you send the review. GitLab has no way to ask for changes from outside; leave a comment there instead. You can disconnect your accounts under **Settings > Account**.
 
 ## Moving tasks along
 

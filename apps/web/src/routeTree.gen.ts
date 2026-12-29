@@ -64,6 +64,7 @@ import { Route as AppProjectsKeyVaultRouteImport } from './routes/_app/projects.
 import { Route as AppVaultSharedIndexRouteImport } from './routes/_app/vault.shared.index'
 import { Route as AppVaultSharedIdRouteImport } from './routes/_app/vault.shared.$id'
 import { Route as AppVaultTeamsIdRouteImport } from './routes/_app/vault.teams.$id'
+import { Route as AppProjectsKeyCodeRepositoryIdNumberRouteImport } from './routes/_app/projects.$key.code_.$repositoryId.$number'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -340,6 +341,12 @@ const AppVaultTeamsIdRoute = AppVaultTeamsIdRouteImport.update({
   path: '/teams/$id',
   getParentRoute: () => AppVaultRoute,
 } as any)
+const AppProjectsKeyCodeRepositoryIdNumberRoute =
+  AppProjectsKeyCodeRepositoryIdNumberRouteImport.update({
+    id: '/code_/$repositoryId/$number',
+    path: '/code/$repositoryId/$number',
+    getParentRoute: () => AppProjectsKeyRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
@@ -396,6 +403,7 @@ export interface FileRoutesByFullPath {
   '/vault/teams/$id': typeof AppVaultTeamsIdRoute
   '/projects/$key/': typeof AppProjectsKeyIndexRoute
   '/vault/shared/': typeof AppVaultSharedIndexRoute
+  '/projects/$key/code/$repositoryId/$number': typeof AppProjectsKeyCodeRepositoryIdNumberRoute
 }
 export interface FileRoutesByTo {
   '/choose-password': typeof ChoosePasswordRoute
@@ -446,6 +454,7 @@ export interface FileRoutesByTo {
   '/vault/teams/$id': typeof AppVaultTeamsIdRoute
   '/projects/$key': typeof AppProjectsKeyIndexRoute
   '/vault/shared': typeof AppVaultSharedIndexRoute
+  '/projects/$key/code/$repositoryId/$number': typeof AppProjectsKeyCodeRepositoryIdNumberRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -504,6 +513,7 @@ export interface FileRoutesById {
   '/_app/vault/teams/$id': typeof AppVaultTeamsIdRoute
   '/_app/projects/$key/': typeof AppProjectsKeyIndexRoute
   '/_app/vault/shared/': typeof AppVaultSharedIndexRoute
+  '/_app/projects/$key/code_/$repositoryId/$number': typeof AppProjectsKeyCodeRepositoryIdNumberRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -562,6 +572,7 @@ export interface FileRouteTypes {
     | '/vault/teams/$id'
     | '/projects/$key/'
     | '/vault/shared/'
+    | '/projects/$key/code/$repositoryId/$number'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/choose-password'
@@ -612,6 +623,7 @@ export interface FileRouteTypes {
     | '/vault/teams/$id'
     | '/projects/$key'
     | '/vault/shared'
+    | '/projects/$key/code/$repositoryId/$number'
   id:
     | '__root__'
     | '/_app'
@@ -669,6 +681,7 @@ export interface FileRouteTypes {
     | '/_app/vault/teams/$id'
     | '/_app/projects/$key/'
     | '/_app/vault/shared/'
+    | '/_app/projects/$key/code_/$repositoryId/$number'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -1069,6 +1082,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppVaultTeamsIdRouteImport
       parentRoute: typeof AppVaultRoute
     }
+    '/_app/projects/$key/code_/$repositoryId/$number': {
+      id: '/_app/projects/$key/code_/$repositoryId/$number'
+      path: '/code/$repositoryId/$number'
+      fullPath: '/projects/$key/code/$repositoryId/$number'
+      preLoaderRoute: typeof AppProjectsKeyCodeRepositoryIdNumberRouteImport
+      parentRoute: typeof AppProjectsKeyRoute
+    }
   }
 }
 
@@ -1179,6 +1199,7 @@ interface AppProjectsKeyRouteChildren {
   AppProjectsKeyTimelineRoute: typeof AppProjectsKeyTimelineRoute
   AppProjectsKeyVaultRoute: typeof AppProjectsKeyVaultRoute
   AppProjectsKeyIndexRoute: typeof AppProjectsKeyIndexRoute
+  AppProjectsKeyCodeRepositoryIdNumberRoute: typeof AppProjectsKeyCodeRepositoryIdNumberRoute
 }
 
 const AppProjectsKeyRouteChildren: AppProjectsKeyRouteChildren = {
@@ -1195,6 +1216,8 @@ const AppProjectsKeyRouteChildren: AppProjectsKeyRouteChildren = {
   AppProjectsKeyTimelineRoute: AppProjectsKeyTimelineRoute,
   AppProjectsKeyVaultRoute: AppProjectsKeyVaultRoute,
   AppProjectsKeyIndexRoute: AppProjectsKeyIndexRoute,
+  AppProjectsKeyCodeRepositoryIdNumberRoute:
+    AppProjectsKeyCodeRepositoryIdNumberRoute,
 }
 
 const AppProjectsKeyRouteWithChildren = AppProjectsKeyRoute._addFileChildren(

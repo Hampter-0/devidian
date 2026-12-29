@@ -76,7 +76,7 @@ export function CodePage({ projectKey, code }: CodePageProps) {
             </Alert>
           ),
       )}
-      {tab === "pulls" && <PullList code={code} />}
+      {tab === "pulls" && <PullList projectKey={projectKey} code={code} />}
       {tab === "branches" && <BranchList code={code} />}
       {tab === "commits" && <CommitsTab projectKey={projectKey} code={code} />}
     </div>

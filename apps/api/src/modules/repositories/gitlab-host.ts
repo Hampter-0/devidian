@@ -58,7 +58,10 @@ const mergeRequestSchema = z.object({
   source_project_id: z.number().nullable(),
   target_project_id: z.number(),
   sha: z.string().nullable(),
-  author: z.object({ name: z.string(), avatar_url: z.string().nullable() }).nullable(),
+  author: z
+    .object({ id: z.number(), name: z.string(), avatar_url: z.string().nullable() })
+    .nullable(),
+  merge_user: z.object({ id: z.number() }).nullish(),
   created_at: date,
   merged_at: date.nullable(),
   updated_at: date,
@@ -69,7 +72,7 @@ const pipelinesSchema = z.array(z.object({ sha: z.string(), ref: z.string(), sta
 const MOST_ASKED = 20;
 const FAILED = ["failed", "canceled", "canceling"];
 
-function checksOf(status: string | undefined): RepoChecks | null {
+export function checksOfPipeline(status: string | undefined): RepoChecks | null {
   if (status === undefined || status === "skipped") {
     return null;
   }
@@ -191,8 +194,11 @@ export function createGitlabHost(ask: AskHost, { host, project, token }: GitlabP
           target: request.target_branch,
           fromOutside: request.source_project_id !== request.target_project_id,
           author: author && { name: author.name, image: author.avatar_url },
-          accountIds: { opened: null, merged: null },
-          checks: checksOf(running.get(request.iid)),
+          accountIds: {
+            opened: author?.id.toString() ?? null,
+            merged: request.merge_user?.id.toString() ?? null,
+          },
+          checks: checksOfPipeline(running.get(request.iid)),
           review: null,
           createdAt: new Date(request.created_at),
           mergedAt: dateOrNull(request.merged_at),
@@ -205,7 +211,7 @@ export function createGitlabHost(ask: AskHost, { host, project, token }: GitlabP
         branches: branches.map(({ name, web_url, commit }) => ({
           name,
           url: web_url,
-          checks: checksOf(pipelines.find(({ sha }) => sha === commit.id)?.status),
+          checks: checksOfPipeline(pipelines.find(({ sha }) => sha === commit.id)?.status),
           title: commit.title,
           author: commit.author_name,
           committedAt: new Date(commit.committed_date),

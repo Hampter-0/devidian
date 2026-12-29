@@ -1,5 +1,6 @@
 import { generateKeyPairSync } from "node:crypto";
 import { vi } from "vitest";
+import { fakeGithubPerson } from "./fake-github-person.js";
 
 const { privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
 export const GITHUB_HOOK_SECRET = "hook-hampter";
@@ -50,7 +51,12 @@ function toNode({ number, branch, state, by }: FakePull) {
 
 // GitHub as an app sees it. Everything but its API goes to the real fetch.
 export function fakeGithubApp() {
-  const github = { branches: ["main"], pulls: [] as FakePull[], asked: [] as string[] };
+  const github = {
+    branches: ["main"],
+    pulls: [] as FakePull[],
+    asked: [] as string[],
+    person: fakeGithubPerson(),
+  };
 
   function repositoryNode() {
     return {
@@ -101,6 +107,10 @@ export function fakeGithubApp() {
   const realFetch = globalThis.fetch;
   vi.spyOn(globalThis, "fetch").mockImplementation((input, init) => {
     const { url } = new Request(input);
+    const asPerson = github.person.answer(url, init);
+    if (asPerson) {
+      return Promise.resolve(asPerson);
+    }
     if (!url.startsWith("https://api.github.com/")) {
       return realFetch(input, init);
     }

@@ -7,13 +7,14 @@ export const repoChecksSchema = z.enum(["passed", "failed", "running"]);
 export const pullStateSchema = z.enum(["draft", "open", "merged", "closed"]);
 export const pullReviewSchema = z.enum(["approved", "changes_requested", "needed"]);
 
-const repoPersonSchema = z.object({
+export const repoPersonSchema = z.object({
   name: z.string(),
   image: z.string().nullable(),
 });
 
 export const repositorySchema = z.object({
   id: z.string(),
+  projectKey: z.string(),
   provider: repoProviderSchema,
   // Its name with the owner or group in front, such as "hampter/seeds".
   path: z.string(),

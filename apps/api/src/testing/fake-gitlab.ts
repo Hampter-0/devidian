@@ -1,4 +1,5 @@
 import type { SafeRequest } from "../network/safe-request.js";
+import { answerJohn, JOHNS_TOKEN } from "./fake-gitlab-person.js";
 
 export const GITLAB_TOKEN = "glpat-hampter";
 const PROJECT = "https://gitlab.example.com/hampter/seeds";
@@ -56,7 +57,7 @@ export function fakeGitlab() {
       source_project_id: source,
       target_project_id: 7,
       sha: HEAD,
-      author: { name: "Jane Doe", avatar_url: null },
+      author: { id: 1, name: "Jane Doe", avatar_url: null },
       created_at: created,
       updated_at: now,
       merged_at: mergedAt,
@@ -97,6 +98,9 @@ export function fakeGitlab() {
     const answer = answerTo(path);
     if (project.down) {
       return Promise.resolve({ status: project.down, text: "" });
+    }
+    if (request.headers?.["private-token"] === JOHNS_TOKEN) {
+      return Promise.resolve(answerJohn(request));
     }
     if (request.headers?.["private-token"] !== GITLAB_TOKEN) {
       return Promise.resolve({ status: 401, text: "" });
