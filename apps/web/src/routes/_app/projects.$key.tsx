@@ -27,6 +27,7 @@ function ProjectLayout() {
     { to: "/projects/$key/decisions", params, label: "Decisions" },
     { to: "/projects/$key/vault", params, label: "Vault" },
     { to: "/projects/$key/chat", params, label: "Chat" },
+    { to: "/projects/$key/code", params, label: "Code" },
     { to: "/projects/$key/planning", params, label: "Planning" },
     { to: "/projects/$key/settings", params, label: "Settings" },
   ];

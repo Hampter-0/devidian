@@ -12,6 +12,14 @@ export class ApiError extends Error {
   }
 }
 
+// What to tell someone about it. Errors of the server itself say nothing they can use.
+export function reasonOf(error: unknown) {
+  if (error instanceof ApiError && error.status < 500) {
+    return error.message;
+  }
+  return "Something went wrong. Try again.";
+}
+
 interface ErrorBody {
   message?: string;
   code?: string;

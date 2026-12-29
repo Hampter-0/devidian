@@ -21,6 +21,8 @@ export const STORY_KINDS = [
   "merged",
   "attached",
   "sprint",
+  "pull_opened",
+  "pull_merged",
 ] as const;
 export const storyKindSchema = z.enum(STORY_KINDS);
 

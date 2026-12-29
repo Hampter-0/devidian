@@ -25,7 +25,7 @@ const WORK = [
 const LOOKUPS = ["/api/workspace", "/api/members", "/api/teams", "/api/project-roles"];
 
 // Who can see something, and where it is sent.
-const CLOSED = /\/(access|shares|webhooks)(\/|$)/;
+const CLOSED = /\/(access|shares|webhooks|repositories)(\/|$)/;
 
 const READS = new Set(["GET", "HEAD"]);
 

@@ -2,7 +2,7 @@ import type { Story, Task } from "@devidian/shared";
 import { ArrowDownUp } from "lucide-react";
 import { useEffect, useState } from "react";
 import { cn } from "../../../lib/cn.js";
-import { storyText } from "../story-text.js";
+import { storyName, storyText } from "../story-text.js";
 import { useTaskListContext } from "../task-list-context.js";
 import type { Stories } from "../use-stories.js";
 import { ActivityEvent } from "./ActivityEvent.js";
@@ -120,7 +120,7 @@ export function TaskActivity({ task, stories }: { task: Task; stories: Stories }
               />
             );
           }
-          const name = story.author?.name ?? "Someone";
+          const name = storyName(story);
           return (
             <ActivityEvent
               key={story.id}

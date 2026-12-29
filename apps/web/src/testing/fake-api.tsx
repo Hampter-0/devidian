@@ -39,6 +39,7 @@ import { searchResponse } from "./fake-search.js";
 import { rolesResponse, type FakeRolesState } from "./fake-roles.js";
 import { viewsResponse, type FakeViewsState } from "./fake-views.js";
 import { apiTokensResponse, type FakeApiTokensState } from "./fake-api-tokens.js";
+import { codeResponse, fakeCodeState, type FakeCodeState } from "./fake-code.js";
 import { fakeWebhooksState, webhooksResponse, type FakeWebhooksState } from "./fake-webhooks.js";
 import { teamsResponse, type FakeTeamsState } from "./fake-teams.js";
 
@@ -69,6 +70,7 @@ interface FakeApiState
     FakeNotificationSettingsState,
     FakePushState,
     FakeApiTokensState,
+    FakeCodeState,
     FakeWebhooksState {
   setupRequired: boolean;
   signedIn: boolean;
@@ -151,6 +153,7 @@ function respond(state: FakeApiState, url: string, method: string, body: unknown
     notificationSettingsResponse(state, url, method, body) ??
     pushResponse(state, url, method, body) ??
     apiTokensResponse(state, url, method, body) ??
+    codeResponse(state, url, method, body) ??
     webhooksResponse(state, me, url, method, body) ??
     calendarFeedResponse(state, url, method, body) ??
     membersResponse(state, url, method, body) ??
@@ -256,6 +259,7 @@ export function installFakeApi(initial: Partial<Omit<FakeApiState, "requests">> 
     ...fakeNotificationSettingsState(),
     ...fakePushState(),
     apiTokens: [],
+    ...fakeCodeState(),
     ...fakeWebhooksState(),
     teams: [],
     projects: [],

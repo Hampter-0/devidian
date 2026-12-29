@@ -12,6 +12,8 @@ import { registerHealthRoutes } from "./modules/health/health.routes.js";
 import { registerInvitesRoutes } from "./modules/members/invites.routes.js";
 import { registerMcpRoutes } from "./modules/mcp/mcp.routes.js";
 import { registerMembersRoutes } from "./modules/members/members.routes.js";
+import { registerRepoEventsRoutes } from "./modules/repositories/repo-events.routes.js";
+import { registerRepositoriesRoutes } from "./modules/repositories/repositories.routes.js";
 import { registerSessionsRoutes } from "./modules/sessions/sessions.routes.js";
 import { registerSetupRoutes } from "./modules/setup/setup.routes.js";
 import { registerProjectsRoutes } from "./modules/projects/projects.routes.js";
@@ -96,6 +98,8 @@ export async function buildServer(
   registerMyTasksRoutes(app, services.myTasks, services.auth);
   registerViewsRoutes(app, services.views, services.auth);
   registerWebhooksRoutes(app, services.webhooks, services.auth);
+  registerRepositoriesRoutes(app, services);
+  registerRepoEventsRoutes(app, { ...services, store: services.repositoriesStore });
   registerApiTokensRoutes(app, services.apiTokens, services.auth);
   registerMcpRoutes(app, { auth: services.auth, appUrl: env.APP_URL });
   registerProjectRolesRoutes(app, services.projectRoles, services.auth);

@@ -1,7 +1,7 @@
 import { createServer, type IncomingMessage } from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterEach, beforeEach, expect, it } from "vitest";
-import { isPublicAddress } from "./public-address.js";
+import { isPublicAddress } from "../../network/public-address.js";
 import { createSendWebhook } from "./webhook-sender.js";
 
 let port: number;

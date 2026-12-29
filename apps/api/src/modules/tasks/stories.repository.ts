@@ -23,7 +23,8 @@ export interface StoriesRepository {
   list: (taskId: string) => Promise<Story[]>;
   add: (
     taskId: string,
-    authorId: string,
+    // Null for what didn't come from a person here.
+    authorId: string | null,
     kind: StoryKind,
     text?: string,
     parentId?: string,

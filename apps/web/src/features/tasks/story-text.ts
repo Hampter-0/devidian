@@ -44,7 +44,17 @@ const TEXTS: Record<EventKind, (text: string) => string> = {
     `set the approval to ${APPROVAL_LABELS[answer as Task["approval"]].toLowerCase()}`,
   attached: (name) => `added ${name}`,
   merged: (title) => `merged this into “${title}”`,
+  pull_opened: (pull) => `${pull} opened`,
+  pull_merged: (pull) => `${pull} was merged`,
 };
+
+// Pull requests come from elsewhere, so there isn't always a person here to name.
+export function storyName({ kind, author }: Story) {
+  if (kind === "pull_opened" || kind === "pull_merged") {
+    return "Pull request";
+  }
+  return author?.name ?? "Someone";
+}
 
 export function storyText(story: Story) {
   if (story.kind === "comment") {

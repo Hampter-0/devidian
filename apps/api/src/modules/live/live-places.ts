@@ -72,7 +72,7 @@ function projectPlaces({ route, params }: Write, key: string) {
   if (route.startsWith("/api/projects/:key/stickies")) {
     return boardPlaces(route, project, key, params.id);
   }
-  if (/^\/api\/projects\/:key\/(meetings|decisions)/.test(route)) {
+  if (/^\/api\/projects\/:key\/(meetings|decisions|repositories)/.test(route)) {
     return [project];
   }
   if (PROJECT_ITSELF.includes(route)) {

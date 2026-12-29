@@ -71,6 +71,8 @@ Devidian can be installed as an app from the browser, and sends push notificatio
 
 AI assistants can [work with your tasks and notes](docs/API.md) over MCP, and scripts over the API, with a token from **Settings > Integrations**. Without a token nothing is shared with anyone.
 
+Projects can [show branches, pull requests and checks](docs/REPOSITORIES.md) from GitHub and GitLab, and move tasks along with them.
+
 There is also an [Android app](apps/mobile/README.md) that works with any server. For push notifications in it, the server needs a free Firebase project.
 
 Attachments can be up to 100 MB each; set `MAX_UPLOAD_MB` in `.env` to change that. A reverse proxy in front of Devidian has a limit of its own (`client_max_body_size` in nginx) that needs to allow it too. Files are kept in the `devidian-data` volume, and backups in `devidian-backups`.

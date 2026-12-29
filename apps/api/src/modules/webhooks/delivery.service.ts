@@ -4,7 +4,7 @@ import type {
   DeliveryResult,
   QueuedDelivery,
 } from "./deliveries.repository.js";
-import { PrivateAddressError } from "./public-address.js";
+import { PrivateAddressError } from "../../network/public-address.js";
 import { bodyFor } from "./webhook-body.js";
 import type { SendWebhook } from "./webhook-sender.js";
 import { signedHeaders } from "./webhook-signature.js";

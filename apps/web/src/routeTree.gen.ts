@@ -52,6 +52,7 @@ import { Route as AppProjectsKeyIndexRouteImport } from './routes/_app/projects.
 import { Route as AppProjectsKeyBoardRouteImport } from './routes/_app/projects.$key.board'
 import { Route as AppProjectsKeyCalendarRouteImport } from './routes/_app/projects.$key.calendar'
 import { Route as AppProjectsKeyChatRouteImport } from './routes/_app/projects.$key.chat'
+import { Route as AppProjectsKeyCodeRouteImport } from './routes/_app/projects.$key.code'
 import { Route as AppProjectsKeyDecisionsRouteImport } from './routes/_app/projects.$key.decisions'
 import { Route as AppProjectsKeyListRouteImport } from './routes/_app/projects.$key.list'
 import { Route as AppProjectsKeyPlanningRouteImport } from './routes/_app/projects.$key.planning'
@@ -279,6 +280,11 @@ const AppProjectsKeyChatRoute = AppProjectsKeyChatRouteImport.update({
   path: '/chat',
   getParentRoute: () => AppProjectsKeyRoute,
 } as any)
+const AppProjectsKeyCodeRoute = AppProjectsKeyCodeRouteImport.update({
+  id: '/code',
+  path: '/code',
+  getParentRoute: () => AppProjectsKeyRoute,
+} as any)
 const AppProjectsKeyDecisionsRoute = AppProjectsKeyDecisionsRouteImport.update({
   id: '/decisions',
   path: '/decisions',
@@ -377,6 +383,7 @@ export interface FileRoutesByFullPath {
   '/projects/$key/board': typeof AppProjectsKeyBoardRoute
   '/projects/$key/calendar': typeof AppProjectsKeyCalendarRoute
   '/projects/$key/chat': typeof AppProjectsKeyChatRoute
+  '/projects/$key/code': typeof AppProjectsKeyCodeRoute
   '/projects/$key/decisions': typeof AppProjectsKeyDecisionsRoute
   '/projects/$key/list': typeof AppProjectsKeyListRoute
   '/projects/$key/planning': typeof AppProjectsKeyPlanningRoute
@@ -426,6 +433,7 @@ export interface FileRoutesByTo {
   '/projects/$key/board': typeof AppProjectsKeyBoardRoute
   '/projects/$key/calendar': typeof AppProjectsKeyCalendarRoute
   '/projects/$key/chat': typeof AppProjectsKeyChatRoute
+  '/projects/$key/code': typeof AppProjectsKeyCodeRoute
   '/projects/$key/decisions': typeof AppProjectsKeyDecisionsRoute
   '/projects/$key/list': typeof AppProjectsKeyListRoute
   '/projects/$key/planning': typeof AppProjectsKeyPlanningRoute
@@ -483,6 +491,7 @@ export interface FileRoutesById {
   '/_app/projects/$key/board': typeof AppProjectsKeyBoardRoute
   '/_app/projects/$key/calendar': typeof AppProjectsKeyCalendarRoute
   '/_app/projects/$key/chat': typeof AppProjectsKeyChatRoute
+  '/_app/projects/$key/code': typeof AppProjectsKeyCodeRoute
   '/_app/projects/$key/decisions': typeof AppProjectsKeyDecisionsRoute
   '/_app/projects/$key/list': typeof AppProjectsKeyListRoute
   '/_app/projects/$key/planning': typeof AppProjectsKeyPlanningRoute
@@ -540,6 +549,7 @@ export interface FileRouteTypes {
     | '/projects/$key/board'
     | '/projects/$key/calendar'
     | '/projects/$key/chat'
+    | '/projects/$key/code'
     | '/projects/$key/decisions'
     | '/projects/$key/list'
     | '/projects/$key/planning'
@@ -589,6 +599,7 @@ export interface FileRouteTypes {
     | '/projects/$key/board'
     | '/projects/$key/calendar'
     | '/projects/$key/chat'
+    | '/projects/$key/code'
     | '/projects/$key/decisions'
     | '/projects/$key/list'
     | '/projects/$key/planning'
@@ -645,6 +656,7 @@ export interface FileRouteTypes {
     | '/_app/projects/$key/board'
     | '/_app/projects/$key/calendar'
     | '/_app/projects/$key/chat'
+    | '/_app/projects/$key/code'
     | '/_app/projects/$key/decisions'
     | '/_app/projects/$key/list'
     | '/_app/projects/$key/planning'
@@ -973,6 +985,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppProjectsKeyChatRouteImport
       parentRoute: typeof AppProjectsKeyRoute
     }
+    '/_app/projects/$key/code': {
+      id: '/_app/projects/$key/code'
+      path: '/code'
+      fullPath: '/projects/$key/code'
+      preLoaderRoute: typeof AppProjectsKeyCodeRouteImport
+      parentRoute: typeof AppProjectsKeyRoute
+    }
     '/_app/projects/$key/decisions': {
       id: '/_app/projects/$key/decisions'
       path: '/decisions'
@@ -1150,6 +1169,7 @@ interface AppProjectsKeyRouteChildren {
   AppProjectsKeyBoardRoute: typeof AppProjectsKeyBoardRoute
   AppProjectsKeyCalendarRoute: typeof AppProjectsKeyCalendarRoute
   AppProjectsKeyChatRoute: typeof AppProjectsKeyChatRoute
+  AppProjectsKeyCodeRoute: typeof AppProjectsKeyCodeRoute
   AppProjectsKeyDecisionsRoute: typeof AppProjectsKeyDecisionsRoute
   AppProjectsKeyListRoute: typeof AppProjectsKeyListRoute
   AppProjectsKeyPlanningRoute: typeof AppProjectsKeyPlanningRoute
@@ -1165,6 +1185,7 @@ const AppProjectsKeyRouteChildren: AppProjectsKeyRouteChildren = {
   AppProjectsKeyBoardRoute: AppProjectsKeyBoardRoute,
   AppProjectsKeyCalendarRoute: AppProjectsKeyCalendarRoute,
   AppProjectsKeyChatRoute: AppProjectsKeyChatRoute,
+  AppProjectsKeyCodeRoute: AppProjectsKeyCodeRoute,
   AppProjectsKeyDecisionsRoute: AppProjectsKeyDecisionsRoute,
   AppProjectsKeyListRoute: AppProjectsKeyListRoute,
   AppProjectsKeyPlanningRoute: AppProjectsKeyPlanningRoute,
