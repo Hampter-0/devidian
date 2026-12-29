@@ -1,0 +1,14 @@
+# Certificates for these come from Let's Encrypt by themselves.
+app.example.com {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:3000
+}
+
+# Behind the proxy of Cloudflare, with a Cloudflare Origin Certificate.
+staging.example.com {
+	tls /certs/origin.pem /certs/origin.key
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:3001 {
+		header_up X-Forwarded-For {header.CF-Connecting-IP}
+	}
+}

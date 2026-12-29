@@ -5,7 +5,8 @@ name: devidian
 
 services:
   devidian:
-    image: devidian:local
+    # From source by default; docs/DEPLOY.md has the published ones.
+    image: ${DEVIDIAN_IMAGE:-devidian:local}
     build: .
     restart: unless-stopped
     environment:
@@ -29,7 +30,7 @@ services:
       BACKUPS_KEPT: ${BACKUPS_KEPT:-}
       LOG_LEVEL: ${LOG_LEVEL:-info}
     ports:
-      - "${DEVIDIAN_PORT:-3000}:3000"
+      - "${DEVIDIAN_BIND:-0.0.0.0}:${DEVIDIAN_PORT:-3000}:3000"
     volumes:
       - devidian-data:/app/data
       - devidian-backups:/app/backups
