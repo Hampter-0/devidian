@@ -13,6 +13,7 @@
     "@devidian/db": "workspace:*",
     "@devidian/shared": "workspace:*",
     "@fastify/static": "^11.0.0",
+    "@modelcontextprotocol/server": "^2.6.0",
     "better-auth": "^1.7.31",
     "fastify": "^5.12.10",
     "fflate": "^0.8.4",

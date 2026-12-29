@@ -2,12 +2,15 @@ import { fastify } from "fastify";
 import type { Env } from "./config/env.js";
 import { createLogger, type Logger } from "./config/logger.js";
 import { registerAccountRoutes } from "./modules/account/account.routes.js";
+import { registerApiTokensRoutes } from "./modules/api-tokens/api-tokens.routes.js";
+import { registerTokenSignIn } from "./modules/api-tokens/token-sign-in.js";
 import { registerAttachmentsRoutes } from "./modules/attachments/attachments.routes.js";
 import { registerAuthRoutes } from "./modules/auth/auth.routes.js";
 import { registerChatRoutes } from "./modules/chat/chat.routes.js";
 import { registerConfigRoutes } from "./modules/config/config.routes.js";
 import { registerHealthRoutes } from "./modules/health/health.routes.js";
 import { registerInvitesRoutes } from "./modules/members/invites.routes.js";
+import { registerMcpRoutes } from "./modules/mcp/mcp.routes.js";
 import { registerMembersRoutes } from "./modules/members/members.routes.js";
 import { registerSessionsRoutes } from "./modules/sessions/sessions.routes.js";
 import { registerSetupRoutes } from "./modules/setup/setup.routes.js";
@@ -53,6 +56,7 @@ export async function buildServer(
   const app = fastify({ loggerInstance: logger });
 
   registerImageParser(app);
+  registerTokenSignIn(app, services.apiTokens);
   registerLive(app, {
     ...services,
     origins: trustedOrigins(env).map((url) => new URL(url).origin),
@@ -92,6 +96,8 @@ export async function buildServer(
   registerMyTasksRoutes(app, services.myTasks, services.auth);
   registerViewsRoutes(app, services.views, services.auth);
   registerWebhooksRoutes(app, services.webhooks, services.auth);
+  registerApiTokensRoutes(app, services.apiTokens, services.auth);
+  registerMcpRoutes(app, { auth: services.auth, appUrl: env.APP_URL });
   registerProjectRolesRoutes(app, services.projectRoles, services.auth);
   registerProjectsRoutes(app, services.projects, services.auth);
   registerInvitesRoutes(app, services.invites, services.auth, env.APP_URL.startsWith("https:"));

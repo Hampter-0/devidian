@@ -1,0 +1,70 @@
+import { createMcpHandler } from "@modelcontextprotocol/server";
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import { MCP_ROUTE } from "../api-tokens/token-rules.js";
+import { bearerToken, refuseToken, tokenAccess } from "../api-tokens/token-sign-in.js";
+import type { Auth } from "../auth/auth.js";
+import { toFetchHeaders } from "../auth/fetch-headers.js";
+import { requireRole, signedInUser } from "../auth/require-role.js";
+import { createApiClient } from "./api-client.js";
+import { createMcpServer } from "./mcp-server.js";
+
+interface McpRoutesParts {
+  auth: Auth;
+  appUrl: string;
+}
+
+export function registerMcpRoutes(app: FastifyInstance, { auth, appUrl }: McpRoutesParts) {
+  const home = new URL(appUrl);
+  const asked = new WeakMap<Request, FastifyRequest>();
+
+  function onError(error: unknown) {
+    app.log.error(error, "an MCP tool failed");
+  }
+
+  const handler = createMcpHandler(
+    ({ requestInfo }) => {
+      const request = requestInfo && asked.get(requestInfo);
+      const token = bearerToken(request?.headers.authorization);
+      if (!request || !token) {
+        throw new Error("Asked for tools without a token");
+      }
+      return createMcpServer({
+        api: createApiClient(app, token),
+        me: signedInUser(request),
+        access: tokenAccess(request),
+        appUrl,
+        onError,
+      });
+    },
+    // The tools stay the same while someone is connected, so there is nothing to wait for.
+    { responseMode: "json", maxSubscriptions: 0 },
+  );
+  app.addHook("onClose", () => handler.close());
+
+  // A cookie isn't enough, and neither is a page of another site.
+  async function fromProgram(request: FastifyRequest, reply: FastifyReply) {
+    const { origin, authorization } = request.headers;
+    if (origin && origin !== home.origin) {
+      return reply.code(403).send({ message: "Not from this site" });
+    }
+    if (!bearerToken(authorization)) {
+      return refuseToken(reply, "Send an API token, as Authorization: Bearer dvd_…");
+    }
+  }
+
+  app.route({
+    method: ["GET", "POST", "DELETE"],
+    url: MCP_ROUTE,
+    preHandler: [fromProgram, requireRole(auth, ["owner", "admin", "member"])],
+    handler: async (incoming, reply) => {
+      const headers = toFetchHeaders(incoming.headers);
+      const request = new Request(new URL(incoming.url, home), {
+        method: incoming.method,
+        headers,
+      });
+      asked.set(request, incoming);
+      const response = await handler.fetch(request, { parsedBody: incoming.body });
+      return reply.send(response);
+    },
+  });
+}

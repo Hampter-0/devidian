@@ -1,7 +1,8 @@
 import fastifyStatic from "@fastify/static";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 
-const API_PREFIXES = ["/api", "/health"];
+// Programs look under /.well-known for a sign-in of their own, which isn't there.
+const API_PREFIXES = ["/api", "/health", "/.well-known"];
 
 function isApiRequest(url: string) {
   return API_PREFIXES.some((prefix) => url === prefix || url.startsWith(`${prefix}/`));
