@@ -25,6 +25,7 @@ import { projectsResponse, type FakeProjectsState } from "./fake-projects.js";
 import type { FakeStoriesState } from "./fake-comments.js";
 import { taskExtrasResponse } from "./fake-task-extras.js";
 import { chatResponse, type FakeChatState } from "./fake-chat.js";
+import { pollsResponse, type FakePollsState } from "./fake-polls.js";
 import { inboxResponse, type FakeInboxState } from "./fake-inbox.js";
 import {
   fakeNotificationSettingsState,
@@ -60,6 +61,7 @@ interface FakeApiState
     FakeStoriesState,
     FakeInboxState,
     FakeChatState,
+    FakePollsState,
     FakeVaultState,
     FakeNotificationSettingsState {
   setupRequired: boolean;
@@ -147,6 +149,7 @@ function respond(state: FakeApiState, url: string, method: string, body: unknown
     teamsResponse(state, url, method, body) ??
     myTasksResponse(state, testUser.id, url, method, body) ??
     inboxResponse(state, url, method, body) ??
+    pollsResponse(state, me, url, method, body) ??
     chatResponse(state, me, url, method, body) ??
     taskExtrasResponse(state, me, url, method, body) ??
     fieldsResponse(state, url, method, body) ??
@@ -256,6 +259,7 @@ export function installFakeApi(initial: Partial<Omit<FakeApiState, "requests">> 
     stories: {},
     attachments: [],
     notifications: [],
+    polls: [],
     chatRooms: [],
     chatMessages: [],
     folders: [],

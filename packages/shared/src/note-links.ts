@@ -1,3 +1,5 @@
+import { pollInEmbed } from "./polls.js";
+
 // A [[Note]] in markdown, also as [[Note|other words]] or [[Note#Heading]]. The writer of rich text
 // can put a backslash before a bracket. Code is matched first, as brackets in it are just code.
 const LINK = /```[\s\S]*?(?:```|$)|`[^`\n]+`|\\?\[\\?\[([^[\]\n]+?)\\?\]\\?\]/g;
@@ -45,7 +47,7 @@ export interface NoteLink {
 export function noteLinks(text: string): NoteLink[] {
   return [...text.matchAll(LINK)].flatMap((match) => {
     const target = match[1] && targetOf(match[1]).target;
-    if (!target) {
+    if (!target || pollInEmbed(target)) {
       return [];
     }
     return [{ target, from: match.index, to: match.index + match[0].length }];

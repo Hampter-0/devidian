@@ -2,9 +2,11 @@ import type { ChatMessage } from "@devidian/shared";
 import { Trash2 } from "lucide-react";
 import { Avatar } from "../../../components/ui/Avatar.js";
 import { PersonName } from "../../../components/ui/PersonName.js";
+import { PollCard } from "../../../components/ui/polls/PollCard.js";
 import { ReactionBar } from "../../../components/ui/ReactionBar.js";
 import { RichText } from "../../../components/ui/rich-text/RichText.js";
 import { cn } from "../../../lib/cn.js";
+import { changedHere } from "../../../lib/live/live-connection.js";
 import { useChat } from "../chat-context.js";
 import { MessageComposer } from "./MessageComposer.js";
 import { MessageFiles } from "./MessageFiles.js";
@@ -74,7 +76,7 @@ export function MessageRow(props: MessageRowProps) {
               people={people}
               initial={message.text}
               autoFocus
-              hasFiles={message.files.length > 0}
+              hasFiles={message.files.length > 0 || message.poll !== null}
               onCancel={stopEditing}
               onSave={async (written) => {
                 const saved = await edit(message, written);
@@ -93,6 +95,15 @@ export function MessageRow(props: MessageRowProps) {
           </div>
         )}
         <MessageFiles message={message} />
+        {message.poll && (
+          <PollCard
+            poll={message.poll}
+            className="my-1.5"
+            onChanged={() => {
+              changedHere(room.id);
+            }}
+          />
+        )}
         {message.task && <MessageTask task={message.task} />}
         <ReactionBar
           reactions={message.reactions}

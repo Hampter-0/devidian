@@ -8,6 +8,7 @@ import {
   type ReadChatInput,
   type SendMessageInput,
 } from "@devidian/shared";
+import { fakePoll, type FakePollsState } from "./fake-polls.js";
 import { fakeTask, nextNumber, type FakeTasksState } from "./fake-tasks.js";
 
 export interface FakeChatState {
@@ -16,7 +17,7 @@ export interface FakeChatState {
   chatMessages: ChatMessage[];
 }
 
-type State = FakeChatState & FakeTasksState;
+type State = FakeChatState & FakeTasksState & FakePollsState;
 
 const done = () => new Response(null, { status: 204 });
 
@@ -54,6 +55,7 @@ export function fakeMessage(
     files: [],
     replies: { count: 0, lastAt: null, people: [] },
     task: null,
+    poll: null,
     ...changes,
   };
 }
@@ -92,6 +94,12 @@ function send(state: State, room: ChatRoom, me: Person, input: SendMessageInput)
       createdAt: new Date().toISOString(),
     })),
   });
+  if (input.poll) {
+    message.poll = fakePoll(input.poll.question, input.poll.options, {
+      open: input.poll.open ?? false,
+    });
+    state.polls.push(message.poll);
+  }
   state.chatMessages.push(message);
   const above = state.chatMessages.find(({ id }) => id === input.parentId);
   if (above) {

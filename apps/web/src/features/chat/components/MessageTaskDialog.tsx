@@ -22,12 +22,12 @@ interface MessageTaskDialogProps {
   onMade: () => void;
 }
 
-function firstLine({ text, files }: ChatMessage) {
+function firstLine({ text, files, poll }: ChatMessage) {
   const line = plainText(parseMarkdown(text))
     .split("\n")
     .map((part) => part.trim())
     .find(Boolean);
-  return (line ?? files[0]?.name ?? "").slice(0, TASK_TITLE_MAX);
+  return (line ?? poll?.question ?? files[0]?.name ?? "").slice(0, TASK_TITLE_MAX);
 }
 
 export function MessageTaskDialog(props: MessageTaskDialogProps) {

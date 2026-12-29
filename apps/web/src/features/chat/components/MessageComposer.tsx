@@ -1,5 +1,5 @@
 import type { Person } from "@devidian/shared";
-import { AtSign, Paperclip, SendHorizontal, Smile, Type } from "lucide-react";
+import { AtSign, ChartBarBig, Paperclip, SendHorizontal, Smile, Type } from "lucide-react";
 import { useEffect, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Button } from "../../../components/ui/Button.js";
 import { DraftFileCards } from "../../../components/ui/files/DraftFileCards.js";
@@ -24,6 +24,8 @@ interface MessageComposerProps {
   onCancel?: () => void;
   // The arrow up in an empty message.
   onEditLast?: () => void;
+  // Left out where a poll can't go.
+  onAskPoll?: () => void;
   children?: ReactNode;
 }
 
@@ -31,7 +33,8 @@ interface MessageComposerProps {
 const NEW_LINES = ["listItem", "taskItem", "codeBlock"];
 
 export function MessageComposer(props: MessageComposerProps) {
-  const { roomId, label, placeholder, people, onSave, onText, onCancel, onEditLast } = props;
+  const { roomId, label, placeholder, people, onSave, onText, onCancel } = props;
+  const { onEditLast, onAskPoll } = props;
   const options: ComposerOptions = {
     roomId,
     label,
@@ -134,6 +137,11 @@ export function MessageComposer(props: MessageComposerProps) {
         >
           <AtSign />
         </FormatButton>
+        {onAskPoll && (
+          <FormatButton label="Add poll" onClick={onAskPoll}>
+            <ChartBarBig />
+          </FormatButton>
+        )}
         <span className="ml-auto" />
         {tooLong && <span className="text-xs text-danger">Too long</span>}
         {failed && !tooLong && (

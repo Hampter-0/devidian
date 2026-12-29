@@ -1,5 +1,6 @@
 import type {
   InboxChat,
+  InboxDecision,
   InboxMeeting,
   InboxNotification,
   InboxSprint,
@@ -29,6 +30,7 @@ interface InboxPageProps {
   onOpenSprint: (sprint: InboxSprint) => void;
   onOpenMeeting: (meeting: InboxMeeting) => void;
   onOpenChat: (chat: InboxChat) => void;
+  onOpenDecision: (decision: InboxDecision) => void;
   onCloseTask: () => void;
   onCompleteTask: (task: InboxTask, completed: boolean) => Promise<unknown>;
 }
@@ -79,6 +81,10 @@ export function InboxPage(props: InboxPageProps) {
           onOpenChat={(item, chat) => {
             markRead(item);
             props.onOpenChat(chat);
+          }}
+          onOpenDecision={(item, decision) => {
+            markRead(item);
+            props.onOpenDecision(decision);
           }}
           onOpenSprint={(item, sprint) => {
             markRead(item);

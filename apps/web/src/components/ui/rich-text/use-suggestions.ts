@@ -44,14 +44,13 @@ function step(key: string, active: number, count: number) {
 }
 
 // The commands, people, tags or notes that fit what is typed after a /, @, # or [[.
-export function useSuggestions(
-  { editor, setPanel, takesFiles, pickFor, noteTitles, vaultId, knownTags, text }: RichTextState,
-  people: Person[],
-) {
+export function useSuggestions(state: RichTextState, people: Person[]) {
+  const { editor, setPanel, takesFiles, pickFor, noteTitles, vaultId, knownTags, text } = state;
+  const { onAskPoll } = state;
   const trigger = useEditorState({
     editor,
-    selector: (state) =>
-      triggerAt(state.editor, {
+    selector: ({ editor: current }) =>
+      triggerAt(current, {
         notes: noteTitles !== undefined,
         tags: knownTags !== undefined,
       }),
@@ -76,6 +75,7 @@ export function useSuggestions(
     commands = matchingCommands(trigger.query, {
       takesFiles,
       linksNotes: noteTitles !== undefined,
+      holdsPolls: onAskPoll !== undefined,
     });
   }
   if (mentioned !== undefined) {
@@ -107,6 +107,9 @@ export function useSuggestions(
     setPanel(command.opens);
     if (command.picks) {
       pickFor(command.picks === "images");
+    }
+    if (command.polls) {
+      onAskPoll?.();
     }
   }
 

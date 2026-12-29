@@ -4,6 +4,7 @@ import type { AttachmentsRepository } from "../attachments/attachments.repositor
 import type { InboxRepository } from "../inbox/inbox.repository.js";
 import type { Notify } from "../inbox/notifier.js";
 import type { LiveHub } from "../live/live-hub.js";
+import type { PollsRepository } from "../polls/polls.repository.js";
 import type { TaskAccessRepository } from "../tasks/task-access.repository.js";
 import type { TasksService } from "../tasks/tasks.service.js";
 import { createChatFilesRepository } from "./chat-files.repository.js";
@@ -18,6 +19,7 @@ import { createChatService } from "./chat.service.js";
 interface ChatParts {
   chats: ChatRooms;
   rooms: ChatRoomsRepository;
+  polls: PollsRepository;
   tasks: TasksService;
   access: TaskAccessRepository;
   attachments: AttachmentsRepository;
@@ -29,13 +31,13 @@ interface ChatParts {
 }
 
 export function createChat(db: Database, parts: ChatParts) {
-  const { chats, rooms, files, hub, notify, inbox } = parts;
+  const { chats, rooms, polls, files, hub, notify, inbox } = parts;
   const messages = createChatMessagesRepository(db);
   const chatFiles = createChatFilesRepository(db);
   const tasks = createChatTasks({ ...parts, db, messages, chatFiles });
   const notices = createChatNotices({ notify, inbox, onRead: hub.notified, messages, rooms });
   return {
-    chat: createChatService({ chats, rooms, messages, tasks, notices, files, hub }),
+    chat: createChatService({ chats, rooms, messages, polls, tasks, notices, files, hub }),
     chatFiles: createChatFilesService({ chats, chatFiles, rooms, files }),
   };
 }

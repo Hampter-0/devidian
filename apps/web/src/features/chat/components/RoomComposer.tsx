@@ -1,3 +1,5 @@
+import { inputOf } from "../../../components/ui/polls/poll-draft.js";
+import { PollDialog } from "../../../components/ui/polls/PollDialog.js";
 import { draftIn, keepDraft } from "../drafts.js";
 import { useChat } from "../chat-context.js";
 import type { WrittenMessage } from "../use-composer.js";
@@ -20,6 +22,7 @@ export function RoomComposer({ threadId, onSend, onEditLast }: RoomComposerProps
   const [initial] = useState(() => draftIn(place));
   const [text, setText] = useState(initial);
   const typists = useTyping(room.id, place, text);
+  const [asking, setAsking] = useState(false);
   let label = `Message ${room.name}`;
   if (threadId) {
     label = "Reply";
@@ -35,12 +38,27 @@ export function RoomComposer({ threadId, onSend, onEditLast }: RoomComposerProps
         autoFocus
         onSave={onSend}
         onEditLast={onEditLast}
+        onAskPoll={() => {
+          setAsking(true);
+        }}
         onText={(next) => {
           setText(next);
           keepDraft(place, next);
         }}
       />
       <TypingLine people={typists} />
+      {asking && (
+        <PollDialog
+          onClose={() => {
+            setAsking(false);
+          }}
+          onSave={async (draft) => {
+            if (!(await onSend({ text: "", fileIds: [], poll: inputOf(draft) }))) {
+              throw new Error("The poll wasn't sent");
+            }
+          }}
+        />
+      )}
     </div>
   );
 }

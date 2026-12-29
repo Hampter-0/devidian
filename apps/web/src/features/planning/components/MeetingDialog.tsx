@@ -10,7 +10,7 @@ import { Select } from "../../../components/ui/Select.js";
 import { addDays, todayIsoDate } from "../../../lib/iso-date.js";
 import { lengthLabel } from "../meeting-times.js";
 import { movedAlong } from "../repeat-choices.js";
-import { useSubmit } from "../use-submit.js";
+import { useSubmit } from "../../../components/ui/use-submit.js";
 import { InviteesField } from "./InviteesField.js";
 import { RepeatField } from "./RepeatField.js";
 import { TimeField } from "./TimeField.js";

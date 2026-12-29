@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { COMMENT_FILES_MAX, FILE_NAME_MAX } from "./attachments.js";
 import { personSchema } from "./people.js";
+import { createPollSchema, pollSchema } from "./polls.js";
 import { reactionSchema } from "./task-extras.js";
 import { TASK_TITLE_MAX, taskLinkSchema } from "./tasks.js";
 
@@ -58,6 +59,7 @@ export const chatMessageSchema = z.object({
   }),
   // The task made from it, when you can see that one.
   task: taskLinkSchema.nullable(),
+  poll: pollSchema.nullable(),
 });
 
 export const chatPageSchema = z.object({
@@ -85,8 +87,11 @@ const content = {
 };
 
 export const sendMessageSchema = z
-  .object({ ...content, parentId: z.uuid().optional() })
-  .refine(({ text, fileIds }) => text !== "" || fileIds.length > 0, "Write something first");
+  .object({ ...content, parentId: z.uuid().optional(), poll: createPollSchema.optional() })
+  .refine(
+    ({ text, fileIds, poll }) => text !== "" || fileIds.length > 0 || poll !== undefined,
+    "Write something first",
+  );
 export const editMessageSchema = z.object(content);
 
 export const startChatSchema = z.object({

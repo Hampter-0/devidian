@@ -38,3 +38,4 @@ export { stickyBoard, stickyNote, stickyPalette, stickySection } from "./sticky.
 export { chatFile, chatMessage, chatReaction, chatRoom, chatSeat } from "./chat.js";
 export { savedView } from "./view.js";
 export { projectRole, projectRolePerson } from "./project-role.js";
+export { poll, pollArgument, pollOption, pollVote } from "./poll.js";

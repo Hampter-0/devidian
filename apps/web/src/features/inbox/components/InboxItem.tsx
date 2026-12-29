@@ -1,5 +1,6 @@
 import type {
   InboxChat,
+  InboxDecision,
   InboxMeeting,
   InboxNotification,
   InboxSprint,
@@ -30,6 +31,7 @@ export interface InboxItemProps {
   onOpenSprint: (item: InboxNotification, sprint: InboxSprint) => void;
   onOpenMeeting: (item: InboxNotification, meeting: InboxMeeting) => void;
   onOpenChat: (item: InboxNotification, chat: InboxChat) => void;
+  onOpenDecision: (item: InboxNotification, decision: InboxDecision) => void;
   onToggleTask: (task: InboxTask) => void;
   onArchived: (item: InboxNotification) => void;
 }
@@ -82,12 +84,13 @@ export function InboxItem(props: InboxItemProps) {
     onOpenSprint,
     onOpenMeeting,
     onOpenChat,
+    onOpenDecision,
     onToggleTask,
     onArchived,
   } = props;
   const compact = density === "compact";
-  const { task, vaultItem, sprint, meeting, chat } = item;
-  const openable = (task ?? vaultItem ?? sprint ?? meeting ?? chat) !== null;
+  const { task, vaultItem, sprint, meeting, chat, decision } = item;
+  const openable = (task ?? vaultItem ?? sprint ?? meeting ?? chat ?? decision) !== null;
   const hasComment = item.storyId !== null || item.noteCommentId !== null || chat !== null;
   const title = notificationTitle(item, today);
 
@@ -106,6 +109,9 @@ export function InboxItem(props: InboxItemProps) {
     }
     if (chat) {
       onOpenChat(item, chat);
+    }
+    if (decision) {
+      onOpenDecision(item, decision);
     }
   }
 
