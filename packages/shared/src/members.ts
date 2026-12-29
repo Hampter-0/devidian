@@ -52,6 +52,8 @@ export const inviteSchema = z.object({
   email: z.string().nullable(),
   role: roleSchema,
   invitedBy: z.string().nullable(),
+  // They asked for it themselves, as registration is open.
+  selfRegistered: z.boolean(),
   teamIds: z.array(z.string()),
   expiresAt: z.coerce.date(),
 });
@@ -66,6 +68,7 @@ export const invitePreviewSchema = z.object({
   workspaceName: z.string(),
   email: z.string().nullable(),
   role: roleSchema,
+  selfRegistered: z.boolean(),
 });
 
 export const acceptInviteSchema = z

@@ -1,5 +1,6 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { z } from "zod";
+import { getRegistration } from "../lib/registration.api.js";
 import { getServerConfig } from "../lib/server-config.api.js";
 import { LoginPage } from "../features/auth/components/LoginPage.js";
 import { getSessionUser } from "../features/auth/session.api.js";
@@ -13,15 +14,22 @@ export const Route = createFileRoute("/login")({
     if (await getSessionUser()) {
       throw redirect({ to: "/" });
     }
-    return { authConfig: await getServerConfig() };
+    const [authConfig, registration] = await Promise.all([getServerConfig(), getRegistration()]);
+    return { authConfig, registration };
   },
   component: LoginRoute,
 });
 
 function LoginRoute() {
   const { redirect: target, error } = Route.useSearch();
-  const { workspace, authConfig } = Route.useRouteContext();
+  const { workspace, authConfig, registration } = Route.useRouteContext();
   return (
-    <LoginPage workspace={workspace} github={authConfig.github} redirectTo={target} error={error} />
+    <LoginPage
+      workspace={workspace}
+      github={authConfig.github}
+      registers={registration.open}
+      redirectTo={target}
+      error={error}
+    />
   );
 }

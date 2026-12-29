@@ -12,5 +12,8 @@ export function gitHubErrorMessage(code: string | undefined) {
   if (code === "account_already_linked_to_different_user") {
     return "This GitHub account is already linked to another user.";
   }
+  if (code === "unable_to_create_user") {
+    return "You can't register with the verified email address of your GitHub account.";
+  }
   return "Signing in with GitHub didn't work. Try again.";
 }

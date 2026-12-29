@@ -26,6 +26,15 @@ export function signInWithGitHub(returnTo: string) {
   });
 }
 
+// Only works for a new account while registration is open.
+export function registerWithGitHub() {
+  return goToGitHub("/api/auth/sign-in/social", {
+    callbackURL: "/",
+    errorCallbackURL: "/register",
+    requestSignUp: true,
+  });
+}
+
 // GitHub may only create a new account when the invite cookie from this call is present.
 export async function joinWithGitHub(token: string) {
   const joinPath = `/join/${encodeURIComponent(token)}`;

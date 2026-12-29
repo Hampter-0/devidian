@@ -61,6 +61,7 @@ describe("invites", () => {
     expect(server.emails[0]?.text).toContain(created.url);
     expect(preview.json<InvitePreview>()).toEqual({
       workspaceName: "Devidian",
+      selfRegistered: false,
       email: "hampter@example.com",
       role: "admin",
     });

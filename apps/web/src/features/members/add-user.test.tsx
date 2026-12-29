@@ -55,6 +55,7 @@ describe("joining with GitHub", () => {
     workspaceName: "Company",
     email: "hampter@example.com",
     role: "member" as const,
+    selfRegistered: false,
   };
 
   it("prepares the invite before going to GitHub", async () => {

@@ -351,6 +351,13 @@
       "when": 1798584062207,
       "tag": "0049_code_accounts",
       "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1798585709629,
+      "tag": "0050_passkeys_and_registration",
+      "breakpoints": true
     }
   ]
 }

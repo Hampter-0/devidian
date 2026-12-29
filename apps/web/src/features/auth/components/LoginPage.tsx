@@ -1,5 +1,5 @@
 import type { Workspace } from "@devidian/shared";
-import { useRouter } from "@tanstack/react-router";
+import { Link, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import { Alert } from "../../../components/ui/Alert.js";
 import { CenteredPage } from "../../../components/ui/CenteredPage.js";
@@ -10,17 +10,20 @@ import { safeRedirectTarget } from "../redirect-target.js";
 import { GitHubButton } from "../../../components/ui/GitHubButton.js";
 import { sendEmailCode } from "../two-factor.api.js";
 import { LoginForm } from "./LoginForm.js";
+import { PasskeyButton } from "./PasskeyButton.js";
 import { OtherServer } from "./OtherServer.js";
 import { TwoFactorForm } from "./TwoFactorForm.js";
 
 interface LoginPageProps {
   workspace: Workspace;
   github: boolean;
+  // Whether people can make an account themselves.
+  registers: boolean;
   redirectTo?: string;
   error?: string;
 }
 
-export function LoginPage({ workspace, github, redirectTo, error }: LoginPageProps) {
+export function LoginPage({ workspace, github, registers, redirectTo, error }: LoginPageProps) {
   const router = useRouter();
   const target = safeRedirectTarget(redirectTo);
   const githubError = gitHubErrorMessage(error);
@@ -71,6 +74,15 @@ export function LoginPage({ workspace, github, redirectTo, error }: LoginPagePro
           </>
         )}
         <LoginForm onSignedIn={goBack} onTwoFactor={startTwoFactor} />
+        <PasskeyButton onSignedIn={goBack} />
+        {registers && (
+          <p className="text-center text-sm text-text-muted">
+            No account yet?{" "}
+            <Link to="/register" className="text-obsidian-300 hover:text-obsidian-100">
+              Create one
+            </Link>
+          </p>
+        )}
         <OtherServer />
       </div>
     </CenteredPage>

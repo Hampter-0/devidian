@@ -4,6 +4,8 @@ import { EmailSettings } from "../../../features/account/components/EmailSetting
 import { PasswordSettings } from "../../../features/account/components/PasswordSettings.js";
 import { SessionsSettings } from "../../../features/account/components/SessionsSettings.js";
 import { listSessions } from "../../../features/account/sessions.api.js";
+import { PasskeysSettings } from "../../../features/account/components/PasskeysSettings.js";
+import { listPasskeys } from "../../../features/account/passkeys.api.js";
 import { ProfileSettings } from "../../../features/account/components/ProfileSettings.js";
 import { TwoFactorSettings } from "../../../features/account/components/TwoFactorSettings.js";
 import { getTwoFactorStatus } from "../../../features/account/two-factor.api.js";
@@ -21,14 +23,15 @@ export const Route = createFileRoute("/_app/settings/account")({
     github: z.literal("failed").optional().catch(undefined),
   }),
   loader: async () => {
-    const [authConfig, accounts, twoFactor, sessions, codeAccounts] = await Promise.all([
+    const [authConfig, accounts, twoFactor, sessions, codeAccounts, passkeys] = await Promise.all([
       getServerConfig(),
       listLinkedAccounts(),
       getTwoFactorStatus(),
       listSessions(),
       listCodeAccounts(),
+      listPasskeys(),
     ]);
-    return { github: authConfig.github, accounts, twoFactor, sessions, codeAccounts };
+    return { github: authConfig.github, accounts, twoFactor, sessions, codeAccounts, passkeys };
   },
   component: AccountSettings,
 });
@@ -46,7 +49,7 @@ function splitErrors(search: { error?: string; emailChange?: "done" }) {
 
 function AccountSettings() {
   const { user, workspace } = Route.useRouteContext();
-  const { github, accounts, twoFactor, sessions, codeAccounts } = Route.useLoaderData();
+  const { github, accounts, twoFactor, sessions, codeAccounts, passkeys } = Route.useLoaderData();
   const search = Route.useSearch();
   const { githubError, confirmation } = splitErrors(search);
   const hasPassword = accounts.some((account) => account.providerId === "credential");
@@ -56,6 +59,7 @@ function AccountSettings() {
       <ProfileSettings user={user} />
       <EmailSettings email={user.email} hasPassword={hasPassword} confirmation={confirmation} />
       <PasswordSettings hasPassword={hasPassword} />
+      <PasskeysSettings passkeys={passkeys} />
       <TwoFactorSettings
         enabled={user.twoFactorEnabled}
         authenticator={twoFactor.authenticator}

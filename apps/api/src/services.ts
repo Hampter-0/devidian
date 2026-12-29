@@ -198,6 +198,16 @@ import type { AskHost } from "./modules/repositories/gitlab-host.js";
 import { safeRequest } from "./network/safe-request.js";
 import { createWebhooks, type WebhookServices } from "./modules/webhooks/create-webhooks.js";
 import { createSendWebhook, type SendWebhook } from "./modules/webhooks/webhook-sender.js";
+import { createEmailLimit } from "./modules/registration/email-limit.js";
+import { createRegistrationRepository } from "./modules/registration/registration.repository.js";
+import {
+  createRegistrationService,
+  type RegistrationService,
+} from "./modules/registration/registration.service.js";
+import {
+  alreadyRegisteredEmail,
+  confirmRegistrationEmail,
+} from "./modules/email/templates/registration.js";
 import { createWorkspaceRepository } from "./modules/workspace/workspace.repository.js";
 import {
   createWorkspaceService,
@@ -213,6 +223,7 @@ export interface Services
   imageStorage: ImageStorage;
   members: MembersService;
   invites: InvitesService;
+  registration: RegistrationService;
   account: AccountService;
   apiTokens: ApiTokensService;
   teams: TeamsService;
@@ -276,17 +287,32 @@ export function createServices(
   const accountRepository = createAccountRepository(db);
   const workspace = createWorkspaceService(createWorkspaceRepository(db), imageStorage);
 
+  const membersRepository = createMembersRepository(db);
   const invitesRepository = createInvitesRepository(db);
   const teamsRepository = createTeamsRepository(db);
   const authEmails = createAuthEmails(mailer, workspace, env);
+  const registration = createRegistrationService({
+    registration: createRegistrationRepository(db),
+    invites: invitesRepository,
+    members: membersRepository,
+    limit: createEmailLimit(),
+    appUrl: env.APP_URL,
+    sendConfirm: async (to, url) => {
+      const brand = await emailBrand(workspace, env);
+      await mailer.send(confirmRegistrationEmail({ brand, to, url }));
+    },
+    sendAlreadyRegistered: async (to, url) => {
+      const brand = await emailBrand(workspace, env);
+      await mailer.send(alreadyRegisteredEmail({ brand, to, url }));
+    },
+  });
   const auth = createAuth(
     db,
     env,
     authEmails,
-    createInviteSignUp(invitesRepository, teamsRepository),
+    createInviteSignUp(invitesRepository, teamsRepository, registration),
     createKnownDevices(db),
   );
-  const membersRepository = createMembersRepository(db);
   const projectsRepository = createProjectsRepository(db);
   const templatesRepository = createProjectTemplatesRepository(db);
   const sectionsRepository = createSectionsRepository(db);
@@ -626,6 +652,7 @@ export function createServices(
     ),
     sessions: createSessionsService(auth, createSessionsRepository(db)),
     invites,
+    registration,
     apiTokens: createApiTokensService({
       tokens: createApiTokensRepository(db),
       sendCreated: authEmails.sendApiTokenCreated,

@@ -32,6 +32,7 @@ function createInvite(state: FakeMembersState, body: unknown) {
     email: email ?? null,
     role,
     invitedBy: "Jane Doe",
+    selfRegistered: false,
     teamIds,
     expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
   };
