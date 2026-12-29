@@ -10,6 +10,7 @@ import {
 import type { Notify } from "../inbox/notifier.js";
 import type { LiveRepository } from "../live/live.repository.js";
 import type { ProjectsRepository } from "../projects/projects.repository.js";
+import type { WebhookEvents } from "../webhooks/webhook-events.js";
 import type { FindVault } from "../vault/vault-home.js";
 import type { OpenPoll, PollAccess } from "./poll-access.js";
 import type { PollsRepository } from "./polls.repository.js";
@@ -32,10 +33,23 @@ interface PollsParts {
   live: Pick<LiveRepository, "note">;
   vaultOf: FindVault;
   notify: Notify;
+  events: Pick<WebhookEvents, "decision">;
+}
+
+const KINDS = { asked: "asked", decided: "made" } as const;
+
+function summaryOf({ id, question, options, outcome }: Omit<Poll, "mayEdit">) {
+  const chosen = options.find((option) => option.id === outcome?.optionId);
+  return {
+    id,
+    question,
+    outcome: chosen?.text ?? null,
+    reason: outcome?.reason ?? null,
+  };
 }
 
 export function createPollsService(parts: PollsParts) {
-  const { polls, access, projects, live, vaultOf, notify } = parts;
+  const { polls, access, projects, live, vaultOf, notify, events } = parts;
 
   async function show(actor: SessionUser, { home, mayEdit }: OpenPoll): Result {
     const found = await polls.find(home.id, actor.id);
@@ -79,6 +93,11 @@ export function createPollsService(parts: PollsParts) {
       people.map(({ id }) => id),
       { kind: "decision", pollId: home.id, actorId: actor.id, text },
     );
+    const project = await projects.findVisible(actor.id, home.projectKey);
+    const decision = await polls.find(home.id, actor.id);
+    if (project && decision) {
+      await events.decision(actor, `decision.${KINDS[text]}`, project.id, summaryOf(decision));
+    }
   }
 
   return {

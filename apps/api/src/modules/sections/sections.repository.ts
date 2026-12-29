@@ -11,6 +11,7 @@ export interface SectionsRepository {
   ) => Promise<Section | undefined>;
   remove: (projectId: string, id: string) => Promise<boolean>;
   belongsTo: (projectId: string, id: string) => Promise<boolean>;
+  nameOf: (id: string) => Promise<string | undefined>;
 }
 
 const columns = { id: section.id, name: section.name, position: section.position };
@@ -21,6 +22,10 @@ function inProject(projectId: string, id: string) {
 
 export function createSectionsRepository(db: Database): SectionsRepository {
   return {
+    nameOf: async (id) => {
+      const [row] = await db.select({ name: section.name }).from(section).where(eq(section.id, id));
+      return row?.name;
+    },
     list: (projectId) =>
       db
         .select(columns)

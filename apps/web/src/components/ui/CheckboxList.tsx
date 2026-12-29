@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { cn } from "../../lib/cn.js";
 
 export interface CheckboxOption {
   value: string;
@@ -13,6 +14,8 @@ interface CheckboxListProps {
   options: CheckboxOption[];
   defaultValues?: string[];
   hint?: string;
+  // Side by side and all in view, for a few short ones.
+  inColumns?: boolean;
 }
 
 export function CheckboxList({
@@ -21,11 +24,18 @@ export function CheckboxList({
   options,
   defaultValues = [],
   hint,
+  inColumns = false,
 }: CheckboxListProps) {
   return (
     <fieldset className="space-y-2">
       <legend className="mb-2 text-sm font-medium">{label}</legend>
-      <div className="max-h-60 space-y-1 overflow-y-auto rounded-lg border border-border bg-panel-raised p-1.5">
+      <div
+        className={cn(
+          "rounded-lg border border-border bg-panel-raised p-1.5",
+          inColumns && "grid gap-1 sm:grid-cols-2",
+          !inColumns && "max-h-60 space-y-1 overflow-y-auto",
+        )}
+      >
         {options.map((option) => (
           <label
             key={option.value}

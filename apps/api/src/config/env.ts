@@ -57,6 +57,17 @@ const envSchema = z
     GITHUB_CLIENT_SECRET: z.preprocess(emptyAsUndefined, z.string().trim().min(1).optional()),
     FIREBASE_SERVICE_ACCOUNT: z.preprocess(emptyAsUndefined, serviceAccountSchema.optional()),
     FIREBASE_ANDROID_CONFIG: z.preprocess(emptyAsUndefined, firebaseConfigSchema.optional()),
+    // Hosts inside the network of the server that webhooks may send to, with a comma in between.
+    WEBHOOK_ALLOWED_HOSTS: z
+      .string()
+      .default("")
+      .transform((value) =>
+        value
+          .toLowerCase()
+          .split(",")
+          .map((host) => host.trim())
+          .filter(Boolean),
+      ),
     APP_URL: z.url({ protocol: /^https?$/ }).default("http://localhost:3000"),
     AUTH_SECRET: z.string().min(32, "AUTH_SECRET must be at least 32 characters"),
     // Compose passes unset variables as empty strings.

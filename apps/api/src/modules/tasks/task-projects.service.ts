@@ -2,6 +2,7 @@ import type { PlaceTaskInput, SessionUser } from "@devidian/shared";
 import type { MyTasksRepository } from "../my-tasks/my-tasks.repository.js";
 import type { ProjectsRepository } from "../projects/projects.repository.js";
 import type { SectionsRepository } from "../sections/sections.repository.js";
+import type { WebhookEvents } from "../webhooks/webhook-events.js";
 import type { StoriesRepository } from "./stories.repository.js";
 import type { TaskAccessRepository } from "./task-access.repository.js";
 import type { TaskSocialRepository } from "./task-social.repository.js";
@@ -28,11 +29,13 @@ export interface TaskProjectsParts {
   myTasks: Pick<MyTasksRepository, "personalFor" | "places" | "place" | "forget">;
   taskProjects: TaskProjectsRepository;
   stories: Pick<StoriesRepository, "add">;
+  events: Pick<WebhookEvents, "touched">;
   collaborators: Pick<TaskSocialRepository["collaborators"], "add">;
 }
 
 export function createTaskProjectsService(parts: TaskProjectsParts): TaskProjectsService {
   const { projects, sections, access, myTasks, taskProjects, stories, collaborators } = parts;
+  const { events } = parts;
 
   async function locate(actor: SessionUser, taskId: string, key: string) {
     const [found, project] = await Promise.all([
@@ -99,6 +102,7 @@ export function createTaskProjectsService(parts: TaskProjectsParts): TaskProject
       }
       if (isNew) {
         await stories.add(taskId, actor.id, "project_added", name);
+        await events.touched(actor, taskId, "projects");
       }
       return "ok";
     },
@@ -124,6 +128,7 @@ export function createTaskProjectsService(parts: TaskProjectsParts): TaskProject
         await toPersonal(actor, taskId, personal.id);
       }
       await stories.add(taskId, actor.id, "project_removed", at.project.name);
+      await events.touched(actor, taskId, "projects");
       return "ok";
     },
   };

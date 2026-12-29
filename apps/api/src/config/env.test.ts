@@ -21,6 +21,7 @@ describe("parseEnv", () => {
       BACKUPS_KEPT: 14,
       MAX_UPLOAD_MB: 100,
       SMTP_PORT: 587,
+      WEBHOOK_ALLOWED_HOSTS: [],
       ...required,
     });
   });

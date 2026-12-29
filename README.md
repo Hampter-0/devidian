@@ -67,6 +67,8 @@ Port 465 uses TLS from the start; other ports upgrade with STARTTLS when the ser
 
 Devidian can be installed as an app from the browser, and sends push notifications to phones and computers. There is nothing to set up, but `APP_URL` has to start with `https://` and the server needs to reach the push services of the browsers. Everyone turns push on for their own device under **Settings > Notifications**; on an iPhone or iPad, add Devidian to the home screen first.
 
+[Webhooks](docs/WEBHOOKS.md) tell Slack, Discord, Microsoft Teams or your own program what happens.
+
 There is also an [Android app](apps/mobile/README.md) that works with any server. For push notifications in it, the server needs a free Firebase project.
 
 Attachments can be up to 100 MB each; set `MAX_UPLOAD_MB` in `.env` to change that. A reverse proxy in front of Devidian has a limit of its own (`client_max_body_size` in nginx) that needs to allow it too. Files are kept in the `devidian-data` volume, and backups in `devidian-backups`.

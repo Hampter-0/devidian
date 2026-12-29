@@ -38,6 +38,7 @@ import { vaultResponse, type FakeVaultState } from "./fake-vault.js";
 import { searchResponse } from "./fake-search.js";
 import { rolesResponse, type FakeRolesState } from "./fake-roles.js";
 import { viewsResponse, type FakeViewsState } from "./fake-views.js";
+import { fakeWebhooksState, webhooksResponse, type FakeWebhooksState } from "./fake-webhooks.js";
 import { teamsResponse, type FakeTeamsState } from "./fake-teams.js";
 
 export const testUser: SessionUser = {
@@ -65,7 +66,8 @@ interface FakeApiState
     FakePollsState,
     FakeVaultState,
     FakeNotificationSettingsState,
-    FakePushState {
+    FakePushState,
+    FakeWebhooksState {
   setupRequired: boolean;
   signedIn: boolean;
   role: SessionUser["role"];
@@ -146,6 +148,7 @@ function respond(state: FakeApiState, url: string, method: string, body: unknown
     searchResponse(state, url) ??
     notificationSettingsResponse(state, url, method, body) ??
     pushResponse(state, url, method, body) ??
+    webhooksResponse(state, me, url, method, body) ??
     calendarFeedResponse(state, url, method, body) ??
     membersResponse(state, url, method, body) ??
     vaultResponse(state, url, method, body) ??
@@ -249,6 +252,7 @@ export function installFakeApi(initial: Partial<Omit<FakeApiState, "requests">> 
     ...fakeSessionsState(),
     ...fakeNotificationSettingsState(),
     ...fakePushState(),
+    ...fakeWebhooksState(),
     teams: [],
     projects: [],
     templates: [],

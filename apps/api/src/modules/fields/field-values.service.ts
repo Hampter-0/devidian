@@ -4,6 +4,7 @@ import type { ProjectsRepository } from "../projects/projects.repository.js";
 import type { TaskAccessRepository } from "../tasks/task-access.repository.js";
 import type { TaskPresenter } from "../tasks/task-presenter.js";
 import type { TasksRepository } from "../tasks/tasks.repository.js";
+import type { WebhookEvents } from "../webhooks/webhook-events.js";
 import { checkValue } from "./field-value-check.js";
 import type { FieldValuesRepository } from "./field-values.repository.js";
 import type { FieldsRepository } from "./fields.repository.js";
@@ -32,6 +33,7 @@ export function createFieldValuesService(
   access: TaskAccessRepository,
   present: TaskPresenter,
   notices: Pick<TaskNotices, "fieldChanged">,
+  events: Pick<WebhookEvents, "touched">,
 ): FieldValuesService {
   async function visibleProjectIds(actor: SessionUser) {
     const [open, archived] = await Promise.all([
@@ -62,6 +64,7 @@ export function createFieldValuesService(
       }
       await values.set(place.id, fieldId, checked.value);
       await notices.fieldChanged(actor.id, place.id, field);
+      await events.touched(actor, place.id, "fields");
       const saved = await tasks.find(place.projectId, place.number);
       const [shown] = await present(actor.id, [saved ?? []].flat());
       return shown;

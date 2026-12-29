@@ -40,6 +40,7 @@ type JobServices = Pick<
   | "reminders"
   | "notificationMail"
   | "push"
+  | "webhookDelivery"
 >;
 
 // Mornings and reminders come at a different time in every time zone, so these look often.
@@ -58,6 +59,8 @@ export function startJobs(app: FastifyInstance, services: JobServices) {
     await services.reminders.run();
     await services.notificationMail.run();
     await services.push.cleanUp();
+    await services.webhookDelivery.cleanUp();
   });
   repeat(app, "push messages", 3 * SECOND, () => services.push.run());
+  repeat(app, "webhooks", 3 * SECOND, () => services.webhookDelivery.run());
 }

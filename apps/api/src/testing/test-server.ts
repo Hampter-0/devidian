@@ -8,6 +8,7 @@ import { buildServer } from "../server.js";
 import { createLogger } from "../config/logger.js";
 import { createServices, type Services } from "../services.js";
 import type { PushResult, SendPush } from "../modules/push/push-sender.js";
+import type { WebhookRequest } from "../modules/webhooks/webhook-sender.js";
 import { createTestMailer } from "./test-mailer.js";
 
 export const testEnv = parseEnv({
@@ -32,7 +33,19 @@ export async function createTestServer(overrides: Partial<Services> = {}, baseEn
     pushes.push({ device, message });
     return Promise.resolve(push.result);
   };
-  const services = { ...createServices(database.db, env, logger, mailer, sendPush), ...overrides };
+  const posts: WebhookRequest[] = [];
+  const webhook: { answer: number | "nothing" } = { answer: 200 };
+  const sendWebhook = (request: WebhookRequest) => {
+    posts.push(request);
+    if (webhook.answer === "nothing") {
+      return Promise.reject(new Error("connect ECONNREFUSED 10.0.0.7:80"));
+    }
+    return Promise.resolve(webhook.answer);
+  };
+  const services = {
+    ...createServices(database.db, env, logger, mailer, sendPush, sendWebhook),
+    ...overrides,
+  };
   const app = await buildServer(env, services, logger);
 
   app.addHook("onClose", async () => {
@@ -40,5 +53,5 @@ export async function createTestServer(overrides: Partial<Services> = {}, baseEn
     rmSync(dataDir, { recursive: true, force: true });
   });
 
-  return { app, services, db: database.db, dataDir, emails, pushes, push };
+  return { app, services, db: database.db, dataDir, emails, pushes, push, posts, webhook };
 }

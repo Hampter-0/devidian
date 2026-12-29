@@ -13,6 +13,7 @@ import type { LabelsRepository } from "../labels/labels.repository.js";
 import type { ProjectsRepository } from "../projects/projects.repository.js";
 import type { SectionsRepository } from "../sections/sections.repository.js";
 import type { SprintsRepository } from "../sprints/sprints.repository.js";
+import type { WebhookEvents } from "../webhooks/webhook-events.js";
 import type { AssigneesRepository } from "./assignees.repository.js";
 import type { StoriesRepository } from "./stories.repository.js";
 import type { TaskAccessRepository } from "./task-access.repository.js";
@@ -58,11 +59,13 @@ export interface TasksParts {
   stories: Pick<StoriesRepository, "add">;
   present: TaskPresenter;
   notices: Pick<TaskNotices, "changed" | "copied">;
+  events: Pick<WebhookEvents, "created" | "updated" | "removing">;
 }
 
 // Everyone who can open a task can work on it; undefined means not found.
 export function createTasksService(parts: TasksParts): TasksService {
-  const { projects, tasks, assignees, sprints, access, copies, stories, present, notices } = parts;
+  const { projects, tasks, assignees, sprints, access, copies, stories, present } = parts;
+  const { notices, events } = parts;
   const checks = createTaskChecks(parts);
 
   async function projectId(userId: string, key: string) {
@@ -94,6 +97,7 @@ export function createTasksService(parts: TasksParts): TasksService {
   async function createIn(id: string, input: CreateTaskInput, actor: SessionUser) {
     const sprintId = await sprintFor(id, input.sprintId);
     const created = await tasks.create(id, { ...input, sprintId }, actor.id);
+    await events.created(actor, created.id);
     return presented(actor, created);
   }
 
@@ -176,11 +180,15 @@ export function createTasksService(parts: TasksParts): TasksService {
         await stories.add(after.id, actor.id, kind, text);
       }
       await notices.changed(actor.id, before, after);
+      await events.updated(actor, before, after);
       const round = nextRound(before, after, actor.timezone);
       if (!round) {
         return presented(actor, after);
       }
-      await copies.repeat(after.id, round, actor.id);
+      const next = await copies.repeat(after.id, round, actor.id);
+      if (next) {
+        await events.created(actor, next);
+      }
       return presented(actor, { ...after, repeat: null });
     },
     duplicate: async (actor, taskId, input) => {
@@ -194,6 +202,7 @@ export function createTasksService(parts: TasksParts): TasksService {
         return undefined;
       }
       await notices.copied(actor.id, made);
+      await events.created(actor, made.id);
       return presented(actor, made);
     },
     remove: async (actor, key, number) => {
@@ -201,7 +210,12 @@ export function createTasksService(parts: TasksParts): TasksService {
       if (!place) {
         return false;
       }
-      return tasks.remove(place.projectId, place.number);
+      const announce = await events.removing(actor, place.id);
+      const removed = await tasks.remove(place.projectId, place.number);
+      if (removed) {
+        await announce();
+      }
+      return removed;
     },
   };
 }
