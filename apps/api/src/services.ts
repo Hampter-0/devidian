@@ -4,6 +4,11 @@ import { createLogger, type Logger } from "./config/logger.js";
 import { createAccountRepository } from "./modules/account/account.repository.js";
 import { createAccountService, type AccountService } from "./modules/account/account.service.js";
 import { createAvatars } from "./modules/account/avatar.js";
+import { createApiTokensRepository } from "./modules/api-tokens/api-tokens.repository.js";
+import {
+  createApiTokensService,
+  type ApiTokensService,
+} from "./modules/api-tokens/api-tokens.service.js";
 import { createAttachmentsRepository } from "./modules/attachments/attachments.repository.js";
 import {
   createAttachmentsService,
@@ -202,6 +207,7 @@ export interface Services extends NotificationServices, ChatServices, WebhookSer
   members: MembersService;
   invites: InvitesService;
   account: AccountService;
+  apiTokens: ApiTokensService;
   teams: TeamsService;
   projects: ProjectsService;
   projectTemplates: ProjectTemplatesService;
@@ -601,6 +607,13 @@ export function createServices(
     ),
     sessions: createSessionsService(auth, createSessionsRepository(db)),
     invites,
+    apiTokens: createApiTokensService({
+      tokens: createApiTokensRepository(db),
+      sendCreated: authEmails.sendApiTokenCreated,
+      onError: (error) => {
+        logger.error(error, "could not send an email about a new token");
+      },
+    }),
     account: createAccountService({
       auth,
       members: membersRepository,

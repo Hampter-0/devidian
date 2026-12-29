@@ -130,10 +130,8 @@ describe("webhooks", () => {
     expect(screen.queryByRole("menuitem", { name: "Edit" })).toBeNull();
     cleanup();
     installFakeApi({ role: "member" });
-    const router = renderApp("/settings/integrations");
-    await waitFor(() => {
-      expect(router.state.location.pathname).toBe("/settings/account");
-    }, slow);
-    expect(screen.queryByRole("link", { name: "Integrations" })).toBeNull();
+    renderApp("/settings/integrations");
+    expect(await screen.findByText("AI assistants and scripts", {}, slow)).toBeDefined();
+    expect(screen.queryByRole("heading", { name: "Webhooks" })).toBeNull();
   });
 });

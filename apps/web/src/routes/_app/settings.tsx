@@ -16,6 +16,8 @@ function SettingsLayout() {
   ];
   if (isAdmin(user)) {
     tabs.push({ to: "/settings/workspace", label: "Workspace" });
+  }
+  if (user.role !== "guest") {
     tabs.push({ to: "/settings/integrations", label: "Integrations" });
   }
   tabs.push({ to: "/settings/members", label: "Members" });

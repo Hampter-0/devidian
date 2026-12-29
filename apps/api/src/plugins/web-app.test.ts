@@ -53,6 +53,16 @@ describe("web app", () => {
     await app.close();
   });
 
+  it("doesn't answer with the app when a program looks for a sign-in of its own", async () => {
+    const app = await buildTestServer();
+
+    const url = "/.well-known/oauth-protected-resource";
+    const response = await app.inject({ method: "GET", url });
+
+    expect(response.statusCode).toBe(404);
+    await app.close();
+  });
+
   it("still answers health checks", async () => {
     const app = await buildTestServer();
 

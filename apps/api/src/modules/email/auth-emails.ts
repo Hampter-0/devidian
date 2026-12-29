@@ -8,6 +8,7 @@ import { TWO_FACTOR_CODE_MINUTES } from "../auth/two-factor.js";
 import type { WorkspaceService } from "../workspace/workspace.service.js";
 import { emailBrand } from "./email-brand.js";
 import type { Mailer } from "./mailer.js";
+import { apiTokenCreatedEmail } from "./templates/api-token-created.js";
 import { confirmNewEmail } from "./templates/confirm-new-email.js";
 import { emailChangeRequested } from "./templates/email-change-requested.js";
 import { newSignInEmail } from "./templates/new-sign-in.js";
@@ -84,6 +85,11 @@ export function createAuthEmails(
     sendTwoFactorDisabled: async (user) => {
       await mailer.send(
         twoFactorDisabledEmail({ brand: await brand(), to: user.email, name: user.name }),
+      );
+    },
+    sendApiTokenCreated: async (user, tokenName) => {
+      await mailer.send(
+        apiTokenCreatedEmail({ brand: await brand(), to: user.email, name: user.name, tokenName }),
       );
     },
     sendNewSignIn: async (user, session) => {

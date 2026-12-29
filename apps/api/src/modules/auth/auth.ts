@@ -30,6 +30,7 @@ export interface AuthEmails {
   sendEmailChangeRequested: (user: AuthEmailUser, newEmail: string) => Promise<void>;
   sendTwoFactorCode: (user: AuthEmailUser, code: string) => Promise<void>;
   sendTwoFactorDisabled: (user: AuthEmailUser) => Promise<void>;
+  sendApiTokenCreated: (user: AuthEmailUser, tokenName: string) => Promise<void>;
   sendNewSignIn: (user: AuthEmailUser, session: SignInDetails) => Promise<void>;
 }
 
