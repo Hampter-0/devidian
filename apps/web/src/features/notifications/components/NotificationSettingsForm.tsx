@@ -40,7 +40,7 @@ export function NotificationSettingsForm({ scope, initial }: NotificationSetting
       )}
       <SettingsSection
         title="What you hear about"
-        description="In your inbox, by email, both or not at all."
+        description="In your inbox, by email, as a push notification on your devices, or not at all."
       >
         <div className="mb-3 border-b border-border pb-4">
           <SwitchRow
@@ -77,7 +77,7 @@ export function NotificationSettingsForm({ scope, initial }: NotificationSetting
       </SettingsSection>
       <SettingsSection
         title="Do not disturb"
-        description="Emails wait until it is over and then come in one. Your inbox keeps filling up quietly."
+        description="Emails and push notifications wait until it is over and then come in one. Your inbox keeps filling up quietly."
       >
         <QuietSettings quiet={settings.quiet} onChange={(quiet) => void change({ quiet })} />
       </SettingsSection>

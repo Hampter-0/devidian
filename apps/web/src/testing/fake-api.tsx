@@ -12,6 +12,7 @@ import { createAppRouter } from "../router.js";
 
 export { testPassword } from "./fake-account.js";
 import { accountResponse, testPassword, type FakeAccountState } from "./fake-account.js";
+import { fakePushState, pushResponse, type FakePushState } from "./fake-push.js";
 import { fakeSessionsState } from "./fake-sessions.js";
 import { fakeTwoFactorState, twoFactorChallenge } from "./fake-two-factor.js";
 import { fakeMembersState, membersResponse, type FakeMembersState } from "./fake-members.js";
@@ -63,7 +64,8 @@ interface FakeApiState
     FakeChatState,
     FakePollsState,
     FakeVaultState,
-    FakeNotificationSettingsState {
+    FakeNotificationSettingsState,
+    FakePushState {
   setupRequired: boolean;
   signedIn: boolean;
   role: SessionUser["role"];
@@ -143,6 +145,7 @@ function respond(state: FakeApiState, url: string, method: string, body: unknown
     accountResponse(state, route, body) ??
     searchResponse(state, url) ??
     notificationSettingsResponse(state, url, method, body) ??
+    pushResponse(state, url, method, body) ??
     calendarFeedResponse(state, url, method, body) ??
     membersResponse(state, url, method, body) ??
     vaultResponse(state, url, method, body) ??
@@ -245,6 +248,7 @@ export function installFakeApi(initial: Partial<Omit<FakeApiState, "requests">> 
     ...fakeTwoFactorState(),
     ...fakeSessionsState(),
     ...fakeNotificationSettingsState(),
+    ...fakePushState(),
     teams: [],
     projects: [],
     templates: [],

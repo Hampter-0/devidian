@@ -22,21 +22,34 @@ export const SETTING_KINDS = [
 ] as const satisfies NotificationKind[];
 export const settingKindSchema = z.enum(SETTING_KINDS);
 
-const channels = { app: z.boolean(), email: z.boolean() };
-const channelsSchema = z.object(channels);
+const channels = { app: z.boolean(), email: z.boolean(), push: z.boolean() };
+
+// Settings from before there was push get it for everything that wasn't turned off.
+function withPush(value: unknown) {
+  if (typeof value !== "object" || value === null || "push" in value) {
+    return value;
+  }
+  const { app, email } = value as Record<string, unknown>;
+  return { ...value, push: app === true || email === true };
+}
+
+const channelsSchema = z.preprocess(withPush, z.object(channels));
 
 export const REMINDERS_MAX = 10;
 export const REMINDER_AMOUNT_MAX = 99;
 
-const reminderMomentSchema = z.object({
-  // Zero days is the day itself.
-  amount: z.number().int().min(0).max(REMINDER_AMOUNT_MAX),
-  // Hours count from the time of a task, so they only work for one that has a time.
-  unit: z.enum(["hours", "days", "weeks"]),
-  // After the due date instead of before it, for a task that is still open then.
-  after: z.boolean(),
-  ...channels,
-});
+const reminderMomentSchema = z.preprocess(
+  withPush,
+  z.object({
+    // Zero days is the day itself.
+    amount: z.number().int().min(0).max(REMINDER_AMOUNT_MAX),
+    // Hours count from the time of a task, so they only work for one that has a time.
+    unit: z.enum(["hours", "days", "weeks"]),
+    // After the due date instead of before it, for a task that is still open then.
+    after: z.boolean(),
+    ...channels,
+  }),
+);
 
 type Moment = Pick<z.infer<typeof reminderMomentSchema>, "amount" | "unit" | "after">;
 
@@ -66,7 +79,7 @@ const quietSchema = z.object({
   hours: z.boolean(),
   from: timeOfDaySchema,
   until: timeOfDaySchema,
-  // Weekdays without email, Monday is 0.
+  // Weekdays without email and push, Monday is 0.
   daysOff: z.array(z.number().int().min(0).max(6)).max(7),
 });
 
@@ -111,32 +124,32 @@ export type NotificationChangesInput = z.infer<typeof notificationChangesSchema>
 export type NotificationSettingsPage = z.infer<typeof notificationSettingsPageSchema>;
 export type TaskReminders = z.infer<typeof taskRemindersSchema>;
 
-const both = { app: true, email: true };
-const appOnly = { app: true, email: false };
+const everywhere = { app: true, email: true, push: true };
+const appOnly = { app: true, email: false, push: false };
 
 export const DEFAULT_NOTIFICATION_SETTINGS: NotificationSettings = {
   email: true,
   channels: {
-    assigned: both,
-    mentioned: both,
-    commented: both,
-    attached: both,
-    added: both,
-    due: both,
+    assigned: everywhere,
+    mentioned: everywhere,
+    commented: everywhere,
+    attached: everywhere,
+    added: everywhere,
+    due: everywhere,
     completed: appOnly,
-    unblocked: both,
+    unblocked: everywhere,
     field: appOnly,
-    shared: both,
-    today: appOnly,
-    sprint: both,
-    meeting: both,
-    chat: both,
-    decision: both,
+    shared: everywhere,
+    today: { app: true, email: false, push: true },
+    sprint: everywhere,
+    meeting: everywhere,
+    chat: everywhere,
+    decision: everywhere,
   },
   reminders: [
-    { amount: 1, unit: "days", after: false, ...both },
+    { amount: 1, unit: "days", after: false, ...everywhere },
     // The daily list already says it in the app.
-    { amount: 0, unit: "days", after: false, app: false, email: true },
+    { amount: 0, unit: "days", after: false, app: false, email: true, push: false },
   ],
   reminderTime: "09:00",
   quiet: { hours: false, from: "18:00", until: "08:00", daysOff: [] },
@@ -161,7 +174,7 @@ export function changedSettings(
 // can't send any.
 export function channelsFor(wanted: Channels, email: boolean, mail: boolean): Channels {
   if (!mail) {
-    return { app: wanted.app || wanted.email, email: false };
+    return { ...wanted, app: wanted.app || wanted.email, email: false };
   }
-  return { app: wanted.app, email: wanted.email && email };
+  return { ...wanted, email: wanted.email && email };
 }

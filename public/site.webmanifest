@@ -2,7 +2,10 @@
   "name": "Devidian",
   "short_name": "Devidian",
   "description": "Plan, document & design together. Self-hosted.",
+  "id": "/",
   "start_url": "/",
+  "scope": "/",
+  "categories": ["productivity", "business"],
   "display": "standalone",
   "background_color": "#1c1c1c",
   "theme_color": "#1c1c1c",
@@ -23,5 +26,10 @@
       "type": "image/png",
       "purpose": "maskable"
     }
+  ],
+  "shortcuts": [
+    { "name": "My tasks", "url": "/my-tasks" },
+    { "name": "Inbox", "url": "/inbox" },
+    { "name": "Chat", "url": "/chat" }
   ]
 }

@@ -138,6 +138,8 @@ import { createDecisionAccess } from "./modules/polls/decision-access.js";
 import { createPollAccess } from "./modules/polls/poll-access.js";
 import { createPollsRepository } from "./modules/polls/polls.repository.js";
 import { createPollsService, type PollsService } from "./modules/polls/polls.service.js";
+import { createSendPush, type SendPush } from "./modules/push/push-sender.js";
+import { createVapid } from "./modules/push/vapid.js";
 import { createPokerRepository } from "./modules/poker/poker.repository.js";
 import { createPokerService, type PokerService } from "./modules/poker/poker.service.js";
 import { createTaskFileRepository } from "./modules/task-file/task-file.repository.js";
@@ -249,6 +251,7 @@ export function createServices(
   env: Env,
   logger: Logger = createLogger(env),
   mailer: Mailer = createMailer(env, logger),
+  sendPush: SendPush = createSendPush(createVapid(env)),
 ): Services {
   const imageStorage = createImageStorage(env.DATA_DIR);
   const tools = createPgTools(env.DATABASE_URL);
@@ -316,10 +319,12 @@ export function createServices(
     env,
     logger,
     mailer,
+    sendPush,
     workspace,
     access,
     vaultAccess,
     sprints: sprintEnds,
+    meetings: meetingNotices,
     chats,
     decisions,
   });

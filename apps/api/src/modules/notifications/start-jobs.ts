@@ -1,7 +1,8 @@
 import type { FastifyInstance } from "fastify";
 import type { Services } from "../../services.js";
 
-const MINUTE = 60 * 1000;
+const SECOND = 1000;
+const MINUTE = 60 * SECOND;
 
 function repeat(app: FastifyInstance, name: string, every: number, job: () => Promise<void>) {
   let running = false;
@@ -38,6 +39,7 @@ type JobServices = Pick<
   | "dailyTasks"
   | "reminders"
   | "notificationMail"
+  | "push"
 >;
 
 // Mornings and reminders come at a different time in every time zone, so these look often.
@@ -55,5 +57,7 @@ export function startJobs(app: FastifyInstance, services: JobServices) {
   repeat(app, "notifications", MINUTE, async () => {
     await services.reminders.run();
     await services.notificationMail.run();
+    await services.push.cleanUp();
   });
+  repeat(app, "push messages", 3 * SECOND, () => services.push.run());
 }

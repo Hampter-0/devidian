@@ -31,7 +31,7 @@ export function ReminderMoments({ moments, mail, onChange }: ReminderMomentsProp
   function add(moment: NewMoment) {
     setCustom(false);
     if (!taken(moment)) {
-      onChange(inOrder([...moments, { ...moment, app: true, email: true }]));
+      onChange(inOrder([...moments, { ...moment, app: true, email: true, push: true }]));
     }
   }
 

@@ -14,6 +14,7 @@ import {
   type Database,
 } from "@devidian/db";
 import { remindersSchema, type ReminderMoment } from "@devidian/shared";
+import type { Delivery } from "./delivery.js";
 import type { DueTask } from "./reminder-times.js";
 
 export interface ReminderTask extends DueTask {
@@ -22,11 +23,9 @@ export interface ReminderTask extends DueTask {
 }
 
 // About a task, or about a sprint that ends.
-export interface NewReminder {
+export interface NewReminder extends Delivery {
   about: { taskId: string } | { sprintId: string };
   userId: string;
-  inApp: boolean;
-  emailAt: Date | null;
 }
 
 export interface RemindersRepository {

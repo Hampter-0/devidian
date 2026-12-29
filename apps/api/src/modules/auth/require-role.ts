@@ -3,7 +3,7 @@ import type { FastifyReply, FastifyRequest } from "fastify";
 import type { Auth } from "./auth.js";
 import { toFetchHeaders } from "./fetch-headers.js";
 
-const signedInUsers = new WeakMap<FastifyRequest, SessionUser>();
+const signedIn = new WeakMap<FastifyRequest, { user: SessionUser; sessionId: string }>();
 
 export function requireRole(auth: Auth, roles: readonly Role[]) {
   return async (request: FastifyRequest, reply: FastifyReply) => {
@@ -19,15 +19,18 @@ export function requireRole(auth: Auth, roles: readonly Role[]) {
     if (!roles.includes(user.role)) {
       return reply.code(403).send({ message: "You don't have permission to do this" });
     }
-    signedInUsers.set(request, user);
+    signedIn.set(request, { user, sessionId: session.session.id });
   };
 }
 
-// Only valid inside a route guarded by requireRole.
-export function signedInUser(request: FastifyRequest) {
-  const user = signedInUsers.get(request);
-  if (!user) {
-    throw new Error("signedInUser() used on a route without requireRole");
+function signedInAs(request: FastifyRequest) {
+  const found = signedIn.get(request);
+  if (!found) {
+    throw new Error("Asked who is signed in on a route without requireRole");
   }
-  return user;
+  return found;
 }
+
+// Both are only valid inside a route guarded by requireRole.
+export const signedInUser = (request: FastifyRequest) => signedInAs(request).user;
+export const signedInSession = (request: FastifyRequest) => signedInAs(request).sessionId;

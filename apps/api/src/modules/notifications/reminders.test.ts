@@ -8,7 +8,7 @@ import {
 let fixture: NotificationsFixture;
 let task: Task;
 
-const both = { app: true, email: true };
+const both = { app: true, email: true, push: true };
 const dayBefore: ReminderMoment = { amount: 1, unit: "days", after: false, ...both };
 const weekBefore: ReminderMoment = { amount: 1, unit: "weeks", after: false, ...both };
 

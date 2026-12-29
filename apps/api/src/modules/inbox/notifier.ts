@@ -1,4 +1,5 @@
 import type { SettingKind } from "@devidian/shared";
+import { deliveryOf, goesSomewhere } from "../notifications/delivery.js";
 import type { NotificationPeople } from "../notifications/notification-people.js";
 import type { TaskAccessRepository } from "../tasks/task-access.repository.js";
 import type { ChatRooms } from "../chat/chat-rooms.js";
@@ -42,8 +43,7 @@ export function createNotifier(parts: NotifierParts): Notify {
     return (await vaultAccess.visible(userId, [event])).size > 0;
   }
 
-  async function emailTimes(userIds: string[], kind: SettingKind) {
-    const now = new Date();
+  async function emailTimes(userIds: string[], kind: SettingKind, now: Date) {
     if (AT_ONCE.includes(kind)) {
       return new Map(userIds.map((id) => [id, now]));
     }
@@ -57,16 +57,18 @@ export function createNotifier(parts: NotifierParts): Notify {
     const seen = await Promise.all(others.map((id) => canOpen(id, event)));
     const told = (await people.of(others.filter((_, index) => seen[index]))).map((person) => ({
       userId: person.id,
-      ...person.channels(person.settings.channels[event.kind]),
+      channels: person.channels(person.settings.channels[event.kind]),
     }));
-    const mailed = told.filter(({ email }) => email).map(({ userId }) => userId);
-    const times = await emailTimes(mailed, event.kind);
-    await inbox.add(
-      told
-        .filter(({ app, email }) => app || email)
-        .map(({ userId, app }) => ({ userId, inApp: app, emailAt: times.get(userId) ?? null })),
-      event,
-    );
-    onAdded(told.filter(({ app }) => app).map(({ userId }) => userId));
+    const now = new Date();
+    const mailed = told.filter(({ channels }) => channels.email).map(({ userId }) => userId);
+    const times = await emailTimes(mailed, event.kind, now);
+    const recipients = told
+      .map(({ userId, channels }) => ({
+        userId,
+        ...deliveryOf(channels, now, times.get(userId)),
+      }))
+      .filter(goesSomewhere);
+    await inbox.add(recipients, event);
+    onAdded(recipients.filter(({ inApp }) => inApp).map(({ userId }) => userId));
   };
 }

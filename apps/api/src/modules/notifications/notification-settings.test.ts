@@ -24,7 +24,7 @@ describe("notification settings", () => {
     const before = (await call(john, "GET", own)).json<NotificationSettingsPage>();
     expect(before).toEqual({ settings: DEFAULT_NOTIFICATION_SETTINGS, changed: false, mail: true });
 
-    const appOnly = { app: true, email: false };
+    const appOnly = { app: true, email: false, push: false };
     await call(john, "PATCH", own, { channels: { assigned: appOnly } });
     await call(jane, "PATCH", workspace, {
       reminderTime: "08:00",
@@ -39,7 +39,11 @@ describe("notification settings", () => {
 
     const reset = (await call(john, "DELETE", own)).json<NotificationSettingsPage>();
     expect(reset.changed).toBe(false);
-    expect(reset.settings.channels.assigned).toEqual({ app: false, email: true });
+    expect(reset.settings.channels.assigned).toEqual({
+      app: false,
+      email: true,
+      push: true,
+    });
     await call(jane, "DELETE", workspace);
     expect((await call(john, "GET", own)).json()).toEqual(before);
   });

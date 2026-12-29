@@ -7,7 +7,7 @@ const amsterdam = { timezone: "Europe/Amsterdam", time: "09:00" };
 const due = { dueDate: "2026-12-24", dueTime: "17:00" };
 
 function moment(amount: number, unit: ReminderMoment["unit"], after = false): ReminderMoment {
-  return { amount, unit, after, app: true, email: true };
+  return { amount, unit, after, app: true, email: true, push: true };
 }
 
 describe("when a reminder comes", () => {

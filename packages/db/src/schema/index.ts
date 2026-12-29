@@ -19,6 +19,7 @@ export {
 export { attachmentPlace, storedFile, taskAttachment } from "./attachment.js";
 export { notification, notificationKind } from "./notification.js";
 export { jobRun, notificationPreference, taskReminder } from "./notification-settings.js";
+export { pushDevice } from "./push.js";
 export { label, taskLabel } from "./label.js";
 export { myTaskPlace } from "./my-task.js";
 export { customField, customFieldOption, projectField, taskFieldValue } from "./field.js";

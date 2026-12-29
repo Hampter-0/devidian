@@ -23,7 +23,11 @@ describe("notification settings", () => {
     fireEvent.click(screen.getByRole("button", { name: "By email for Comments" }));
     expect(pressed("By email for Comments")).toBe(false);
     await waitFor(() => {
-      expect(api.notificationChanges.own.channels?.commented).toEqual({ app: true, email: false });
+      expect(api.notificationChanges.own.channels?.commented).toEqual({
+        app: true,
+        email: false,
+        push: true,
+      });
     });
     fireEvent.change(screen.getByLabelText("Time of day for reminders"), {
       target: { value: "07:30" },

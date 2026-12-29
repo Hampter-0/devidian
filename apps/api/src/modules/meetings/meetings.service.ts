@@ -7,6 +7,7 @@ import {
   type SaveMeetingInput,
   type SessionUser,
 } from "@devidian/shared";
+import { deliveryOf, goesSomewhere } from "../notifications/delivery.js";
 import type { NotificationPeople } from "../notifications/notification-people.js";
 import type { ProjectsRepository } from "../projects/projects.repository.js";
 import type { MeetingNews, MeetingNoticesRepository } from "./meeting-notices.repository.js";
@@ -105,15 +106,15 @@ export function createMeetingsService(parts: MeetingsParts): MeetingsService {
 
   async function tell(ids: string[], meetingId: string, actorId: string, news: MeetingNews) {
     const others = await people.of(ids.filter((id) => id !== actorId));
-    const wanted = others.filter(
-      ({ settings, channels }) => channels(settings.channels.meeting).app,
-    );
-    await notices.add(
-      wanted.map(({ id }) => id),
-      meetingId,
-      actorId,
-      news,
-    );
+    const now = new Date();
+    const recipients = others
+      .map(({ id, settings, channels }) => {
+        // The invitation has an email of its own.
+        const wanted = { ...channels(settings.channels.meeting), email: false };
+        return { userId: id, ...deliveryOf(wanted, now) };
+      })
+      .filter(goesSomewhere);
+    await notices.add(recipients, meetingId, actorId, news);
   }
 
   const idsOf = (stored: StoredMeeting, all: ProjectPerson[]) =>

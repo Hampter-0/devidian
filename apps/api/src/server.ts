@@ -15,6 +15,7 @@ import { registerProjectsRoutes } from "./modules/projects/projects.routes.js";
 import { registerFieldsRoutes } from "./modules/fields/fields.routes.js";
 import { registerInboxRoutes } from "./modules/inbox/inbox.routes.js";
 import { registerNotificationSettingsRoutes } from "./modules/notifications/notification-settings.routes.js";
+import { registerPushRoutes } from "./modules/push/push.routes.js";
 import { registerTaskRemindersRoutes } from "./modules/notifications/task-reminders.routes.js";
 import { registerUnsubscribeRoutes } from "./modules/notifications/unsubscribe.routes.js";
 import { registerLive } from "./modules/live/live.routes.js";
@@ -84,6 +85,7 @@ export async function buildServer(
   registerChatRoutes(app, services);
   registerInboxRoutes(app, services.inbox, services.auth);
   registerNotificationSettingsRoutes(app, services.notificationSettings, services.auth);
+  registerPushRoutes(app, services.push, services.auth);
   registerTaskRemindersRoutes(app, services.taskReminders, services.auth);
   registerUnsubscribeRoutes(app, services.unsubscribe);
   registerMyTasksRoutes(app, services.myTasks, services.auth);

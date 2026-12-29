@@ -6,6 +6,7 @@ import {
   sprintAction,
   taskRef,
   type InboxDecision,
+  type InboxMeeting,
   type InboxSprint,
   type InboxTask,
   type InboxVaultItem,
@@ -66,12 +67,13 @@ interface Seen {
   tasks: Map<string, InboxTask>;
   vaultItems: Map<string, InboxVaultItem>;
   sprints: Map<string, InboxSprint>;
+  meetings: Map<string, InboxMeeting>;
   chats: Map<string, Room>;
   decisions: Map<string, InboxDecision>;
 }
 
 export function entryMaker(appUrl: string, today: string, seen: Seen) {
-  const { tasks, vaultItems, sprints, chats, decisions } = seen;
+  const { tasks, vaultItems, sprints, meetings, chats, decisions } = seen;
   const formatDay = dayFormatter(today);
   const urlOf = (task: InboxTask) => `${appUrl}/tasks/${taskRef(task.projectKey, task.number)}`;
 
@@ -145,6 +147,20 @@ export function entryMaker(appUrl: string, today: string, seen: Seen) {
     ];
   }
 
+  function meetingEntry({ item, actor }: NotificationRow): NotificationEntry[] {
+    const about = meetings.get(item.meetingId ?? "");
+    if (!about) {
+      return [];
+    }
+    return [
+      {
+        title: about.title,
+        line: `${actor?.name ?? "Someone"} ${notificationAction("meeting", item.text, formatDay)}`,
+        url: `${appUrl}/projects/${about.projectKey}/planning`,
+      },
+    ];
+  }
+
   // Nothing for one that was completed before the email went out.
   function sprintEntry(id: string): NotificationEntry[] {
     const sprint = sprints.get(id);
@@ -172,9 +188,8 @@ export function entryMaker(appUrl: string, today: string, seen: Seen) {
     if (item.pollId) {
       return decisionEntry(row);
     }
-    // Meetings have an email of their own, with the invitation.
     if (item.kind === "meeting") {
-      return [];
+      return meetingEntry(row);
     }
     if (item.sprintId) {
       return sprintEntry(item.sprintId);

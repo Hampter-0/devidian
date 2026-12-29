@@ -2,10 +2,12 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createTestDatabase } from "@devidian/db/testing";
+import type { AddPushDeviceInput, PushMessage } from "@devidian/shared";
 import { parseEnv } from "../config/env.js";
 import { buildServer } from "../server.js";
 import { createLogger } from "../config/logger.js";
 import { createServices, type Services } from "../services.js";
+import type { PushResult, SendPush } from "../modules/push/push-sender.js";
 import { createTestMailer } from "./test-mailer.js";
 
 export const testEnv = parseEnv({
@@ -21,7 +23,16 @@ export async function createTestServer(overrides: Partial<Services> = {}, baseEn
   const database = await createTestDatabase();
   const logger = createLogger(env);
   const { mailer, sent: emails } = createTestMailer();
-  const services = { ...createServices(database.db, env, logger, mailer), ...overrides };
+  const pushes: { device: AddPushDeviceInput; message: PushMessage }[] = [];
+  const push: { result: PushResult | "error" } = { result: "sent" };
+  const sendPush: SendPush = (device, message) => {
+    if (push.result === "error") {
+      return Promise.reject(new Error("The push service is down"));
+    }
+    pushes.push({ device, message });
+    return Promise.resolve(push.result);
+  };
+  const services = { ...createServices(database.db, env, logger, mailer, sendPush), ...overrides };
   const app = await buildServer(env, services, logger);
 
   app.addHook("onClose", async () => {
@@ -29,5 +40,5 @@ export async function createTestServer(overrides: Partial<Services> = {}, baseEn
     rmSync(dataDir, { recursive: true, force: true });
   });
 
-  return { app, services, db: database.db, dataDir, emails };
+  return { app, services, db: database.db, dataDir, emails, pushes, push };
 }

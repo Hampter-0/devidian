@@ -9,13 +9,19 @@ import {
   type Database,
 } from "@devidian/db";
 import type { InboxMeeting } from "@devidian/shared";
+import type { Recipient } from "../inbox/inbox.repository.js";
 import { invited } from "./invited.js";
 import type { MeetingsRepository } from "./meetings.repository.js";
 
 export type MeetingNews = "invited" | "changed" | "cancelled";
 
 export interface MeetingNoticesRepository {
-  add: (userIds: string[], meetingId: string, actorId: string, news: MeetingNews) => Promise<void>;
+  add: (
+    recipients: Recipient[],
+    meetingId: string,
+    actorId: string,
+    news: MeetingNews,
+  ) => Promise<void>;
   // Which of these the user is invited to, or was until it was called off.
   visible: (userId: string, ids: string[]) => Promise<Map<string, InboxMeeting>>;
 }
@@ -25,10 +31,11 @@ export function createMeetingNoticesRepository(
   meetings: Pick<MeetingsRepository, "people" | "everywhere">,
 ): MeetingNoticesRepository {
   return {
-    add: async (userIds, meetingId, actorId, news) => {
-      if (userIds.length === 0) {
+    add: async (recipients, meetingId, actorId, news) => {
+      if (recipients.length === 0) {
         return;
       }
+      const userIds = recipients.map(({ userId }) => userId);
       await db.transaction(async (tx) => {
         // Only the last thing that happened to it matters.
         await tx
@@ -43,8 +50,8 @@ export function createMeetingNoticesRepository(
             ),
           );
         await tx.insert(notification).values(
-          userIds.map((userId) => ({
-            userId,
+          recipients.map((recipient) => ({
+            ...recipient,
             meetingId,
             actorId,
             kind: "meeting" as const,
