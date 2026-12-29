@@ -39,6 +39,7 @@ import { registerMyTasksRoutes } from "./modules/my-tasks/my-tasks.routes.js";
 import { registerProjectRolesRoutes } from "./modules/project-roles/project-roles.routes.js";
 import { registerViewsRoutes } from "./modules/views/views.routes.js";
 import { registerTeamsRoutes } from "./modules/teams/teams.routes.js";
+import { registerWebhooksRoutes } from "./modules/webhooks/webhooks.routes.js";
 import { registerWorkspaceRoutes } from "./modules/workspace/workspace.routes.js";
 import { registerWebApp } from "./plugins/web-app.js";
 import type { Services } from "./services.js";
@@ -90,6 +91,7 @@ export async function buildServer(
   registerUnsubscribeRoutes(app, services.unsubscribe);
   registerMyTasksRoutes(app, services.myTasks, services.auth);
   registerViewsRoutes(app, services.views, services.auth);
+  registerWebhooksRoutes(app, services.webhooks, services.auth);
   registerProjectRolesRoutes(app, services.projectRoles, services.auth);
   registerProjectsRoutes(app, services.projects, services.auth);
   registerInvitesRoutes(app, services.invites, services.auth, env.APP_URL.startsWith("https:"));

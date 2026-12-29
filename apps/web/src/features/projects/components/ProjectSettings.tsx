@@ -21,6 +21,7 @@ interface ProjectSettingsProps {
   people: ProjectPerson[];
   userId: string;
   canDelete: boolean;
+  webhooks: ReactNode;
 }
 
 function Section({
@@ -44,7 +45,7 @@ function Section({
 }
 
 export function ProjectSettings(props: ProjectSettingsProps) {
-  const { project, teams, members, roles, people, userId, canDelete } = props;
+  const { project, teams, members, roles, people, userId, canDelete, webhooks } = props;
   const others = members.filter(({ id }) => id !== userId);
   return (
     <div className="max-w-xl space-y-8 px-6 md:px-10">
@@ -59,6 +60,12 @@ export function ProjectSettings(props: ProjectSettingsProps) {
         description="Who does what here. It doesn't change what anyone may do."
       >
         <ProjectRolesForm projectKey={project.key} roles={roles} people={people} />
+      </Section>
+      <Section
+        title="Webhooks"
+        description="Tell a chat or another program what happens in this project."
+      >
+        {webhooks}
       </Section>
       <Section title="Copy" description="Start other projects with what this one has.">
         <div className="flex flex-wrap gap-2">

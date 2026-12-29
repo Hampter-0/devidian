@@ -185,13 +185,15 @@ import { createTeamsService, type TeamsService } from "./modules/teams/teams.ser
 import { createFileStorage, type FileStorage } from "./uploads/file-storage.js";
 import { createStoredFiles, type StoredFiles } from "./uploads/stored-files.js";
 import { createImageStorage, type ImageStorage } from "./uploads/image-storage.js";
+import { createWebhooks, type WebhookServices } from "./modules/webhooks/create-webhooks.js";
+import { createSendWebhook, type SendWebhook } from "./modules/webhooks/webhook-sender.js";
 import { createWorkspaceRepository } from "./modules/workspace/workspace.repository.js";
 import {
   createWorkspaceService,
   type WorkspaceService,
 } from "./modules/workspace/workspace.service.js";
 
-export interface Services extends NotificationServices, ChatServices {
+export interface Services extends NotificationServices, ChatServices, WebhookServices {
   auth: Auth;
   health: HealthService;
   setup: SetupService;
@@ -251,6 +253,7 @@ export function createServices(
   logger: Logger = createLogger(env),
   mailer: Mailer = createMailer(env, logger),
   sendPush: SendPush = createSendPush(env),
+  sendWebhook: SendWebhook = createSendWebhook(env.WEBHOOK_ALLOWED_HOSTS),
 ): Services {
   const imageStorage = createImageStorage(env.DATA_DIR);
   const tools = createPgTools(env.DATABASE_URL);
@@ -340,6 +343,16 @@ export function createServices(
     decisions,
     onAdded: live.hub.notified,
   });
+  const webhooks = createWebhooks(db, {
+    env,
+    logger,
+    send: sendWebhook,
+    projects: projectsRepository,
+    access,
+    tasks: tasksRepository,
+    sections: sectionsRepository,
+  });
+  const { events } = webhooks;
   const invites = createInvitesService({
     invites: invitesRepository,
     members: membersRepository,
@@ -365,10 +378,12 @@ export function createServices(
     stories,
     present,
     notices,
+    events,
   });
 
   return {
     ...notifications.services,
+    ...webhooks.services,
     ...createChat(db, {
       chats,
       rooms: roomsRepository,
@@ -396,6 +411,7 @@ export function createServices(
       live: live.repository,
       vaultOf,
       notify: inboxParts.notify,
+      events,
     }),
     views: createViewsService({
       views: createViewsRepository(db),
@@ -513,7 +529,7 @@ export function createServices(
       notes,
       files,
     }),
-    sprints: createSprintsService(projectsRepository, sprintsRepository),
+    sprints: createSprintsService(projectsRepository, sprintsRepository, events),
     labels: createLabelsService(projectsRepository, labelsRepository),
     tasks,
     stickies: createStickiesService({
@@ -530,6 +546,7 @@ export function createServices(
       taskProjects: createTaskProjectsRepository(db),
       stories,
       collaborators: socialRepository.collaborators,
+      events,
     }),
     social: createTaskSocialService({
       access,
@@ -538,6 +555,7 @@ export function createServices(
       members: membersRepository,
       tasks: tasksRepository,
       notices,
+      events,
     }),
     comments: createCommentsService({
       access,
@@ -545,6 +563,7 @@ export function createServices(
       stories,
       members: membersRepository,
       notices,
+      events,
       attachments,
     }),
     attachments: createAttachmentsService({
@@ -553,6 +572,7 @@ export function createServices(
       access,
       collaborators: socialRepository.collaborators,
       notices,
+      events,
     }),
     files,
     fileStorage,
@@ -577,6 +597,7 @@ export function createServices(
       access,
       present,
       notices,
+      events,
     ),
     sessions: createSessionsService(auth, createSessionsRepository(db)),
     invites,

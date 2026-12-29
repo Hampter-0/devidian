@@ -8,6 +8,7 @@ import {
   type UpdateSprintInput,
 } from "@devidian/shared";
 import type { ProjectsRepository } from "../projects/projects.repository.js";
+import type { WebhookEvents } from "../webhooks/webhook-events.js";
 import type { SprintsRepository } from "./sprints.repository.js";
 
 type Projects = Pick<ProjectsRepository, "findVisible">;
@@ -49,6 +50,7 @@ export interface SprintsService {
 export function createSprintsService(
   projects: Projects,
   sprints: SprintsRepository,
+  events: Pick<WebhookEvents, "sprint">,
 ): SprintsService {
   async function projectId(actor: SessionUser, key: string) {
     const found = await projects.findVisible(actor.id, key.toUpperCase());
@@ -62,6 +64,14 @@ export function createSprintsService(
       return undefined;
     }
     return { projectId: project, sprint };
+  }
+
+  async function complete(actor: SessionUser, projectId: string, id: string, to: Sprint | null) {
+    const done = await sprints.complete(id, to, actor.id);
+    if (done) {
+      await events.sprint(actor, "sprint.completed", projectId, done);
+    }
+    return done ?? "not-active";
   }
 
   return {
@@ -100,7 +110,12 @@ export function createSprintsService(
       if (found.sprint.state !== "planned") {
         return "not-planned";
       }
-      return (await sprints.start(found.projectId, id, input)) ?? "other-active";
+      const started = await sprints.start(found.projectId, id, input);
+      if (!started) {
+        return "other-active";
+      }
+      await events.sprint(actor, "sprint.started", found.projectId, started);
+      return started;
     },
     complete: async (actor, key, id, { moveTo }) => {
       const found = await locate(actor, key, id);
@@ -108,13 +123,13 @@ export function createSprintsService(
         return "not-found";
       }
       if (moveTo === null) {
-        return (await sprints.complete(id, null, actor.id)) ?? "not-active";
+        return complete(actor, found.projectId, id, null);
       }
       const target = await sprints.find(found.projectId, moveTo);
       if (target?.state !== "planned") {
         return "wrong-target";
       }
-      return (await sprints.complete(id, target, actor.id)) ?? "not-active";
+      return complete(actor, found.projectId, id, target);
     },
     remove: async (actor, key, id) => {
       const project = await projectId(actor, key);

@@ -2,6 +2,7 @@ import type { EditCommentInput, NewCommentInput, SessionUser, Story } from "@dev
 import type { AttachmentsRepository } from "../attachments/attachments.repository.js";
 import type { TaskNotices } from "../inbox/task-notices.js";
 import type { MembersRepository } from "../members/members.repository.js";
+import type { WebhookEvents } from "../webhooks/webhook-events.js";
 import type { StoriesRepository } from "./stories.repository.js";
 import type { TaskAccessRepository } from "./task-access.repository.js";
 import type { TaskSocialRepository } from "./task-social.repository.js";
@@ -23,11 +24,12 @@ export interface CommentsParts {
   stories: StoriesRepository;
   members: Pick<MembersRepository, "find">;
   notices: Pick<TaskNotices, "commented" | "mentioned">;
+  events: Pick<WebhookEvents, "commented">;
   attachments: Pick<AttachmentsRepository, "claim" | "list">;
 }
 
 export function createCommentsService(parts: CommentsParts): CommentsService {
-  const { access, social, stories, members, notices, attachments } = parts;
+  const { access, social, stories, members, notices, events, attachments } = parts;
 
   async function sees(actor: SessionUser, taskId: string) {
     return (await access.visible(actor.id, [taskId])).has(taskId);
@@ -82,6 +84,7 @@ export function createCommentsService(parts: CommentsParts): CommentsService {
         }
       }
       await notices.commented(actor.id, { taskId, storyId, mentioned });
+      await events.commented(actor, taskId, { id: storyId, text });
       return true;
     },
     edit: async (actor, storyId, { text, attachmentIds = [] }) => {

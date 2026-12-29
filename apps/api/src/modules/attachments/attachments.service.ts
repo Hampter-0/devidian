@@ -4,6 +4,7 @@ import type { StoredFiles } from "../../uploads/stored-files.js";
 import type { TaskNotices } from "../inbox/task-notices.js";
 import type { TaskAccessRepository } from "../tasks/task-access.repository.js";
 import type { TaskSocialRepository } from "../tasks/task-social.repository.js";
+import type { WebhookEvents } from "../webhooks/webhook-events.js";
 import type { AttachmentRow, AttachmentsRepository } from "./attachments.repository.js";
 
 // Every function answers false or undefined when the task or file isn't there for this user.
@@ -28,6 +29,7 @@ export interface AttachmentsParts {
   access: Pick<TaskAccessRepository, "visible">;
   collaborators: Pick<TaskSocialRepository["collaborators"], "has" | "add">;
   notices: Pick<TaskNotices, "attached">;
+  events: Pick<WebhookEvents, "touched">;
 }
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -35,7 +37,7 @@ const DAY = 24 * 60 * 60 * 1000;
 const TOGETHER = 5 * 60 * 1000;
 
 export function createAttachmentsService(parts: AttachmentsParts): AttachmentsService {
-  const { attachments, files, access, collaborators, notices } = parts;
+  const { attachments, files, access, collaborators, notices, events } = parts;
 
   async function sees(actor: SessionUser, taskId: string) {
     return (await access.visible(actor.id, [taskId])).has(taskId);
@@ -59,6 +61,7 @@ export function createAttachmentsService(parts: AttachmentsParts): AttachmentsSe
     if (!(await attachments.followsAnother(id, TOGETHER))) {
       await notices.attached(actor.id, taskId, storyId);
     }
+    await events.touched(actor, taskId, "attachments");
   }
 
   return {

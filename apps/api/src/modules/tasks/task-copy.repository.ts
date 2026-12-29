@@ -8,8 +8,9 @@ import type { Writer } from "./task-numbering.js";
 export interface TaskCopyRepository {
   // Makes a copy in the same project and gives its number there.
   copy: (taskId: string, input: DuplicateTaskInput, userId: string) => Promise<number | undefined>;
-  // Hands the repeating over to an open copy with the next dates, right above the task.
-  repeat: (taskId: string, round: NextRound, userId: string) => Promise<void>;
+  // Hands the repeating over to an open copy with the next dates, right above the task, and gives
+  // its id.
+  repeat: (taskId: string, round: NextRound, userId: string) => Promise<string | undefined>;
 }
 
 // What the next round of a repeating task takes along; what it waited for is over.
@@ -78,7 +79,7 @@ export function createTaskCopyRepository(db: Database): TaskCopyRepository {
           .where(and(eq(task.id, taskId), isNotNull(task.repeat)))
           .returning();
         if (!source) {
-          return;
+          return undefined;
         }
         const { title, parentId } = source;
         const changes = (row: TaskRow) => ({
@@ -97,6 +98,7 @@ export function createTaskCopyRepository(db: Database): TaskCopyRepository {
           .update(task)
           .set({ repeat, position: await positionAbove(tx, source) })
           .where(eq(task.id, made.id));
+        return made.id;
       }),
   };
 }
