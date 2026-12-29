@@ -23,6 +23,9 @@ function inviteDetails(invite: Invite, teams: Team[]) {
     parts.push(teamNames.join(", "));
   }
   parts.push(`expires ${dateFormat.format(invite.expiresAt)}`);
+  if (invite.selfRegistered) {
+    parts.push("registered themselves");
+  }
   if (invite.invitedBy) {
     parts.push(`invited by ${invite.invitedBy}`);
   }

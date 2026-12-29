@@ -1,4 +1,4 @@
-import { jsonb, pgTable, text } from "drizzle-orm/pg-core";
+import { boolean, jsonb, pgTable, text } from "drizzle-orm/pg-core";
 import { id, timestamps } from "./columns.js";
 
 // One row per installation; created by the setup wizard.
@@ -9,5 +9,8 @@ export const workspace = pgTable("workspace", {
   logo: text(),
   // Changes to the built-in notification settings; matches notificationChangesSchema.
   notificationDefaults: jsonb(),
+  // Whether people can make an account without an invite, and with which email domains.
+  registrationOpen: boolean().notNull().default(false),
+  registrationDomains: text().array().notNull().default([]),
   ...timestamps(),
 });

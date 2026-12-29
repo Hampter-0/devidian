@@ -13,6 +13,7 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as ChoosePasswordRouteImport } from './routes/choose-password'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as RegisterRouteImport } from './routes/register'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SetupRouteImport } from './routes/setup'
 import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
@@ -83,6 +84,11 @@ const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RegisterRoute = RegisterRouteImport.update({
+  id: '/register',
+  path: '/register',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
@@ -353,6 +359,7 @@ export interface FileRoutesByFullPath {
   '/choose-password': typeof ChoosePasswordRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
+  '/register': typeof RegisterRoute
   '/reset-password': typeof ResetPasswordRoute
   '/setup': typeof SetupRoute
   '/unsubscribe': typeof UnsubscribeRoute
@@ -409,6 +416,7 @@ export interface FileRoutesByTo {
   '/choose-password': typeof ChoosePasswordRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
+  '/register': typeof RegisterRoute
   '/reset-password': typeof ResetPasswordRoute
   '/setup': typeof SetupRoute
   '/unsubscribe': typeof UnsubscribeRoute
@@ -462,6 +470,7 @@ export interface FileRoutesById {
   '/choose-password': typeof ChoosePasswordRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
+  '/register': typeof RegisterRoute
   '/reset-password': typeof ResetPasswordRoute
   '/setup': typeof SetupRoute
   '/unsubscribe': typeof UnsubscribeRoute
@@ -522,6 +531,7 @@ export interface FileRouteTypes {
     | '/choose-password'
     | '/forgot-password'
     | '/login'
+    | '/register'
     | '/reset-password'
     | '/setup'
     | '/unsubscribe'
@@ -578,6 +588,7 @@ export interface FileRouteTypes {
     | '/choose-password'
     | '/forgot-password'
     | '/login'
+    | '/register'
     | '/reset-password'
     | '/setup'
     | '/unsubscribe'
@@ -630,6 +641,7 @@ export interface FileRouteTypes {
     | '/choose-password'
     | '/forgot-password'
     | '/login'
+    | '/register'
     | '/reset-password'
     | '/setup'
     | '/unsubscribe'
@@ -689,6 +701,7 @@ export interface RootRouteChildren {
   ChoosePasswordRoute: typeof ChoosePasswordRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   LoginRoute: typeof LoginRoute
+  RegisterRoute: typeof RegisterRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SetupRoute: typeof SetupRoute
   UnsubscribeRoute: typeof UnsubscribeRoute
@@ -723,6 +736,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/register': {
+      id: '/register'
+      path: '/register'
+      fullPath: '/register'
+      preLoaderRoute: typeof RegisterRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reset-password': {
@@ -1261,6 +1281,7 @@ const rootRouteChildren: RootRouteChildren = {
   ChoosePasswordRoute: ChoosePasswordRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   LoginRoute: LoginRoute,
+  RegisterRoute: RegisterRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SetupRoute: SetupRoute,
   UnsubscribeRoute: UnsubscribeRoute,

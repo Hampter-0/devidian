@@ -1,5 +1,14 @@
 import { APP_NAME, PASSWORD_MIN_LENGTH } from "@devidian/shared";
-import { account, session, twoFactor, user, verification, type Database } from "@devidian/db";
+import {
+  account,
+  passkey as passkeyTable,
+  session,
+  twoFactor,
+  user,
+  verification,
+  type Database,
+} from "@devidian/db";
+import { passkey } from "@better-auth/passkey";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { createAuthMiddleware } from "better-auth/api";
@@ -30,6 +39,8 @@ export interface AuthEmails {
   sendEmailChangeRequested: (user: AuthEmailUser, newEmail: string) => Promise<void>;
   sendTwoFactorCode: (user: AuthEmailUser, code: string) => Promise<void>;
   sendTwoFactorDisabled: (user: AuthEmailUser) => Promise<void>;
+  sendPasskeyAdded: (user: AuthEmailUser) => Promise<void>;
+  sendPasskeyRemoved: (user: AuthEmailUser) => Promise<void>;
   sendApiTokenCreated: (user: AuthEmailUser, tokenName: string) => Promise<void>;
   sendNewSignIn: (user: AuthEmailUser, session: SignInDetails) => Promise<void>;
 }
@@ -92,7 +103,7 @@ export function createAuth(
     trustedOrigins: trustedOrigins(env),
     database: drizzleAdapter(db, {
       provider: "pg",
-      schema: { user, session, account, verification, twoFactor },
+      schema: { user, session, account, verification, twoFactor, passkey: passkeyTable },
     }),
     // Changing email goes through POST /api/account/email, which checks your password first.
     disabledPaths: ["/change-email"],
@@ -116,7 +127,7 @@ export function createAuth(
             if (!context) {
               return undefined;
             }
-            const role = await invites.claim(inviteToken(context), user.email);
+            const role = await invites.claim(inviteToken(context), user);
             if (!role) {
               return false;
             }
@@ -141,7 +152,14 @@ export function createAuth(
       onPasswordReset: ({ user }) => emails.sendPasswordChanged(user),
     },
     hooks: { after: afterHooks(emails, devices) },
-    plugins: [twoFactorPlugin(emails)],
+    plugins: [
+      twoFactorPlugin(emails),
+      // It replaces both the password and the code, so the device has to check who holds it.
+      passkey({
+        rpName: APP_NAME,
+        authenticatorSelection: { residentKey: "required", userVerification: "required" },
+      }),
+    ],
     socialProviders: socialProviders(env),
     account: {
       accountLinking: {

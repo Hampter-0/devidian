@@ -79,6 +79,10 @@ Attachments can be up to 100 MB each; set `MAX_UPLOAD_MB` in `.env` to change th
 
 To let people sign in with GitHub, create an OAuth App at <https://github.com/settings/developers> with the callback URL `<APP_URL>/api/auth/callback/github`, then set `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` in `.env`. GitHub sign-in only works for people who already have an account: their verified GitHub email must match, or they link GitHub under Settings.
 
+People join when an admin invites or adds them. To let them create an account themselves, turn that on under **Settings > Members**, for everyone or only for the email domains you name. They get an email to confirm their address, so this needs a working `SMTP_HOST`.
+
+Everyone can add passkeys under **Settings > Account** to sign in with a fingerprint, face, PIN or security key. Passkeys belong to the domain in `APP_URL`: after moving Devidian to another domain, people sign in with their password once and add new ones. Browsers only offer passkeys over `https://`, or on `localhost`.
+
 ### Backups
 
 Every night at 03:00 Devidian makes a backup of the database and all files, and keeps the last 14. Files that didn't change are shared between backups, so they don't take extra room. Set `BACKUP_TIME` and `BACKUPS_KEPT` in `.env` to change that; `BACKUPS_KEPT=0` turns it off. **Settings > Workspace** shows when the last one was made.

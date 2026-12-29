@@ -12,6 +12,7 @@ import { apiTokenCreatedEmail } from "./templates/api-token-created.js";
 import { confirmNewEmail } from "./templates/confirm-new-email.js";
 import { emailChangeRequested } from "./templates/email-change-requested.js";
 import { newSignInEmail } from "./templates/new-sign-in.js";
+import { passkeyAddedEmail, passkeyRemovedEmail } from "./templates/passkeys.js";
 import { passwordChangedEmail } from "./templates/password-changed.js";
 import { describeDevice } from "../sessions/device-label.js";
 import { resetPasswordEmail } from "./templates/reset-password.js";
@@ -85,6 +86,16 @@ export function createAuthEmails(
     sendTwoFactorDisabled: async (user) => {
       await mailer.send(
         twoFactorDisabledEmail({ brand: await brand(), to: user.email, name: user.name }),
+      );
+    },
+    sendPasskeyAdded: async (user) => {
+      await mailer.send(
+        passkeyAddedEmail({ brand: await brand(), to: user.email, name: user.name }),
+      );
+    },
+    sendPasskeyRemoved: async (user) => {
+      await mailer.send(
+        passkeyRemovedEmail({ brand: await brand(), to: user.email, name: user.name }),
       );
     },
     sendApiTokenCreated: async (user, tokenName) => {

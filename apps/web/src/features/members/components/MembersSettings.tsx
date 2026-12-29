@@ -1,18 +1,22 @@
-import type { Invite, Member, SessionUser, Team } from "@devidian/shared";
+import type { Invite, Member, Registration, SessionUser, Team } from "@devidian/shared";
 import { isAdmin } from "../../auth/roles.js";
 import { AddUserDialog } from "./AddUserDialog.js";
 import { InviteDialog } from "./InviteDialog.js";
 import { MembersList } from "./MembersList.js";
 import { PendingInvites } from "./PendingInvites.js";
+import { RegistrationSettings } from "./RegistrationSettings.js";
 
 interface MembersSettingsProps {
   actor: SessionUser;
   members: Member[];
   invites: Invite[];
   teams: Team[];
+  // Only admins get to see this.
+  registration?: Registration;
 }
 
-export function MembersSettings({ actor, members, invites, teams }: MembersSettingsProps) {
+export function MembersSettings(props: MembersSettingsProps) {
+  const { actor, members, invites, teams, registration } = props;
   return (
     <div className="mx-6 max-w-2xl space-y-8 md:mx-10">
       <section className="space-y-3">
@@ -31,6 +35,7 @@ export function MembersSettings({ actor, members, invites, teams }: MembersSetti
         <MembersList actor={actor} members={members} />
       </section>
       <PendingInvites invites={invites} teams={teams} />
+      {registration && <RegistrationSettings registration={registration} />}
     </div>
   );
 }

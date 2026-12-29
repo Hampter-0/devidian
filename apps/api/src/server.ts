@@ -9,6 +9,7 @@ import { registerAuthRoutes } from "./modules/auth/auth.routes.js";
 import { registerChatRoutes } from "./modules/chat/chat.routes.js";
 import { registerConfigRoutes } from "./modules/config/config.routes.js";
 import { registerHealthRoutes } from "./modules/health/health.routes.js";
+import { registerRegistrationRoutes } from "./modules/registration/registration.routes.js";
 import { registerInvitesRoutes } from "./modules/members/invites.routes.js";
 import { registerMcpRoutes } from "./modules/mcp/mcp.routes.js";
 import { registerMembersRoutes } from "./modules/members/members.routes.js";
@@ -106,6 +107,7 @@ export async function buildServer(
   registerMcpRoutes(app, { auth: services.auth, appUrl: env.APP_URL });
   registerProjectRolesRoutes(app, services.projectRoles, services.auth);
   registerProjectsRoutes(app, services.projects, services.auth);
+  registerRegistrationRoutes(app, services.registration, services.auth);
   registerInvitesRoutes(app, services.invites, services.auth, env.APP_URL.startsWith("https:"));
 
   if (env.WEB_DIST_DIR) {

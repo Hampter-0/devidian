@@ -58,7 +58,7 @@ export function LoginForm({ onSignedIn, onTwoFactor }: LoginFormProps) {
         label="Email"
         name="email"
         type="email"
-        autoComplete="email"
+        autoComplete="username webauthn"
         autoFocus
         error={errors.email}
       />

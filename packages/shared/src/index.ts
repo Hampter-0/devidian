@@ -815,3 +815,12 @@ export {
   type CodeAccount,
 } from "./pulls.js";
 export { parsePatch, patchLineAt, type PatchLine, type PatchSide } from "./patch.js";
+export {
+  admitsEmail,
+  registerSchema,
+  registrationSchema,
+  updateRegistrationSchema,
+  type RegisterInput,
+  type Registration,
+  type UpdateRegistrationInput,
+} from "./registration.js";

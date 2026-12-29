@@ -17,6 +17,7 @@ export interface InviteRow {
   email: string | null;
   role: Role;
   invitedBy: string | null;
+  selfRegistered: boolean;
   teamIds: string[];
   expiresAt: Date;
 }
@@ -25,7 +26,8 @@ export interface NewInvite {
   email: string | null;
   role: Role;
   tokenHash: string;
-  invitedById: string;
+  invitedById: string | null;
+  selfRegistered?: boolean;
   expiresAt: Date;
   teamIds: string[];
 }
@@ -34,6 +36,8 @@ export interface InvitesRepository {
   listPending: () => Promise<InviteRow[]>;
   create: (invite: NewInvite) => Promise<InviteRow>;
   removePendingFor: (email: string) => Promise<void>;
+  // Those people asked for themselves, of one address or all of them.
+  removeSelfRegistered: (email?: string) => Promise<void>;
   remove: (id: string) => Promise<boolean>;
   findPending: (tokenHash: string) => Promise<InviteRow | undefined>;
   claim: (id: string) => Promise<boolean>;
@@ -46,6 +50,7 @@ const columns = {
   email: invitation.email,
   role: invitation.role,
   invitedBy: user.name,
+  selfRegistered: invitation.selfRegistered,
   expiresAt: invitation.expiresAt,
 };
 
@@ -96,6 +101,13 @@ export function createInvitesRepository(db: Database): InvitesRepository {
     },
     removePendingFor: async (email) => {
       await db.delete(invitation).where(and(eq(invitation.email, email), pending()));
+    },
+    removeSelfRegistered: async (email) => {
+      const conditions = [eq(invitation.selfRegistered, true), pending()];
+      if (email) {
+        conditions.push(eq(invitation.email, email));
+      }
+      await db.delete(invitation).where(and(...conditions));
     },
     remove: async (id) => {
       const rows = await db

@@ -106,6 +106,7 @@ describe("joining with an invite", () => {
     workspaceName: "Company",
     email: "hampter@example.com",
     role: "member" as const,
+    selfRegistered: false,
   };
 
   it("creates the account with the invited email and signs in", async () => {

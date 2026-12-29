@@ -11,6 +11,7 @@ import type { Auth } from "../auth/auth.js";
 import { createUserWithPassword } from "../auth/auth.service.js";
 import type { WorkspaceService } from "../workspace/workspace.service.js";
 import { generateInviteToken, hashInviteToken } from "./invite-token.js";
+import { inviteUrl } from "./invite-url.js";
 import type { InvitesRepository } from "./invites.repository.js";
 import type { TeamsRepository } from "../teams/teams.repository.js";
 import type { MembersRepository } from "./members.repository.js";
@@ -42,10 +43,6 @@ interface InvitesDependencies {
   auth: Auth;
   appUrl: string;
   sendInvite: (email: InviteEmail) => Promise<void>;
-}
-
-export function inviteUrl(appUrl: string, token: string) {
-  return `${appUrl}/join/${token}`;
 }
 
 export function createInvitesService(deps: InvitesDependencies): InvitesService {
@@ -101,7 +98,8 @@ export function createInvitesService(deps: InvitesDependencies): InvitesService 
         return undefined;
       }
       const { name } = await deps.workspace.get();
-      return { workspaceName: name, email: invite.email, role: invite.role };
+      const { email, role, selfRegistered } = invite;
+      return { workspaceName: name, email, role, selfRegistered };
     },
 
     accept: async (token, input) => {
@@ -120,6 +118,7 @@ export function createInvitesService(deps: InvitesDependencies): InvitesService 
       }
       await members.updateRole(userId, invite.role);
       await deps.teams.addUserToTeams(userId, invite.teamIds);
+      await invites.removePendingFor(email);
       return "ok";
     },
   };

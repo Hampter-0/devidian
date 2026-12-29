@@ -21,8 +21,8 @@ function InvalidInvite({ workspace }: { workspace: Workspace }) {
     <CenteredPage title="Invite not valid" logoUrl={workspace.logoUrl}>
       <div className="space-y-5">
         <p className="text-sm text-text-muted">
-          This invite was already used, revoked or has expired. Ask the person who invited you for a
-          new one.
+          This link was already used, taken back or has expired. Ask the person who invited you for
+          a new one, or register again.
         </p>
         <Link
           to="/login"
@@ -43,11 +43,15 @@ export function JoinPage({ workspace, token, github, invite, error }: JoinPagePr
   }
 
   const errorMessage = joinErrorMessage(error, invite);
+  let description = "Create your account to accept the invite.";
+  if (invite.selfRegistered) {
+    description = "Your email address is confirmed. Now create your account.";
+  }
 
   return (
     <CenteredPage
       title={`Join ${invite.workspaceName}`}
-      description="Create your account to accept the invite."
+      description={description}
       logoUrl={workspace.logoUrl}
     >
       <div className="space-y-5">
