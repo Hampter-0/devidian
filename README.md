@@ -390,7 +390,7 @@ The names in that file differ a little per assistant. Assistants that can only s
 | `draw_diagram`                          | Draw a diagram on the canvas of a note, or change one                |
 | `search`                                | Tasks, notes and files by their words                                |
 
-While an assistant works, everyone who has the project or note open sees its logo at the top, and its pointer on the task or drawing it is busy with. What it changes shows up right away.
+While an assistant works, everyone who has the project or note open sees its logo at the top, and its pointer on the task or drawing it is busy with. What it changes shows up right away. Click its logo to go along with it, from task to note to drawing, until you click somewhere yourself. When your own assistant draws on a note you have open, the note shows its canvas by itself.
 
 There is no tool that deletes something. Notes keep their older versions, so a change to one can be undone from its history.
 

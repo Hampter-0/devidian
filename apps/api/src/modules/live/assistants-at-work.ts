@@ -8,6 +8,18 @@ interface AtWork {
   timer: ReturnType<typeof setTimeout>;
 }
 
+// Without new work it stays where it was, and only looking at a note again changes nothing either.
+function placed(assistant: LiveVisitor, before: LiveVisitor | undefined): LiveVisitor {
+  const { work, at } = assistant;
+  const last = before?.work;
+  const looks = work && "note" in work && !work.view;
+  const isSame = looks && last && "note" in last && last.note === work.note;
+  if (work && !isSame) {
+    return { ...assistant, at, work };
+  }
+  return { ...assistant, at: before?.at, work: last };
+}
+
 // Assistants have no page open, so they count as being somewhere for a while after each thing they do.
 export function createAssistantsAtWork(onMoved: (place: string) => void) {
   const working = new Map<string, Map<string, AtWork>>();
@@ -22,11 +34,10 @@ export function createAssistantsAtWork(onMoved: (place: string) => void) {
 
   return {
     at: (place: string) => [...(working.get(place)?.values() ?? [])].map(({ visitor }) => visitor),
-    // Without a new spot it stays where it was.
     work: (assistant: LiveVisitor, place: string) => {
       const there = working.get(place) ?? new Map<string, AtWork>();
       const before = there.get(assistant.id);
-      const visitor = { ...assistant, at: assistant.at ?? before?.visitor.at };
+      const visitor = placed(assistant, before?.visitor);
       clearTimeout(before?.timer);
       const timer = setTimeout(leave, STAYS, place, visitor.id);
       timer.unref();

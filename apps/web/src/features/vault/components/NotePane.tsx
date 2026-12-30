@@ -36,6 +36,7 @@ import { useNoteSaver } from "../use-note-saver.js";
 import { useNoteView } from "../use-note-view.js";
 import { useOutsideChanges } from "../use-outside-changes.js";
 import type { SharedNote } from "../use-shared-note.js";
+import { useWatchedView } from "../use-watched-view.js";
 import { useViewKeys } from "../use-view-keys.js";
 import { useVaultContext } from "../vault-context.js";
 import type { SaveState } from "../note-saver.js";
@@ -148,6 +149,7 @@ export function NotePane({ note, people, className, shared, onClose }: NotePaneP
   const { user: me } = app.useRouteContext();
   const talk = { state: comments, people, me, mayWrite: allows(note.level, "commenter") };
   useViewKeys(wide, chosen.setView);
+  useWatchedView(note.id, view, (next) => void setView(next));
   useFreshTags({ noteId: note.id, text: state.text, properties, saved: saveState === "saved" });
   const insertTemplate = useInsertTemplate({
     base,

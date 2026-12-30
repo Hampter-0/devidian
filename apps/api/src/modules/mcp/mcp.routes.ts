@@ -42,8 +42,8 @@ export function registerMcpRoutes(app: FastifyInstance, { auth, appUrl, hub }: M
       const person = { id: me.id, name: me.name, image: me.image ?? null };
       return createMcpServer({
         api: createApiClient(app, token, (url, answer) => {
-          for (const { place, at } of workPlaces(url, answer)) {
-            hub.work({ id, person, assistant, at }, place);
+          for (const { place, ...spot } of workPlaces(url, answer)) {
+            hub.work({ id, person, assistant, ...spot }, place);
           }
         }),
         me,
