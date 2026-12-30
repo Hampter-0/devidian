@@ -45,6 +45,7 @@ export function TaskCard({ task, index }: TaskCardProps) {
     <ContextMenu groups={menu}>
       <li
         ref={card}
+        data-task={task.id}
         onKeyDown={onKeyDown}
         draggable={context.canReorder && !editing}
         onDragStart={(event) => {

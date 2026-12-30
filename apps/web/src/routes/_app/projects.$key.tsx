@@ -1,4 +1,5 @@
 import { createFileRoute, notFound, Outlet } from "@tanstack/react-router";
+import { TaskPointers } from "../../components/ui/TaskPointers.js";
 import { TabLinks, type TabLink } from "../../components/ui/TabLinks.js";
 import { ProjectHeader } from "../../features/projects/components/ProjectHeader.js";
 import { getProject } from "../../features/projects/projects.api.js";
@@ -39,6 +40,7 @@ function ProjectLayout() {
       <div className="py-8 has-data-fill-page:flex has-data-fill-page:min-h-0 has-data-fill-page:flex-1 has-data-fill-page:flex-col has-data-fill-page:pb-0">
         <Outlet />
       </div>
+      <TaskPointers place={`project:${project.key}`} />
     </>
   );
 }

@@ -138,6 +138,9 @@ function createSaver(first: Saved) {
     },
     // The text after someone else changed it, who saves that as well.
     follow: (text: string) => {
+      if (followed && text === latest) {
+        return;
+      }
       if (latest === saved) {
         saved = text;
       }

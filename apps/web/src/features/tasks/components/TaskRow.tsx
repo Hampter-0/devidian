@@ -47,6 +47,7 @@ export function TaskRow({ task, index }: TaskRowProps) {
   return (
     <ContextMenu groups={menu}>
       <li
+        data-task={task.id}
         style={grid.style}
         onDragOver={(event) => {
           drag.over(event, taskDropSpot(event, task, index, context));

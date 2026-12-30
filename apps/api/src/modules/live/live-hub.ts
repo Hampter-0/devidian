@@ -1,3 +1,4 @@
+import { createAssistantsAtWork } from "./assistants-at-work.js";
 import type { LiveEvent, LivePointer, LiveVisitor } from "@devidian/shared";
 
 export interface LiveConnection extends LiveVisitor {
@@ -11,6 +12,7 @@ const WITHOUT_VISITORS = new Set(["workspace", "tasks", "vaults"]);
 export function createLiveHub() {
   const watching = new Map<LiveConnection, Set<string>>();
   const typing = new Map<LiveConnection, { place: string; on: string }>();
+  const assistants = createAssistantsAtWork(tellVisitors);
 
   function on(place: string) {
     return [...watching.keys()].filter((connection) => watching.get(connection)?.has(place));
@@ -30,7 +32,11 @@ export function createLiveHub() {
       return { id, person, typing: at.on };
     });
     for (const connection of there) {
-      connection.send({ type: "visitors", place, visitors });
+      connection.send({
+        type: "visitors",
+        place,
+        visitors: [...visitors, ...assistants.at(place)],
+      });
     }
   }
 
@@ -60,6 +66,7 @@ export function createLiveHub() {
         }
       }
     },
+    work: assistants.work,
     point: (connection: LiveConnection, place: string, pointer: LivePointer) => {
       if (!watching.get(connection)?.has(place)) {
         return;

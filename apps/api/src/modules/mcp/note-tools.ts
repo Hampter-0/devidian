@@ -6,6 +6,7 @@ import {
   type Note,
 } from "@devidian/shared";
 import { z } from "zod";
+import { diagramsOf } from "./drawing-tools.js";
 import { leaveOutEmpty } from "./leave-out-empty.js";
 import { changedText, textChanges } from "./note-changes.js";
 import type { ToolParts } from "./tool-parts.js";
@@ -92,7 +93,8 @@ export function addNoteTools(parts: ToolParts) {
         ...leaveOutEmpty({
           properties: found.properties,
           linkedFrom: found.backlinks.map(({ title }) => title),
-          drawing: found.canvas && "This note also has a drawing, which only the app shows.",
+          diagrams: diagramsOf(found.canvas),
+          drawing: found.canvas && "What else is on its canvas only shows in the app.",
         }),
         updatedAt: found.updatedAt,
       };

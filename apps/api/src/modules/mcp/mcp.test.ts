@@ -36,6 +36,7 @@ describe("the MCP server", () => {
       "comment_on_task",
       "create_note",
       "create_task",
+      "draw_diagram",
       "get_note",
       "get_project",
       "get_task",
@@ -232,6 +233,26 @@ describe("notes", () => {
     await jane.use("update_note", { ...whole, version: opened.version });
     const missing = { vault: "own", note, replace: { find: "seeds", with: "" } };
     expect(await jane.problem("update_note", missing)).toContain("isn't in the note");
+  });
+
+  it("get diagrams on their canvas, which can be changed after", async () => {
+    const { note } = await jane.use<{ note: string }>("create_note", {
+      vault: "project:DEV",
+      title: "Plan",
+    });
+    const on = { vault: "project:DEV", note, kind: "flow" };
+    const first = await jane.use<{ diagram: string }>("draw_diagram", { ...on, code: "A > B" });
+    const second = await jane.use<{ diagram: string }>("draw_diagram", { ...on, code: "C > D" });
+    await jane.use("draw_diagram", { ...on, code: "A > E", diagram: first.diagram });
+    const { diagrams } = await jane.use<{ diagrams: object[] }>("get_note", {
+      vault: on.vault,
+      note,
+    });
+    expect(diagrams).toHaveLength(2);
+    expect(diagrams).toContainEqual({ diagram: first.diagram, kind: "flow", code: "A > E" });
+    expect(diagrams).toContainEqual({ diagram: second.diagram, kind: "flow", code: "C > D" });
+    const gone = { ...on, code: "A > B", diagram: "hampter" };
+    expect(await jane.problem("draw_diagram", gone)).toContain("isn't on this note");
   });
 
   it("are in every vault you can see, and no other", async () => {

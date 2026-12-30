@@ -1,6 +1,7 @@
 import { APP_NAME, type ApiTokenAccess } from "@devidian/shared";
 import { McpServer } from "@modelcontextprotocol/server";
 import { VERSION } from "../../config/version.js";
+import { addDrawingTools } from "./drawing-tools.js";
 import { addNoteTools } from "./note-tools.js";
 import { addProjectTools } from "./project-tools.js";
 import { addReadTaskTools } from "./read-task-tools.js";
@@ -32,6 +33,7 @@ export function createMcpServer({ access, onError, ...parts }: McpServerParts) {
   addProjectTools(withTools);
   addReadTaskTools(withTools);
   addNoteTools(withTools);
+  addDrawingTools(withTools);
   addWriteTaskTools(withTools);
   return server;
 }

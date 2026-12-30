@@ -387,7 +387,10 @@ The names in that file differ a little per assistant. Assistants that can only s
 | `set_task_field`, `comment_on_task`     | Custom fields and comments                                           |
 | `list_vaults`, `list_notes`, `get_note` | Notes                                                                |
 | `create_note`, `update_note`            | Make, rename and change notes                                        |
+| `draw_diagram`                          | Draw a diagram on the canvas of a note, or change one                |
 | `search`                                | Tasks, notes and files by their words                                |
+
+While an assistant works, everyone who has the project or note open sees its logo at the top, and its pointer on the task or drawing it is busy with. What it changes shows up right away.
 
 There is no tool that deletes something. Notes keep their older versions, so a change to one can be undone from its history.
 
