@@ -30,7 +30,7 @@ export function CardFooter({ task, subtasksOpen, onToggleSubtasks }: CardFooterP
   const ref = taskRef(task.projectKey, task.number);
   const shows = (column: Column) => context.columns.includes(column);
   return (
-    <div className="relative z-10 mt-4 -mr-2 -mb-1 flex min-h-7 flex-wrap items-center gap-1 text-xs">
+    <div className="relative z-10 mt-4 -mr-2 flex min-h-7 flex-wrap items-center gap-1 text-xs">
       {shows("assignees") && (
         <AssigneePicker
           className={cn("-ml-1", task.assignees.length === 0 && [ON_HOVER, "order-1"])}
@@ -56,14 +56,14 @@ export function CardFooter({ task, subtasksOpen, onToggleSubtasks }: CardFooterP
           {task.estimate}
         </span>
       )}
-      <span className="relative order-2 mr-2 ml-auto flex shrink-0 items-center gap-1.5 whitespace-nowrap text-text-muted tabular-nums">
+      <span className="relative order-2 mr-2 ml-auto flex h-7 shrink-0 items-center gap-1.5 whitespace-nowrap text-text-muted tabular-nums">
         {shows("priority") && task.priority !== "none" && <PriorityIcon priority={task.priority} />}
         {context.shownRef(task)}
         {/* Hangs in the padding of the card, so nothing moves when it shows up. */}
         <LikeButton
           task={task}
           className={cn(
-            "absolute top-full -right-1.5 h-5",
+            "absolute top-5.5 -right-1.5 h-5",
             task.likes.length === 0 && LIKE_ON_HOVER,
           )}
         />
