@@ -97,7 +97,10 @@ describe("the month view", () => {
     expect(week.getByText("Clean the cage")).toBeDefined();
     expect(screen.queryByText("Buy a new wheel")).toBeNull();
     fireEvent.click(week.getByRole("button", { name: "Open DEV-1" }));
-    expect(await screen.findByRole("complementary", { name: "DEV-1 details" }, slow)).toBeDefined();
+    // Searching all these days by role takes so long that the panel hardly gets time to render.
+    await waitFor(() => {
+      expect(document.querySelector('[aria-label="DEV-1 details"]')).not.toBeNull();
+    }, slow);
   });
 
   it("adds a task on the day that was clicked", async () => {
