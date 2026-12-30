@@ -1,12 +1,12 @@
 import type { CanvasShape } from "@devidian/shared";
-import { ReactFlowProvider, useReactFlow } from "@xyflow/react";
+import { ReactFlowProvider } from "@xyflow/react";
 import { MessageCirclePlus } from "lucide-react";
 import { useId, useMemo, useRef, useState } from "react";
 import { Button } from "../../../components/ui/Button.js";
 import { ContextMenu } from "../../../components/ui/ContextMenu.js";
 import { LivePointers } from "../../../components/ui/LivePointers.js";
 import { cn } from "../../../lib/cn.js";
-import { useTellPointer } from "../../../lib/live/use-pointers.js";
+import { useTellBoardPointer } from "../../../lib/live/use-tell-board-pointer.js";
 import { CanvasContext } from "./canvas-context.js";
 import { nextFigureName } from "./canvas-groups.js";
 import { canvasMenu } from "./canvas-menu.js";
@@ -85,8 +85,7 @@ function Editor(props: CanvasEditorProps) {
   const { canvas, title, editable, embedded = false, place, talk, onUpload } = props;
   const root = useRef<HTMLDivElement>(null);
   const state = useDrawing(canvas);
-  const { screenToFlowPosition } = useReactFlow();
-  const tellPointer = useTellPointer(place);
+  useTellBoardPointer(place, root);
   const { drawing, changeNodes, changeEdges, shift, drop } = state;
   const [tool, setTool] = useState(startTool);
   const [pen, setPen] = useState<Pen>({ brush: "pen", color: "default", lineWidth: "m" });
@@ -279,14 +278,6 @@ function Editor(props: CanvasEditorProps) {
           className="group/canvas relative size-full overflow-hidden outline-none"
           {...keys}
           {...handlers}
-          onPointerMove={({ clientX: x, clientY: y, pointerType }) => {
-            if (pointerType === "mouse") {
-              tellPointer(screenToFlowPosition({ x, y }));
-            }
-          }}
-          onPointerLeave={() => {
-            tellPointer(null);
-          }}
           onPointerDown={({ target }) => {
             // So the keys work after a click, but not away from what is being typed.
             if (target instanceof Element && !target.closest("textarea, input, button")) {

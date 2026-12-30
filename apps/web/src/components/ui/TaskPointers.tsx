@@ -1,7 +1,8 @@
 import type { RefObject } from "react";
 import { createPortal } from "react-dom";
 import { usePointers } from "../../lib/live/use-pointers.js";
-import { useTellTaskPointer } from "../../lib/live/use-tell-task-pointer.js";
+import { pointerAt } from "../../lib/live/task-spots.js";
+import { useTellMouse } from "../../lib/live/use-tell-mouse.js";
 import { TaskPointer } from "./TaskPointer.js";
 
 interface TaskPointersProps {
@@ -13,7 +14,7 @@ interface TaskPointersProps {
 // The pointers of the others on the tasks of a project, and yours for them.
 export function TaskPointers({ place, area }: TaskPointersProps) {
   const pointers = usePointers(place);
-  useTellTaskPointer(place, area);
+  useTellMouse(place, (spot) => area.current && pointerAt(area.current, spot));
   return createPortal(
     pointers
       .filter(({ at }) => at.task)

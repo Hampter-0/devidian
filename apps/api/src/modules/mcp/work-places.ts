@@ -9,6 +9,18 @@ interface WorkPlace {
 
 const NOTE = /\/notes\/([0-9a-f-]{36})(?:\/|$)/;
 const PROJECT = /^\/api\/projects\/([A-Za-z][A-Za-z0-9]*)(?:\/|$)/;
+const FIELD = /\/fields\/[^/]+$/;
+const PARTS: Partial<Record<string, string>> = {
+  description: "description",
+  assigneeIds: "assignees",
+  startDate: "due date",
+  dueDate: "due date",
+  labelIds: "labels",
+  priority: "priority",
+  sprintId: "sprint",
+  estimate: "estimate",
+  completed: "header",
+};
 // A bit inside the corner of what it drew.
 const INSIDE = 60;
 
@@ -44,27 +56,44 @@ function onNote(path: string, answer: unknown): Spot | undefined {
   return { work: { note } };
 }
 
-function onTask(answer: unknown): Spot {
-  const task = taskAnswerSchema.safeParse(answer).data;
-  if (!task) {
-    return {};
+type FoundTask = z.infer<typeof oneTaskSchema>;
+
+// Where in an opened task you see what was changed.
+function changedPart(url: string, sent: object = {}) {
+  if (FIELD.test(url)) {
+    return "projects";
   }
-  return { at: { task: task.id, x: 0.3, y: 0.5 }, work: { task: task.number } };
+  return Object.keys(sent).flatMap((key) => PARTS[key] ?? [])[0] ?? "title";
+}
+
+function onTask({ id, number }: FoundTask, part: string): Spot {
+  return { at: { task: id, part, x: 0.3, y: 0.5 }, work: { task: number } };
 }
 
 // The pages where people see an assistant at work, from what it asked of the API and what it got.
-export function workPlaces(url: string, answer: unknown): WorkPlace[] {
-  const [path = ""] = url.split("?");
-  const places: WorkPlace[] = [];
-  const onNotes = onNote(path, answer);
-  const project = PROJECT.exec(path)?.[1];
-  if (onNotes?.work && "note" in onNotes.work) {
-    places.push({ place: `note:${onNotes.work.note}`, ...onNotes });
-  }
-  if (project) {
-    // Where it is on a canvas means nothing on the tasks of the project.
-    const spot = (onNotes && { work: onNotes.work }) ?? onTask(answer);
-    places.push({ place: `project:${project.toUpperCase()}`, ...spot });
-  }
-  return places;
+export function createWorkPlaces() {
+  let last: FoundTask | undefined;
+
+  return (url: string, answer: unknown, sent?: object): WorkPlace[] => {
+    const [path = ""] = url.split("?");
+    // A comment doesn't tell which project it is in, but the task was opened right before.
+    if (last && path === `/api/tasks/${last.id}/comments`) {
+      return [{ place: `project:${last.projectKey}`, ...onTask(last, "comment") }];
+    }
+    const places: WorkPlace[] = [];
+    const onNotes = onNote(path, answer);
+    const project = PROJECT.exec(path)?.[1];
+    if (onNotes?.work && "note" in onNotes.work) {
+      places.push({ place: `note:${onNotes.work.note}`, ...onNotes });
+    }
+    if (project) {
+      const task = taskAnswerSchema.safeParse(answer).data;
+      last = task ?? last;
+      // Where it is on a canvas means nothing on the tasks of the project.
+      const spot =
+        (onNotes && { work: onNotes.work }) ?? (task && onTask(task, changedPart(path, sent)));
+      places.push({ place: `project:${project.toUpperCase()}`, ...spot });
+    }
+    return places;
+  };
 }

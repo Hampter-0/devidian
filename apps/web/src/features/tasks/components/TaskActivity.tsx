@@ -64,7 +64,7 @@ export function TaskActivity({ task, stories }: { task: Task; stories: Stories }
     />
   );
   return (
-    <section aria-label="Activity" className="pt-3 print:hidden">
+    <section data-part="activity" aria-label="Activity" className="pt-3 print:hidden">
       <div role="tablist" className="flex items-center gap-1 border-b border-border pb-1">
         {TABS.map(([id, label]) => (
           <button

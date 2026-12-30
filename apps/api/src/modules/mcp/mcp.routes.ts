@@ -9,7 +9,7 @@ import type { LiveHub } from "../live/live-hub.js";
 import { createApiClient } from "./api-client.js";
 import { createAssistantNames } from "./assistant-names.js";
 import { createMcpServer } from "./mcp-server.js";
-import { workPlaces } from "./work-places.js";
+import { createWorkPlaces } from "./work-places.js";
 
 interface McpRoutesParts {
   auth: Auth;
@@ -40,9 +40,10 @@ export function registerMcpRoutes(app: FastifyInstance, { auth, appUrl, hub }: M
         userAgent: request.headers["user-agent"],
       });
       const person = { id: me.id, name: me.name, image: me.image ?? null };
+      const workPlaces = createWorkPlaces();
       return createMcpServer({
-        api: createApiClient(app, token, (url, answer) => {
-          for (const { place, ...spot } of workPlaces(url, answer)) {
+        api: createApiClient(app, token, (url, answer, sent) => {
+          for (const { place, ...spot } of workPlaces(url, answer, sent)) {
             hub.work({ id, person, assistant, ...spot }, place);
           }
         }),

@@ -1,4 +1,4 @@
-import type { Spot } from "./task-spots.js";
+import type { Spot } from "./page-spots.js";
 
 // How long it takes to get most of the way, in milliseconds.
 const PACE = 70;

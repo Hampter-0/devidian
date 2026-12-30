@@ -73,6 +73,7 @@ export function TaskDetails({ task, actions, onClose, page = false }: TaskDetail
         {...drop.handlers}
         aria-label={`${ref} details`}
         data-print
+        data-details={task.id}
         className={cn(
           "flex w-full flex-col border-border bg-panel",
           !page && "fixed inset-y-0 right-0 z-40 max-w-xl border-l shadow-2xl shadow-black/40",
@@ -95,7 +96,7 @@ export function TaskDetails({ task, actions, onClose, page = false }: TaskDetail
           }}
         >
           <div className="flex-1 space-y-6 pb-4">
-            <div className="space-y-2">
+            <div data-part="title" className="space-y-2">
               <ParentLink task={task} />
               <StickyLink key={task.id} taskId={task.id} />
               <TaskTitleInput
@@ -124,6 +125,7 @@ export function TaskDetails({ task, actions, onClose, page = false }: TaskDetail
           </div>
           <div
             data-comment-bar
+            data-part="comment"
             className="sticky bottom-0 z-20 -mx-5 flex shrink-0 bg-panel px-5 pt-1 pb-3 print:hidden"
           >
             <CommentForm

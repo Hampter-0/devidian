@@ -35,7 +35,7 @@ export function SubtaskList({ parent, adding, onAddingChange }: SubtaskListProps
   }
 
   return (
-    <section aria-label="Subtasks" className="space-y-1">
+    <section data-part="subtasks" aria-label="Subtasks" className="space-y-1">
       <div className="flex h-8 items-center gap-2">
         <h3 className="text-sm font-medium">Subtasks</h3>
         <Button
