@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@better-auth/passkey": "1.7.31",
+    "@better-auth/passkey": "1.7.32",
     "@devidian/db": "workspace:*",
     "@devidian/shared": "workspace:*",
     "@fastify/static": "^11.0.0",
