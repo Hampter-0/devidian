@@ -259,11 +259,12 @@ test("lets people write in a note together, and readers only read", async () => 
 test("keeps strangers out of a note", async () => {
   const note = await post(jane, "/api/vault/notes", { title: "Private" });
   const place = `note:${note.id}`;
-  const page = await visit(john, [place, "tasks"]);
+  const page = await visit(john, [place, "project:HAM"]);
+  await expect.poll(() => page.visitors("project:HAM")).toEqual(["John Doe"]);
   page.socket.send(JSON.stringify({ type: "join", place, origin: null, update: null }));
   await post(jane, "/api/projects/HAM/tasks", { title: "Wait" });
   await expect.poll(page.changes).toHaveLength(1);
-  expect(page.heard.some(({ type }) => type === "visitors")).toBe(false);
+  expect(page.visitors(place)).toBeUndefined();
   expect(page.heard).toContainEqual({ type: "joined", place, origin: null, update: null });
   page.socket.close();
 });
