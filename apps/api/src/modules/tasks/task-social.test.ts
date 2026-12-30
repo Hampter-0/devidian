@@ -103,6 +103,19 @@ describe("around a task", () => {
     expect(await stories(task)).toHaveLength(2);
   });
 
+  it("lets the owner delete a comment on a task they can see, but not change it", async () => {
+    const jill = await addUser(server, "Jill Doe", "owner");
+    const task = await add("Ship the board");
+    await call(jane, "POST", `/api/tasks/${task.id}/comments`, { text: "Buy seeds here" });
+    const comment = `/api/comments/${(await stories(task))[0]?.id ?? ""}`;
+    expect((await call(jill, "DELETE", comment)).statusCode).toBe(404);
+
+    await call(jane, "PUT", "/api/projects/DEV/access", { memberIds: [jane.id, jill.id] });
+    expect((await call(jill, "PATCH", comment, { text: "Mine" })).statusCode).toBe(404);
+    expect((await call(jill, "DELETE", comment)).statusCode).toBe(204);
+    expect(await stories(task)).toEqual([]);
+  });
+
   it("counts comments and keeps replies in the thread they are in", async () => {
     const task = await add("Ship the board");
     const url = `/api/tasks/${task.id}/comments`;

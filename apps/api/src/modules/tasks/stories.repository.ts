@@ -33,7 +33,8 @@ export interface StoriesRepository {
   place: (storyId: string) => Promise<CommentPlace | undefined>;
   // Only your own comments; false when there is none.
   edit: (storyId: string, authorId: string, text: string) => Promise<boolean>;
-  remove: (storyId: string, authorId: string) => Promise<boolean>;
+  // Only of this author; of anyone when that is left out.
+  remove: (storyId: string, authorId?: string) => Promise<boolean>;
   pin: (storyId: string, pinned: boolean) => Promise<void>;
   react: (storyId: string, userId: string, emoji: string, on: boolean) => Promise<void>;
 }
@@ -48,12 +49,12 @@ function withReaction(reactions: Story["reactions"], emoji: string, userId: stri
 }
 
 export function createStoriesRepository(db: Database): StoriesRepository {
-  function ownComment(storyId: string, authorId: string) {
-    return and(
-      eq(taskStory.id, storyId),
-      eq(taskStory.authorId, authorId),
-      eq(taskStory.kind, "comment"),
-    );
+  function commentBy(storyId: string, authorId?: string) {
+    const by = [];
+    if (authorId !== undefined) {
+      by.push(eq(taskStory.authorId, authorId));
+    }
+    return and(eq(taskStory.id, storyId), ...by, eq(taskStory.kind, "comment"));
   }
 
   async function reactionsByStory(ids: string[]) {
@@ -121,14 +122,14 @@ export function createStoriesRepository(db: Database): StoriesRepository {
       const rows = await db
         .update(taskStory)
         .set({ text, editedAt: new Date() })
-        .where(ownComment(storyId, authorId))
+        .where(commentBy(storyId, authorId))
         .returning({ id: taskStory.id });
       return rows.length > 0;
     },
     remove: async (storyId, authorId) => {
       const rows = await db
         .delete(taskStory)
-        .where(ownComment(storyId, authorId))
+        .where(commentBy(storyId, authorId))
         .returning({ id: taskStory.id });
       return rows.length > 0;
     },

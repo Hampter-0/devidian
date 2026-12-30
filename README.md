@@ -170,6 +170,8 @@ Port 465 uses TLS from the start; other ports upgrade with STARTTLS when the ser
 
 People join when an admin invites or adds them. To let them create an account themselves, turn that on under **Settings > Members**, for everyone or only for the email domains you name. They get an email to confirm their address, so this needs a working `SMTP_HOST`.
 
+Everyone can delete their own messages in a chat and comments on a task. The owner and admins can delete those of others too, in the chats and on the tasks they can see.
+
 - **Passkeys:** everyone can add them under **Settings > Account** to sign in with a fingerprint, face, PIN or security key. They belong to the domain in `APP_URL`: after moving to another domain, people sign in with their password once and add new ones. Browsers only offer passkeys over `https://`, or on `localhost`.
 - **Two-step verification:** to make everyone use it, turn that on under **Settings > Members**. People who sign in with a password then set up an authenticator app or email codes before they can go on. Accounts that only sign in with GitHub are left alone, as GitHub has its own.
 - **GitHub:** create an OAuth App at <https://github.com/settings/developers> with the callback URL `<APP_URL>/api/auth/callback/github`, then set `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`. This only works for people who already have an account: their verified GitHub email must match, or they link GitHub under Settings.

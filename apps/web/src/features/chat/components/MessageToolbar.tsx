@@ -1,4 +1,5 @@
-import type { ChatMessage } from "@devidian/shared";
+import { canDeleteFrom, type ChatMessage, type SessionUser } from "@devidian/shared";
+import { getRouteApi } from "@tanstack/react-router";
 import { MessageSquareText, MoreHorizontal } from "lucide-react";
 import { AddReaction } from "../../../components/ui/AddReaction.js";
 import { Button } from "../../../components/ui/Button.js";
@@ -7,6 +8,7 @@ import { ReactionButton } from "../../../components/ui/ReactionButton.js";
 import { useChat, type ChatActions } from "../chat-context.js";
 import { messageUrl } from "../message-url.js";
 
+const app = getRouteApi("/_app");
 const QUICK = ["👍", "👀", "🙌"];
 
 interface MessageToolbarProps {
@@ -16,9 +18,9 @@ interface MessageToolbarProps {
   onUnread?: () => void;
 }
 
-function menuItems(props: MessageToolbarProps, chat: ChatActions) {
+function menuItems(props: MessageToolbarProps, chat: ChatActions, me: SessionUser) {
   const { message, onEdit, onUnread } = props;
-  const { userId, askDelete, askTask, openThread } = chat;
+  const { askDelete, askTask, openThread } = chat;
   const items: DropdownMenuItem[] = [
     {
       label: "Copy link",
@@ -44,26 +46,26 @@ function menuItems(props: MessageToolbarProps, chat: ChatActions) {
   if (onUnread) {
     items.push({ label: "Mark as unread", onSelect: onUnread });
   }
-  if (message.author?.id !== userId) {
-    return items;
+  if (message.author?.id === me.id) {
+    items.unshift({ label: "Edit message", onSelect: onEdit });
   }
-  return [
-    { label: "Edit message", onSelect: onEdit },
-    ...items,
-    {
+  if (canDeleteFrom(me, message.author?.id)) {
+    items.push({
       label: "Delete message",
       danger: true,
       onSelect: () => {
         askDelete(message);
       },
-    },
-  ];
+    });
+  }
+  return items;
 }
 
 // Shows over a message under the pointer; a small screen always has the short version.
 export function MessageToolbar(props: MessageToolbarProps) {
   const { message } = props;
   const chat = useChat();
+  const { user } = app.useRouteContext();
   const react = (emoji: string, on: boolean) => {
     chat.react(message, emoji, on);
   };
@@ -98,7 +100,7 @@ export function MessageToolbar(props: MessageToolbarProps) {
       )}
       <DropdownMenu
         align="end"
-        items={menuItems(props, chat)}
+        items={menuItems(props, chat, user)}
         trigger={
           <Button variant="ghost" size="icon" aria-label="Message actions" className="size-7">
             <MoreHorizontal />

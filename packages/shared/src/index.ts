@@ -18,6 +18,7 @@ export {
   addUserSchema,
   addedUserSchema,
   assignableRoleSchema,
+  canDeleteFrom,
   canManageMember,
   createInviteSchema,
   createdInviteSchema,
