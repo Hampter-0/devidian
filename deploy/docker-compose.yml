@@ -1,0 +1,16 @@
+# The reverse proxy in front of one or more Devidians on this server. See docs/DEPLOY.md.
+name: proxy
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    # Reaches every Devidian on 127.0.0.1, so those don't have to be open to the internet.
+    network_mode: host
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./certs:/certs:ro
+      - caddy-data:/data
+
+volumes:
+  caddy-data:
