@@ -1,4 +1,5 @@
 import { createFileRoute, notFound, Outlet } from "@tanstack/react-router";
+import { useRef } from "react";
 import { TaskPointers } from "../../components/ui/TaskPointers.js";
 import { TabLinks, type TabLink } from "../../components/ui/TabLinks.js";
 import { ProjectHeader } from "../../features/projects/components/ProjectHeader.js";
@@ -17,6 +18,7 @@ export const Route = createFileRoute("/_app/projects/$key")({
 
 function ProjectLayout() {
   const { project } = Route.useLoaderData();
+  const area = useRef<HTMLDivElement>(null);
   const params = { key: project.key };
   const tabs: TabLink[] = [
     { to: "/projects/$key/board", params, label: "Board" },
@@ -37,10 +39,13 @@ function ProjectLayout() {
     <>
       <ProjectHeader project={project} />
       <TabLinks label="Project" tabs={tabs} />
-      <div className="py-8 has-data-fill-page:flex has-data-fill-page:min-h-0 has-data-fill-page:flex-1 has-data-fill-page:flex-col has-data-fill-page:pb-0">
+      <div
+        ref={area}
+        className="py-8 has-data-fill-page:flex has-data-fill-page:min-h-0 has-data-fill-page:flex-1 has-data-fill-page:flex-col has-data-fill-page:pb-0"
+      >
         <Outlet />
       </div>
-      <TaskPointers place={`project:${project.key}`} />
+      <TaskPointers place={`project:${project.key}`} area={area} />
     </>
   );
 }

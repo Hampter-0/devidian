@@ -128,20 +128,28 @@ it("shows which assistant is working, and points at the task it is busy with", a
   expect(screen.queryByText(`Cursor - ${me.name}`)).toBeNull();
 });
 
-it("tells the others which task you point at, until you leave it", async () => {
+it("tells the others where you point, also between tasks, until you leave them", async () => {
   const { live, api } = setUp();
   renderApp("/projects/DEV/list");
-  const task = await screen.findByText("DEV-1", {}, slow);
+  const name = await screen.findByText("DEV-1", {}, slow);
   live.say({ type: "ready", id: "mine" });
-  const box = { left: 100, top: 40, width: 200, height: 40 } as DOMRect;
+  const box = { left: 100, top: 40, right: 300, bottom: 80, width: 200, height: 40 } as DOMRect;
   vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(box);
   const pointed = () => live.sent.filter((message) => message.type === "pointer").at(-1)?.pointer;
-  const mouse = { pointerType: "mouse", clientX: 150, clientY: 60 };
-  fireEvent.pointerMove(task, mouse);
+  const pointAt = (element: Element | null, clientY: number) => {
+    document.elementFromPoint = () => element;
+    fireEvent.pointerMove(document.body, { pointerType: "mouse", clientX: 150, clientY });
+  };
+  const at = { task: api.tasks[0]?.id, copy: 0, x: 0.25 };
+  pointAt(name, 60);
   await waitFor(() => {
-    expect(pointed()).toEqual({ task: api.tasks[0]?.id, x: 0.25, y: 0.5 });
+    expect(pointed()).toMatchObject({ ...at, y: 0.5 });
   });
-  fireEvent.pointerMove(document.body, mouse);
+  pointAt(name.closest("[data-task]")?.parentElement ?? null, 100);
+  await waitFor(() => {
+    expect(pointed()).toMatchObject({ ...at, y: 1.5 });
+  });
+  pointAt(document.body, 100);
   await waitFor(() => {
     expect(pointed()).toBeNull();
   });
