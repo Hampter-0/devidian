@@ -12,7 +12,7 @@ export function PanelProjects({ task }: { task: Task }) {
   const { projects } = findTask(task.parentId ?? "") ?? task;
   const adding = dialogs.isOpen("add-project", task);
   return (
-    <section aria-label="Projects" className="space-y-1">
+    <section data-part="projects" aria-label="Projects" className="space-y-1">
       <div className="flex h-8 items-center gap-2">
         <h3 className="text-sm font-medium">Projects</h3>
         {projects.length > 0 && (

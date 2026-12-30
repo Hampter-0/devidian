@@ -9,7 +9,7 @@ import {
 import "@xyflow/react/dist/base.css";
 import { useMemo, useRef, useState } from "react";
 import { LivePointers } from "../../../components/ui/LivePointers.js";
-import { useTellPointer } from "../../../lib/live/use-pointers.js";
+import { useTellBoardPointer } from "../../../lib/live/use-tell-board-pointer.js";
 import { showProblem } from "../../../components/ui/toasts.js";
 import { BoardContext, type BoardContextValue } from "../board/board-context.js";
 import { handleBoardKey } from "../board/board-keys.js";
@@ -55,7 +55,7 @@ function Board({ projectKey, initial, me, sprints, noteId }: StickyBoardViewProp
   const state = useBoard(projectKey, initial, me);
   const moving = useMoving(state);
   const place = `board:${projectKey}:${initial.id}`;
-  const tellPointer = useTellPointer(place);
+  useTellBoardPointer(place, root);
   const [mode, setMode] = useState(startMode);
   const [editing, setEditing] = useState<string>();
   const [open, setOpen] = useState<OpenDialog>();
@@ -132,14 +132,6 @@ function Board({ projectKey, initial, me, sprints, noteId }: StickyBoardViewProp
           if (target instanceof Element && !target.closest("textarea, input, button, a")) {
             root.current?.focus({ preventScroll: true });
           }
-        }}
-        onPointerMove={({ clientX: x, clientY: y, pointerType }) => {
-          if (pointerType === "mouse") {
-            tellPointer(flow.screenToFlowPosition({ x, y }));
-          }
-        }}
-        onPointerLeave={() => {
-          tellPointer(null);
         }}
         onDoubleClick={({ target, clientX, clientY }) => {
           const [first] = board.colors;

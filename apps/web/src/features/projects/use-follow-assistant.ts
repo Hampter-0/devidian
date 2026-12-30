@@ -11,7 +11,9 @@ export function useFollowAssistant(projectKey: string) {
   const navigate = useNavigate();
   const pathname = useRouterState({ select: ({ location }) => location.pathname });
   const followed = useFollowed();
-  const work = useVisitors(`project:${projectKey}`).find(({ id }) => id === followed)?.work;
+  const assistant = useVisitors(`project:${projectKey}`).find(({ id }) => id === followed);
+  const work = assistant?.work;
+  const part = assistant?.at?.part;
 
   const go = useEffectEvent((to: AssistantWork) => {
     const params = { key: projectKey };
@@ -34,4 +36,10 @@ export function useFollowAssistant(projectKey: string) {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the same work comes in as a new object
   }, [target]);
+  useEffect(() => {
+    const element = part && document.querySelector(`[data-details] [data-part="${part}"]`);
+    if (element) {
+      element.scrollIntoView({ block: "nearest" });
+    }
+  }, [target, part]);
 }

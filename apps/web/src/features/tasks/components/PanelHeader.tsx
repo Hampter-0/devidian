@@ -30,7 +30,10 @@ export function PanelHeader({ task, page, showsTitle, onAddSubtask, onClose }: P
     dialogs.show("share", task);
   }
   return (
-    <div className="@container flex shrink-0 items-center gap-0.5 border-b border-border px-4 py-3 print:hidden">
+    <div
+      data-part="header"
+      className="@container flex shrink-0 items-center gap-0.5 border-b border-border px-4 py-3 print:hidden"
+    >
       {!showsTitle && task.type === "approval" && <ApprovalButtons task={task} />}
       {showsTitle && (
         <div className="flex min-w-0 items-center gap-2">

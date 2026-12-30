@@ -8,7 +8,7 @@ export function AttachmentsSection() {
   const { list, uploads, pick } = useTaskFiles();
   const empty = list.length + uploads.length === 0;
   return (
-    <section aria-label="Attachments" className="space-y-1.5">
+    <section data-part="attachments" aria-label="Attachments" className="space-y-1.5">
       <div className="flex h-8 items-center gap-2">
         <h3 className="text-sm font-medium">Attachments</h3>
         {list.length > 0 && (

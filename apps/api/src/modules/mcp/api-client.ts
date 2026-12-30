@@ -28,7 +28,7 @@ function bodyOf(response: LightMyRequestResponse) {
 export function createApiClient(
   app: FastifyInstance,
   token: string,
-  onDone: (url: string, answer: unknown) => void,
+  onDone: (url: string, answer: unknown, sent?: object) => void,
 ): ApiClient {
   async function call(method: Method, url: string, payload?: object) {
     const headers = { authorization: `Bearer ${token}` };
@@ -41,7 +41,7 @@ export function createApiClient(
       throw new ToolProblem(body.data?.message ?? "That didn't work");
     }
     const answer = bodyOf(response);
-    onDone(url, answer);
+    onDone(url, answer, payload);
     return answer;
   }
 

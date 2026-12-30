@@ -26,7 +26,7 @@ function ClearButton({ label, onClick }: { label: string; onClick: () => void })
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="flex items-start gap-4">
+    <div data-part={label.toLowerCase()} className="flex items-start gap-4">
       <span className="w-28 shrink-0 py-1.5 text-sm text-text-muted">{label}</span>
       <div className="flex min-h-8 min-w-0 flex-1 items-center gap-1">{children}</div>
     </div>

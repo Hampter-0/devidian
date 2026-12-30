@@ -47,7 +47,7 @@ export function TaskCode({ task }: { task: Task }) {
   );
   const keys = new Map(code.repositories.map((one) => [one.id, one.projectKey]));
   return (
-    <section aria-label="Code" className="space-y-2">
+    <section data-part="code" aria-label="Code" className="space-y-2">
       <div className="flex h-8 items-center gap-2">
         <h3 className="text-sm font-medium">Code</h3>
         <Button

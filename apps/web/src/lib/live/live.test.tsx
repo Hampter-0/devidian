@@ -115,7 +115,7 @@ it("shows which assistant is working, and points at the task it is busy with", a
   const task = (await screen.findByText("DEV-1", {}, slow)).closest("[data-task]");
   live.say({ type: "ready", id: "mine" });
   // Nothing has a place here, so everything is under the pointer.
-  document.elementFromPoint = () => task;
+  document.elementsFromPoint = () => [task].filter((one) => one !== null);
   const at = { task: api.tasks[0]?.id, x: 0.3, y: 0.5 };
   const assistant = { name: "Cursor", logo: "cursor" };
   const working = { id: "assistant:1", person: me, assistant, at };
@@ -137,7 +137,7 @@ it("tells the others where you point, also between tasks, until you leave them",
   vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(box);
   const pointed = () => live.sent.filter((message) => message.type === "pointer").at(-1)?.pointer;
   const pointAt = (element: Element | null, clientY: number) => {
-    document.elementFromPoint = () => element;
+    document.elementsFromPoint = () => [element].filter((one) => one !== null);
     fireEvent.pointerMove(document.body, { pointerType: "mouse", clientX: 150, clientY });
   };
   const at = { task: api.tasks[0]?.id, copy: 0, x: 0.25 };
@@ -153,6 +153,34 @@ it("tells the others where you point, also between tasks, until you leave them",
   await waitFor(() => {
     expect(pointed()).toBeNull();
   });
+  vi.restoreAllMocks();
+});
+
+it("shows on which part of an opened task someone is", async () => {
+  const { live, api } = setUp();
+  renderApp("/projects/DEV/list?task=1");
+  const panel = await screen.findByRole("complementary", { name: "DEV-1 details" }, slow);
+  live.say({ type: "ready", id: "mine" });
+  const box = { left: 100, top: 40, right: 300, bottom: 80, width: 200, height: 40 } as DOMRect;
+  vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(box);
+  const priority = panel.querySelector('[data-part="priority"]');
+  document.elementsFromPoint = () => [priority].filter((one) => one !== null);
+  fireEvent.pointerMove(document.body, { pointerType: "mouse", clientX: 150, clientY: 60 });
+  const at = { task: api.tasks[0]?.id, part: "priority", x: 0.25, y: 0.5 };
+  await waitFor(() => {
+    const pointers = live.sent.filter((message) => message.type === "pointer");
+    expect(pointers.at(-1)?.pointer).toEqual(at);
+  });
+  live.say({
+    type: "visitors",
+    place: "project:DEV",
+    visitors: [{ id: "john", person: john, at }],
+  });
+  const mark = (await screen.findByText(john.name)).closest<HTMLElement>(".fixed");
+  await waitFor(() => {
+    expect(mark?.style.opacity).toBe("1");
+  });
+  expect(mark?.style.transform).toBe("translate(150px, 60px)");
   vi.restoreAllMocks();
 });
 

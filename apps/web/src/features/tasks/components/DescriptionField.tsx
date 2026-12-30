@@ -67,6 +67,7 @@ export function DescriptionField({ description, version, people, onSave }: Descr
     <div
       {...handlers}
       data-takes-files
+      data-part="description"
       data-writing={inside || undefined}
       className="-mx-2.5 rounded-lg border border-transparent focus-within:border-text-muted/60 hover:border-border focus-within:hover:border-text-muted/60"
     >

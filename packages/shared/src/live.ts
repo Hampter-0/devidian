@@ -23,6 +23,8 @@ export const livePointerSchema = z
     x: z.number(),
     y: z.number(),
     task: z.uuid().optional(),
+    // What of the opened task it is on, such as "priority".
+    part: z.string().max(40).optional(),
     // Which one, when the page shows the task more than once.
     copy: z.number().int().nonnegative().optional(),
     // The page it is on, such as "board".
