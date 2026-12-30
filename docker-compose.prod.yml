@@ -5,7 +5,7 @@ name: devidian
 
 services:
   devidian:
-    # From source by default; docs/DEPLOY.md has the published ones.
+    # From source by default; the README has the published ones.
     image: ${DEVIDIAN_IMAGE:-devidian:local}
     build: .
     restart: unless-stopped

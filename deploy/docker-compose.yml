@@ -1,4 +1,4 @@
-# The reverse proxy in front of one or more Devidians on this server. See docs/DEPLOY.md.
+# The reverse proxy in front of one or more Devidians on this server. See the README.
 name: proxy
 
 services:

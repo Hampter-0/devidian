@@ -82,6 +82,13 @@ describe("the timeline", () => {
     expect(screen.queryByText("Buy a new wheel")).toBeNull();
   });
 
+  it("says so when there are no tasks, outside the part that scrolls", async () => {
+    installFakeApi({ projects: [project], members: [jane] });
+    renderApp("/projects/DEV/timeline");
+    const text = await screen.findByText("No tasks yet", {}, slow);
+    expect(screen.getByRole("region", { name: "Timeline" }).contains(text)).toBe(false);
+  });
+
   it("marks a task that starts before it can", async () => {
     setUp();
     await screen.findByRole("region", { name: "Timeline" }, slow);

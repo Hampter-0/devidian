@@ -9,6 +9,7 @@ import { LOOSE_ID } from "../folding.js";
 import { firstAddTarget } from "../task-order.js";
 import { useTaskView, type TaskViewProps } from "../use-task-view.js";
 import { DependencyLines } from "./DependencyLines.js";
+import { EmptyTimeline } from "./EmptyTimeline.js";
 import { NewTimelineTask } from "./NewTimelineTask.js";
 import { DAY_WIDTH, daysToShow, HEADING_HEIGHT, rowPlaces } from "./timeline-days.js";
 import { TimelineHeader } from "./TimelineHeader.js";
@@ -87,79 +88,79 @@ export function TaskTimeline(props: TaskViewProps) {
           }}
           onSettingsChange={props.onSettingsChange}
         />
-        <div
-          ref={box}
-          onScroll={onScroll}
-          role="region"
-          aria-label="Timeline"
-          tabIndex={0}
-          className="relative min-h-0 flex-1 overflow-auto border-t border-border outline-none"
-        >
-          <div className="relative flex min-h-full w-max flex-col">
-            <div className="sticky top-0 z-30 flex border-b border-border bg-bg">
-              <div className={NAMES} />
-              <TimelineHeader days={days} today={today} zoom={zoom} />
-            </div>
-            <div className="relative flex flex-1 flex-col">
-              <div
-                aria-hidden
-                className="pointer-events-none absolute inset-y-0 left-36 md:left-64"
-                style={{ width, ...weekendStripes(dayWidth) }}
-              >
-                <div
-                  className="absolute inset-y-0 w-px bg-obsidian-500"
-                  style={{ left: (days.indexOf(today) + 0.5) * dayWidth }}
-                />
-              </div>
-              {adding && (
-                <NewTimelineTask
-                  onAdd={(title) => actions.add(title, firstAddTarget(groups, myTasks))}
-                  onDone={() => {
-                    setAdding(false);
-                  }}
-                />
-              )}
-              {shown.map((group) => (
-                <section key={group.id} aria-label={group.section?.name ?? looseName}>
-                  {hasSections && (
-                    <div className="flex" style={{ height: HEADING_HEIGHT }}>
-                      <div className={NAMES}>
-                        <GroupHeading
-                          narrow
-                          title={group.section?.name ?? looseName}
-                          count={group.tasks.length}
-                          collapsed={folding.isFolded(group.id)}
-                          onToggle={() => {
-                            folding.toggle(group.id);
-                          }}
-                        />
-                      </div>
-                    </div>
-                  )}
-                  {!folding.isFolded(group.id) && (
-                    <div role="list">
-                      {group.tasks.map((task) => (
-                        <TimelineRow key={task.id} task={task} days={days} dayWidth={dayWidth} />
-                      ))}
-                    </div>
-                  )}
-                </section>
-              ))}
-              <div className="flex min-h-10 flex-1">
+        <div className="relative flex min-h-0 flex-1 flex-col">
+          <div
+            ref={box}
+            onScroll={onScroll}
+            role="region"
+            aria-label="Timeline"
+            tabIndex={0}
+            className="relative min-h-0 flex-1 overflow-auto border-t border-border outline-none"
+          >
+            <div className="relative flex min-h-full w-max flex-col">
+              <div className="sticky top-0 z-30 flex border-b border-border bg-bg">
                 <div className={NAMES} />
+                <TimelineHeader days={days} today={today} zoom={zoom} />
               </div>
-              <div
-                className="pointer-events-none absolute inset-y-0 left-36 md:left-64"
-                style={{ width }}
-              >
-                <DependencyLines rows={rows} days={days} dayWidth={dayWidth} />
+              <div className="relative flex flex-1 flex-col">
+                <div
+                  aria-hidden
+                  className="pointer-events-none absolute inset-y-0 left-36 md:left-64"
+                  style={{ width, ...weekendStripes(dayWidth) }}
+                >
+                  <div
+                    className="absolute inset-y-0 w-px bg-obsidian-500"
+                    style={{ left: (days.indexOf(today) + 0.5) * dayWidth }}
+                  />
+                </div>
+                {adding && (
+                  <NewTimelineTask
+                    onAdd={(title) => actions.add(title, firstAddTarget(groups, myTasks))}
+                    onDone={() => {
+                      setAdding(false);
+                    }}
+                  />
+                )}
+                {shown.map((group) => (
+                  <section key={group.id} aria-label={group.section?.name ?? looseName}>
+                    {hasSections && (
+                      <div className="flex" style={{ height: HEADING_HEIGHT }}>
+                        <div className={NAMES}>
+                          <GroupHeading
+                            narrow
+                            title={group.section?.name ?? looseName}
+                            count={group.tasks.length}
+                            collapsed={folding.isFolded(group.id)}
+                            onToggle={() => {
+                              folding.toggle(group.id);
+                            }}
+                          />
+                        </div>
+                      </div>
+                    )}
+                    {!folding.isFolded(group.id) && (
+                      <div role="list">
+                        {group.tasks.map((task) => (
+                          <TimelineRow key={task.id} task={task} days={days} dayWidth={dayWidth} />
+                        ))}
+                      </div>
+                    )}
+                  </section>
+                ))}
+                <div className="flex min-h-10 flex-1">
+                  <div className={NAMES} />
+                </div>
+                <div
+                  className="pointer-events-none absolute inset-y-0 left-36 md:left-64"
+                  style={{ width }}
+                >
+                  <DependencyLines rows={rows} days={days} dayWidth={dayWidth} />
+                </div>
               </div>
             </div>
           </div>
           {tasks.length === 0 && !adding && (
-            <p className="absolute inset-x-0 top-24 text-center text-sm text-text-muted">
-              No tasks to show.
-            </p>
+            <EmptyTimeline hasTasks={view.tasks.length > 0 || props.settings.show !== "all"} />
           )}
         </div>
       </CalendarContext.Provider>

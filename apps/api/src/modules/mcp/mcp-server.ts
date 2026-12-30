@@ -1,5 +1,6 @@
 import { APP_NAME, type ApiTokenAccess } from "@devidian/shared";
 import { McpServer } from "@modelcontextprotocol/server";
+import { VERSION } from "../../config/version.js";
 import { addNoteTools } from "./note-tools.js";
 import { addProjectTools } from "./project-tools.js";
 import { addReadTaskTools } from "./read-task-tools.js";
@@ -23,7 +24,7 @@ function instructionsFor(name: string) {
 
 export function createMcpServer({ access, onError, ...parts }: McpServerParts) {
   const server = new McpServer(
-    { name: APP_NAME.toLowerCase(), title: APP_NAME, version: "1.0.0" },
+    { name: APP_NAME.toLowerCase(), title: APP_NAME, version: VERSION },
     { instructions: instructionsFor(parts.me.name) },
   );
   const tools = createToolbox({ server, mayWrite: access === "write", onError });

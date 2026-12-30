@@ -1,11 +1,11 @@
-name: Staging
+name: Main image
 
 on:
   push:
     branches: [main]
 
 concurrency:
-  group: staging
+  group: main-image
   cancel-in-progress: false
 
 permissions:
@@ -48,23 +48,3 @@ jobs:
             DEVIDIAN_COMMIT=${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
-
-  deploy:
-    name: Deploy to staging
-    needs: image
-    runs-on: ubuntu-latest
-    env:
-      SSH_HOST: ${{ secrets.STAGING_SSH_HOST }}
-      SSH_USER: ${{ secrets.STAGING_SSH_USER }}
-      SSH_KEY: ${{ secrets.STAGING_SSH_KEY }}
-      SSH_KNOWN_HOSTS: ${{ secrets.STAGING_SSH_KNOWN_HOSTS }}
-    steps:
-      # Forks and new installations have no staging server.
-      - name: Pull the new image and restart
-        if: env.SSH_HOST != ''
-        run: |
-          install -m 700 -d ~/.ssh
-          (umask 077 && echo "$SSH_KEY" > ~/.ssh/staging)
-          echo "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
-          ssh -i ~/.ssh/staging "$SSH_USER@$SSH_HOST" \
-            'cd /srv/devidian-staging && docker compose pull --quiet devidian && docker compose up -d --wait'
