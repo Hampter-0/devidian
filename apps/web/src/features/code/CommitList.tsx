@@ -62,7 +62,7 @@ export function CommitList({ projectKey, repository, branch }: CommitListProps) 
                 {title}
               </a>
               <p className="truncate text-text-muted">
-                {author} · {timeAgo(committedAt)}
+                {author} - {timeAgo(committedAt)}
               </p>
             </div>
             <code className="shrink-0 text-xs text-text-muted">{sha.slice(0, SHORT_SHA)}</code>

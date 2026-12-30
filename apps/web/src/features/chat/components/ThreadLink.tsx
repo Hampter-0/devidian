@@ -25,7 +25,7 @@ export function ThreadLink({ message }: { message: ChatMessage }) {
       }}
       className="group/thread mt-1 -ml-1 flex h-8 cursor-pointer items-center gap-2 rounded-lg border border-transparent px-1 text-xs hover:border-border hover:bg-panel"
     >
-      <span aria-hidden className="flex -space-x-1.5">
+      <span aria-hidden className="flex -space-x-1">
         {people.map(({ id, name, image }) => (
           <Avatar key={id} name={name} src={image} size="sm" className="ring-2 ring-bg" />
         ))}

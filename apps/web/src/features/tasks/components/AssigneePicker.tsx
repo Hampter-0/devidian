@@ -34,7 +34,7 @@ function Faces({ assignees }: { assignees: Person[] }) {
   }
   const extra = assignees.length - SHOWN;
   return (
-    <span aria-hidden className="flex shrink-0 -space-x-1.5">
+    <span aria-hidden className="flex shrink-0 -space-x-1">
       {assignees.slice(0, SHOWN).map((person) => (
         <Avatar
           key={person.id}

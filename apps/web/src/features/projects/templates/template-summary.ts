@@ -10,7 +10,7 @@ const NAMES: Record<keyof ProjectTemplate["counts"], string> = {
   meetings: "meeting",
 };
 
-// "4 sections · 1 task", without what it doesn't have.
+// "4 sections - 1 task", without what it doesn't have.
 export function templateSummary({ counts }: Pick<ProjectTemplate, "counts">) {
   const parts = Object.entries(NAMES).flatMap(([kind, name]) => {
     const count = counts[kind as keyof typeof NAMES];
@@ -22,5 +22,5 @@ export function templateSummary({ counts }: Pick<ProjectTemplate, "counts">) {
     }
     return [`${String(count)} ${name}s`];
   });
-  return parts.join(" · ") || "Nothing in it yet";
+  return parts.join(" - ") || "Nothing in it yet";
 }

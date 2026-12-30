@@ -29,7 +29,7 @@ export function TemplateRow({ template, onUse }: TemplateRowProps) {
         {description && <p className="truncate text-text-muted">{description}</p>}
         <p className="text-text-muted">{templateSummary(template)}</p>
         <p className="text-xs text-text-muted">
-          {[createdBy?.name, saved].filter(Boolean).join(" · ")}
+          {[createdBy?.name, saved].filter(Boolean).join(" - ")}
         </p>
       </div>
       <Button variant="secondary" aria-label={`Use ${name}`} onClick={onUse}>

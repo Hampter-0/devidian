@@ -137,7 +137,7 @@ export function InboxItem(props: InboxItemProps) {
         <div className={cn(compact && "flex min-h-8 flex-wrap items-center gap-x-2")}>
           <p className={cn("truncate text-sm", !item.read && "font-semibold")}>{title}</p>
           <p className="truncate text-xs/5 text-text-muted">
-            {openable && `${notificationText(item, today)} · `}
+            {openable && `${notificationText(item, today)} - `}
             <time dateTime={item.createdAt}>{timeAgo(item.createdAt)}</time>
           </p>
         </div>

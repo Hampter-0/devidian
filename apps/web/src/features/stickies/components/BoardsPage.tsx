@@ -89,7 +89,7 @@ export function BoardsPage({ projectKey, boards, colors, onOpen, onChanged }: Bo
               {board.name}
             </Link>
             <p className="text-sm text-text-muted">
-              {layoutLabel(board.layout)} · {countLabel(board.noteCount)} ·{" "}
+              {layoutLabel(board.layout)} - {countLabel(board.noteCount)} -{" "}
               {timeAgo(board.updatedAt)}
             </p>
             <DropdownMenu

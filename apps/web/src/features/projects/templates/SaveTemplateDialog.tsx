@@ -11,6 +11,10 @@ import { Button } from "../../../components/ui/Button.js";
 import { Dialog } from "../../../components/ui/Dialog.js";
 import { Select } from "../../../components/ui/Select.js";
 import { showToast } from "../../../components/ui/toasts.js";
+import {
+  useDialogControls,
+  type DialogControls,
+} from "../../../components/ui/use-dialog-controls.js";
 import { fieldErrors, formValues, type FieldErrors } from "../../../lib/form.js";
 import { TemplateDetailsFields } from "./TemplateDetailsFields.js";
 import { chosenParts, TemplatePartsField } from "./TemplatePartsField.js";
@@ -19,9 +23,14 @@ import { useTemplates } from "./use-templates.js";
 
 const NEW = "new";
 
+interface SaveTemplateDialogProps {
+  project: Project;
+  controls?: DialogControls;
+}
+
 // Saves a project as a new template, or over one that is there already.
-export function SaveTemplateDialog({ project }: { project: Project }) {
-  const [open, setOpen] = useState(false);
+export function SaveTemplateDialog({ project, controls }: SaveTemplateDialogProps) {
+  const { open, onOpenChange } = useDialogControls(controls);
   const templates = useTemplates(open).filter(({ canManage }) => canManage);
   const [target, setTarget] = useState(NEW);
   const [parts, setParts] = useState<TemplatePart[]>([...TEMPLATE_PARTS]);
@@ -30,7 +39,7 @@ export function SaveTemplateDialog({ project }: { project: Project }) {
   const [pending, setPending] = useState(false);
 
   function handleOpenChange(next: boolean) {
-    setOpen(next);
+    onOpenChange(next);
     setTarget(NEW);
     setParts([...TEMPLATE_PARTS]);
     setErrors({});
@@ -84,7 +93,7 @@ export function SaveTemplateDialog({ project }: { project: Project }) {
       onOpenChange={handleOpenChange}
       title="Save as template"
       description="Copies what the project has now. Later changes to the project don't change the template."
-      trigger={<Button variant="secondary">Save as template</Button>}
+      trigger={!controls && <Button variant="secondary">Save as template</Button>}
     >
       <form className="space-y-4" onSubmit={handleSubmit} noValidate>
         {templates.length > 0 && (

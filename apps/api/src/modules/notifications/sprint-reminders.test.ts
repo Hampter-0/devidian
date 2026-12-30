@@ -131,7 +131,7 @@ describe("reminders of a sprint", () => {
     await world.sendMail(new Date("2027-01-19T08:01:00Z"));
     expect(world.emails).toHaveLength(1);
     const [email] = world.emails;
-    expect(email?.subject).toBe("Sprint 1 in Devidian · Ends tomorrow, nothing left to do");
+    expect(email?.subject).toBe("Sprint 1 in Devidian - Ends tomorrow, nothing left to do");
     expect(email?.html).toContain("/projects/DEV/sprints");
     expect(email?.html).toContain("Stop emails about sprints that end");
 

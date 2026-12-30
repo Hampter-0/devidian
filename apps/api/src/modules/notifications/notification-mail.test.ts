@@ -39,7 +39,7 @@ describe("notification emails", () => {
     expect(emails).toHaveLength(1);
     expect(emails[0]).toMatchObject({
       to: john.email,
-      subject: "Feed the hampter · Jane Doe assigned this task to you",
+      subject: "Feed the hampter - Jane Doe assigned this task to you",
     });
     expect(emails[0]?.text).toContain("/tasks/DEV-1");
     expect(emails[0]?.text).toContain("Stop emails about tasks you get");
@@ -130,7 +130,7 @@ describe("unsubscribing", () => {
     await addTask("Clean the cage", { assigneeIds: [john.id] });
     await comment(jane, task, "Hi");
     await sendMail(later(16));
-    expect(emails.map(({ subject }) => subject)).toEqual(["Feed the hampter · Jane Doe commented"]);
+    expect(emails.map(({ subject }) => subject)).toEqual(["Feed the hampter - Jane Doe commented"]);
 
     await unsubscribe(linkIn(text, "Stop all"));
     await flush();

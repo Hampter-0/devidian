@@ -17,7 +17,7 @@ function details(session: ActiveSession) {
   if (session.ipAddress) {
     parts.push(session.ipAddress);
   }
-  return parts.join(" · ");
+  return parts.join(" - ");
 }
 
 export function SessionRow({ session, onSignOut }: SessionRowProps) {

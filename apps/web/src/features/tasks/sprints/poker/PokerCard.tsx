@@ -27,8 +27,8 @@ export function PokerCard({ card, picked, onPick }: PokerCardProps) {
       aria-pressed={picked}
       onClick={onPick}
       className={cn(
-        "flex h-20 w-14 cursor-pointer items-center justify-center rounded-lg border border-border bg-panel-raised text-lg font-semibold transition-transform hover:-translate-y-1 hover:border-obsidian-500",
-        picked && "-translate-y-1 border-obsidian-500 bg-obsidian-500/25",
+        "flex h-20 w-14 cursor-pointer items-center justify-center rounded-lg border border-border bg-panel-raised text-lg font-semibold transition-colors hover:border-obsidian-500",
+        picked && "border-obsidian-500 bg-obsidian-500/25",
       )}
     >
       {card === BREAK && <Coffee className="size-5" />}

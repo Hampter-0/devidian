@@ -60,20 +60,3 @@ export function colorOf(task: Task, source: string, fields: Field[]) {
     fields.find(({ id }) => id === fieldIdOfKey(source)),
   )?.color;
 }
-
-export interface Mark {
-  id: string;
-  name: string;
-  color: string;
-}
-
-// The small squares on a task: its labels and picked options that don't colour it already.
-export function marksOf(task: Task, source: string, fields: Field[]): Mark[] {
-  const picked = fields
-    .filter(({ id }) => id !== fieldIdOfKey(source))
-    .flatMap((field) => {
-      const option = optionOf(task, field);
-      return (option && [{ ...option, name: `${field.name}: ${option.name}` }]) ?? [];
-    });
-  return [...task.labels, ...picked];
-}

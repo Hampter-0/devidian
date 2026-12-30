@@ -32,7 +32,7 @@ function detailsOf(delivery: WebhookDelivery) {
   if (delivery.state === "waiting" && delivery.tries > 0 && delivery.nextAt) {
     details.push(`tries again at ${clockTime(delivery.nextAt)}`);
   }
-  return details.join(" · ");
+  return details.join(" - ");
 }
 
 export function DeliveryRow({ delivery, canSend, onSent }: DeliveryRowProps) {

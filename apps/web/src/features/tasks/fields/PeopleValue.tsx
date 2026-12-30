@@ -25,7 +25,7 @@ export function PeopleValue({ people, value, label, onChange }: PeopleValueProps
       onChange={onChange}
       trigger={
         <button type="button" aria-label={label} className={VALUE_TRIGGER}>
-          <span className="flex shrink-0 -space-x-1.5">
+          <span className="flex shrink-0 -space-x-1">
             {picked.slice(0, 3).map((person) => (
               <Avatar
                 key={person.id}

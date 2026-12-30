@@ -12,6 +12,10 @@ import { Button } from "../../../components/ui/Button.js";
 import { DateField } from "../../../components/ui/DateField.js";
 import { Dialog } from "../../../components/ui/Dialog.js";
 import { Select } from "../../../components/ui/Select.js";
+import {
+  useDialogControls,
+  type DialogControls,
+} from "../../../components/ui/use-dialog-controls.js";
 import { formValues } from "../../../lib/form.js";
 import { todayIsoDate } from "../../../lib/iso-date.js";
 import { duplicateProject } from "../projects.api.js";
@@ -26,12 +30,14 @@ interface DuplicateProjectDialogProps {
   teams: Team[];
   // Everyone except yourself; you are always added.
   people: Member[];
+  controls?: DialogControls;
 }
 
 const NAME_MAX = 80;
 
-export function DuplicateProjectDialog({ project, teams, people }: DuplicateProjectDialogProps) {
-  const [open, setOpen] = useState(false);
+export function DuplicateProjectDialog(props: DuplicateProjectDialogProps) {
+  const { project, teams, people, controls } = props;
+  const { open, onOpenChange } = useDialogControls(controls);
   const [parts, setParts] = useState<TemplatePart[]>([...TEMPLATE_PARTS]);
   // Without one the dates stay the same.
   const [startDate, setStartDate] = useState<string>();
@@ -39,7 +45,7 @@ export function DuplicateProjectDialog({ project, teams, people }: DuplicateProj
   const withDates = chosenParts(parts).includes("dates");
 
   function handleOpenChange(next: boolean) {
-    setOpen(next);
+    onOpenChange(next);
     setParts([...TEMPLATE_PARTS]);
     setStartDate(undefined);
     reset();
@@ -76,7 +82,7 @@ export function DuplicateProjectDialog({ project, teams, people }: DuplicateProj
       onOpenChange={handleOpenChange}
       title="Duplicate project"
       description="Makes a new project with a copy of what this one has now."
-      trigger={<Button variant="secondary">Duplicate project</Button>}
+      trigger={!controls && <Button variant="secondary">Duplicate project</Button>}
     >
       <form className="space-y-4" onSubmit={(event) => void handleSubmit(event)} noValidate>
         <ProjectNameFields

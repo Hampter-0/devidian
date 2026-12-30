@@ -20,7 +20,7 @@ export function CollaboratorsCell({ task }: { task: Task }) {
           aria-label={label}
           className="flex h-full w-full cursor-pointer items-center rounded-md px-2.5 hover:bg-panel-raised"
         >
-          <span aria-hidden className="flex items-center -space-x-1.5">
+          <span aria-hidden className="flex items-center -space-x-1">
             {task.collaborators.slice(0, SHOWN).map((person) => (
               <Avatar
                 key={person.id}

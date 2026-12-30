@@ -23,7 +23,7 @@ function TeamAvatars({ team, members }: { team: Team; members: Member[] }) {
     .map((id) => members.find((member) => member.id === id))
     .filter((member) => member !== undefined);
   return (
-    <div className="flex -space-x-1.5">
+    <div className="flex -space-x-1">
       {people.slice(0, SHOWN_AVATARS).map((member) => (
         <Avatar
           key={member.id}

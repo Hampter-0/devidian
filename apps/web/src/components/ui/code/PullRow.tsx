@@ -22,7 +22,7 @@ function detailsOf({ number, author, updatedAt }: RepoPull, repository: string |
     parts.push(author.name);
   }
   parts.push(timeAgo(updatedAt));
-  return parts.join(" · ");
+  return parts.join(" - ");
 }
 
 export function PullRow({ pull, projectKey, repository, hidesTasks = false }: PullRowProps) {

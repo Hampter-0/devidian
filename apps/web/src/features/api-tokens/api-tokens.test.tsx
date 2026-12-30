@@ -34,7 +34,7 @@ describe("API tokens", () => {
     const list = await screen.findByRole("list", { name: "API tokens" });
     expect(within(list).getByText("Hampter helper")).toBeDefined();
     expect(within(list).getByText("Read only")).toBeDefined();
-    expect(within(list).getByText("dvd_…1234 · Never used")).toBeDefined();
+    expect(within(list).getByText("dvd_…1234 - Never used")).toBeDefined();
     expect(within(list).getByText("Keeps working")).toBeDefined();
     expect(api.apiTokens).toHaveLength(1);
     expect(screen.queryByRole("heading", { name: "Webhooks" })).toBeNull();
@@ -49,7 +49,7 @@ describe("API tokens", () => {
     renderApp(PAGE);
     expect(await screen.findByText("Expired", {}, slow)).toBeDefined();
     expect(screen.getByText("Stopped working on 31 Jan 2026")).toBeDefined();
-    expect(screen.getByText("dvd_…1234 · Last used 2 hours ago")).toBeDefined();
+    expect(screen.getByText("dvd_…1234 - Last used 2 hours ago")).toBeDefined();
     expect(screen.getByRole("heading", { name: "Webhooks" })).toBeDefined();
     fireEvent.click(screen.getByRole("button", { name: "Delete Old script" }));
     fireEvent.click(await screen.findByRole("button", { name: "Delete" }));

@@ -1,11 +1,14 @@
+import {
+  DARK,
+  drawElement,
+  pictureFile,
+  type PictureType,
+} from "../../../lib/pictures/picture-file.js";
 import { saveFile } from "../../../lib/save-file.js";
 import { boundsOf, chosenIds, type Drawing } from "./canvas-model.js";
 import { withLight } from "./light-picture.js";
-import { loadImage } from "./load-image.js";
-import { pdfPage } from "./pdf-page.js";
 
 const ROOM = 40;
-const DARK = "#1c1c1c";
 const WHITE = "#ffffff";
 // Browsers refuse pictures that are much bigger.
 const LONGEST = 8000;
@@ -13,7 +16,7 @@ const LONGEST = 8000;
 const SCREEN_ONLY = ["react-flow__handle", "react-flow__resize-control", "canvas-screen-only"];
 
 export interface PictureOptions {
-  type: "png" | "svg" | "pdf";
+  type: PictureType;
   scale: number;
   background: boolean;
   light: boolean;
@@ -58,7 +61,6 @@ async function drawPicture(root: HTMLElement, drawing: Drawing, picture: Picture
   if (!viewport || part.nodes.length === 0) {
     return undefined;
   }
-  const { toJpeg, toPng, toSvg } = await import("html-to-image");
   const box = boundsOf(part.nodes, drawing.nodes);
   const width = Math.ceil(box.width + 2 * ROOM);
   const height = Math.ceil(box.height + 2 * ROOM);
@@ -84,8 +86,7 @@ async function drawPicture(root: HTMLElement, drawing: Drawing, picture: Picture
       return !SCREEN_ONLY.some((name) => node.classList.contains(name));
     },
   };
-  const make = (element: HTMLElement) =>
-    ({ png: toPng, svg: toSvg, pdf: toJpeg })[picture.type](element, options);
+  const make = (element: HTMLElement) => drawElement(element, picture.type, options);
   let address: string;
   if (picture.light) {
     address = await withLight(viewport, make);
@@ -93,15 +94,6 @@ async function drawPicture(root: HTMLElement, drawing: Drawing, picture: Picture
     address = await make(viewport);
   }
   return { address, width, height };
-}
-
-type Drawn = NonNullable<Awaited<ReturnType<typeof drawPicture>>>;
-
-async function pdfOf({ address, width, height }: Drawn) {
-  const { naturalWidth, naturalHeight } = await loadImage(address);
-  const response = await fetch(address);
-  const jpeg = await response.arrayBuffer();
-  return pdfPage({ jpeg, width: naturalWidth, height: naturalHeight }, { width, height });
 }
 
 export async function savePicture(
@@ -114,13 +106,7 @@ export async function savePicture(
   if (!drawn) {
     return;
   }
-  let file: Blob;
-  if (picture.type === "pdf") {
-    file = await pdfOf(drawn);
-  } else {
-    file = await (await fetch(drawn.address)).blob();
-  }
-  await saveFile(file, `${name}.${picture.type}`);
+  await saveFile(await pictureFile(drawn.address, picture.type, drawn), `${name}.${picture.type}`);
 }
 
 export async function copyPicture(root: HTMLElement, drawing: Drawing, type: "png" | "svg") {

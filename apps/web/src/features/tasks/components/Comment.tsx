@@ -41,7 +41,7 @@ export function Comment({ task, story, stories, onReply }: CommentProps) {
           )}
           <time
             dateTime={story.createdAt}
-            className="shrink-0 text-xs text-text-muted before:whitespace-pre before:content-['_·_']"
+            className="shrink-0 text-xs text-text-muted before:whitespace-pre before:content-['_-_']"
           >
             {timeAgo(story.createdAt)}
             {story.editedAt && " (edited)"}

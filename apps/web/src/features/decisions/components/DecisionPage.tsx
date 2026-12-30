@@ -65,7 +65,7 @@ export function DecisionPage(props: DecisionPageProps) {
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-text-muted">
             <Badge tone={status.tone}>{status.label}</Badge>
             <PersonName person={decision.author} fallback="Someone who left" />
-            <span>· {[timeAgo(decision.createdAt), ...facts].join(" · ")}</span>
+            <span>- {[timeAgo(decision.createdAt), ...facts].join(" - ")}</span>
           </div>
         </div>
         {!decision.outcome && decision.options.length > 0 && (

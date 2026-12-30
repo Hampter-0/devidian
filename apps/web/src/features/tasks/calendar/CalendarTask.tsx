@@ -9,7 +9,6 @@ import { taskMenu } from "../components/task-menu.js";
 import { draggedTasks, useTaskListContext, withModifier } from "../task-list-context.js";
 import { useCalendarContext } from "./calendar-context.js";
 import { StretchHandle } from "./StretchHandle.js";
-import { TaskMarks } from "./TaskMarks.js";
 
 interface CalendarTaskProps {
   task: Task;
@@ -38,7 +37,7 @@ function dayAt(event: DragEvent, days: string[]) {
 export function CalendarTask(props: CalendarTaskProps) {
   const { task, days = [], before = false, after = false, pointed = false } = props;
   const context = useTaskListContext();
-  const { drag, colorOf, marksOf } = useCalendarContext();
+  const { drag, colorOf } = useCalendarContext();
   const { actions, selection, isOpen, onOpen } = context;
   const ref = taskRef(task.projectKey, task.number);
   const color = colorOf(task);
@@ -105,7 +104,6 @@ export function CalendarTask(props: CalendarTaskProps) {
           {task.dueTime && <span className="mr-1 opacity-75">{task.dueTime}</span>}
           {task.title}
         </button>
-        <TaskMarks marks={marksOf(task)} />
         {days.length > 0 && !before && <StretchHandle task={task} side="start" />}
         {days.length > 0 && !after && <StretchHandle task={task} side="due" />}
       </div>

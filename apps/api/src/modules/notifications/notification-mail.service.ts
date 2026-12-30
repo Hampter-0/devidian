@@ -29,7 +29,7 @@ interface NotificationMailParts {
 function subjectOf(entries: NotificationEntry[], kinds: NotificationKind[], workspace: string) {
   const [first] = entries;
   if (first && entries.length === 1) {
-    return [first.title, first.line].filter(Boolean).join(" · ");
+    return [first.title, first.line].filter(Boolean).join(" - ");
   }
   if (kinds.length === 1 && kinds[0] === "reminder") {
     return `${String(entries.length)} reminders from ${workspace}`;

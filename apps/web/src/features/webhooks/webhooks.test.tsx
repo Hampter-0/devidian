@@ -37,7 +37,7 @@ describe("webhooks", () => {
     fireEvent.click(screen.getByLabelText("Sprint started"));
     save();
     const list = await screen.findByRole("list", { name: "Webhooks" }, slow);
-    expect(within(list).getByText("Discord · discord.com · by Jane Doe")).toBeDefined();
+    expect(within(list).getByText("Discord - discord.com - by Jane Doe")).toBeDefined();
     expect(within(list).getByText("Nothing sent yet")).toBeDefined();
     expect(api.webhooks[""]?.[0]?.events).toEqual([
       "task.created",
@@ -109,9 +109,9 @@ describe("webhooks", () => {
     renderApp("/settings/integrations");
     await pick("News", "Show the log");
     const log = await screen.findByRole("list", { name: "Deliveries" });
-    expect(within(log).getByText("Just now · Could not connect")).toBeDefined();
-    expect(within(log).getByText(/It answered with error 500 · tries again at/)).toBeDefined();
-    expect(within(log).getByText("Just now · answered 200")).toBeDefined();
+    expect(within(log).getByText("Just now - Could not connect")).toBeDefined();
+    expect(within(log).getByText(/It answered with error 500 - tries again at/)).toBeDefined();
+    expect(within(log).getByText("Just now - answered 200")).toBeDefined();
     for (const button of within(log).getAllByRole("button", { name: "Send again" }).slice(0, 1)) {
       fireEvent.click(button);
     }

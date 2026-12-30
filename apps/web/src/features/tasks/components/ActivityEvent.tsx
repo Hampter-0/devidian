@@ -17,7 +17,7 @@ export function ActivityEvent({ name, text, at, person }: ActivityEventProps) {
       {person && <Avatar name={person.name} src={person.image} size="sm" />}
       <p className={cn("min-w-0", person && "text-sm/6")}>
         <span className="font-bold">{name}</span> {text}
-        <span aria-hidden> · </span>
+        <span aria-hidden> - </span>
         <time dateTime={at} className="text-xs">
           {timeAgo(at)}
         </time>

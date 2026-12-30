@@ -18,7 +18,7 @@ describe("active sessions", () => {
     renderApp("/settings/account");
 
     expect(await screen.findByText("This device", {}, slow)).toBeDefined();
-    expect(screen.getByText("Active now · 192.0.2.10")).toBeDefined();
+    expect(screen.getByText("Active now - 192.0.2.10")).toBeDefined();
     expect(screen.queryByRole("button", { name: /^Sign out Chrome/ })).toBeNull();
     expect(screen.queryByRole("button", { name: "Sign out everywhere else" })).toBeNull();
   });

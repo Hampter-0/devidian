@@ -9,7 +9,12 @@ import { fieldErrors, formValues, type FieldErrors } from "../../../lib/form.js"
 import { updateProject } from "../projects.api.js";
 import { ColorPicker } from "./ColorPicker.js";
 
-export function ProjectDetailsForm({ project }: { project: Project }) {
+interface ProjectDetailsFormProps {
+  project: Project;
+  onSaved?: () => void;
+}
+
+export function ProjectDetailsForm({ project, onSaved }: ProjectDetailsFormProps) {
   const router = useRouter();
   const [errors, setErrors] = useState<FieldErrors>({});
   const [status, setStatus] = useState<"idle" | "pending" | "failed">("idle");
@@ -28,6 +33,7 @@ export function ProjectDetailsForm({ project }: { project: Project }) {
       await router.invalidate();
       setStatus("idle");
       showToast("Project saved");
+      onSaved?.();
     } catch {
       setStatus("failed");
     }

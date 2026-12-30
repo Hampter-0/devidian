@@ -1,15 +1,18 @@
 import type { VaultLinks } from "@devidian/shared";
 import { ArrowLeft, Search, Waypoints, X } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Button } from "../../../components/ui/Button.js";
+import { DownloadPictureMenu } from "../../../components/ui/DownloadPictureMenu.js";
 import { EmptyState } from "../../../components/ui/EmptyState.js";
 import { Segments } from "../../../components/ui/Segments.js";
 import { cn } from "../../../lib/cn.js";
+import type { PictureType } from "../../../lib/pictures/picture-file.js";
 import { useVaultContext } from "../vault-context.js";
 import { WHOLE_VAULT } from "../vault-route.js";
 import { GraphCanvas } from "./GraphCanvas.js";
 import { GraphSettings } from "./GraphSettings.js";
 import { buildGraph, graphAround, noteNode, type GraphNode } from "./graph-model.js";
+import { saveGraph } from "./save-graph.js";
 import { useGraphOptions } from "./use-graph-options.js";
 
 interface GraphPaneProps {
@@ -28,6 +31,7 @@ type Steps = (typeof STEPS)[number];
 export function GraphPane({ links, around, className, onClose }: GraphPaneProps) {
   const { vault, filter, open, openTitle, showGraph } = useVaultContext();
   const { options, change } = useGraphOptions();
+  const drawing = useRef<SVGSVGElement>(null);
   const [words, setWords] = useState("");
   const [steps, setSteps] = useState<Steps>("1");
   const center = vault.notes.find(({ id }) => id === around);
@@ -39,6 +43,17 @@ export function GraphPane({ links, around, className, onClose }: GraphPaneProps)
     const whole = buildGraph(vault, links, { ...options, loose: true });
     return graphAround(whole, centerId, Number(steps));
   }, [vault, links, options, centerId, steps]);
+
+  let title = "Graph";
+  if (center) {
+    title = `Around ${center.title}`;
+  }
+
+  async function save(type: PictureType) {
+    if (drawing.current) {
+      await saveGraph(drawing.current, title, type);
+    }
+  }
 
   function pick({ kind, target }: GraphNode) {
     if (kind === "tag") {
@@ -64,10 +79,7 @@ export function GraphPane({ links, around, className, onClose }: GraphPaneProps)
         >
           <ArrowLeft />
         </Button>
-        <h2 className="min-w-0 truncate px-1 text-sm font-medium">
-          {center && `Around ${center.title}`}
-          {!center && "Graph"}
-        </h2>
+        <h2 className="min-w-0 truncate px-1 text-sm font-medium">{title}</h2>
         {center && (
           <>
             <Segments
@@ -95,6 +107,9 @@ export function GraphPane({ links, around, className, onClose }: GraphPaneProps)
             />
           </div>
           <GraphSettings options={options} around={center !== undefined} onChange={change} />
+          {graph.nodes.length > 0 && (
+            <DownloadPictureMenu label="Download the graph" onSave={save} />
+          )}
           <Button
             variant="ghost"
             size="icon"
@@ -117,7 +132,14 @@ export function GraphPane({ links, around, className, onClose }: GraphPaneProps)
         </div>
       )}
       {graph.nodes.length > 0 && (
-        <GraphCanvas key={around} graph={graph} center={centerId} words={words} onPick={pick} />
+        <GraphCanvas
+          key={around}
+          ref={drawing}
+          graph={graph}
+          center={centerId}
+          words={words}
+          onPick={pick}
+        />
       )}
     </section>
   );

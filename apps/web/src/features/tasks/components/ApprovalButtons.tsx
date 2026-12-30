@@ -39,7 +39,7 @@ export function ApprovalButtons({ task }: { task: Task }) {
   }
 
   return (
-    <div className="flex gap-1">
+    <div className="flex shrink-0 gap-1">
       {ANSWERS.map(({ answer, label, icon, on }) => (
         <button
           key={answer}
@@ -49,12 +49,12 @@ export function ApprovalButtons({ task }: { task: Task }) {
           aria-pressed={task.approval === answer}
           onClick={() => void choose(answer)}
           className={cn(
-            "inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-border px-2.5 text-sm text-text-muted hover:text-text [&_svg]:size-4",
+            "inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-border px-2 text-sm text-text-muted hover:text-text [&_svg]:size-4",
             task.approval === answer && on,
           )}
         >
           {icon}
-          {answer === "approved" && label}
+          {answer === "approved" && <span className="hidden @sm:inline">{label}</span>}
         </button>
       ))}
     </div>
