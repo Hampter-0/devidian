@@ -49,6 +49,7 @@ import { useDrawing } from "./use-drawing.js";
 import { useDropped } from "./use-dropped.js";
 import { useFittedView } from "./use-fitted-view.js";
 import { useLinkedPlace } from "./use-linked-place.js";
+import { useWatchedDrawing } from "./use-watched-drawing.js";
 import { Watercolor } from "./Watercolor.js";
 
 interface CanvasEditorProps {
@@ -173,6 +174,7 @@ function Editor(props: CanvasEditorProps) {
     onLookAround: looksAround,
     onSelect: state.select,
   });
+  useWatchedDrawing({ place, nodes: drawing.nodes, onLookAround: looksAround });
   const { startDrag, handlers } = useDropped({ actions, editable });
   const menu = canvasMenu({ state, actions, onExport: setExporting, onComment });
   const menuOfParts = partMenu({ parts, actions, onComment });

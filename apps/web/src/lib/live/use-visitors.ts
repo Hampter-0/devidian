@@ -5,10 +5,20 @@ import { visitorsOf, watchPlace } from "./live-connection.js";
 const NOBODY: LiveVisitor[] = [];
 
 // Every page that has this place open, this one included.
-export function useVisitors(place: string) {
+export function useVisitors(place: string | undefined) {
   const subscribe = useCallback(
-    (listener: () => void) => watchPlace(place, { onVisitors: listener }),
+    (listener: () => void) => {
+      if (!place) {
+        return () => undefined;
+      }
+      return watchPlace(place, { onVisitors: listener });
+    },
     [place],
   );
-  return useSyncExternalStore(subscribe, () => visitorsOf(place) ?? NOBODY);
+  return useSyncExternalStore(subscribe, () => {
+    if (!place) {
+      return NOBODY;
+    }
+    return visitorsOf(place) ?? NOBODY;
+  });
 }

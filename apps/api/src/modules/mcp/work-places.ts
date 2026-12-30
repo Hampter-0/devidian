@@ -1,9 +1,10 @@
-import { canvasSchema, taskSchema, type LivePointer } from "@devidian/shared";
+import { canvasSchema, taskSchema, type AssistantWork, type LivePointer } from "@devidian/shared";
 import { z } from "zod";
 
 interface WorkPlace {
   place: string;
   at?: LivePointer;
+  work?: AssistantWork;
 }
 
 const NOTE = /\/notes\/([0-9a-f-]{36})(?:\/|$)/;
@@ -17,37 +18,53 @@ const taskAnswerSchema = z.union([
   z.object({ task: oneTaskSchema }).transform(({ task }) => task),
   oneTaskSchema,
 ]);
+const madeSchema = z.object({ id: z.uuid() });
 const drawnSchema = z.object({ canvas: canvasSchema });
 
-function onNote(id: string, path: string, answer: unknown): WorkPlace {
-  const place = `note:${id}`;
-  const last = drawnSchema.safeParse(answer).data?.canvas.nodes.at(-1);
-  if (!last || !path.endsWith("/canvas")) {
-    return { place };
+type Spot = Pick<WorkPlace, "at" | "work">;
+
+function onNote(path: string, answer: unknown): Spot | undefined {
+  // A new one only has its id in the answer.
+  if (path.endsWith("/notes")) {
+    const made = madeSchema.safeParse(answer).data;
+    return made && { work: { note: made.id } };
   }
-  return { place, at: { x: last.x + INSIDE, y: last.y + INSIDE } };
+  const note = NOTE.exec(path)?.[1];
+  if (!note) {
+    return undefined;
+  }
+  const last = drawnSchema.safeParse(answer).data?.canvas.nodes.at(-1);
+  if (last && path.endsWith("/canvas")) {
+    const at = { x: last.x + INSIDE, y: last.y + INSIDE };
+    return { at, work: { note, view: "canvas", drawing: last.id } };
+  }
+  if (path.endsWith("/content")) {
+    return { work: { note, view: "note" } };
+  }
+  return { work: { note } };
 }
 
-function inProject(key: string, answer: unknown): WorkPlace {
+function onTask(answer: unknown): Spot {
   const task = taskAnswerSchema.safeParse(answer).data;
-  const place = `project:${key.toUpperCase()}`;
   if (!task) {
-    return { place };
+    return {};
   }
-  return { place, at: { task: task.id, x: 0.3, y: 0.5 } };
+  return { at: { task: task.id, x: 0.3, y: 0.5 }, work: { task: task.number } };
 }
 
 // The pages where people see an assistant at work, from what it asked of the API and what it got.
 export function workPlaces(url: string, answer: unknown): WorkPlace[] {
   const [path = ""] = url.split("?");
   const places: WorkPlace[] = [];
-  const note = NOTE.exec(path)?.[1];
+  const onNotes = onNote(path, answer);
   const project = PROJECT.exec(path)?.[1];
-  if (note) {
-    places.push(onNote(note, path, answer));
+  if (onNotes?.work && "note" in onNotes.work) {
+    places.push({ place: `note:${onNotes.work.note}`, ...onNotes });
   }
   if (project) {
-    places.push(inProject(project, answer));
+    // Where it is on a canvas means nothing on the tasks of the project.
+    const spot = (onNotes && { work: onNotes.work }) ?? onTask(answer);
+    places.push({ place: `project:${project.toUpperCase()}`, ...spot });
   }
   return places;
 }

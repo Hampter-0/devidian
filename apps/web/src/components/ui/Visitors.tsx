@@ -26,7 +26,7 @@ export function Visitors({ place }: { place: string }) {
     <ul aria-label="Also here" className="flex items-center -space-x-1">
       {assistants.map(({ id, person, assistant }) => (
         <li key={id} className="mr-2.5 flex">
-          {assistant && <AssistantFace assistant={assistant} owner={person.name} />}
+          {assistant && <AssistantFace id={id} assistant={assistant} owner={person.name} />}
         </li>
       ))}
       {others.slice(0, SHOWN).map(({ id, name, image }) => (

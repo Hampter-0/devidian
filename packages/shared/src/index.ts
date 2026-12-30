@@ -637,6 +637,7 @@ export {
   type LiveEvent,
   type LiveMessage,
   type LivePointer,
+  type AssistantWork,
   type LiveVisitor,
 } from "./live.js";
 export {

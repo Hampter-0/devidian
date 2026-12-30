@@ -121,8 +121,8 @@ it("shows which assistant is working, and points at the task it is busy with", a
   const working = { id: "assistant:1", person: me, assistant, at };
   live.say({ type: "visitors", place: "project:DEV", visitors: [working] });
 
-  const label = `Cursor is working for ${me.name}`;
-  expect(await screen.findByRole("img", { name: label })).toBeDefined();
+  const label = `Follow Cursor, working for ${me.name}`;
+  expect(await screen.findByRole("button", { name: label })).toBeDefined();
   expect(await screen.findByText(`Cursor - ${me.name}`)).toBeDefined();
   live.say({ type: "visitors", place: "project:DEV", visitors: [] });
   expect(screen.queryByText(`Cursor - ${me.name}`)).toBeNull();
@@ -146,4 +146,28 @@ it("tells the others which task you point at, until you leave it", async () => {
     expect(pointed()).toBeNull();
   });
   vi.restoreAllMocks();
+});
+
+it("goes along with an assistant after a click on it, until you do something yourself", async () => {
+  const { live, api } = setUp();
+  api.tasks.push(fakeTask("DEV", 2, "Clean the cage"));
+  renderApp("/projects/DEV/list");
+  await screen.findByText("DEV-1", {}, slow);
+  live.say({ type: "ready", id: "mine" });
+  const assistant = { name: "Cursor", logo: "cursor" };
+  const on = (task: number) => {
+    const visitors = [{ id: "assistant:1", person: john, assistant, work: { task } }];
+    live.say({ type: "visitors", place: "project:DEV", visitors });
+  };
+  const details = (ref: string) =>
+    screen.findByRole("complementary", { name: `${ref} details` }, slow);
+  on(1);
+  fireEvent.click(await screen.findByRole("button", { name: /^Follow Cursor/ }));
+  expect(await details("DEV-1")).toBeDefined();
+  on(2);
+  expect(await details("DEV-2")).toBeDefined();
+  fireEvent.pointerDown(document.body);
+  on(1);
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  expect(await details("DEV-2")).toBeDefined();
 });

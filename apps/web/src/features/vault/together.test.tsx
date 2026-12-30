@@ -6,7 +6,7 @@ import { applyUpdate, Doc, encodeStateAsUpdate, encodeStateVector } from "yjs";
 import { RICH_TEXT } from "../../components/ui/rich-text/extensions.js";
 import { parseMarkdown } from "../../components/ui/rich-text/markdown.js";
 import { fromBase64, toBase64 } from "../../lib/live/bytes.js";
-import { installFakeApi, renderApp, slow } from "../../testing/fake-api.js";
+import { installFakeApi, renderApp, slow, testUser } from "../../testing/fake-api.js";
 import { installFakeLive } from "../../testing/fake-live.js";
 import { fakeNote } from "../../testing/fake-vault.js";
 import { rewrite } from "../../testing/rich-text.js";
@@ -96,6 +96,34 @@ it("brings in what was changed without opening the note", async () => {
   live.say({ type: "changed", place: "vaults", taskIds: [] });
   await waitFor(async () => {
     expect((await box()).textContent).toBe("Straw");
+  }, slow);
+});
+
+it("brings in what an assistant wrote while the note is open", async () => {
+  const { live, api, place } = await setUp();
+  Object.assign(api.notes[0] ?? {}, { version: 5, content: "Straw" });
+  live.say({ type: "changed", place, taskIds: [] });
+  await waitFor(async () => {
+    expect((await box()).textContent).toBe("Straw");
+  }, slow);
+});
+
+it("goes to the canvas when your own assistant draws there, not for someone else's", async () => {
+  const { live, note, place } = await setUp();
+  const person = { id: testUser.id, name: testUser.name, image: null };
+  const assistant = { name: "Cursor", logo: "cursor" };
+  const work = { note: note.id, view: "canvas" as const };
+  const mine = { id: "mine", person };
+  const pressed = () => screen.getByRole("button", { name: "Canvas" }).getAttribute("aria-pressed");
+  const john = { id: "john", name: "John Doe", image: null };
+  const theirs = { id: "assistant:2", person: john, assistant, work };
+  live.say({ type: "visitors", place, visitors: [mine, theirs] });
+  await act(() => new Promise((resolve) => setTimeout(resolve, 200)));
+  expect(pressed()).toBe("false");
+  const own = { id: "assistant:1", person, assistant, work };
+  live.say({ type: "visitors", place, visitors: [mine, own] });
+  await waitFor(() => {
+    expect(pressed()).toBe("true");
   }, slow);
 });
 

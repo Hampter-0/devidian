@@ -41,6 +41,18 @@ export const liveMessageSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("caret"), place: livePlaceSchema, update: z.base64() }),
 ]);
 
+// What an assistant is busy with: a task of the project, or a note.
+export const assistantWorkSchema = z.union([
+  z.object({ task: z.number() }),
+  z.object({
+    note: z.string(),
+    // Which side of it, once it changed something.
+    view: z.enum(["note", "canvas"]).optional(),
+    // What it drew last.
+    drawing: z.string().optional(),
+  }),
+]);
+
 export const liveVisitorSchema = z.object({
   // Of the page they have open; someone can have several.
   id: z.string(),
@@ -51,6 +63,7 @@ export const liveVisitorSchema = z.object({
   assistant: z.object({ name: z.string(), logo: z.string().nullable() }).optional(),
   // Where it works, as it doesn't move a pointer around.
   at: livePointerSchema.optional(),
+  work: assistantWorkSchema.optional(),
 });
 
 export const liveEventSchema = z.discriminatedUnion("type", [
@@ -89,4 +102,5 @@ export const LIVE_HEADER = "x-live-id";
 export type LiveMessage = z.infer<typeof liveMessageSchema>;
 export type LiveEvent = z.infer<typeof liveEventSchema>;
 export type LivePointer = z.infer<typeof livePointerSchema>;
+export type AssistantWork = z.infer<typeof assistantWorkSchema>;
 export type LiveVisitor = z.infer<typeof liveVisitorSchema>;
