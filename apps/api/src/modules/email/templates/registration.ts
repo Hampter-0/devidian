@@ -1,7 +1,15 @@
-import { DEFAULT_ACCENT, INVITE_TTL_DAYS } from "@devidian/shared";
+import { INVITE_TTL_DAYS } from "@devidian/shared";
 import type { Email } from "../mailer.js";
 import { escapeHtml } from "./escape.js";
-import { button, heading, paragraph, renderLayout, subcopy, type EmailBrand } from "./layout.js";
+import {
+  button,
+  heading,
+  link,
+  paragraph,
+  createEmail,
+  subcopy,
+  type EmailBrand,
+} from "./layout.js";
 
 interface RegistrationEmail {
   brand: EmailBrand;
@@ -15,20 +23,20 @@ export function confirmRegistrationEmail({ brand, to, url }: RegistrationEmail):
   const subject = `Finish creating your ${brand.name} account`;
   const intro = `Confirm that this is your email address to join ${brand.name}.`;
   const expiry = `The link expires in ${String(INVITE_TTL_DAYS)} days and works once. ${IGNORE}`;
-  const link = `<a href="${escapeHtml(url)}" style="color:${DEFAULT_ACCENT};">${escapeHtml(url)}</a>`;
   const body = [
     heading("Almost there"),
     paragraph(escapeHtml(intro)),
     button("Create my account", url),
     paragraph(expiry),
-    subcopy(`If the button doesn't work, copy this link into your browser:<br>${link}`),
+    subcopy(`If the button doesn't work, copy this link into your browser:<br>${link(url, url)}`),
   ].join("\n");
-  return {
+  return createEmail({
+    brand,
     to,
     subject,
-    html: renderLayout(brand, subject, body),
+    body,
     text: `${intro}\n\nCreate your account with this link:\n${url}\n\n${expiry}\n`,
-  };
+  });
 }
 
 // So the page itself doesn't tell strangers who has an account.
@@ -42,10 +50,11 @@ export function alreadyRegisteredEmail({ brand, to, url }: RegistrationEmail): E
     button("Sign in", url),
     paragraph(help),
   ].join("\n");
-  return {
+  return createEmail({
+    brand,
     to,
     subject,
-    html: renderLayout(brand, subject, body),
+    body,
     text: `${intro}\n\nSign in here:\n${url}\n\n${help}\n`,
-  };
+  });
 }

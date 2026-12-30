@@ -1,7 +1,15 @@
-import { DEFAULT_ACCENT, INVITE_TTL_DAYS } from "@devidian/shared";
+import { INVITE_TTL_DAYS } from "@devidian/shared";
 import type { Email } from "../mailer.js";
 import { escapeHtml } from "./escape.js";
-import { button, heading, paragraph, renderLayout, subcopy, type EmailBrand } from "./layout.js";
+import {
+  button,
+  heading,
+  link,
+  paragraph,
+  createEmail,
+  subcopy,
+  type EmailBrand,
+} from "./layout.js";
 
 interface InviteEmail {
   brand: EmailBrand;
@@ -19,15 +27,14 @@ export function inviteEmail({ brand, to, invitedBy, url }: InviteEmail): Email {
     paragraph(escapeHtml(intro)),
     button("Accept invite", url),
     paragraph(expiry),
-    subcopy(
-      `If the button doesn't work, copy this link into your browser:<br><a href="${escapeHtml(url)}" style="color:${DEFAULT_ACCENT};">${escapeHtml(url)}</a>`,
-    ),
+    subcopy(`If the button doesn't work, copy this link into your browser:<br>${link(url, url)}`),
   ].join("\n");
 
-  return {
+  return createEmail({
+    brand,
     to,
     subject,
-    html: renderLayout(brand, subject, body),
+    body,
     text: `${intro}\n\nAccept the invite with this link:\n${url}\n\n${expiry}\n`,
-  };
+  });
 }

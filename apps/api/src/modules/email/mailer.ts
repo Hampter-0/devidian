@@ -1,4 +1,4 @@
-import { createTransport } from "nodemailer";
+import { createTransport, type SendMailOptions } from "nodemailer";
 import type { Logger } from "../../config/logger.js";
 
 export interface Email {
@@ -7,6 +7,7 @@ export interface Email {
   html: string;
   text: string;
   headers?: Record<string, string>;
+  attachments?: SendMailOptions["attachments"];
   // An invitation, or what became of one.
   calendar?: { method: "REQUEST" | "CANCEL"; content: string };
 }

@@ -1,5 +1,5 @@
 import type { Email } from "../mailer.js";
-import { heading, paragraph, renderLayout, type EmailBrand } from "./layout.js";
+import { heading, paragraph, createEmail, type EmailBrand } from "./layout.js";
 
 interface PasswordChangedEmail {
   brand: EmailBrand;
@@ -17,10 +17,11 @@ export function passwordChangedEmail({ brand, to, name }: PasswordChangedEmail):
     paragraph(warning),
   ].join("\n");
 
-  return {
+  return createEmail({
+    brand,
     to,
     subject,
-    html: renderLayout(brand, subject, body),
+    body,
     text: `Hi ${name},\n\nThe password for your account was just changed.\n${warning}\n`,
-  };
+  });
 }

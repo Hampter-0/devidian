@@ -1,6 +1,6 @@
 import type { Email } from "../mailer.js";
 import { escapeHtml } from "./escape.js";
-import { heading, paragraph, renderLayout, type EmailBrand } from "./layout.js";
+import { heading, paragraph, createEmail, type EmailBrand } from "./layout.js";
 
 interface EmailChangeRequested {
   brand: EmailBrand;
@@ -21,10 +21,11 @@ export function emailChangeRequested({ brand, to, name, newEmail }: EmailChangeR
     paragraph(warning),
   ].join("\n");
 
-  return {
+  return createEmail({
+    brand,
     to,
     subject,
-    html: renderLayout(brand, subject, body),
+    body,
     text: `Hi ${name},\n\nSomeone asked to change the email of your account to ${newEmail}.\nNothing changes until the new address is confirmed.\n${warning}\n`,
-  };
+  });
 }

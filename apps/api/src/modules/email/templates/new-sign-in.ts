@@ -1,6 +1,5 @@
 import type { Email } from "../mailer.js";
-import { escapeHtml } from "./escape.js";
-import { heading, paragraph, renderLayout, type EmailBrand } from "./layout.js";
+import { facts, heading, paragraph, createEmail, type EmailBrand } from "./layout.js";
 
 interface NewSignInEmail {
   brand: EmailBrand;
@@ -29,14 +28,15 @@ export function newSignInEmail({
   const body = [
     heading(`Hi ${name},`),
     paragraph("Your account was just used to sign in from a browser we haven't seen before."),
-    paragraph(details.map(escapeHtml).join("<br>")),
+    facts(details),
     paragraph(warning),
   ].join("\n");
 
-  return {
+  return createEmail({
+    brand,
     to,
     subject,
-    html: renderLayout(brand, subject, body),
+    body,
     text: `Hi ${name},\n\nYour account was just used to sign in from a browser we haven't seen before.\n\n${details.join("\n")}\n\n${warning}\n`,
-  };
+  });
 }

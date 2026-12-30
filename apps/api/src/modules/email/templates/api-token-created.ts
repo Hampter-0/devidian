@@ -1,6 +1,6 @@
 import type { Email } from "../mailer.js";
 import { escapeHtml } from "./escape.js";
-import { heading, paragraph, renderLayout, type EmailBrand } from "./layout.js";
+import { heading, paragraph, createEmail, type EmailBrand } from "./layout.js";
 
 interface ApiTokenCreatedEmail {
   brand: EmailBrand;
@@ -16,10 +16,11 @@ export function apiTokenCreatedEmail({ brand, to, name, tokenName }: ApiTokenCre
     "If this wasn't you, delete it under Settings > Integrations and change your password.";
   const body = [heading(`Hi ${name},`), paragraph(escapeHtml(made)), paragraph(warning)].join("\n");
 
-  return {
+  return createEmail({
+    brand,
     to,
     subject,
-    html: renderLayout(brand, subject, body),
+    body,
     text: `Hi ${name},\n\n${made}\n${warning}\n`,
-  };
+  });
 }

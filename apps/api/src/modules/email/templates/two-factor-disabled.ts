@@ -1,5 +1,5 @@
 import type { Email } from "../mailer.js";
-import { heading, paragraph, renderLayout, type EmailBrand } from "./layout.js";
+import { heading, paragraph, createEmail, type EmailBrand } from "./layout.js";
 
 interface TwoFactorDisabledEmail {
   brand: EmailBrand;
@@ -19,10 +19,11 @@ export function twoFactorDisabledEmail({ brand, to, name }: TwoFactorDisabledEma
     paragraph(warning),
   ].join("\n");
 
-  return {
+  return createEmail({
+    brand,
     to,
     subject,
-    html: renderLayout(brand, subject, body),
+    body,
     text: `Hi ${name},\n\nTwo-step verification was just turned off. Signing in now only needs your password.\n${warning}\n`,
-  };
+  });
 }

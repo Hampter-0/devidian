@@ -11,7 +11,7 @@
 | `wordmark-on-dark.svg` / `wordmark-on-light.svg` | Mark + "Devidian". Convert the text to outlines in Figma before final use |
 | `og-image.svg` | Source for `public/og-image.png` (1200×630 link preview) |
 | `logo-1024.png` | Large transparent PNG |
-| `email/logo-48@2x.png`, `@3x` | Mail header logo. Show it at 48×48: mail clients don't support SVG |
+| `email/logo-48@2x.png`, `@3x` | Small logo for mail clients, which don't support SVG. Emails of the app use `public/email-logo.png`, shown at 75×75 |
 
 ## Web assets (`/public`)
 

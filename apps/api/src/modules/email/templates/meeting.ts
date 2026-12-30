@@ -1,8 +1,17 @@
 import type { Email } from "../mailer.js";
-import { escapeHtml } from "./escape.js";
-import { button, renderLayout, subcopy, type EmailBrand } from "./layout.js";
+import {
+  button,
+  createEmail,
+  fields,
+  lead,
+  link,
+  note,
+  QUIET_LINK,
+  title,
+  type EmailBrand,
+} from "./layout.js";
 import { occurrencesOf, type MeetingTimes } from "../../meetings/occurrences.js";
-import { DEFAULT_ACCENT, describeRepeat } from "@devidian/shared";
+import { describeRepeat } from "@devidian/shared";
 
 interface MeetingEmail {
   brand: EmailBrand;
@@ -49,44 +58,38 @@ function headingOf({ cancelled, isUpdate, meeting }: MeetingEmail) {
 export function meetingEmail(input: MeetingEmail): Email {
   const { brand, to, meeting, url } = input;
   const subject = headingOf(input);
-  const lines = [
+  const all: [string, string][] = [
     ["When", whenIs(input)],
     ["Repeats", (meeting.repeat && describeRepeat(meeting.repeat)) ?? ""],
     ["Where", meeting.location],
     ["Project", meeting.projectName],
-  ].filter(([, value]) => value !== "");
-  const rows = lines.map(
-    ([name = "", value = ""]) =>
-      `<tr><td style="padding:4px 16px 4px 0;color:#718096;font-size:14px;vertical-align:top;">${name}</td><td style="padding:4px 0;color:#3d4852;font-size:14px;">${escapeHtml(value)}</td></tr>`,
-  );
-  const body = [
-    `<h1 style="margin:0 0 12px;color:#3d4852;font-size:18px;">${escapeHtml(subject)}</h1>`,
-    `<table role="presentation" cellpadding="0" cellspacing="0">${rows.join("\n")}</table>`,
   ];
+  const lines = all.filter(([, value]) => value !== "");
+  const body = [title(subject)];
   if (meeting.description) {
-    body.push(
-      `<p style="color:#3d4852;font-size:14px;line-height:1.5;white-space:pre-line;">${escapeHtml(meeting.description)}</p>`,
-    );
+    body.push(lead(meeting.description));
   }
   const settings = `${brand.appUrl}/settings/notifications`;
   body.push(
+    fields(lines),
     button("Open planning", url),
-    subcopy(
-      `Answers to this email don&#39;t reach anyone. <a href="${escapeHtml(settings)}" style="color:${DEFAULT_ACCENT};text-decoration:none;">Notification settings</a>`,
+    note(
+      `Answers to this email don&#39;t reach anyone. ${link("Notification settings", settings, QUIET_LINK)}`,
     ),
   );
-  return {
+  return createEmail({
+    brand,
     to,
     subject,
-    html: renderLayout(brand, subject, body.join("\n")),
+    body: body.join("\n"),
     text: [
       subject,
-      lines.map(([name = "", value = ""]) => `${name}: ${value}`).join("\n"),
+      lines.map(([name, value]) => `${name}: ${value}`).join("\n"),
       meeting.description,
       url,
       `Notification settings: ${settings}`,
     ]
       .filter(Boolean)
       .join("\n\n"),
-  };
+  });
 }
