@@ -22,6 +22,11 @@ export function useFollowAssistant(projectKey: string) {
       void navigate({ to: "/projects/$key/vault", params, search });
       return;
     }
+    if ("board" in to) {
+      const search = { board: to.board };
+      void navigate({ to: "/projects/$key/stickies", params, search });
+      return;
+    }
     if (TASK_VIEWS.test(pathname)) {
       void navigate({ to: ".", search: (before) => ({ ...before, task: to.task }) });
       return;

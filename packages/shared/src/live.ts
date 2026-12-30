@@ -52,7 +52,7 @@ export const liveMessageSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("caret"), place: livePlaceSchema, update: z.base64() }),
 ]);
 
-// What an assistant is busy with: a task of the project, or a note.
+// What an assistant is busy with: a task of the project, a note, or a board.
 export const assistantWorkSchema = z.union([
   z.object({ task: z.number() }),
   z.object({
@@ -62,6 +62,8 @@ export const assistantWorkSchema = z.union([
     // What it drew last.
     drawing: z.string().optional(),
   }),
+  // A board, and the sticky note it added or changed last.
+  z.object({ board: z.string(), sticky: z.string().optional() }),
 ]);
 
 export const liveVisitorSchema = z.object({

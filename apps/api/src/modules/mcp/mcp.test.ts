@@ -33,21 +33,27 @@ describe("the MCP server", () => {
     expect(hello.result?.instructions).toContain("You work as Jane Doe");
     const { result } = await jane.ask("tools/list");
     expect(result?.tools?.map(({ name }) => name).sort()).toEqual([
+      "add_sticky_notes",
       "comment_on_task",
       "create_note",
+      "create_sticky_board",
       "create_task",
       "draw_diagram",
       "get_note",
       "get_project",
+      "get_sticky_board",
       "get_task",
       "list_notes",
       "list_projects",
+      "list_sticky_boards",
       "list_tasks",
       "list_vaults",
+      "make_tasks_from_stickies",
       "my_tasks",
       "search",
       "set_task_field",
       "update_note",
+      "update_sticky_note",
       "update_task",
     ]);
   });
@@ -55,7 +61,7 @@ describe("the MCP server", () => {
   it("has no tools that change something for a token that only reads", async () => {
     const reader = mcpClient(fixture, await makeToken(fixture, fixture.jane, "read"));
     const { result } = await reader.ask("tools/list");
-    expect(result?.tools).toHaveLength(9);
+    expect(result?.tools).toHaveLength(11);
     expect(result?.tools?.every(({ annotations }) => "readOnlyHint" in annotations)).toBe(true);
     const refused = await reader.ask("tools/call", {
       name: "create_task",

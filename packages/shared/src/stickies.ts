@@ -121,6 +121,20 @@ export const makeStickyTasksSchema = z.object({
   sprintId: z.uuid().nullable(),
 });
 
+// A note is in the section its middle lies on.
+export function isInSection(
+  { x, y }: { x: number; y: number },
+  section: Pick<StickySection, "x" | "y" | "width" | "height">,
+) {
+  const middle = { x: x + STICKY_SIZE / 2, y: y + STICKY_SIZE / 2 };
+  return (
+    middle.x >= section.x &&
+    middle.x <= section.x + section.width &&
+    middle.y >= section.y &&
+    middle.y <= section.y + section.height
+  );
+}
+
 // Where a task came from.
 export const taskStickySchema = z.object({
   projectKey: z.string(),

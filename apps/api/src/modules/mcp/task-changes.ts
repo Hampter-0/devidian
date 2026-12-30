@@ -32,7 +32,7 @@ export const taskInput = {
 
 type TaskInput = z.infer<z.ZodObject<typeof taskInput>>;
 
-function sprintId(wanted: string | undefined, { sprints }: ProjectDetails) {
+export function sprintId(wanted: string | undefined, { sprints }: Pick<ProjectDetails, "sprints">) {
   if (wanted === undefined) {
     return undefined;
   }
