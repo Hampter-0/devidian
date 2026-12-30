@@ -16,5 +16,7 @@ export const workspace = pgTable("workspace", {
   // Whether people can make an account without an invite, and with which email domains.
   registrationOpen: boolean().notNull().default(false),
   registrationDomains: text().array().notNull().default([]),
+  // Whether everyone with a password has to set up two-step verification.
+  twoFactorRequired: boolean().notNull().default(false),
   ...timestamps(),
 });

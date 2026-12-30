@@ -19,6 +19,7 @@ import { createWriteNotifications } from "./notification-content.js";
 import { createNotificationMailService } from "./notification-mail.service.js";
 import { createOutbox } from "./outbox.repository.js";
 import { createNotificationPeople } from "./notification-people.js";
+import { sendsEmail } from "../email/create-mailer.js";
 import { createNotificationSettingsRepository } from "./notification-settings.repository.js";
 import { createNotificationSettingsService } from "./notification-settings.service.js";
 import { createRemindersRepository } from "./reminders.repository.js";
@@ -43,8 +44,7 @@ interface NotificationsParts {
 
 export function createNotifications(db: Database, parts: NotificationsParts) {
   const { env, logger, mailer, sendPush, workspace, access, sprints } = parts;
-  // In development emails without a server end up in the log.
-  const mail = env.SMTP_HOST !== undefined || env.NODE_ENV !== "production";
+  const mail = sendsEmail(env);
   const settingsRepository = createNotificationSettingsRepository(db);
   const remindersRepository = createRemindersRepository(db);
   const people = createNotificationPeople(settingsRepository, mail);

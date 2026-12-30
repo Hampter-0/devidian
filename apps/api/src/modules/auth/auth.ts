@@ -15,6 +15,7 @@ import { createAuthMiddleware } from "better-auth/api";
 import type { Env } from "../../config/env.js";
 import { readInviteCookie } from "../members/invite-cookie.js";
 import type { InviteSignUp } from "../members/invite-sign-up.js";
+import { createTwoFactorRepository } from "../two-factor/two-factor.repository.js";
 import type { KnownDevices } from "../sessions/sessions.repository.js";
 import { newDeviceNotice } from "./new-device.js";
 import { securityNotices } from "./security-notices.js";
@@ -95,7 +96,7 @@ export function createAuth(
   invites: InviteSignUp,
   devices: KnownDevices,
 ) {
-  return betterAuth({
+  const auth = betterAuth({
     appName: APP_NAME,
     baseURL: env.APP_URL,
     basePath: "/api/auth",
@@ -172,6 +173,7 @@ export function createAuth(
     advanced: { database: { generateId: "uuid" } },
     telemetry: { enabled: false },
   });
+  return Object.assign(auth, { requiresTwoFactorOf: createTwoFactorRepository(db).isRequiredOf });
 }
 
 export type Auth = ReturnType<typeof createAuth>;

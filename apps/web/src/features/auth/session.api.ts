@@ -6,6 +6,7 @@ import {
 } from "@devidian/shared";
 import { z } from "zod";
 import { apiFetch } from "../../lib/api.js";
+import { getTwoFactorStatus } from "../../lib/two-factor.api.js";
 
 const sessionResponseSchema = z.object({ user: sessionUserSchema }).nullable();
 const signInResponseSchema = z.object({
@@ -14,6 +15,12 @@ const signInResponseSchema = z.object({
 
 // Only a signed-in user is cached; "signed out" is always rechecked so a fresh sign-in is seen.
 let cachedUser: SessionUser | undefined;
+let twoFactorChecked = false;
+
+export function clearSessionCache() {
+  cachedUser = undefined;
+  twoFactorChecked = false;
+}
 
 export async function getSessionUser() {
   if (cachedUser) {
@@ -25,20 +32,26 @@ export async function getSessionUser() {
   return cachedUser;
 }
 
+// Whether they have to set up two-step verification before they can do anything else.
+export async function needsTwoFactor(user: SessionUser) {
+  if (user.twoFactorEnabled || twoFactorChecked) {
+    return false;
+  }
+  const { required } = await getTwoFactorStatus();
+  twoFactorChecked = !required;
+  return required;
+}
+
 // Returns the ways to finish signing in when two-step verification is on.
 export async function signIn(input: SignInInput) {
-  cachedUser = undefined;
+  clearSessionCache();
   const response = await apiFetch("/api/auth/sign-in/email", "POST", input);
   return signInResponseSchema.parse(await response.json()).twoFactorMethods;
 }
 
 export async function signOut() {
-  cachedUser = undefined;
+  clearSessionCache();
   await apiFetch("/api/auth/sign-out", "POST", {});
-}
-
-export function clearSessionCache() {
-  cachedUser = undefined;
 }
 
 export async function requestPasswordReset(email: string) {
@@ -52,5 +65,5 @@ export async function resetPassword(token: string, newPassword: string) {
 // Replaces the temporary password an admin gave out.
 export async function chooseFirstPassword(input: ResetPasswordInput) {
   await apiFetch("/api/account/first-password", "POST", input);
-  cachedUser = undefined;
+  clearSessionCache();
 }

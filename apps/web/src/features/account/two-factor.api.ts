@@ -2,16 +2,10 @@ import { z } from "zod";
 import { apiFetch } from "../../lib/api.js";
 import { clearSessionCache } from "../auth/session.api.js";
 
-const statusSchema = z.object({ authenticator: z.boolean() });
 const setupSchema = z.object({ totpURI: z.string(), backupCodes: z.array(z.string()) });
 const backupCodesSchema = z.object({ backupCodes: z.array(z.string()) });
 
 export type AuthenticatorSetup = z.infer<typeof setupSchema>;
-
-export async function getTwoFactorStatus() {
-  const response = await apiFetch("/api/account/two-factor");
-  return statusSchema.parse(await response.json());
-}
 
 // `issuer` is the name the authenticator app shows next to the code.
 export async function startAuthenticatorSetup(password: string, issuer: string) {
