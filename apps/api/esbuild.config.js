@@ -10,8 +10,9 @@ await build({
   format: "esm",
   sourcemap: true,
   // Some CommonJS dependencies call require(), which doesn't exist in an ES module.
+  // Renamed, because a dependency that imports createRequire itself would clash with it.
   banner: {
-    js: "import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);",
+    js: "import { createRequire as createBundleRequire } from 'node:module'; const require = createBundleRequire(import.meta.url);",
   },
   logLevel: "info",
 });
