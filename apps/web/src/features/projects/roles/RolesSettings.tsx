@@ -16,8 +16,8 @@ export function RolesSettings({ roles, canManage }: RolesSettingsProps) {
   const [adding, setAdding] = useState(false);
   return (
     <section className="mx-6 max-w-2xl space-y-4 md:mx-10">
-      <div className="flex items-end justify-between gap-4">
-        <div>
+      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
+        <div className="min-w-60 flex-1">
           <h2 className="font-medium">Project roles</h2>
           <p className="text-sm text-text-muted">
             What people do in a project. You give them in the settings of a project; they don't

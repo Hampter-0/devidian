@@ -44,6 +44,7 @@ import { Route as AppSettingsNotificationsRouteImport } from './routes/_app/sett
 import { Route as AppSettingsRolesRouteImport } from './routes/_app/settings/roles'
 import { Route as AppSettingsTeamsRouteImport } from './routes/_app/settings/teams'
 import { Route as AppSettingsTemplatesRouteImport } from './routes/_app/settings/templates'
+import { Route as AppSettingsUpdatesRouteImport } from './routes/_app/settings/updates'
 import { Route as AppSettingsWorkspaceRouteImport } from './routes/_app/settings/workspace'
 import { Route as AppTasksRefRouteImport } from './routes/_app/tasks.$ref'
 import { Route as AppVaultIndexRouteImport } from './routes/_app/vault.index'
@@ -243,6 +244,11 @@ const AppSettingsTemplatesRoute = AppSettingsTemplatesRouteImport.update({
   path: '/templates',
   getParentRoute: () => AppSettingsRoute,
 } as any)
+const AppSettingsUpdatesRoute = AppSettingsUpdatesRouteImport.update({
+  id: '/updates',
+  path: '/updates',
+  getParentRoute: () => AppSettingsRoute,
+} as any)
 const AppSettingsWorkspaceRoute = AppSettingsWorkspaceRouteImport.update({
   id: '/workspace',
   path: '/workspace',
@@ -391,6 +397,7 @@ export interface FileRoutesByFullPath {
   '/settings/roles': typeof AppSettingsRolesRoute
   '/settings/teams': typeof AppSettingsTeamsRoute
   '/settings/templates': typeof AppSettingsTemplatesRoute
+  '/settings/updates': typeof AppSettingsUpdatesRoute
   '/settings/workspace': typeof AppSettingsWorkspaceRoute
   '/tasks/$ref': typeof AppTasksRefRoute
   '/vault/company': typeof AppVaultCompanyRoute
@@ -444,6 +451,7 @@ export interface FileRoutesByTo {
   '/settings/roles': typeof AppSettingsRolesRoute
   '/settings/teams': typeof AppSettingsTeamsRoute
   '/settings/templates': typeof AppSettingsTemplatesRoute
+  '/settings/updates': typeof AppSettingsUpdatesRoute
   '/settings/workspace': typeof AppSettingsWorkspaceRoute
   '/tasks/$ref': typeof AppTasksRefRoute
   '/vault/company': typeof AppVaultCompanyRoute
@@ -505,6 +513,7 @@ export interface FileRoutesById {
   '/_app/settings/roles': typeof AppSettingsRolesRoute
   '/_app/settings/teams': typeof AppSettingsTeamsRoute
   '/_app/settings/templates': typeof AppSettingsTemplatesRoute
+  '/_app/settings/updates': typeof AppSettingsUpdatesRoute
   '/_app/settings/workspace': typeof AppSettingsWorkspaceRoute
   '/_app/tasks/$ref': typeof AppTasksRefRoute
   '/_app/vault/company': typeof AppVaultCompanyRoute
@@ -566,6 +575,7 @@ export interface FileRouteTypes {
     | '/settings/roles'
     | '/settings/teams'
     | '/settings/templates'
+    | '/settings/updates'
     | '/settings/workspace'
     | '/tasks/$ref'
     | '/vault/company'
@@ -619,6 +629,7 @@ export interface FileRouteTypes {
     | '/settings/roles'
     | '/settings/teams'
     | '/settings/templates'
+    | '/settings/updates'
     | '/settings/workspace'
     | '/tasks/$ref'
     | '/vault/company'
@@ -679,6 +690,7 @@ export interface FileRouteTypes {
     | '/_app/settings/roles'
     | '/_app/settings/teams'
     | '/_app/settings/templates'
+    | '/_app/settings/updates'
     | '/_app/settings/workspace'
     | '/_app/tasks/$ref'
     | '/_app/vault/company'
@@ -968,6 +980,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsTemplatesRouteImport
       parentRoute: typeof AppSettingsRoute
     }
+    '/_app/settings/updates': {
+      id: '/_app/settings/updates'
+      path: '/updates'
+      fullPath: '/settings/updates'
+      preLoaderRoute: typeof AppSettingsUpdatesRouteImport
+      parentRoute: typeof AppSettingsRoute
+    }
     '/_app/settings/workspace': {
       id: '/_app/settings/workspace'
       path: '/workspace'
@@ -1185,6 +1204,7 @@ interface AppSettingsRouteChildren {
   AppSettingsRolesRoute: typeof AppSettingsRolesRoute
   AppSettingsTeamsRoute: typeof AppSettingsTeamsRoute
   AppSettingsTemplatesRoute: typeof AppSettingsTemplatesRoute
+  AppSettingsUpdatesRoute: typeof AppSettingsUpdatesRoute
   AppSettingsWorkspaceRoute: typeof AppSettingsWorkspaceRoute
   AppSettingsIndexRoute: typeof AppSettingsIndexRoute
 }
@@ -1197,6 +1217,7 @@ const AppSettingsRouteChildren: AppSettingsRouteChildren = {
   AppSettingsRolesRoute: AppSettingsRolesRoute,
   AppSettingsTeamsRoute: AppSettingsTeamsRoute,
   AppSettingsTemplatesRoute: AppSettingsTemplatesRoute,
+  AppSettingsUpdatesRoute: AppSettingsUpdatesRoute,
   AppSettingsWorkspaceRoute: AppSettingsWorkspaceRoute,
   AppSettingsIndexRoute: AppSettingsIndexRoute,
 }

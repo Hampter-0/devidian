@@ -29,8 +29,8 @@ export function MembersSettings(props: MembersSettingsProps) {
   return (
     <div className="mx-6 max-w-2xl space-y-8 md:mx-10">
       <section className="space-y-3">
-        <div className="flex items-end justify-between gap-4">
-          <div>
+        <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
+          <div className="min-w-60 flex-1">
             <h2 className="font-medium">Members</h2>
             <p className="text-sm text-text-muted">Everyone who can sign in to this workspace.</p>
           </div>

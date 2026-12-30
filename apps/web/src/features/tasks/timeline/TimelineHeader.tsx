@@ -27,7 +27,7 @@ export const TimelineHeader = memo(function TimelineHeader(props: TimelineHeader
             style={{ width: count * width }}
             className="shrink-0 border-l border-border pt-1.5"
           >
-            <span className="sticky left-34 px-2 font-medium whitespace-nowrap text-text md:left-66">
+            <span className="sticky left-38 px-2 font-medium whitespace-nowrap text-text md:left-66">
               {count * width > 60 && monthLabel(day)}
             </span>
           </div>

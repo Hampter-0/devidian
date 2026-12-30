@@ -1,5 +1,5 @@
-import { Link, type LinkProps } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import { Link, useLocation, type LinkProps } from "@tanstack/react-router";
+import { useEffect, useRef, type ReactNode } from "react";
 
 export interface TabLink {
   to: LinkProps["to"];
@@ -14,11 +14,32 @@ export interface TabLink {
 }
 
 export function TabLinks({ tabs, label }: { tabs: TabLink[]; label: string }) {
+  const nav = useRef<HTMLElement>(null);
+  const { pathname } = useLocation();
+
+  // Narrow screens don't fit every tab, so the one that is open comes into view.
+  useEffect(() => {
+    const row = nav.current;
+    const tab = row?.querySelector<HTMLElement>("[data-status=active]");
+    if (!row || !tab || typeof ResizeObserver === "undefined") {
+      return undefined;
+    }
+    // Also when the font has loaded, as the tabs are wider then.
+    const observer = new ResizeObserver(() => {
+      row.scrollLeft = tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2;
+    });
+    observer.observe(tab);
+    return () => {
+      observer.disconnect();
+    };
+  }, [pathname]);
+
   return (
     <div className="border-b border-border">
       <nav
+        ref={nav}
         aria-label={label}
-        className="-mb-px flex gap-1 overflow-x-auto px-4 [scrollbar-width:none] md:px-10"
+        className="relative -mb-px flex gap-1 overflow-x-auto px-4 [scrollbar-width:none] md:px-10"
       >
         {tabs.map((tab) => (
           <Link

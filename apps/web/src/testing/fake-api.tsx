@@ -1,4 +1,4 @@
-import type { Backups, SessionUser, Workspace } from "@devidian/shared";
+import type { Backups, SessionUser, Updates, Workspace } from "@devidian/shared";
 import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
 import { render } from "@testing-library/react";
 import { vi } from "vitest";
@@ -81,6 +81,7 @@ interface FakeApiState
   uploads: "working" | "waiting" | "failing";
   workspace: Workspace;
   backups: Backups;
+  updates: Updates;
   requests: { url: string; method: string; body: unknown }[];
 }
 
@@ -201,6 +202,9 @@ function respond(state: FakeApiState, url: string, method: string, body: unknown
     }
     return Response.json(state.backups);
   }
+  if (url.startsWith("/api/updates")) {
+    return Response.json(state.updates);
+  }
   if (url.startsWith("/api/workspace")) {
     return workspaceResponse(state, url, method, body);
   }
@@ -257,6 +261,15 @@ export function installFakeApi(initial: Partial<Omit<FakeApiState, "requests">> 
       count: 0,
       kept: 14,
       time: "03:00",
+    },
+    updates: {
+      channel: "release",
+      installed: "1.0.0",
+      latest: null,
+      isNew: false,
+      changes: [],
+      checkedAt: null,
+      problem: null,
     },
     profile: { name: testUser.name, image: null, timezone: null },
     requests: [],

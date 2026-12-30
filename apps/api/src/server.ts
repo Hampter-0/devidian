@@ -32,6 +32,7 @@ import { registerSectionsRoutes } from "./modules/sections/sections.routes.js";
 import { registerProjectTemplatesRoutes } from "./modules/project-templates/project-templates.routes.js";
 import { registerSearchRoutes } from "./modules/search/search.routes.js";
 import { registerBackupsRoutes } from "./modules/backups/backups.routes.js";
+import { registerUpdatesRoutes } from "./modules/updates/updates.routes.js";
 import { registerMeetingsRoutes } from "./modules/meetings/meetings.routes.js";
 import { registerStickiesRoutes } from "./modules/stickies/stickies.routes.js";
 import { registerPollsRoutes } from "./modules/polls/polls.routes.js";
@@ -78,6 +79,7 @@ export async function buildServer(
   registerSessionsRoutes(app, services.sessions, services.auth);
   registerSectionsRoutes(app, services.sections, services.auth);
   registerBackupsRoutes(app, services.backups, services.auth);
+  registerUpdatesRoutes(app, services.updates, services.auth);
   registerMeetingsRoutes(app, services);
   registerStickiesRoutes(app, services.stickies, services.auth);
   registerPollsRoutes(app, services.polls, services.auth);

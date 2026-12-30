@@ -47,7 +47,7 @@ export function SubtaskListRow({ subtask, parent, index }: SubtaskListRowProps) 
       >
         <div
           className={cn(
-            "relative flex min-w-0 cursor-pointer items-center gap-2 pr-1 pl-24",
+            "relative flex min-w-0 cursor-pointer items-center gap-2 pr-1 pl-16 md:pl-24",
             NAME_CELL,
           )}
           onClick={(event) => {

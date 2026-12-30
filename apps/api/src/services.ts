@@ -76,6 +76,9 @@ import { backupDirOf } from "./modules/backups/backup-dir.js";
 import { createBackupStore } from "./modules/backups/backup-store.js";
 import { createBackupsService, type BackupsService } from "./modules/backups/backups.service.js";
 import { createPgTools } from "./modules/backups/pg-tools.js";
+import { VERSION } from "./config/version.js";
+import { askRepository } from "./modules/updates/ask-repository.js";
+import { createUpdatesService, type UpdatesService } from "./modules/updates/updates.service.js";
 import { createCanvasRepository } from "./modules/vault/canvas.repository.js";
 import { createCanvasService, type CanvasService } from "./modules/vault/canvas.service.js";
 import { createFoldersRepository } from "./modules/vault/folders.repository.js";
@@ -240,6 +243,7 @@ export interface Services
   sprints: SprintsService;
   search: SearchService;
   backups: BackupsService;
+  updates: UpdatesService;
   vault: VaultService;
   canvas: CanvasService;
   poker: PokerService;
@@ -498,6 +502,15 @@ export function createServices(
       time: env.BACKUP_TIME,
       onError: (error) => {
         logger.error(error, "could not make a backup");
+      },
+    }),
+    updates: createUpdatesService({
+      channel: env.DEVIDIAN_CHANNEL,
+      version: VERSION,
+      commit: env.DEVIDIAN_COMMIT,
+      ask: askRepository,
+      onError: (error) => {
+        logger.warn(error, "could not check for updates");
       },
     }),
     vault: createVaultService({

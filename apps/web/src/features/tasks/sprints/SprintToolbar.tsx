@@ -36,7 +36,7 @@ export function SprintToolbar(props: SprintToolbarProps) {
         <Button variant="secondary" size="sm" onClick={onCreate}>
           New sprint
         </Button>
-        <div className="ml-auto flex flex-wrap items-center gap-1">
+        <div className="flex flex-wrap items-center gap-1 md:ml-auto">
           <FilterButton
             settings={settings}
             // The page already shows every sprint apart.

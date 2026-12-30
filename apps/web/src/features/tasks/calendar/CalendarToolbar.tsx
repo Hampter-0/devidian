@@ -41,7 +41,7 @@ export function CalendarToolbar(props: CalendarToolbarProps) {
           </Button>
         )}
         <CalendarSteps place={place} zoom={zoom} today={today} />
-        <div className="ml-auto flex flex-wrap items-center gap-1">
+        <div className="flex flex-wrap items-center gap-1 md:ml-auto">
           <Button
             variant="ghost"
             size="sm"

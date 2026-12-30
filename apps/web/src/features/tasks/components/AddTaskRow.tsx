@@ -21,9 +21,9 @@ export function AddTaskRow({ onAdd, onDone, subtask = false }: AddTaskRowProps) 
     <li className={cn("h-9", grid.className)} style={grid.style}>
       <div
         className={cn(
-          "relative flex min-w-0 items-center gap-2 pr-1 pl-14",
+          "relative flex min-w-0 items-center gap-2 pr-1 pl-8 md:pl-14",
           NAME_CELL,
-          subtask && "pl-24",
+          subtask && "pl-16 md:pl-24",
         )}
       >
         <svg viewBox="0 0 20 20" className="size-4 shrink-0 text-text-muted" aria-hidden>

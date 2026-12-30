@@ -46,7 +46,7 @@ export function TaskToolbar(props: TaskToolbarProps) {
             Add task
           </Button>
         )}
-        <div className="ml-auto flex flex-wrap items-center gap-1">
+        <div className="flex flex-wrap items-center gap-x-0 gap-y-1 md:ml-auto">
           <FilterButton
             settings={settings}
             options={filterOptions}

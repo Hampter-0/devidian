@@ -33,6 +33,10 @@ ENV NODE_ENV=production \
 COPY --from=build --chown=node:node /app/apps/api/dist ./
 COPY --from=build --chown=node:node /app/apps/web/dist ./web
 COPY --from=build --chown=node:node /app/packages/db/migrations ./migrations
+# What Settings > Updates compares with.
+ARG DEVIDIAN_CHANNEL=source
+ARG DEVIDIAN_COMMIT=
+ENV DEVIDIAN_CHANNEL=$DEVIDIAN_CHANNEL DEVIDIAN_COMMIT=$DEVIDIAN_COMMIT
 RUN mkdir -p /app/data /app/backups && chown node:node /app/data /app/backups
 
 USER node

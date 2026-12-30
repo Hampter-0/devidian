@@ -65,8 +65,10 @@ Open your domain and follow the setup. It asks for the code in `docker compose l
 
 ## Updating
 
+**Settings > Updates** shows admins the installed and the newest version, what is new, and this command:
+
 ```sh
-cd /srv/devidian && docker compose pull && docker compose up -d
+cd /srv/devidian && docker compose pull && docker compose up -d --wait
 ```
 
 The database is brought up to date at the start. Going back to an older version needs [a backup](../README.md#backups) from before the update.

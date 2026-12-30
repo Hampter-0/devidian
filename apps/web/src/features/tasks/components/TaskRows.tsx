@@ -72,7 +72,7 @@ export function TaskRows(props: TaskRowsProps) {
       {empty && tasks.length === 0 && !adding && (
         <li
           {...(!fixed && dropAt(0))}
-          className="flex h-9 items-center border-b border-border pl-14 text-sm text-text-muted"
+          className="flex h-9 items-center border-b border-border pl-8 md:pl-14 text-sm text-text-muted"
         >
           {empty}
         </li>
@@ -84,7 +84,7 @@ export function TaskRows(props: TaskRowsProps) {
           <button
             type="button"
             onClick={onAddStart}
-            className="flex h-9 w-full cursor-pointer items-center pl-14 text-sm text-text-muted hover:bg-panel-raised/60 hover:text-text"
+            className="flex h-9 w-full cursor-pointer items-center pl-8 md:pl-14 text-sm text-text-muted hover:bg-panel-raised/60 hover:text-text"
           >
             <span className="md:sticky md:left-20">Add task</span>
           </button>
@@ -93,7 +93,7 @@ export function TaskRows(props: TaskRowsProps) {
       {draggingTask && !showsAdd && !empty && tasks.length === 0 && (
         <li
           {...dropAt(0)}
-          className="flex h-9 items-center border-b border-dashed border-border pl-14 text-xs text-text-muted"
+          className="flex h-9 items-center border-b border-dashed border-border pl-8 md:pl-14 text-xs text-text-muted"
         >
           Drop here
         </li>

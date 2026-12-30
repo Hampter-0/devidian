@@ -103,7 +103,7 @@ export function TaskTimeline(props: TaskViewProps) {
             <div className="relative flex flex-1 flex-col">
               <div
                 aria-hidden
-                className="pointer-events-none absolute inset-y-0 left-32 md:left-64"
+                className="pointer-events-none absolute inset-y-0 left-36 md:left-64"
                 style={{ width, ...weekendStripes(dayWidth) }}
               >
                 <div
@@ -125,6 +125,7 @@ export function TaskTimeline(props: TaskViewProps) {
                     <div className="flex" style={{ height: HEADING_HEIGHT }}>
                       <div className={NAMES}>
                         <GroupHeading
+                          narrow
                           title={group.section?.name ?? looseName}
                           count={group.tasks.length}
                           collapsed={folding.isFolded(group.id)}
@@ -148,7 +149,7 @@ export function TaskTimeline(props: TaskViewProps) {
                 <div className={NAMES} />
               </div>
               <div
-                className="pointer-events-none absolute inset-y-0 left-32 md:left-64"
+                className="pointer-events-none absolute inset-y-0 left-36 md:left-64"
                 style={{ width }}
               >
                 <DependencyLines rows={rows} days={days} dayWidth={dayWidth} />

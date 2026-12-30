@@ -80,7 +80,7 @@ export function TaskRow({ task, index }: TaskRowProps) {
         {/* Clicking the empty part of the name cell opens the task. */}
         <div
           className={cn(
-            "relative flex min-w-0 cursor-pointer items-center gap-2 pr-1 pl-14",
+            "relative flex min-w-0 cursor-pointer items-center gap-2 pr-1 pl-8 md:pl-14",
             NAME_CELL,
           )}
           onClick={(event) => {
@@ -122,7 +122,7 @@ export function TaskRow({ task, index }: TaskRowProps) {
             completed={task.completed}
             onRename={(title) => void actions.update(task, { title })}
           />
-          <span className="-ml-1 flex shrink-0 items-center">
+          <span className="-ml-1 hidden shrink-0 items-center sm:flex">
             <SubtaskCount taskId={task.id} />
             <CommentCount count={task.commentCount} />
             <AttachmentCount count={task.attachmentCount} />

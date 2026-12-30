@@ -22,10 +22,10 @@ export function longDay(day: string) {
 }
 
 // "24", or "1 January" where a new month starts.
-export function dayLabel(day: string) {
+export function dayLabel(day: string, month: "long" | "short") {
   const date = parseIsoDate(day);
   if (date.getDate() === 1) {
-    return date.toLocaleDateString("en-GB", { day: "numeric", month: "long" });
+    return date.toLocaleDateString("en-GB", { day: "numeric", month });
   }
   return String(date.getDate());
 }
