@@ -7,6 +7,13 @@ import { noteLink } from "./vault-ref.js";
 
 export const projectInput = z.string().min(1).describe("The key of the project, such as DEV");
 
+function stateOf(completed: boolean) {
+  if (completed) {
+    return "completed";
+  }
+  return "open";
+}
+
 export function addProjectTools({ tools, api, appUrl }: ToolParts) {
   tools.add(
     "list_projects",
@@ -85,7 +92,7 @@ export function addProjectTools({ tools, api, appUrl }: ToolParts) {
           leaveOutEmpty({
             ...taskOf(task),
             url: `${appUrl}/tasks/${taskRef(task.projectKey, task.number)}`,
-            state: task.completed && "completed",
+            state: stateOf(task.completed),
             excerpt: task.excerpt,
           }),
         ),

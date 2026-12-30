@@ -46,7 +46,7 @@ export interface TaskPayload {
   assignees: WebhookActor[];
 }
 
-// What a program on the other side gets. docs/WEBHOOKS.md describes it, so only add to it.
+// What a program on the other side gets. The README describes it, so only add to it.
 export interface WebhookPayload {
   event: WebhookDelivery["event"];
   at: string;

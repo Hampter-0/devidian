@@ -159,6 +159,15 @@ describe("tasks", () => {
     expect(await fixture.inbox(fixture.john)).toHaveLength(1);
   });
 
+  it("are found, open and completed", async () => {
+    await fixture.addTask("Feed the hampter");
+    await fixture.addTask("Weigh the hampter", { completed: true });
+    const { tasks } = await jane.use<{ tasks: object[] }>("search", { query: "hampter" });
+    expect(tasks).toHaveLength(2);
+    expect(tasks).toContainEqual(expect.objectContaining({ task: "DEV-1", state: "open" }));
+    expect(tasks).toContainEqual(expect.objectContaining({ task: "DEV-2", state: "completed" }));
+  });
+
   it("have their custom fields filled in", async () => {
     const options = ["Small", "Large"].map((name) => ({ name, color: "#ff0000" }));
     const made = await add("fields", { name: "Size", type: "single_select", options });

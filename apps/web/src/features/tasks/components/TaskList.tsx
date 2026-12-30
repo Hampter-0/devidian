@@ -26,6 +26,7 @@ export function TaskList(props: TaskViewProps) {
   const { drag, sections, folding, myTasks } = context;
   const width = listWidthOf(context.columns);
   const [adding, setAdding] = useState<{ sectionId: string | null } | null>(null);
+  const isEmpty = view.tasks.length === 0 && sorted.length === 0 && props.settings.show === "all";
 
   function startAdding(sectionId: string | null) {
     folding.open(sectionId ?? LOOSE_ID);
@@ -85,6 +86,11 @@ export function TaskList(props: TaskViewProps) {
                 )
               );
             })}
+          {isEmpty && !adding && (
+            <p className="mx-6 border-b border-border py-3 pl-8 text-sm text-text-muted md:pl-14">
+              No tasks yet.
+            </p>
+          )}
           {drag.spot?.kind === "section" && drag.spot.index === sorted.length && (
             <SectionDropLine />
           )}

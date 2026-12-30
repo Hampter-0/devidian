@@ -25,8 +25,10 @@ describe("project task list", () => {
     const api = installFakeApi({ projects: [project] });
     renderApp("/projects/DEV/list");
 
+    expect(await screen.findByText("No tasks yet.", {}, slow)).toBeDefined();
     expect(screen.queryByLabelText("New task name")).toBeNull();
     fireEvent.click(await screen.findByRole("button", { name: "Add task" }, slow));
+    expect(screen.queryByText("No tasks yet.")).toBeNull();
     const input = screen.getByLabelText("New task name");
     expect(document.activeElement).toBe(input);
     fireEvent.change(input, { target: { value: "Write the setup guide" } });
