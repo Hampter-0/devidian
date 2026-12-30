@@ -22,7 +22,7 @@ function boardOrNotFound(key: string, id: string) {
 }
 
 export const Route = createFileRoute("/_app/projects/$key/stickies")({
-  staticData: { title: "Stickies" },
+  staticData: { title: "Sticky notes" },
   validateSearch: stickiesSearch,
   loaderDeps: ({ search }) => ({ id: search.board }),
   // The board keeps its own copy, so opening it again loads it fresh.
