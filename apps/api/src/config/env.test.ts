@@ -22,6 +22,7 @@ describe("parseEnv", () => {
       MAX_UPLOAD_MB: 100,
       SMTP_PORT: 587,
       ALLOWED_PRIVATE_HOSTS: [],
+      DEVIDIAN_CHANNEL: "source",
       ...required,
     });
   });

@@ -19,7 +19,7 @@ function InviteForm({ task }: { task: Task }) {
       <div className="flex items-start gap-2">
         <PeopleField
           label="Add members by name or email"
-          placeholder="Add members by name or email"
+          placeholder="Name or email"
           picked={picked}
           without={task.collaborators}
           onAdd={(person) => {

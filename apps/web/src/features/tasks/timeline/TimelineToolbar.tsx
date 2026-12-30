@@ -67,7 +67,7 @@ export function TimelineToolbar(props: TimelineToolbarProps) {
             <ChevronRight />
           </Button>
         </div>
-        <div className="ml-auto flex flex-wrap items-center gap-1">
+        <div className="flex flex-wrap items-center gap-1 md:ml-auto">
           <DropdownMenu
             align="end"
             trigger={

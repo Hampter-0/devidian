@@ -18,7 +18,7 @@ export function SubtaskToggle({ task, taskRef }: { task: Task; taskRef: string }
       onClick={() => {
         subtaskRows.toggle(task.id);
       }}
-      className="absolute left-7 flex size-6 cursor-pointer items-center justify-center rounded text-text-muted hover:bg-border/70 hover:text-text"
+      className="absolute left-1 md:left-7 flex size-6 cursor-pointer items-center justify-center rounded text-text-muted hover:bg-border/70 hover:text-text"
     >
       <ChevronRight className={cn("size-4 transition-transform", expanded && "rotate-90")} />
     </button>

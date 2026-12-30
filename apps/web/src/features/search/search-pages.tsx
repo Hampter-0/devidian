@@ -4,6 +4,7 @@ import {
   BadgeCheck,
   Bell,
   Building2,
+  CircleArrowUp,
   CheckSquare,
   Home,
   Inbox,
@@ -54,6 +55,7 @@ export function searchPages({ workspaceName, isAdmin, teams }: PagesInput) {
   ];
   if (isAdmin) {
     pages.push(page("/settings/workspace", "Workspace", <Building2 />, "settings name logo"));
+    pages.push(page("/settings/updates", "Updates", <CircleArrowUp />, "settings version release"));
   }
   return pages;
 }

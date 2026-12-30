@@ -512,6 +512,7 @@ export {
   type SaveCanvasInput,
 } from "./canvas.js";
 export { backupsSchema, type Backups } from "./backups.js";
+export { updateChannelSchema, updatesSchema, type UpdateChannel, type Updates } from "./updates.js";
 export {
   noteVersionSchema,
   openNoteVersionSchema,

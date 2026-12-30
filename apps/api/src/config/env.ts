@@ -1,3 +1,4 @@
+import { updateChannelSchema } from "@devidian/shared";
 import { z } from "zod";
 import { firebaseConfigSchema, serviceAccountSchema } from "./firebase-env.js";
 
@@ -68,6 +69,9 @@ const envSchema = z
           .map((host) => host.trim())
           .filter(Boolean),
       ),
+    // Set in the published images, see the Dockerfile.
+    DEVIDIAN_CHANNEL: updateChannelSchema.default("source"),
+    DEVIDIAN_COMMIT: z.preprocess(emptyAsUndefined, z.hash("sha1").optional()),
     APP_URL: z.url({ protocol: /^https?$/ }).default("http://localhost:3000"),
     AUTH_SECRET: z.string().min(32, "AUTH_SECRET must be at least 32 characters"),
     // Compose passes unset variables as empty strings.

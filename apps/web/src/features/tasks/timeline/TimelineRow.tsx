@@ -10,7 +10,7 @@ import { placeOf, ROW_HEIGHT } from "./timeline-days.js";
 const THINNEST = 20;
 
 export const NAMES =
-  "sticky left-0 z-20 flex w-32 shrink-0 items-center border-r border-border bg-bg md:w-64";
+  "sticky left-0 z-20 flex w-36 shrink-0 items-center border-r border-border bg-bg md:w-64";
 
 interface TimelineRowProps {
   task: Task;

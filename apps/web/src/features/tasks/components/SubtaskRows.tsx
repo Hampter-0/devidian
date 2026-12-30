@@ -59,7 +59,7 @@ export function SubtaskRows({ parent }: { parent: Task }) {
             onClick={() => {
               subtaskRows.startAdding(parent.id);
             }}
-            className="flex h-9 w-full cursor-pointer items-center pl-24 text-sm text-text-muted hover:bg-panel-raised/60 hover:text-text"
+            className="flex h-9 w-full cursor-pointer items-center pl-16 md:pl-24 text-sm text-text-muted hover:bg-panel-raised/60 hover:text-text"
           >
             <span className="md:sticky md:left-30">Add subtask</span>
           </button>

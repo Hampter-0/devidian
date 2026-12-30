@@ -33,7 +33,7 @@ export function TaskListHeader({ projectKey, options }: TaskListHeaderProps) {
         grid.className,
       )}
     >
-      <span className={cn("relative py-2 pl-14", NAME_CELL)}>Name</span>
+      <span className={cn("relative py-2 pl-8 md:pl-14", NAME_CELL)}>Name</span>
       {columns.map((column) => {
         const field = viewFields.find(({ id }) => id === fieldIdOf(column));
         if (field) {

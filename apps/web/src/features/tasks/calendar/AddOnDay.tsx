@@ -19,7 +19,7 @@ export function AddOnDay({ day, className }: { day: string; className?: string }
       )}
     >
       <Plus className="size-3.5 shrink-0" />
-      Add task
+      <span className="hidden @min-[6rem]:inline">Add task</span>
     </button>
   );
 }

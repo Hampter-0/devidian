@@ -14,7 +14,7 @@ export function WeekColumn({ day, tasks }: { day: string; tasks: Task[] }) {
       role="group"
       aria-label={longDay(day)}
       className={cn(
-        "min-w-0 space-y-2 border-r border-border px-1.5 py-4 last:border-r-0",
+        "@container min-w-0 space-y-2 border-r border-border px-1.5 py-4 last:border-r-0",
         drag.lands(day) && "bg-obsidian-500/15",
       )}
     >

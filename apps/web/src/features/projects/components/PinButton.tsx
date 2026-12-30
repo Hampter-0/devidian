@@ -16,14 +16,14 @@ export function PinButton({ project }: { project: Project }) {
     return (
       <Button variant="ghost" size="sm" onClick={() => void toggle()}>
         <PinOff />
-        Unpin
+        <span className="max-sm:sr-only">Unpin</span>
       </Button>
     );
   }
   return (
     <Button variant="ghost" size="sm" onClick={() => void toggle()}>
       <Pin />
-      Pin
+      <span className="max-sm:sr-only">Pin</span>
     </Button>
   );
 }

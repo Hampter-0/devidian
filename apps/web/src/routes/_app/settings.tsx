@@ -26,6 +26,9 @@ function SettingsLayout() {
     tabs.push({ to: "/settings/roles", label: "Roles" });
     tabs.push({ to: "/settings/templates", label: "Templates" });
   }
+  if (isAdmin(user)) {
+    tabs.push({ to: "/settings/updates", label: "Updates" });
+  }
 
   return (
     <>

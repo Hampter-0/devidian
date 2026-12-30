@@ -16,7 +16,7 @@ export function MonthDay({ day, month }: { day: string; month: string }) {
         }
       }}
       className={cn(
-        "group/day relative border-r border-b border-border p-1.5 last:border-r-0",
+        "group/day @container relative border-r border-b border-border p-1.5 last:border-r-0",
         drag.lands(day) && "bg-obsidian-500/15",
       )}
     >
@@ -29,7 +29,8 @@ export function MonthDay({ day, month }: { day: string; month: string }) {
           isToday && "justify-center bg-obsidian-500 text-on-accent",
         )}
       >
-        {dayLabel(day)}
+        <span className="@min-[8rem]:hidden">{dayLabel(day, "short")}</span>
+        <span className="hidden @min-[8rem]:inline">{dayLabel(day, "long")}</span>
       </span>
       {canAdd && (
         <AddOnDay

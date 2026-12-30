@@ -34,6 +34,10 @@
 }
 
 @layer base {
+  :placeholder-shown {
+    text-overflow: ellipsis;
+  }
+
   html {
     color-scheme: dark;
   }

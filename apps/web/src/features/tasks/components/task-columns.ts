@@ -36,7 +36,7 @@ const CELL_SHOWN: Record<Screen, string> = {
 
 function widthOn(column: Column, screen: Screen) {
   if (screen === "sm") {
-    return "6rem";
+    return "clamp(6rem, 24vw, 10rem)";
   }
   return infoOf(column).width;
 }
