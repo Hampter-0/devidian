@@ -108,7 +108,11 @@ export async function buildServer(
   registerPullsRoutes(app, services);
   registerRepoEventsRoutes(app, { ...services, store: services.repositoriesStore });
   registerApiTokensRoutes(app, services.apiTokens, services.auth);
-  registerMcpRoutes(app, { auth: services.auth, appUrl: env.APP_URL });
+  registerMcpRoutes(app, {
+    auth: services.auth,
+    appUrl: env.APP_URL,
+    hub: services.live.hub,
+  });
   registerProjectRolesRoutes(app, services.projectRoles, services.auth);
   registerProjectsRoutes(app, services.projects, services.auth);
   registerRegistrationRoutes(app, services.registration, services.auth);

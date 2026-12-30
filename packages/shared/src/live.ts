@@ -15,8 +15,11 @@ export const LIVE_PLACES_MAX = 20;
 // Room for all of a long note at once.
 export const LIVE_MESSAGE_MAX = 8 * 1024 * 1024;
 
-// Where someone's pointer is, in the measure of the board; null when it left.
-export const livePointerSchema = z.object({ x: z.number(), y: z.number() }).nullable();
+// Where someone's pointer is, in the measure of the board; null when it left. On a task it is a
+// part of its width and height, as everyone's screen has it somewhere else.
+export const livePointerSchema = z
+  .object({ x: z.number(), y: z.number(), task: z.uuid().optional() })
+  .nullable();
 
 export const liveMessageSchema = z.discriminatedUnion("type", [
   // Everything the page watches from now on.
@@ -44,6 +47,10 @@ export const liveVisitorSchema = z.object({
   person: z.object({ id: z.string(), name: z.string(), image: z.string().nullable() }),
   // The note on this board they are typing in.
   typing: z.string().optional(),
+  // For an AI assistant that works here with the token of this person.
+  assistant: z.object({ name: z.string(), logo: z.string().nullable() }).optional(),
+  // Where it works, as it doesn't move a pointer around.
+  at: livePointerSchema.optional(),
 });
 
 export const liveEventSchema = z.discriminatedUnion("type", [

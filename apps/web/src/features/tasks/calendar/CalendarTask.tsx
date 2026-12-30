@@ -47,6 +47,7 @@ export function CalendarTask(props: CalendarTaskProps) {
     <ContextMenu groups={taskMenu(task, context)}>
       <div
         draggable
+        data-task={task.id}
         data-selected={selection.has(task.id)}
         style={look(color)}
         onDragStart={(event) => {

@@ -5,15 +5,20 @@ import { bearerToken, refuseToken, tokenAccess } from "../api-tokens/token-sign-
 import type { Auth } from "../auth/auth.js";
 import { toFetchHeaders } from "../auth/fetch-headers.js";
 import { requireRole, signedInUser } from "../auth/require-role.js";
+import type { LiveHub } from "../live/live-hub.js";
 import { createApiClient } from "./api-client.js";
+import { createAssistantNames } from "./assistant-names.js";
 import { createMcpServer } from "./mcp-server.js";
+import { workPlaces } from "./work-places.js";
 
 interface McpRoutesParts {
   auth: Auth;
   appUrl: string;
+  hub: Pick<LiveHub, "work">;
 }
 
-export function registerMcpRoutes(app: FastifyInstance, { auth, appUrl }: McpRoutesParts) {
+export function registerMcpRoutes(app: FastifyInstance, { auth, appUrl, hub }: McpRoutesParts) {
+  const names = createAssistantNames();
   const home = new URL(appUrl);
   const asked = new WeakMap<Request, FastifyRequest>();
 
@@ -28,9 +33,20 @@ export function registerMcpRoutes(app: FastifyInstance, { auth, appUrl }: McpRou
       if (!request || !token) {
         throw new Error("Asked for tools without a token");
       }
+      const me = signedInUser(request);
+      const { id, assistant } = names.of({
+        token,
+        body: request.body,
+        userAgent: request.headers["user-agent"],
+      });
+      const person = { id: me.id, name: me.name, image: me.image ?? null };
       return createMcpServer({
-        api: createApiClient(app, token),
-        me: signedInUser(request),
+        api: createApiClient(app, token, (url, answer) => {
+          for (const { place, at } of workPlaces(url, answer)) {
+            hub.work({ id, person, assistant, at }, place);
+          }
+        }),
+        me,
         access: tokenAccess(request),
         appUrl,
         onError,

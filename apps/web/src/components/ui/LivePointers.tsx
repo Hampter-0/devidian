@@ -1,7 +1,6 @@
 import { useViewport, ViewportPortal } from "@xyflow/react";
-import { personColor } from "../../lib/person-color.js";
-import { textColorFor } from "../../lib/text-color.js";
 import { usePointers } from "../../lib/live/use-pointers.js";
+import { PointerMark } from "./PointerMark.js";
 
 // The pointers of the others on a board, as big at any zoom.
 export function LivePointers({ place }: { place: string }) {
@@ -9,29 +8,18 @@ export function LivePointers({ place }: { place: string }) {
   const { zoom } = useViewport();
   return (
     <ViewportPortal>
-      {pointers.map(({ id, person, at }) => {
-        const color = personColor(person.id);
-        return (
-          <div
-            key={id}
-            aria-hidden
-            className="pointer-events-none absolute top-0 left-0 z-1000 origin-top-left transition-transform duration-75 ease-linear"
-            style={{
-              transform: `translate(${String(at.x)}px, ${String(at.y)}px) scale(${String(1 / zoom)})`,
-            }}
-          >
-            <svg viewBox="0 0 16 16" className="size-4 drop-shadow">
-              <path d="M1 1l5 14 2.5-6.5L15 6z" fill={color} stroke="#ffffff" strokeWidth="1" />
-            </svg>
-            <span
-              className="ml-3 block w-max max-w-40 truncate rounded-full px-2 py-0.5 text-xs font-medium"
-              style={{ backgroundColor: color, color: textColorFor(color) }}
-            >
-              {person.name}
-            </span>
-          </div>
-        );
-      })}
+      {pointers.map((visitor) => (
+        <div
+          key={visitor.id}
+          aria-hidden
+          className="pointer-events-none absolute top-0 left-0 z-1000 origin-top-left transition-transform duration-75 ease-linear"
+          style={{
+            transform: `translate(${String(visitor.at.x)}px, ${String(visitor.at.y)}px) scale(${String(1 / zoom)})`,
+          }}
+        >
+          <PointerMark visitor={visitor} />
+        </div>
+      ))}
     </ViewportPortal>
   );
 }

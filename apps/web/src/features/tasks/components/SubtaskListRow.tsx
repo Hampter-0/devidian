@@ -28,6 +28,7 @@ export function SubtaskListRow({ subtask, parent, index }: SubtaskListRowProps) 
   return (
     <ContextMenu groups={taskMenu(subtask, context)}>
       <li
+        data-task={subtask.id}
         style={grid.style}
         // Dropping on a subtask puts the dragged task above or below it, under the same parent.
         onDragOver={(event) => {

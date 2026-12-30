@@ -1,4 +1,4 @@
-import type { FastifyInstance } from "fastify";
+import type { FastifyInstance, LightMyRequestResponse } from "fastify";
 import { z } from "zod";
 import { ToolProblem } from "./tool-problem.js";
 
@@ -16,9 +16,20 @@ export interface ApiClient {
 
 const messageSchema = z.object({ message: z.string() });
 
+function bodyOf(response: LightMyRequestResponse) {
+  if (response.body === "") {
+    return undefined;
+  }
+  return response.json<unknown>();
+}
+
 // The tools go through the API itself, so whoever has the token gets the same rules, checks and
 // notifications as everywhere else, and open pages see what changed.
-export function createApiClient(app: FastifyInstance, token: string): ApiClient {
+export function createApiClient(
+  app: FastifyInstance,
+  token: string,
+  onDone: (url: string, answer: unknown) => void,
+): ApiClient {
   async function call(method: Method, url: string, payload?: object) {
     const headers = { authorization: `Bearer ${token}` };
     const response = await app.inject({ method, url, headers, payload });
@@ -29,10 +40,9 @@ export function createApiClient(app: FastifyInstance, token: string): ApiClient 
       const body = messageSchema.safeParse(response.json());
       throw new ToolProblem(body.data?.message ?? "That didn't work");
     }
-    if (response.body === "") {
-      return undefined;
-    }
-    return response.json<unknown>();
+    const answer = bodyOf(response);
+    onDone(url, answer);
+    return answer;
   }
 
   return {

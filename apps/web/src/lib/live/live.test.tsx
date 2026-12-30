@@ -108,3 +108,42 @@ it("loads what it missed once the line is back, and says which page saves", asyn
   live.say({ type: "ready", id: "again" });
   expect(await screen.findByText("DEV-2", {}, slow)).toBeDefined();
 });
+
+it("shows which assistant is working, and points at the task it is busy with", async () => {
+  const { live, api } = setUp();
+  renderApp("/projects/DEV/list");
+  const task = (await screen.findByText("DEV-1", {}, slow)).closest("[data-task]");
+  live.say({ type: "ready", id: "mine" });
+  // Nothing has a place here, so everything is under the pointer.
+  document.elementFromPoint = () => task;
+  const at = { task: api.tasks[0]?.id, x: 0.3, y: 0.5 };
+  const assistant = { name: "Cursor", logo: "cursor" };
+  const working = { id: "assistant:1", person: me, assistant, at };
+  live.say({ type: "visitors", place: "project:DEV", visitors: [working] });
+
+  const label = `Cursor is working for ${me.name}`;
+  expect(await screen.findByRole("img", { name: label })).toBeDefined();
+  expect(await screen.findByText(`Cursor - ${me.name}`)).toBeDefined();
+  live.say({ type: "visitors", place: "project:DEV", visitors: [] });
+  expect(screen.queryByText(`Cursor - ${me.name}`)).toBeNull();
+});
+
+it("tells the others which task you point at, until you leave it", async () => {
+  const { live, api } = setUp();
+  renderApp("/projects/DEV/list");
+  const task = await screen.findByText("DEV-1", {}, slow);
+  live.say({ type: "ready", id: "mine" });
+  const box = { left: 100, top: 40, width: 200, height: 40 } as DOMRect;
+  vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(box);
+  const pointed = () => live.sent.filter((message) => message.type === "pointer").at(-1)?.pointer;
+  const mouse = { pointerType: "mouse", clientX: 150, clientY: 60 };
+  fireEvent.pointerMove(task, mouse);
+  await waitFor(() => {
+    expect(pointed()).toEqual({ task: api.tasks[0]?.id, x: 0.25, y: 0.5 });
+  });
+  fireEvent.pointerMove(document.body, mouse);
+  await waitFor(() => {
+    expect(pointed()).toBeNull();
+  });
+  vi.restoreAllMocks();
+});

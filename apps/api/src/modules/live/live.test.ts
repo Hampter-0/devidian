@@ -267,3 +267,37 @@ test("keeps strangers out of a note", async () => {
   expect(page.heard).toContainEqual({ type: "joined", place, origin: null, update: null });
   page.socket.close();
 });
+
+test("shows an assistant that works with someone's token, only to who can see the project", async () => {
+  const open = await visit(john, ["project:HAM"]);
+  const outside = await visit(john, ["project:SEC"]);
+  const created = await server.app.inject({
+    method: "POST",
+    url: "/api/api-tokens",
+    headers: { cookie: jane.cookie },
+    payload: { name: "Assistant", access: "write", days: 30 },
+  });
+  const { secret } = created.json<{ secret: string }>();
+  for (const project of ["HAM", "SEC"]) {
+    const params = { name: "get_project", arguments: { project } };
+    const answer = await server.app.inject({
+      method: "POST",
+      url: "/api/mcp",
+      headers: {
+        authorization: `Bearer ${secret}`,
+        accept: "application/json, text/event-stream",
+      },
+      payload: { jsonrpc: "2.0", id: 1, method: "tools/call", params },
+    });
+    expect(answer.statusCode).toBe(200);
+  }
+  await expect
+    .poll(() => open.heard.at(-1))
+    .toMatchObject({
+      type: "visitors",
+      visitors: [{ person: { name: "John Doe" } }, { assistant: { name: "AI assistant" } }],
+    });
+  expect(outside.visitors("project:SEC")).toBeUndefined();
+  open.socket.close();
+  outside.socket.close();
+});

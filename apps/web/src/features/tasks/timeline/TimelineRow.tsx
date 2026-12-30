@@ -27,7 +27,10 @@ export function TimelineRow({ task, days, dayWidth }: TimelineRowProps) {
   const place = span && placeOf(span, days);
   return (
     <div role="listitem" className="group/row flex" style={{ height: ROW_HEIGHT }}>
-      <div className={cn(NAMES, "pr-2 pl-4 md:pl-8", isOpen(task) && "bg-panel-raised")}>
+      <div
+        data-task={task.id}
+        className={cn(NAMES, "pr-2 pl-4 md:pl-8", isOpen(task) && "bg-panel-raised")}
+      >
         <button
           type="button"
           title={task.title}

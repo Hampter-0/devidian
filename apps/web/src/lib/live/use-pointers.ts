@@ -22,13 +22,17 @@ export function usePointers(place: string): ShownPointer[] {
       }),
     [place],
   );
-  return visitors.flatMap((visitor) => {
-    const at = pointers[visitor.id];
-    if (!at) {
-      return [];
-    }
-    return [{ ...visitor, at }];
-  });
+  return useMemo(
+    () =>
+      visitors.flatMap((visitor) => {
+        const at = pointers[visitor.id] ?? visitor.at;
+        if (!at) {
+          return [];
+        }
+        return [{ ...visitor, at }];
+      }),
+    [visitors, pointers],
+  );
 }
 
 // Tells the others where you point, no more often than they can see.
