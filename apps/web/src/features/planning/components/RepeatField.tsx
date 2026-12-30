@@ -101,7 +101,7 @@ export function RepeatField({ repeat, day, onChange }: RepeatFieldProps) {
                     }}
                     className={cn(
                       "size-9 cursor-pointer rounded-full border border-border text-xs font-medium hover:border-obsidian-500",
-                      on && "border-obsidian-500 bg-obsidian-500 text-white",
+                      on && "border-obsidian-500 bg-obsidian-500 text-on-accent",
                     )}
                   >
                     {letter}

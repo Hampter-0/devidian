@@ -6,19 +6,32 @@ import { Alert } from "../../../components/ui/Alert.js";
 import { Button } from "../../../components/ui/Button.js";
 import { Label } from "../../../components/ui/Label.js";
 import { WorkspaceLogo } from "../../../components/ui/WorkspaceLogo.js";
-import { removeLogo, uploadLogo } from "../workspace.api.js";
+import { removeImage, uploadImage, type BrandImage } from "../workspace.api.js";
+
+interface BrandImageFormProps {
+  kind: BrandImage;
+  url: string | null;
+  // What shows as long as there is none.
+  fallback?: string | null;
+  hint: string;
+  // Changes the file into what the server takes.
+  prepare?: (file: File) => Promise<Blob>;
+}
+
+const LABELS: Record<BrandImage, string> = { logo: "Logo", icon: "Icon" };
 
 function validationError(file: File) {
   if (!(LOGO_TYPES as readonly string[]).includes(file.type)) {
     return "Use a PNG, JPG, WebP or SVG image.";
   }
   if (file.size > LOGO_MAX_BYTES) {
-    return "The logo can be at most 2 MB.";
+    return "The image can be at most 2 MB.";
   }
   return undefined;
 }
 
-export function WorkspaceLogoForm({ logoUrl }: { logoUrl: string | null }) {
+export function BrandImageForm({ kind, url, fallback, hint, prepare }: BrandImageFormProps) {
+  const id = `workspace-${kind}`;
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string>();
@@ -31,7 +44,7 @@ export function WorkspaceLogoForm({ logoUrl }: { logoUrl: string | null }) {
       await action();
       await router.invalidate();
     } catch {
-      setError("Could not update the logo. Try again.");
+      setError(`Could not update the ${kind}. Try again.`);
     }
     setBusy(false);
   }
@@ -47,19 +60,19 @@ export function WorkspaceLogoForm({ logoUrl }: { logoUrl: string | null }) {
       setError(invalid);
       return;
     }
-    void run(() => uploadLogo(file));
+    void run(async () => uploadImage(kind, (await prepare?.(file)) ?? file));
   }
 
   return (
     <div className="space-y-3">
-      <Label htmlFor="workspace-logo">Logo</Label>
+      <Label htmlFor={id}>{LABELS[kind]}</Label>
       <div className="flex flex-wrap items-center gap-4">
         <div className="flex size-16 items-center justify-center rounded-xl border border-border bg-panel-raised">
-          <WorkspaceLogo logoUrl={logoUrl} size={40} />
+          <WorkspaceLogo logoUrl={url ?? fallback} size={40} />
         </div>
         <input
           ref={input}
-          id="workspace-logo"
+          id={id}
           type="file"
           accept={LOGO_TYPES.join(",")}
           className="sr-only"
@@ -67,18 +80,16 @@ export function WorkspaceLogoForm({ logoUrl }: { logoUrl: string | null }) {
         />
         <Button variant="secondary" disabled={busy} onClick={() => input.current?.click()}>
           <ImageUp />
-          Upload logo
+          Upload {kind}
         </Button>
-        {logoUrl && (
-          <Button variant="ghost" disabled={busy} onClick={() => void run(removeLogo)}>
+        {url && (
+          <Button variant="ghost" disabled={busy} onClick={() => void run(() => removeImage(kind))}>
             <Trash2 />
             Remove
           </Button>
         )}
       </div>
-      <p className="text-sm text-text-muted">
-        PNG, JPG, WebP or SVG, up to 2 MB. A square image works best.
-      </p>
+      <p className="text-sm text-text-muted">{hint}</p>
       {error && <Alert>{error}</Alert>}
     </div>
   );

@@ -43,7 +43,7 @@ function Toggle({ label, on, onClick }: { label: string; on: boolean; onClick: (
       className="flex w-full cursor-pointer items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm hover:bg-border/70"
     >
       <span className="flex-1">{label}</span>
-      <Check className={cn("size-4 text-obsidian-400", !on && "invisible")} />
+      <Check className={cn("size-4 text-obsidian-300", !on && "invisible")} />
     </button>
   );
 }

@@ -64,7 +64,7 @@ export function BranchHandles({ block, watercolor, onBranch }: BranchHandlesProp
               onBranch(side.way);
             }}
           >
-            <span className="grid size-4 place-items-center rounded-full border border-obsidian-500 bg-bg text-obsidian-300 group-hover/plus:bg-obsidian-500 group-hover/plus:text-white">
+            <span className="grid size-4 place-items-center rounded-full border border-obsidian-500 bg-bg text-obsidian-300 group-hover/plus:bg-obsidian-500 group-hover/plus:text-on-accent">
               <Plus className="size-3" />
             </span>
           </button>

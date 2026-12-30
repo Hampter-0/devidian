@@ -16,8 +16,8 @@ interface DeviceSettingsProps {
 }
 
 const HINTS: Record<PushSupport, string> = {
-  yes: "Also when Devidian is closed. Below you choose what about.",
-  "install-first": "Add Devidian to your home screen first, and open it from there.",
+  yes: "Also when the app is closed. Below you choose what about.",
+  "install-first": "Add the app to your home screen first, and open it from there.",
   blocked: "Your browser blocks notifications from this site. Allow them in its site settings.",
   no: "This browser can't show push notifications, or the address doesn't start with https.",
   "no-firebase": "This server isn't set up for push in the Android app. An admin can do that.",

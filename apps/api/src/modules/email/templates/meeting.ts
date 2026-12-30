@@ -2,7 +2,7 @@ import type { Email } from "../mailer.js";
 import { escapeHtml } from "./escape.js";
 import { button, renderLayout, subcopy, type EmailBrand } from "./layout.js";
 import { occurrencesOf, type MeetingTimes } from "../../meetings/occurrences.js";
-import { describeRepeat } from "@devidian/shared";
+import { DEFAULT_ACCENT, describeRepeat } from "@devidian/shared";
 
 interface MeetingEmail {
   brand: EmailBrand;
@@ -72,7 +72,7 @@ export function meetingEmail(input: MeetingEmail): Email {
   body.push(
     button("Open planning", url),
     subcopy(
-      `Answers to this email don&#39;t reach anyone. <a href="${escapeHtml(settings)}" style="color:#7c5cff;text-decoration:none;">Notification settings</a>`,
+      `Answers to this email don&#39;t reach anyone. <a href="${escapeHtml(settings)}" style="color:${DEFAULT_ACCENT};text-decoration:none;">Notification settings</a>`,
     ),
   );
   return {

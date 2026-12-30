@@ -1,3 +1,4 @@
+export { accentOnWhite, accentTones, DEFAULT_ACCENT, type AccentTones } from "./accent.js";
 export {
   forgotPasswordSchema,
   changePasswordSchema,
@@ -50,6 +51,8 @@ export {
   LOGO_MAX_BYTES,
   LOGO_TYPES,
   updateWorkspaceSchema,
+  workspaceNameSchema,
+  ICON_SIZE,
   workspaceSchema,
   type UpdateWorkspaceInput,
   type Workspace,

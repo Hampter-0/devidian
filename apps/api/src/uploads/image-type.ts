@@ -41,3 +41,11 @@ export function mimeTypeFor(fileName: string) {
   };
   return types[fileName.split(".").pop() ?? ""];
 }
+
+// Every PNG starts with its size.
+export function pngSize(file: Buffer) {
+  if (detectImageType(file)?.extension !== "png" || file.length < 24) {
+    return undefined;
+  }
+  return { width: file.readUInt32BE(16), height: file.readUInt32BE(20) };
+}

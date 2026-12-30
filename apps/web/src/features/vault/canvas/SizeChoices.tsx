@@ -38,7 +38,7 @@ export function SizeChoices({ size, onPick }: SizeChoicesProps) {
           key={choice.label}
           type="button"
           aria-pressed={choice.pixels === pixels}
-          className="block w-36 cursor-pointer rounded px-2 py-1.5 text-left text-sm hover:bg-border/70 aria-pressed:bg-obsidian-500 aria-pressed:text-white"
+          className="block w-36 cursor-pointer rounded px-2 py-1.5 text-left text-sm hover:bg-border/70 aria-pressed:bg-obsidian-500 aria-pressed:text-on-accent"
           onClick={() => {
             onPick(choice.pixels);
           }}

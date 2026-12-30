@@ -26,7 +26,7 @@ export function MonthDay({ day, month }: { day: string; month: string }) {
           "inline-flex h-7 min-w-7 items-center rounded-md px-1.5 text-sm font-semibold whitespace-nowrap tabular-nums",
           monthOf(day) !== month && "font-medium text-text-muted",
           day < today && "font-medium text-text-muted/70",
-          isToday && "justify-center bg-obsidian-500 text-white",
+          isToday && "justify-center bg-obsidian-500 text-on-accent",
         )}
       >
         {dayLabel(day)}

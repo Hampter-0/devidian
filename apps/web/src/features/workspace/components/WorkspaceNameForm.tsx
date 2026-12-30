@@ -1,4 +1,4 @@
-import { updateWorkspaceSchema } from "@devidian/shared";
+import { workspaceNameSchema } from "@devidian/shared";
 import { useRouter } from "@tanstack/react-router";
 import { useState, type SubmitEvent } from "react";
 import { Alert } from "../../../components/ui/Alert.js";
@@ -6,7 +6,7 @@ import { Button } from "../../../components/ui/Button.js";
 import { FormField } from "../../../components/ui/FormField.js";
 import { showToast } from "../../../components/ui/toasts.js";
 import { fieldErrors, formValues, type FieldErrors } from "../../../lib/form.js";
-import { renameWorkspace } from "../workspace.api.js";
+import { updateWorkspace } from "../workspace.api.js";
 
 export function WorkspaceNameForm({ name }: { name: string }) {
   const router = useRouter();
@@ -15,7 +15,7 @@ export function WorkspaceNameForm({ name }: { name: string }) {
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    const parsed = updateWorkspaceSchema.safeParse(formValues(event.currentTarget));
+    const parsed = workspaceNameSchema.safeParse(formValues(event.currentTarget));
     if (!parsed.success) {
       setErrors(fieldErrors(parsed.error));
       return;
@@ -24,7 +24,7 @@ export function WorkspaceNameForm({ name }: { name: string }) {
     setErrors({});
     setStatus("saving");
     try {
-      await renameWorkspace(parsed.data);
+      await updateWorkspace(parsed.data);
       await router.invalidate();
       setStatus("idle");
       showToast("Workspace name saved");
@@ -40,7 +40,7 @@ export function WorkspaceNameForm({ name }: { name: string }) {
         name="name"
         defaultValue={name}
         placeholder="Company"
-        hint="Shown in the sidebar, on the sign-in page and in the browser tab."
+        hint="Shown in the sidebar, the browser tab and emails, and on the sign-in page."
         error={errors.name}
       />
       {status === "failed" && <Alert>Could not save the name. Try again.</Alert>}

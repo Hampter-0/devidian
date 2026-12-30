@@ -44,7 +44,7 @@ export function DiffRow({ line, onComment, children }: DiffRowProps) {
             <button
               type="button"
               aria-label={`Comment on ${anchor.side} line ${anchor.line.toString()}`}
-              className="absolute top-0 right-0.5 flex w-5 h-5 cursor-pointer items-center justify-center rounded bg-obsidian-500 text-white opacity-0 group-hover/line:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-50"
+              className="absolute top-0 right-0.5 flex w-5 h-5 cursor-pointer items-center justify-center rounded bg-obsidian-500 text-on-accent opacity-0 group-hover/line:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-50"
               onClick={() => {
                 onComment(anchor.side, anchor.line);
               }}

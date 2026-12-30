@@ -167,7 +167,7 @@ export function MessageComposer(props: MessageComposerProps) {
             disabled={blocked}
             className={cn(
               "flex size-7 items-center justify-center rounded-lg border border-border text-text-muted/60",
-              !blocked && "cursor-pointer border-obsidian-500 bg-obsidian-500 text-white",
+              !blocked && "cursor-pointer border-obsidian-500 bg-obsidian-500 text-on-accent",
             )}
           >
             <SendHorizontal className="size-4" />

@@ -1,6 +1,9 @@
 import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { squareIcon } from "./square-icon.js";
 import { installFakeApi, renderApp, slow } from "../../testing/fake-api.js";
+
+vi.mock("./square-icon.js", () => ({ squareIcon: vi.fn() }));
 
 afterEach(() => {
   cleanup();
@@ -57,6 +60,48 @@ describe("workspace branding", () => {
       "Use a PNG, JPG, WebP or SVG image.",
     );
     expect(api.requests.some(({ url }) => url === "/api/workspace/logo")).toBe(false);
+  });
+
+  it("makes a square icon for the browser tab", async () => {
+    vi.mocked(squareIcon).mockResolvedValue(new Blob(["square"], { type: "image/png" }));
+    document.head.innerHTML =
+      '<link rel="icon" href="/favicon.ico" /><link rel="icon" href="/a" />';
+    const api = installFakeApi();
+    renderApp("/settings/workspace");
+
+    const input = await screen.findByLabelText("Icon", {}, slow);
+    const file = new File(["jpg"], "icon.jpg", { type: "image/jpeg" });
+    fireEvent.change(input, { target: { files: [file] } });
+
+    await waitFor(() => {
+      const icons = [...document.head.querySelectorAll('link[rel="icon"]')];
+      expect(icons.map((icon) => icon.getAttribute("href"))).toEqual([
+        "/api/workspace/icon/new-logo.png",
+      ]);
+    });
+    expect(api.requests.find(({ url }) => url === "/api/workspace/icon")?.body).toHaveProperty(
+      "size",
+      6,
+    );
+  });
+
+  it("uses an accent colour everywhere, and goes back to the usual one", async () => {
+    const api = installFakeApi();
+    renderApp("/settings/workspace");
+    const shade = () => document.documentElement.style.getPropertyValue("--color-obsidian-500");
+
+    fireEvent.click(await screen.findByRole("button", { name: "Accent colour" }, slow));
+    fireEvent.change(screen.getByLabelText("Hex colour"), { target: { value: "#e11d48" } });
+    fireEvent.click(screen.getByText("Save colour"));
+    await waitFor(() => {
+      expect(shade()).toBe("#e11d48");
+    });
+    fireEvent.click(await screen.findByText("Reset"));
+
+    await waitFor(() => {
+      expect(shade()).toBe("#7c5cff");
+    });
+    expect(api.workspace.accent).toBeNull();
   });
 
   it("hides workspace settings from members", async () => {

@@ -33,7 +33,7 @@ export function ProjectRolesForm({ projectKey, roles, people }: ProjectRolesForm
     return (
       <p className="text-sm text-text-muted">
         There are no roles yet. An admin can add them under{" "}
-        <Link to="/settings/roles" className="text-obsidian-400 hover:underline">
+        <Link to="/settings/roles" className="text-obsidian-300 hover:underline">
           Settings, Roles
         </Link>
         .

@@ -24,7 +24,7 @@ function CountBadge({ count, collapsed }: { count: number; collapsed: boolean })
     shown = "99+";
   }
   return (
-    <span className="ml-auto rounded-full bg-obsidian-500 px-1.5 text-xs/5 font-medium text-white tabular-nums">
+    <span className="ml-auto rounded-full bg-obsidian-500 px-1.5 text-xs/5 font-medium text-on-accent tabular-nums">
       {shown}
     </span>
   );

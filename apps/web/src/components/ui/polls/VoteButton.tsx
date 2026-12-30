@@ -45,7 +45,7 @@ export function VoteButton({ poll, option, disabled, onVote }: VoteButtonProps) 
       <span
         aria-hidden
         className={cn(
-          "relative flex size-4 shrink-0 items-center justify-center rounded-full border border-text-muted/60 text-white",
+          "relative flex size-4 shrink-0 items-center justify-center rounded-full border border-text-muted/60 text-on-accent",
           poll.multiple && "rounded",
           chosen && "border-obsidian-500 bg-obsidian-500",
         )}

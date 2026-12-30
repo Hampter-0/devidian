@@ -1,3 +1,4 @@
+import { useRouteContext } from "@tanstack/react-router";
 import { useState, type SubmitEvent } from "react";
 import { Button } from "../../../components/ui/Button.js";
 import { CopyField } from "../../../components/ui/CopyField.js";
@@ -19,7 +20,16 @@ function errorFor(error: unknown) {
   return "Could not check the code. Try again.";
 }
 
+// What the authenticator app lists the code under.
+function withIssuer(uri: string, name: string) {
+  const issuer = encodeURIComponent(name.replaceAll(":", " "));
+  return uri
+    .replace(/(totp\/)[^?]*?(?=:|%3A)/i, (_, start: string) => start + issuer)
+    .replace(/([?&]issuer=)[^&]*/, (_, start: string) => start + issuer);
+}
+
 export function AuthenticatorScanStep({ totpURI, onConfirmed }: AuthenticatorScanStepProps) {
+  const { workspace } = useRouteContext({ from: "__root__" });
   const [error, setError] = useState<string>();
   const [pending, setPending] = useState(false);
   const secret = new URL(totpURI).searchParams.get("secret") ?? "";
@@ -47,7 +57,10 @@ export function AuthenticatorScanStep({ totpURI, onConfirmed }: AuthenticatorSca
         Scan this with an authenticator app such as 1Password, Google Authenticator or Authy.
       </p>
       <div className="flex justify-center">
-        <QrCode value={totpURI} label="QR code for your authenticator app" />
+        <QrCode
+          value={withIssuer(totpURI, workspace.name)}
+          label="QR code for your authenticator app"
+        />
       </div>
       <div className="space-y-2">
         <p className="text-sm text-text-muted">Can't scan it? Enter this key instead:</p>

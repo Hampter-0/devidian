@@ -35,7 +35,7 @@ export function RoomRow({ room, userId }: { room: ChatRoom; userId: string }) {
       <span className="truncate">{name}</span>
       {muted && <BellOff aria-label="Muted" className="ml-auto size-3.5 shrink-0" />}
       {isNew && (
-        <span className="ml-auto rounded-full bg-obsidian-500 px-1.5 text-xs/5 font-medium text-white tabular-nums">
+        <span className="ml-auto rounded-full bg-obsidian-500 px-1.5 text-xs/5 font-medium text-on-accent tabular-nums">
           {unreadLabel(unread)}
         </span>
       )}

@@ -5,7 +5,7 @@ import { isAndroidApp } from "../../lib/android-app.js";
 import { getPush, sendTestPush } from "./push.api.js";
 import { pushSupport, turnOffPush, turnOnPush } from "./push-device.js";
 
-const NOT_ALLOWED = "Allow notifications for Devidian in the settings of your phone first.";
+const NOT_ALLOWED = "Allow notifications for this app in the settings of your phone first.";
 
 // Push on this device, for the settings.
 export function usePush(userId: string, initial: PushPage) {

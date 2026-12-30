@@ -71,7 +71,7 @@ export function ShortCommentForm(props: ShortCommentFormProps) {
         aria-label={`Send ${label.toLowerCase()}`}
         title={`Send (${shortcutLabel("Enter")})`}
         disabled={blocked}
-        className="m-1.5 grid size-6 shrink-0 cursor-pointer place-items-center rounded-full bg-obsidian-500 text-white disabled:cursor-default disabled:bg-border disabled:text-text-muted"
+        className="m-1.5 grid size-6 shrink-0 cursor-pointer place-items-center rounded-full bg-obsidian-500 text-on-accent disabled:cursor-default disabled:bg-border disabled:text-text-muted"
       >
         <ArrowUp className="size-3.5" />
       </button>
