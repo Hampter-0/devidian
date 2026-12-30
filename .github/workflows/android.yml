@@ -28,7 +28,7 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
 
-      - uses: actions/setup-java@v5
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 21
@@ -42,7 +42,7 @@ jobs:
         working-directory: apps/mobile/android
         run: ./gradlew testDebugUnitTest assembleDebug assembleRelease
 
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         with:
           name: devidian-debug-apk
           path: apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk
