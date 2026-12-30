@@ -200,7 +200,18 @@ describe("a chat", () => {
     expect(row.getByText("(edited)")).toBeDefined();
   });
 
-  it("deletes your own messages only", async () => {
+  it("deletes messages of others as the owner, without changing them", async () => {
+    open();
+    const row = await message("John Doe");
+    await openMenu(row, "Delete message");
+    fireEvent.click(await screen.findByRole("button", { name: "Delete" }));
+    await waitFor(() => {
+      expect(sentTo("DELETE", hello.id)).toHaveLength(1);
+    });
+  });
+
+  it("deletes your own messages only as a member", async () => {
+    api.role = "member";
     open();
     const theirs = await message("John Doe");
     fireEvent.pointerDown(theirs.getByRole("button", { name: "Message actions" }), {

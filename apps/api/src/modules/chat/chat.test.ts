@@ -141,6 +141,24 @@ describe("messages", () => {
     expect((await page(world.john, id)).messages).toEqual([]);
   });
 
+  it("lets the owner and admins delete what anyone said, in the chats they are in", async () => {
+    const { id } = await channel(world.jane);
+    const url = `/api/chat/messages/${await say(world.john, id, "Buy seeds here")}`;
+    expect((await world.call(world.jane, "PATCH", url, { text: "Mine" })).statusCode).toBe(404);
+    expect((await world.call(world.jane, "DELETE", url)).statusCode).toBe(204);
+    expect((await page(world.john, id)).messages).toEqual([]);
+
+    const between = await direct(world.john, [jim]);
+    const secret = `/api/chat/messages/${await say(world.john, between, "Our own nest")}`;
+    expect((await world.call(world.jane, "DELETE", secret)).statusCode).toBe(404);
+
+    const admin = await addUser(world, "Jill Doe", "admin");
+    const both = await direct(admin, [world.john]);
+    await say(admin, both, "Hi John");
+    const said = `/api/chat/messages/${await say(world.john, both, "Hello")}`;
+    expect((await world.call(admin, "DELETE", said)).statusCode).toBe(204);
+  });
+
   it("keeps a thread when what it is about is deleted", async () => {
     const { id } = await channel(world.jane);
     const root = await say(world.jane, id, "Who feeds them?");

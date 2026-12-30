@@ -7,6 +7,7 @@ import type {
   SessionUser,
   TaskLink,
 } from "@devidian/shared";
+import { canDeleteFrom } from "@devidian/shared";
 import type { z } from "zod";
 import type { editMessageSchema, readChatSchema, sendMessageSchema } from "@devidian/shared";
 import type { StoredFiles } from "../../uploads/stored-files.js";
@@ -241,8 +242,8 @@ export function createChatService(parts: ChatParts): ChatService {
       return true;
     },
     remove: async (actor, id) => {
-      const found = await locateOwn(actor, id);
-      if (!found) {
+      const found = await locate(actor, id);
+      if (!found || !canDeleteFrom(actor, found.message.authorId)) {
         return false;
       }
       for (const fileId of await messages.remove(id)) {

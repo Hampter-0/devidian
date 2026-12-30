@@ -1,4 +1,5 @@
-import type { Story } from "@devidian/shared";
+import { canDeleteFrom, type Story } from "@devidian/shared";
+import { getRouteApi } from "@tanstack/react-router";
 import { MessageCircle, MoreHorizontal } from "lucide-react";
 import { AddReaction } from "../../../components/ui/AddReaction.js";
 import { ReactionButton } from "../../../components/ui/ReactionButton.js";
@@ -8,6 +9,7 @@ import { DropdownMenu, type DropdownMenuItem } from "../../../components/ui/Drop
 import { useTaskFiles, type TaskFiles } from "../files/use-task-files.js";
 import type { Stories } from "../use-stories.js";
 
+const app = getRouteApi("/_app");
 const QUICK = ["👍", "👀", "🙌"];
 
 interface CommentToolbarProps {
@@ -30,6 +32,7 @@ function pinItem(story: Story, stories: Stories): DropdownMenuItem {
 function menuItems(
   { story, mine, url, stories, onEdit }: CommentToolbarProps,
   { askDelete }: TaskFiles,
+  mayDelete: boolean,
 ): DropdownMenuItem[] {
   const pin = pinItem(story, stories);
   const copy = {
@@ -43,15 +46,15 @@ function menuItems(
     };
     return [pin, copy, { label: "Delete attachment", danger: true, onSelect: remove }];
   }
-  if (!mine) {
-    return [pin, copy];
+  const items: DropdownMenuItem[] = [pin, copy];
+  if (mine) {
+    items.splice(1, 0, { label: "Edit comment", onSelect: onEdit });
   }
-  return [
-    pin,
-    { label: "Edit comment", onSelect: onEdit },
-    copy,
-    { label: "Delete comment", danger: true, onSelect: () => void stories.remove(story) },
-  ];
+  if (mayDelete) {
+    const remove = () => void stories.remove(story);
+    items.push({ label: "Delete comment", danger: true, onSelect: remove });
+  }
+  return items;
 }
 
 // Shows over a comment under the pointer; a small screen always has the short version.
@@ -59,6 +62,8 @@ export function CommentToolbar(props: CommentToolbarProps) {
   const { story, stories, onReply } = props;
   const files = useTaskFiles();
   const { userId } = useTaskListContext();
+  const { user } = app.useRouteContext();
+  const mayDelete = canDeleteFrom(user, story.author?.id);
   const react = (emoji: string, on: boolean) => void stories.react(story, emoji, on);
   return (
     <div className="absolute -top-0.5 right-0 z-10 flex items-center rounded-lg border-border bg-panel group-hover/comment:opacity-100 has-focus-visible:opacity-100 has-data-[state=open]:opacity-100 md:border md:p-0.5 md:opacity-0">
@@ -89,7 +94,7 @@ export function CommentToolbar(props: CommentToolbarProps) {
       )}
       <DropdownMenu
         align="end"
-        items={menuItems(props, files)}
+        items={menuItems(props, files, mayDelete)}
         trigger={
           <Button variant="ghost" size="icon" aria-label="Comment actions" className="size-7">
             <MoreHorizontal />

@@ -1,4 +1,5 @@
 import type { EditCommentInput, NewCommentInput, SessionUser, Story } from "@devidian/shared";
+import { canDeleteFrom } from "@devidian/shared";
 import type { AttachmentsRepository } from "../attachments/attachments.repository.js";
 import type { TaskNotices } from "../inbox/task-notices.js";
 import type { MembersRepository } from "../members/members.repository.js";
@@ -100,7 +101,13 @@ export function createCommentsService(parts: CommentsParts): CommentsService {
       await notices.mentioned(actor.id, place.taskId, { before: place.text, after: text, storyId });
       return true;
     },
-    remove: (actor, storyId) => stories.remove(storyId, actor.id),
+    remove: async (actor, storyId) => {
+      const anyones = canDeleteFrom(actor, undefined) && (await seesComment(actor, storyId));
+      if (anyones) {
+        return stories.remove(storyId);
+      }
+      return stories.remove(storyId, actor.id);
+    },
     pin: async (actor, storyId, pinned) => {
       if (!(await seesComment(actor, storyId))) {
         return false;

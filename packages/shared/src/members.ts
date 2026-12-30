@@ -102,6 +102,11 @@ export function canManageMember(actor: RoleHolder, target: RoleHolder, newRole?:
   return actor.role === "admin" && target.role !== "admin" && newRole !== "admin";
 }
 
+// What someone wrote can be deleted by them, an admin and the owner.
+export function canDeleteFrom(actor: RoleHolder, authorId: string | null | undefined) {
+  return actor.id === authorId || actor.role === "admin" || actor.role === "owner";
+}
+
 export type Role = z.infer<typeof roleSchema>;
 export type AssignableRole = z.infer<typeof assignableRoleSchema>;
 export type Member = z.infer<typeof memberSchema>;
