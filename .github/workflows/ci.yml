@@ -56,5 +56,19 @@ jobs:
         with:
           context: .
           push: false
+          load: true
+          tags: devidian:ci
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+      - name: Start it with an empty database
+        env:
+          DEVIDIAN_IMAGE: devidian:ci
+          POSTGRES_PASSWORD: ci-only
+          AUTH_SECRET: ci-only-secret-of-at-least-32-characters
+        run: |
+          docker compose -f docker-compose.prod.yml up -d --no-build --wait --wait-timeout 120 ||
+            { docker compose -f docker-compose.prod.yml logs devidian; exit 1; }
+          curl -fsS http://127.0.0.1:3000/health
+          curl -fsS http://127.0.0.1:3000/ | grep -q '<div id="root"'
+          docker compose -f docker-compose.prod.yml exec -T devidian node --check restore.js
