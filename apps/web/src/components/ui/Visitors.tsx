@@ -19,7 +19,7 @@ export function Visitors({ place }: { place: string }) {
   }
   const rest = others.slice(SHOWN);
   return (
-    <ul aria-label="Also here" className="flex items-center -space-x-1.5">
+    <ul aria-label="Also here" className="flex items-center -space-x-1">
       {others.slice(0, SHOWN).map(({ id, name, image }) => (
         <li key={id} title={name} className="flex rounded-full ring-2 ring-bg">
           <Avatar name={name} src={image} size="sm" />

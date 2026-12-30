@@ -11,7 +11,7 @@ import { GRID } from "./canvas-model.js";
 import { sizeOfNew } from "./drop-place.js";
 import { copyPicture, savePicture, USUAL_PICTURE, type PictureOptions } from "./export-image.js";
 import { itemUrl } from "./item-link.js";
-import { loadImage } from "./load-image.js";
+import { loadImage } from "../../../lib/pictures/load-image.js";
 import type { InsertItem } from "./insert-items.js";
 import { newDiagram, newFigure, NEW_TEXT, type NewNode } from "./new-items.js";
 import { pieceIn } from "./diagrams/parts/piece.js";

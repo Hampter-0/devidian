@@ -199,7 +199,7 @@ describe("colours", () => {
     feed.labels = [{ id: "docs", name: "docs", color: "#3b82f6" }];
     await open();
     expect((tile("DEV-1") as HTMLElement).style.backgroundColor).toBe("rgb(248, 113, 113)");
-    expect(screen.getByRole("img", { name: "docs" })).toBeDefined();
+    expect(screen.queryByRole("img", { name: "docs" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Options" }));
     const choice = await screen.findByRole("button", { name: "Colour tasks by: Priority" });
     fireEvent.keyDown(choice, { key: "Enter" });

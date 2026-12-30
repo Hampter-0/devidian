@@ -87,7 +87,7 @@ describe("the sprints page", () => {
     await open();
     const current = part("Sprint 1");
     expect(current.getByText("4 days left")).toBeDefined();
-    expect(current.getByText("2 tasks · 8 points")).toBeDefined();
+    expect(current.getByText("2 tasks - 8 points")).toBeDefined();
     expect(current.getByText("5 of 8 points done")).toBeDefined();
     expect(current.getByText("A happy hampter")).toBeDefined();
     expect(current.getByDisplayValue("Feed the hampter")).toBeDefined();

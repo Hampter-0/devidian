@@ -156,7 +156,7 @@ it("mails a share at once with a link, and stops on request", async () => {
   expect(fixture.emails).toHaveLength(1);
   expect(fixture.emails[0]).toMatchObject({
     to: john.email,
-    subject: "Cage plans · Jane Doe shared this note with you",
+    subject: "Cage plans - Jane Doe shared this note with you",
   });
   const path = shared.replace("/api/vaults", "/vault/shared");
   expect(fixture.emails[0]?.text).toContain(`${path}?note=${note.id}`);

@@ -27,7 +27,7 @@ function PeopleButton({ people }: Pick<ChatRoom, "people">) {
           aria-label={`${String(people.length)} people`}
           className="flex h-8 cursor-pointer items-center gap-2 rounded-lg px-1.5 text-xs text-text-muted hover:bg-white/5"
         >
-          <span aria-hidden className="flex -space-x-1.5">
+          <span aria-hidden className="flex -space-x-1">
             {people.slice(0, SHOWN).map(({ id, name, image }) => (
               <Avatar key={id} name={name} src={image} size="sm" className="ring-2 ring-bg" />
             ))}

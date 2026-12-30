@@ -36,7 +36,7 @@ export function ProjectChoice(props: ProjectChoiceProps) {
       <span className="min-w-0 flex-1 truncate">
         <Highlighted name={project.name} query={query} />
       </span>
-      <span className="flex shrink-0 -space-x-1.5">
+      <span className="flex shrink-0 -space-x-1">
         {people.slice(0, 4).map((person) => (
           <Avatar
             key={person.id}

@@ -34,7 +34,7 @@ export function PullHeader({ page, projectKey }: { page: PullPage; projectKey: s
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-text-muted">
         <span>
           {repository.path}
-          {author && ` · ${author.name}`} · {timeAgo(pull.updatedAt)}
+          {author && ` - ${author.name}`} - {timeAgo(pull.updatedAt)}
         </span>
         <span className="min-w-0 font-mono text-xs break-all">
           {branch} <span aria-label="into">→</span> {target}

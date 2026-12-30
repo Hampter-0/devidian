@@ -20,7 +20,7 @@ function details({ author, createdAt, size }: ViewerFile) {
     createdAt && timeAgo(createdAt),
     size !== undefined && fileSize(size),
   ];
-  return parts.filter(Boolean).join(" · ");
+  return parts.filter(Boolean).join(" - ");
 }
 
 export function ViewerBar({ file, zoom, onDelete }: ViewerBarProps) {

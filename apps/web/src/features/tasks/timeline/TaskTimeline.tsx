@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { todayIsoDate } from "../../../lib/iso-date.js";
 import { CalendarContext } from "../calendar/calendar-context.js";
-import { colorOf, colorSource, marksOf } from "../calendar/task-color.js";
+import { colorOf, colorSource } from "../calendar/task-color.js";
 import { useCalendarDrag } from "../calendar/use-calendar-drag.js";
 import { GroupHeading } from "../components/GroupHeading.js";
 import { TaskViewFrame } from "../components/TaskViewFrame.js";
@@ -68,7 +68,6 @@ export function TaskTimeline(props: TaskViewProps) {
           spans: true,
           tasks,
           colorOf: (task) => colorOf(task, source, context.taskFields(task)),
-          marksOf: (task) => marksOf(task, source, context.taskFields(task)),
           drag,
           canAdd,
           startAdding: nothing,

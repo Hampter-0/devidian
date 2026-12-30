@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-export const CHART = { height: 240, left: 40, right: 24, top: 16, bottom: 28 };
+export const CHART = { height: 240, left: 40, right: 36, top: 16, bottom: 28 };
 
 interface ChartGridProps {
   ticks: number[];
@@ -40,7 +40,7 @@ interface ChartTableProps {
 // The same numbers as a table, for who can't or doesn't want to read the chart.
 export function ChartTable({ head, rows }: ChartTableProps) {
   return (
-    <details className="text-sm">
+    <details data-screen-only className="text-sm">
       <summary className="w-fit cursor-pointer text-text-muted hover:text-text">
         Show as a table
       </summary>

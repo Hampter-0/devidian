@@ -32,7 +32,7 @@ export function DraftFileCards({ drafts, images = [] }: DraftFileCardsProps) {
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm">{name}</span>
             <span className="block truncate text-xs text-text-muted">
-              {fileType(name).label} · {fileSize(size)}
+              {fileType(name).label} - {fileSize(size)}
             </span>
           </span>
           <Button

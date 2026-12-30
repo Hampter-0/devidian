@@ -148,7 +148,7 @@ export function MeetingRow(props: MeetingRowProps) {
       <span
         role="img"
         aria-label={`For ${meeting.people.map(({ name }) => name).join(", ")}`}
-        className="hidden -space-x-1.5 pt-0.5 sm:flex"
+        className="hidden -space-x-1 pt-0.5 sm:flex"
       >
         {meeting.people.slice(0, FACES).map(({ id, name, image }) => (
           <Avatar key={id} name={name} src={image} size="sm" className="ring-2 ring-bg" />

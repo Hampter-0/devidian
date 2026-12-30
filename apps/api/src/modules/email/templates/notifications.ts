@@ -42,7 +42,7 @@ function entryHtml({ title, line, excerpt, tasks = [], url }: NotificationEntry)
   }
   for (const task of tasks) {
     parts.push(
-      `<div style="margin-top:6px;color:#718096;font-size:14px;line-height:1.5;">${link(task.title, task.url)} &middot; ${escapeHtml(task.line)}</div>`,
+      `<div style="margin-top:6px;color:#718096;font-size:14px;line-height:1.5;">${link(task.title, task.url)} - ${escapeHtml(task.line)}</div>`,
     );
   }
   return `<tr><td style="padding:14px 0;border-bottom:1px solid #e8e5ef;">${parts.join("\n")}</td></tr>`;
@@ -74,7 +74,7 @@ export function notificationsEmail(input: NotificationsEmail): Email {
   const body = [
     `<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${entries.map(entryHtml).join("\n")}</table>`,
     button(open.label, open.url),
-    subcopy(footer.map(({ label, url }) => link(label, url)).join(" &middot; ")),
+    subcopy(footer.map(({ label, url }) => link(label, url)).join(" - ")),
   ].join("\n");
 
   return {

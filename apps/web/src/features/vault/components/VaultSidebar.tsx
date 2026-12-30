@@ -23,8 +23,8 @@ export function VaultSidebar({ className }: { className?: string }) {
       aria-label="Notes"
       className={cn("w-full shrink-0 flex-col border-border md:w-72 md:border-r", className)}
     >
-      <div className="flex items-center gap-1 p-3">
-        <div className="flex h-8 min-w-0 flex-1 items-center gap-1.5 rounded-lg border border-border px-2 focus-within:border-obsidian-500">
+      <div className="flex flex-col gap-1.5 p-3">
+        <div className="flex h-8 items-center gap-1.5 rounded-lg border border-border px-2 focus-within:border-obsidian-500">
           <Search className="size-4 shrink-0 text-text-muted" />
           <input
             aria-label="Search notes"
@@ -41,7 +41,9 @@ export function VaultSidebar({ className }: { className?: string }) {
             className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-text-muted"
           />
         </div>
-        <VaultActions />
+        <div className="flex items-center gap-1">
+          <VaultActions />
+        </div>
       </div>
       {failure && (
         <div className="px-3 pb-3">

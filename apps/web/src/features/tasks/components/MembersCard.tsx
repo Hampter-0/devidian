@@ -45,7 +45,7 @@ export function MembersCard({ task }: { task: Task }) {
       <Popover.Trigger
         aria-label="Task members"
         title="Task members"
-        className="mr-1 hidden cursor-pointer items-center -space-x-1.5 rounded-full sm:flex"
+        className="mr-1 hidden shrink-0 cursor-pointer items-center -space-x-1 rounded-full sm:flex"
       >
         {task.collaborators.slice(0, SHOWN).map((person) => (
           <Avatar

@@ -67,7 +67,7 @@ export function MentionList(props: MentionListProps) {
               <span className="min-w-0 flex-1">
                 <span className="block truncate">{item.label}</span>
                 <span className="block truncate text-xs text-text-muted">
-                  {[item.reference, item.detail].filter(Boolean).join(" · ")}
+                  {[item.reference, item.detail].filter(Boolean).join(" - ")}
                 </span>
               </span>
             </MentionOption>

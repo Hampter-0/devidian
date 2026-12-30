@@ -18,7 +18,7 @@ function summaryOf(decision: Poll) {
   if (decision.options.length === 0) {
     return "No options yet";
   }
-  return decision.options.map(({ text }) => text).join(" · ");
+  return decision.options.map(({ text }) => text).join(" - ");
 }
 
 export function DecisionRow({ projectKey, decision }: DecisionRowProps) {
@@ -37,7 +37,7 @@ export function DecisionRow({ projectKey, decision }: DecisionRowProps) {
         </Link>
         <p className="line-clamp-2 text-sm text-text-muted">{summaryOf(decision)}</p>
         <p className="pt-1 text-xs text-text-muted">
-          {author?.name ?? "Someone who left"} · {timeAgo(createdAt)} ·{" "}
+          {author?.name ?? "Someone who left"} - {timeAgo(createdAt)} -{" "}
           {voterLabel(decision.voterCount)}
         </p>
       </div>

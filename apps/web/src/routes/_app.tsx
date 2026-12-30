@@ -103,6 +103,7 @@ function AppLayout() {
       userMenu={(collapsed) => <UserMenu user={user} collapsed={collapsed} />}
       projects={(onNavigate) => (
         <SidebarProjects
+          user={user}
           projects={projects}
           teams={teams}
           people={people}

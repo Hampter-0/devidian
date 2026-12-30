@@ -1,7 +1,6 @@
 import type { Sprint } from "@devidian/shared";
 import { ChartLine } from "lucide-react";
-import { useState, type ReactNode } from "react";
-import { Card } from "../../../../components/ui/Card.js";
+import { useState } from "react";
 import { EmptyState } from "../../../../components/ui/EmptyState.js";
 import { Select } from "../../../../components/ui/Select.js";
 import { todayIsoDate } from "../../../../lib/iso-date.js";
@@ -10,32 +9,13 @@ import type { SprintView } from "../sprint-view.js";
 import { SprintViewSwitch } from "../SprintViewSwitch.js";
 import type { TaskViewProps } from "../../use-task-view.js";
 import { BurndownChart } from "./BurndownChart.js";
+import { ChartCard } from "./ChartCard.js";
 import { burndownOf, unitOf, velocityOf } from "./sprint-figures.js";
 import { VelocityChart } from "./VelocityChart.js";
 
 interface SprintReportProps extends TaskViewProps {
   initialSprints: Sprint[];
   onView: (view: SprintView) => void;
-}
-
-interface ChartCardProps {
-  title: string;
-  description: string;
-  children: ReactNode;
-}
-
-function ChartCard({ title, description, children }: ChartCardProps) {
-  return (
-    <section aria-label={title}>
-      <Card className="space-y-4">
-        <div>
-          <h2 className="font-medium">{title}</h2>
-          <p className="text-sm text-text-muted">{description}</p>
-        </div>
-        {children}
-      </Card>
-    </section>
-  );
 }
 
 // How the sprints of a project go: the days of one, and one after the other.
@@ -49,6 +29,9 @@ export function SprintReport({ initialSprints, onView, ...props }: SprintReportP
   const unit = unitOf(tasks, started);
   const burndown = sprint && burndownOf(tasks, sprint, unit, today);
   const results = velocityOf(tasks, initialSprints, unit);
+  const hasBurndown = burndown !== undefined && burndown.total > 0;
+  const burndownFile = (hasBurndown && `Burndown ${sprint?.name ?? ""}`) || undefined;
+  const velocityFile = (results.length > 0 && "Velocity") || undefined;
 
   return (
     <div className="-mt-4">
@@ -76,17 +59,19 @@ export function SprintReport({ initialSprints, onView, ...props }: SprintReportP
           </div>
           <ChartCard
             title="Burndown"
+            fileName={burndownFile}
             description={`How many ${unit} of ${sprint.name} were left at the end of every day.`}
           >
-            {burndown && burndown.total > 0 && (
+            {burndown && hasBurndown && (
               <BurndownChart key={sprint.id} burndown={burndown} unit={unit} today={today} />
             )}
-            {(!burndown || burndown.total === 0) && (
+            {!hasBurndown && (
               <p className="text-sm text-text-muted">There is nothing in this sprint.</p>
             )}
           </ChartCard>
           <ChartCard
             title="Velocity"
+            fileName={velocityFile}
             description={`How many ${unit} each completed sprint got done, for planning the next one.`}
           >
             {results.length > 0 && <VelocityChart results={results} unit={unit} />}

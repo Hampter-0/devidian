@@ -6,7 +6,7 @@ export function FileCaption({ id, name }: { id: string; name: string }) {
   return (
     <span className="block truncate text-xs text-text-muted">
       {fileType(name).label}
-      <span aria-hidden> · </span>
+      <span aria-hidden> - </span>
       <a
         href={downloadLink(id)}
         download={name}

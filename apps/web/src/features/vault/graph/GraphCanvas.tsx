@@ -1,5 +1,5 @@
 import { Maximize, Minus, Plus } from "lucide-react";
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useState, type RefObject } from "react";
 import { Button } from "../../../components/ui/Button.js";
 import { cn } from "../../../lib/cn.js";
 import { neighboursIn, type Graph, type GraphKind, type GraphNode } from "./graph-model.js";
@@ -14,6 +14,7 @@ interface GraphCanvasProps {
   // Lights up the nodes with these words in their name.
   words: string;
   onPick: (node: GraphNode) => void;
+  ref: RefObject<SVGSVGElement | null>;
 }
 
 const CIRCLE: Record<GraphKind, string> = {
@@ -29,8 +30,7 @@ function labelOf({ kind, label }: GraphNode) {
   return label;
 }
 
-export function GraphCanvas({ graph, center, words, onPick }: GraphCanvasProps) {
-  const ref = useRef<SVGSVGElement>(null);
+export function GraphCanvas({ graph, center, words, onPick, ref }: GraphCanvasProps) {
   const layout = useGraphLayout(ref, graph);
   const [near, setNear] = useState<string>();
   const neighbours = useMemo(() => neighboursIn(graph), [graph]);

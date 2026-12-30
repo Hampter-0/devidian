@@ -75,7 +75,7 @@ export function PollCard({ poll, className, onChanged, onRemove }: PollCardProps
         <ChartBarBig aria-hidden className="mt-0.5 size-4 shrink-0 text-obsidian-300" />
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold wrap-anywhere">{poll.question}</p>
-          <p className="text-xs/5 text-text-muted">{["Poll", ...pollRules(poll)].join(" · ")}</p>
+          <p className="text-xs/5 text-text-muted">{["Poll", ...pollRules(poll)].join(" - ")}</p>
         </div>
         {items.length > 0 && (
           <DropdownMenu

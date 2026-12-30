@@ -92,8 +92,8 @@ export function WebhookRow({ webhook, onSecret }: WebhookRowProps) {
       <div className="min-w-0 flex-1 text-sm">
         <p className="truncate font-medium">{name}</p>
         <p className="truncate text-text-muted">
-          {KIND_LABELS[kind]} · {host}
-          {creator && ` · by ${creator.name}`}
+          {KIND_LABELS[kind]} - {host}
+          {creator && ` - by ${creator.name}`}
         </p>
         <p className={cn("text-text-muted", active && last?.ok === false && "text-danger")}>
           {lastLine(webhook)}

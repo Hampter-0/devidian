@@ -55,7 +55,7 @@ export function VoteButton({ poll, option, disabled, onVote }: VoteButtonProps) 
       <span className="relative min-w-0 flex-1 wrap-anywhere">{option.text}</span>
       {wins && <Trophy aria-label="Chosen" className="relative size-4 shrink-0 text-success" />}
       <span className="relative shrink-0 text-xs text-text-muted tabular-nums">
-        {option.votes} · {share}%
+        {option.votes} - {share}%
       </span>
     </button>
   );

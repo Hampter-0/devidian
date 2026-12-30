@@ -41,7 +41,7 @@ export function ApiTokenRow({ token }: { token: ApiToken }) {
           {isOver(token) && <Badge tone="danger">Expired</Badge>}
         </div>
         <p className="text-text-muted">
-          dvd_…{token.ending} · {usedLine(token)}
+          dvd_…{token.ending} - {usedLine(token)}
         </p>
         <p className="text-text-muted">{untilLine(token)}</p>
       </div>

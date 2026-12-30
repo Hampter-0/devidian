@@ -13,7 +13,7 @@ interface BranchRowProps {
 
 export function BranchRow({ branch, repository, hidesTasks = false }: BranchRowProps) {
   const { name, url, title, author, committedAt, checks, tasks } = branch;
-  const details = [repository, title, author, timeAgo(committedAt)].filter(Boolean).join(" · ");
+  const details = [repository, title, author, timeAgo(committedAt)].filter(Boolean).join(" - ");
   return (
     <li className="flex items-start gap-3 px-4 py-3">
       <GitBranch aria-hidden className="mt-0.5 size-4 shrink-0 text-text-muted" />

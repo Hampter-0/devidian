@@ -15,7 +15,6 @@ import { SubtaskCount } from "./SubtaskCount.js";
 const ON_HOVER =
   "pointer-events-none opacity-0 focus-visible:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100 data-[state=open]:pointer-events-auto data-[state=open]:opacity-100";
 
-// Without likes the button takes no room, so the id stays in the corner.
 const LIKE_ON_HOVER = "hidden md:group-hover:flex md:group-focus-within:flex";
 
 interface CardFooterProps {
@@ -43,7 +42,7 @@ export function CardFooter({ task, subtasksOpen, onToggleSubtasks }: CardFooterP
       )}
       {shows("due") && (
         <DueDateField
-          className={cn("h-7 text-xs", !task.dueDate && !task.startDate && ON_HOVER)}
+          className={cn("h-7 text-xs", !task.dueDate && !task.startDate && [ON_HOVER, "order-1"])}
           task={task}
           taskRef={ref}
           onChange={(dates) => void actions.update(task, dates)}
@@ -57,12 +56,16 @@ export function CardFooter({ task, subtasksOpen, onToggleSubtasks }: CardFooterP
           {task.estimate}
         </span>
       )}
-      <span className="order-2 mr-2 ml-auto flex shrink-0 items-center gap-1.5 whitespace-nowrap text-text-muted tabular-nums">
+      <span className="relative order-2 mr-2 ml-auto flex shrink-0 items-center gap-1.5 whitespace-nowrap text-text-muted tabular-nums">
         {shows("priority") && task.priority !== "none" && <PriorityIcon priority={task.priority} />}
         {context.shownRef(task)}
+        {/* Hangs in the padding of the card, so nothing moves when it shows up. */}
         <LikeButton
           task={task}
-          className={cn("-mr-2 h-7", task.likes.length === 0 && LIKE_ON_HOVER)}
+          className={cn(
+            "absolute top-full -right-1.5 h-5",
+            task.likes.length === 0 && LIKE_ON_HOVER,
+          )}
         />
       </span>
     </div>

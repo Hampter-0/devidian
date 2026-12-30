@@ -31,7 +31,7 @@ export function OutcomeCard({ decision, people, onChange }: OutcomeCardProps) {
           </div>
         )}
         <p className="text-xs text-text-muted">
-          {outcome.by?.name ?? "Someone who left"} · {timeAgo(outcome.at)}
+          {outcome.by?.name ?? "Someone who left"} - {timeAgo(outcome.at)}
         </p>
       </div>
       <Button variant="secondary" size="sm" onClick={onChange}>

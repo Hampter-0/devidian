@@ -12,7 +12,7 @@ export function Voters({ people }: { people: Person[] }) {
   const names = people.map(({ name }) => name).join(", ");
   return (
     <Tooltip content={names}>
-      <span role="img" aria-label={`Voted by ${names}`} className="flex -space-x-1.5">
+      <span role="img" aria-label={`Voted by ${names}`} className="flex -space-x-1">
         {people.slice(0, FACES).map(({ id, name, image }) => (
           <Avatar
             key={id}

@@ -9,7 +9,7 @@ import { spanOf } from "./calendar-dates.js";
 import { monthOf } from "./calendar-days.js";
 import { CalendarToolbar } from "./CalendarToolbar.js";
 import { MonthGrid } from "./MonthGrid.js";
-import { colorOf, colorSource, marksOf } from "./task-color.js";
+import { colorOf, colorSource } from "./task-color.js";
 import { UndatedPanel } from "./UndatedPanel.js";
 import { useCalendarDrag } from "./use-calendar-drag.js";
 import { useCalendarPlace } from "./use-calendar-place.js";
@@ -52,7 +52,6 @@ export function TaskCalendar(props: TaskViewProps) {
           spans,
           tasks: groups.flatMap((group) => group.tasks),
           colorOf: (task) => colorOf(task, source, context.taskFields(task)),
-          marksOf: (task) => marksOf(task, source, context.taskFields(task)),
           drag,
           canAdd,
           addingOn,

@@ -53,7 +53,7 @@ describe("typing @", () => {
     const box = panel.getByRole("textbox", { name: "Comment" });
     write(box, "First @oil");
     const task = await screen.findByRole("option", { name: /Oil the wheel/ });
-    expect(task.textContent).toContain("DEV-2 · Hampter cage");
+    expect(task.textContent).toContain("DEV-2 - Hampter cage");
     expect(screen.queryByRole("option", { name: /my own door/ })).toBeNull();
     key(box, "Enter");
     expect(box.textContent).toBe("First DEV-2 ");

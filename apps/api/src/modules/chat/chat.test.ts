@@ -275,7 +275,7 @@ describe("notifications", () => {
     expect(world.emails).toEqual([]);
     await world.sendMail(new Date(Date.now() + 16 * 60 * 1000));
     expect(world.emails).toHaveLength(1);
-    expect(world.emails[0]).toMatchObject({ subject: "Jane Doe · Jane Doe wrote" });
+    expect(world.emails[0]).toMatchObject({ subject: "Jane Doe - Jane Doe wrote" });
     expect(world.emails[0]?.text).toContain("Are you there?");
     expect(world.emails[0]?.text).toContain(`/chat/${id}?message=${message}`);
   });

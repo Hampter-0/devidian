@@ -30,7 +30,7 @@ export function PanelHeader({ task, page, showsTitle, onAddSubtask, onClose }: P
     dialogs.show("share", task);
   }
   return (
-    <div className="flex shrink-0 items-center gap-0.5 border-b border-border px-5 py-3 print:hidden">
+    <div className="@container flex shrink-0 items-center gap-0.5 border-b border-border px-4 py-3 print:hidden">
       {!showsTitle && task.type === "approval" && <ApprovalButtons task={task} />}
       {showsTitle && (
         <div className="flex min-w-0 items-center gap-2">
@@ -47,24 +47,26 @@ export function PanelHeader({ task, page, showsTitle, onAddSubtask, onClose }: P
       {!showsTitle && task.type !== "approval" && (
         <MarkCompleteButton completed={task.completed} onToggle={() => void actions.toggle(task)} />
       )}
-      <span className="mr-2 ml-auto hidden pl-2 text-xs whitespace-nowrap text-text-muted tabular-nums sm:block">
+      <span className="mr-2 ml-auto hidden min-w-0 truncate pl-2 text-xs text-text-muted tabular-nums sm:block">
         {!showsTitle && shownRef(task)}
       </span>
       <MembersCard task={task} />
       <Button
         variant="secondary"
         size="sm"
-        className="mr-1 ml-auto px-2.5 sm:ml-0"
+        className="mr-1 ml-auto shrink-0 px-2.5 sm:ml-0"
         aria-label="Share"
+        title="Share"
         onClick={share}
       >
         <UserPlus />
-        <span className="hidden sm:inline">Share</span>
+        <span className="hidden @2xl:inline">Share</span>
       </Button>
-      <LikeButton task={task} className="h-9 min-w-9" />
+      <LikeButton task={task} className="h-8 min-w-8" />
       <Button
         variant="ghost"
         size="icon"
+        className="size-8"
         aria-label="Copy task link"
         title="Copy task link"
         onClick={() => void navigator.clipboard.writeText(urlOf(task))}
@@ -77,7 +79,7 @@ export function PanelHeader({ task, page, showsTitle, onAddSubtask, onClose }: P
           params={{ ref }}
           aria-label="Full screen"
           title="Full screen"
-          className="hidden size-9 items-center justify-center rounded-lg text-text-muted hover:bg-panel-raised hover:text-text sm:inline-flex"
+          className="hidden size-8 shrink-0 items-center justify-center rounded-lg text-text-muted hover:bg-panel-raised hover:text-text sm:inline-flex"
         >
           <Maximize2 className="size-4" />
         </Link>
@@ -86,12 +88,25 @@ export function PanelHeader({ task, page, showsTitle, onAddSubtask, onClose }: P
         align="end"
         items={panelMenu(task, context, { onAddSubtask, onAddFiles: files.pick })}
         trigger={
-          <Button variant="ghost" size="icon" aria-label="More actions" title="More actions">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-8"
+            aria-label="More actions"
+            title="More actions"
+          >
             <MoreHorizontal />
           </Button>
         }
       />
-      <Button variant="ghost" size="icon" aria-label="Close details" onClick={onClose}>
+      <Button
+        variant="ghost"
+        size="icon"
+        className="size-8"
+        aria-label="Close details"
+        title="Close"
+        onClick={onClose}
+      >
         <X />
       </Button>
     </div>

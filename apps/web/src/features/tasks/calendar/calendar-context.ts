@@ -1,6 +1,5 @@
 import type { Task } from "@devidian/shared";
 import { createContext, useContext } from "react";
-import type { Mark } from "./task-color.js";
 import type { CalendarDrag } from "./use-calendar-drag.js";
 
 export interface CalendarContextValue {
@@ -10,7 +9,6 @@ export interface CalendarContextValue {
   spans: boolean;
   tasks: Task[];
   colorOf: (task: Task) => string | undefined;
-  marksOf: (task: Task) => Mark[];
   drag: CalendarDrag;
   canAdd: boolean;
   // The day a new task is being typed on.

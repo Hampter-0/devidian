@@ -4,6 +4,10 @@ import { useState, type SubmitEvent } from "react";
 import { Alert } from "../../../components/ui/Alert.js";
 import { Button } from "../../../components/ui/Button.js";
 import { Dialog } from "../../../components/ui/Dialog.js";
+import {
+  useDialogControls,
+  type DialogControls,
+} from "../../../components/ui/use-dialog-controls.js";
 import { formValues } from "../../../lib/form.js";
 import { todayIsoDate } from "../../../lib/iso-date.js";
 import { createProject } from "../projects.api.js";
@@ -21,13 +25,12 @@ interface NewProjectDialogProps {
   // The template to start with.
   templateId?: string;
   // When something else than its own button opens it.
-  controls?: { open: boolean; onOpenChange: (open: boolean) => void };
+  controls?: DialogControls;
 }
 
 export function NewProjectDialog(props: NewProjectDialogProps) {
   const { teams, people, templateId = "", controls } = props;
-  const [ownOpen, setOwnOpen] = useState(false);
-  const { open, onOpenChange } = controls ?? { open: ownOpen, onOpenChange: setOwnOpen };
+  const { open, onOpenChange } = useDialogControls(controls);
   const templates = useTemplates(open);
   const [chosen, setChosen] = useState(templateId);
   const template = templates.find(({ id }) => id === chosen);

@@ -98,7 +98,7 @@ describe("the templates", () => {
     const template = fakeTemplate("Website", { variables: ["client", "phase"] });
     const api = installFakeApi({ templates: [template] });
     const router = await openTemplates();
-    expect(screen.getByText("2 sections · 1 task")).toBeDefined();
+    expect(screen.getByText("2 sections - 1 task")).toBeDefined();
     fireEvent.click(screen.getByRole("button", { name: "Use Website" }));
     await screen.findByLabelText("client");
     type("Project name", "Hampter cage");

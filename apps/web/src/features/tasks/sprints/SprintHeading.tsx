@@ -38,7 +38,7 @@ export function sizeLabel({ tasks, points }: Totals) {
   if (points === 0) {
     return count;
   }
-  return `${count} · ${estimateLabel(points)}`;
+  return `${count} - ${estimateLabel(points)}`;
 }
 
 // A sprint's name, days and size, with the button for its next step.
