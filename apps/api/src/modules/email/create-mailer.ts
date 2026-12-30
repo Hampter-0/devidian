@@ -13,6 +13,10 @@ export function senderAddress(env: Env) {
   return /<([^>]+)>/.exec(from)?.[1] ?? from;
 }
 
+// In development emails without a server end up in the log.
+export const sendsEmail = (env: Pick<Env, "SMTP_HOST" | "NODE_ENV">) =>
+  env.SMTP_HOST !== undefined || env.NODE_ENV !== "production";
+
 export function createMailer(env: Env, logger: Logger): Mailer {
   if (!env.SMTP_HOST) {
     return createLogMailer(logger, env.NODE_ENV !== "production");

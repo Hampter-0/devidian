@@ -12,6 +12,7 @@ import type { FastifyInstance } from "fastify";
 import { WebSocketServer, type WebSocket } from "ws";
 import type { Auth } from "../auth/auth.js";
 import { toFetchHeaders } from "../auth/fetch-headers.js";
+import { needsTwoFactor } from "../auth/require-role.js";
 import type { LiveAccess } from "./live-access.js";
 import type { LiveConnection, LiveHub } from "./live-hub.js";
 import type { LiveTexts } from "./live-texts.js";
@@ -47,7 +48,7 @@ export function registerLiveSocket(app: FastifyInstance, parts: LiveSocketParts)
 
   async function viewerOf(request: IncomingMessage) {
     const session = await auth.api.getSession({ headers: toFetchHeaders(request.headers) });
-    if (!session) {
+    if (!session || (await needsTwoFactor(auth, session.user))) {
       return undefined;
     }
     const { id, name, image, role } = session.user;

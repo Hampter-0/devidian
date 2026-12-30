@@ -827,3 +827,12 @@ export {
   type Registration,
   type UpdateRegistrationInput,
 } from "./registration.js";
+export {
+  TWO_FACTOR_NEEDED,
+  twoFactorPolicySchema,
+  twoFactorStatusSchema,
+  updateTwoFactorPolicySchema,
+  type TwoFactorPolicy,
+  type TwoFactorStatus,
+  type UpdateTwoFactorPolicyInput,
+} from "./two-factor.js";

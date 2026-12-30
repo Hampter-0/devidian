@@ -1,4 +1,4 @@
-import type { Role, SessionUser } from "@devidian/shared";
+import { TWO_FACTOR_NEEDED, type Role, type SessionUser } from "@devidian/shared";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import type { Auth } from "./auth.js";
 import { toFetchHeaders } from "./fetch-headers.js";
@@ -15,7 +15,23 @@ export function setSignedIn(request: FastifyRequest, who: SignedIn) {
   signedIn.set(request, who);
 }
 
-export function requireRole(auth: Auth, roles: readonly Role[]) {
+export async function needsTwoFactor(
+  auth: Auth,
+  user: { id: string; twoFactorEnabled?: boolean | null },
+) {
+  return !user.twoFactorEnabled && (await auth.requiresTwoFactorOf(user.id));
+}
+
+interface RequireRoleOptions {
+  // For what someone needs before they have two-step verification.
+  settingUp?: boolean;
+}
+
+export function requireRole(
+  auth: Auth,
+  roles: readonly Role[],
+  { settingUp = false }: RequireRoleOptions = {},
+) {
   async function whoAsks(request: FastifyRequest): Promise<SignedIn | undefined> {
     const known = signedIn.get(request);
     if (known) {
@@ -40,6 +56,11 @@ export function requireRole(auth: Auth, roles: readonly Role[]) {
     }
     if (!roles.includes(who.user.role)) {
       return reply.code(403).send({ message: "You don't have permission to do this" });
+    }
+    if (!settingUp && (await needsTwoFactor(auth, who.user))) {
+      return reply
+        .code(403)
+        .send({ message: "Set up two-step verification first", code: TWO_FACTOR_NEEDED });
     }
     signedIn.set(request, who);
   };

@@ -15,6 +15,7 @@ import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as SetUpTwoFactorRouteImport } from './routes/set-up-two-factor'
 import { Route as SetupRouteImport } from './routes/setup'
 import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
@@ -94,6 +95,11 @@ const RegisterRoute = RegisterRouteImport.update({
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SetUpTwoFactorRoute = SetUpTwoFactorRouteImport.update({
+  id: '/set-up-two-factor',
+  path: '/set-up-two-factor',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SetupRoute = SetupRouteImport.update({
@@ -361,6 +367,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/set-up-two-factor': typeof SetUpTwoFactorRoute
   '/setup': typeof SetupRoute
   '/unsubscribe': typeof UnsubscribeRoute
   '/chat': typeof AppChatRouteWithChildren
@@ -418,6 +425,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/set-up-two-factor': typeof SetUpTwoFactorRoute
   '/setup': typeof SetupRoute
   '/unsubscribe': typeof UnsubscribeRoute
   '/join/$token': typeof JoinTokenRoute
@@ -472,6 +480,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/set-up-two-factor': typeof SetUpTwoFactorRoute
   '/setup': typeof SetupRoute
   '/unsubscribe': typeof UnsubscribeRoute
   '/_app/chat': typeof AppChatRouteWithChildren
@@ -533,6 +542,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/register'
     | '/reset-password'
+    | '/set-up-two-factor'
     | '/setup'
     | '/unsubscribe'
     | '/chat'
@@ -590,6 +600,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/register'
     | '/reset-password'
+    | '/set-up-two-factor'
     | '/setup'
     | '/unsubscribe'
     | '/join/$token'
@@ -643,6 +654,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/register'
     | '/reset-password'
+    | '/set-up-two-factor'
     | '/setup'
     | '/unsubscribe'
     | '/_app/chat'
@@ -703,6 +715,7 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   RegisterRoute: typeof RegisterRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  SetUpTwoFactorRoute: typeof SetUpTwoFactorRoute
   SetupRoute: typeof SetupRoute
   UnsubscribeRoute: typeof UnsubscribeRoute
   JoinTokenRoute: typeof JoinTokenRoute
@@ -750,6 +763,13 @@ declare module '@tanstack/react-router' {
       path: '/reset-password'
       fullPath: '/reset-password'
       preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/set-up-two-factor': {
+      id: '/set-up-two-factor'
+      path: '/set-up-two-factor'
+      fullPath: '/set-up-two-factor'
+      preLoaderRoute: typeof SetUpTwoFactorRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/setup': {
@@ -1283,6 +1303,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   RegisterRoute: RegisterRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  SetUpTwoFactorRoute: SetUpTwoFactorRoute,
   SetupRoute: SetupRoute,
   UnsubscribeRoute: UnsubscribeRoute,
   JoinTokenRoute: JoinTokenRoute,

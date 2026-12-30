@@ -85,6 +85,8 @@ People join when an admin invites or adds them. To let them create an account th
 
 Everyone can add passkeys under **Settings > Account** to sign in with a fingerprint, face, PIN or security key. Passkeys belong to the domain in `APP_URL`: after moving Devidian to another domain, people sign in with their password once and add new ones. Browsers only offer passkeys over `https://`, or on `localhost`.
 
+To make everyone use two-step verification, turn that on under **Settings > Members**. People who sign in with a password then set up an authenticator app or email codes before they can go on. Accounts that only sign in with GitHub are left alone, as GitHub has its own.
+
 ### Your own name, colours and domain
 
 Under **Settings > Workspace** an admin sets the name, logo, icon and accent colour. They show in the app, on the sign-in page, in the browser tab, in emails and in the app people install on their phone or computer. Phones and computers may keep the old name and icon until someone installs it again.

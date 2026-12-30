@@ -1,4 +1,4 @@
-import { LIVE_HEADER } from "@devidian/shared";
+import { LIVE_HEADER, TWO_FACTOR_NEEDED } from "@devidian/shared";
 import { liveId } from "./live/live-connection.js";
 
 export class ApiError extends Error {
@@ -59,6 +59,9 @@ export async function apiFetch(path: string, method = "GET", body?: unknown) {
   const response = await fetch(path, init);
   if (!response.ok) {
     const { message, code } = await errorBody(response);
+    if (code === TWO_FACTOR_NEEDED) {
+      window.dispatchEvent(new Event(TWO_FACTOR_NEEDED));
+    }
     throw new ApiError(
       response.status,
       message ?? `Request failed with status ${String(response.status)}`,

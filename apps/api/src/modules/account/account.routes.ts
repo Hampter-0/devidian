@@ -19,7 +19,12 @@ export function registerAccountRoutes(
 ) {
   const signedIn = { preHandler: requireRole(auth, ["owner", "admin", "member", "guest"]) };
 
-  app.post("/api/account/first-password", signedIn, async (request, reply) => {
+  // They choose a password first, and set up two-step verification after that.
+  const starting = {
+    preHandler: requireRole(auth, ["owner", "admin", "member", "guest"], { settingUp: true }),
+  };
+
+  app.post("/api/account/first-password", starting, async (request, reply) => {
     const body = resetPasswordSchema.safeParse(request.body);
     if (!body.success) {
       return reply.code(400).send({ message: z.prettifyError(body.error) });
@@ -75,10 +80,6 @@ export function registerAccountRoutes(
     }
     return reply.code(204).send();
   });
-
-  app.get("/api/account/two-factor", signedIn, async (request) => ({
-    authenticator: await account.hasAuthenticator(signedInUser(request).id),
-  }));
 
   app.post("/api/account/email", signedIn, async (request, reply) => {
     const body = changeEmailSchema.safeParse(request.body);

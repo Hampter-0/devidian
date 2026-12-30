@@ -8,7 +8,7 @@ import { PasskeysSettings } from "../../../features/account/components/PasskeysS
 import { listPasskeys } from "../../../features/account/passkeys.api.js";
 import { ProfileSettings } from "../../../features/account/components/ProfileSettings.js";
 import { TwoFactorSettings } from "../../../features/account/components/TwoFactorSettings.js";
-import { getTwoFactorStatus } from "../../../features/account/two-factor.api.js";
+import { getTwoFactorStatus } from "../../../lib/two-factor.api.js";
 import { getServerConfig } from "../../../lib/server-config.api.js";
 import { CodeAccounts } from "../../../features/code/CodeAccounts.js";
 import { listCodeAccounts } from "../../../components/ui/code/code-accounts.api.js";
@@ -62,7 +62,7 @@ function AccountSettings() {
       <PasskeysSettings passkeys={passkeys} />
       <TwoFactorSettings
         enabled={user.twoFactorEnabled}
-        authenticator={twoFactor.authenticator}
+        status={twoFactor}
         hasPassword={hasPassword}
         workspaceName={workspace.name}
       />

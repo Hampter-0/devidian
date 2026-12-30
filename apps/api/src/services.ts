@@ -16,7 +16,7 @@ import {
 } from "./modules/attachments/attachments.service.js";
 import { createAuth, type Auth } from "./modules/auth/auth.js";
 import { createAuthEmails } from "./modules/email/auth-emails.js";
-import { createMailer, senderAddress } from "./modules/email/create-mailer.js";
+import { createMailer, senderAddress, sendsEmail } from "./modules/email/create-mailer.js";
 import type { Mailer } from "./modules/email/mailer.js";
 import { emailBrand } from "./modules/email/email-brand.js";
 import { inviteEmail } from "./modules/email/templates/invite.js";
@@ -213,6 +213,11 @@ import {
   createWorkspaceService,
   type WorkspaceService,
 } from "./modules/workspace/workspace.service.js";
+import { createTwoFactorRepository } from "./modules/two-factor/two-factor.repository.js";
+import {
+  createTwoFactorService,
+  type TwoFactorService,
+} from "./modules/two-factor/two-factor.service.js";
 
 export interface Services
   extends NotificationServices, ChatServices, WebhookServices, RepositoryServices {
@@ -225,6 +230,7 @@ export interface Services
   invites: InvitesService;
   registration: RegistrationService;
   account: AccountService;
+  twoFactor: TwoFactorService;
   apiTokens: ApiTokensService;
   teams: TeamsService;
   projects: ProjectsService;
@@ -653,6 +659,7 @@ export function createServices(
     sessions: createSessionsService(auth, createSessionsRepository(db)),
     invites,
     registration,
+    twoFactor: createTwoFactorService(createTwoFactorRepository(db), sendsEmail(env)),
     apiTokens: createApiTokensService({
       tokens: createApiTokensRepository(db),
       sendCreated: authEmails.sendApiTokenCreated,

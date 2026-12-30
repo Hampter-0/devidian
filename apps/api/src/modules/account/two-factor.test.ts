@@ -85,14 +85,14 @@ describe("two-step verification", () => {
 
     expect(totpURI).toMatch(/^otpauth:\/\/totp\//);
     expect(backupCodes).toHaveLength(10);
-    expect((await status()).json()).toEqual({ authenticator: false });
+    expect((await status()).json()).toMatchObject({ authenticator: false });
     expect((await startSignIn()).body.twoFactorRedirect).toBeUndefined();
 
     keepNewSession(
       await post("/api/auth/two-factor/verify-totp", jane.cookie, { code: currentTotp(totpURI) }),
     );
 
-    expect((await status()).json()).toEqual({ authenticator: true });
+    expect((await status()).json()).toMatchObject({ authenticator: true });
     expect((await startSignIn()).body).toEqual({
       twoFactorRedirect: true,
       twoFactorMethods: ["totp", "otp"],

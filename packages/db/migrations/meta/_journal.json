@@ -365,6 +365,13 @@
       "when": 1798586600640,
       "tag": "0051_white_label",
       "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1798627804484,
+      "tag": "0052_require_two_factor",
+      "breakpoints": true
     }
   ]
 }

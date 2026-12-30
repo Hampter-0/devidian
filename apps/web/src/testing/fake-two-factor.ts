@@ -1,3 +1,5 @@
+import type { TwoFactorPolicy } from "@devidian/shared";
+
 export const testTotpCode = "123456";
 export const testBackupCodes = ["abcde-12345", "fghij-67890"];
 
@@ -8,10 +10,17 @@ export interface FakeTwoFactorState {
   signedIn: boolean;
   twoFactorEnabled: boolean;
   authenticator: boolean;
+  emailCodes: boolean;
+  twoFactorPolicy: TwoFactorPolicy;
 }
 
 export function fakeTwoFactorState() {
-  return { twoFactorEnabled: false, authenticator: false };
+  return {
+    twoFactorEnabled: false,
+    authenticator: false,
+    emailCodes: true,
+    twoFactorPolicy: { required: false, missing: [] },
+  };
 }
 
 const invalid = (code: string, status: number) =>
@@ -62,10 +71,26 @@ function disable(state: FakeTwoFactorState, body: unknown) {
   return Response.json({ status: true });
 }
 
+function changePolicy(state: FakeTwoFactorState, body: unknown) {
+  const { required } = body as { required: boolean };
+  if (required && !state.twoFactorEnabled) {
+    return invalid("Set up two-step verification for your own account first", 409);
+  }
+  state.twoFactorPolicy.required = required;
+  return Response.json(state.twoFactorPolicy);
+}
+
 export function twoFactorResponse(state: FakeTwoFactorState, route: string, body: unknown) {
   const code = (body as { code?: string } | undefined)?.code;
   if (route === "GET /api/account/two-factor") {
-    return Response.json({ authenticator: state.authenticator });
+    const { authenticator, emailCodes, twoFactorPolicy } = state;
+    return Response.json({ authenticator, emailCodes, required: twoFactorPolicy.required });
+  }
+  if (route === "PUT /api/two-factor-policy") {
+    return changePolicy(state, body);
+  }
+  if (route === "GET /api/two-factor-policy") {
+    return Response.json(state.twoFactorPolicy);
   }
   if (
     route === "POST /api/auth/two-factor/verify-totp" ||

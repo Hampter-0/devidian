@@ -2,7 +2,8 @@ import type { SessionUser } from "@devidian/shared";
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { useCallback, useMemo, useState } from "react";
 import { isAdmin } from "../features/auth/roles.js";
-import { getSessionUser } from "../features/auth/session.api.js";
+import { getSessionUser, needsTwoFactor } from "../features/auth/session.api.js";
+import { useTwoFactorNeeded } from "../features/auth/use-two-factor-needed.js";
 import { UserMenu } from "../features/auth/components/UserMenu.js";
 import { useMessagePerson } from "../features/chat/use-message-person.js";
 import { useRoomUpdates, useUnreadMessages } from "../features/chat/rooms.js";
@@ -48,6 +49,9 @@ export const Route = createFileRoute("/_app")({
     if (user.mustChangePassword) {
       throw redirect({ to: "/choose-password" });
     }
+    if (await needsTwoFactor(user)) {
+      throw redirect({ to: "/set-up-two-factor", search: { redirect: location.href } });
+    }
     return { user };
   },
   loader: ({ context }) => loadSidebar(context.user),
@@ -58,6 +62,7 @@ function AppLayout() {
   const { user, workspace } = Route.useRouteContext();
   const { projects, teams, members } = Route.useLoaderData();
   useLive();
+  useTwoFactorNeeded();
   useUnreadUpdates();
   useReportTimezone(user);
   usePushMessages(user.id);

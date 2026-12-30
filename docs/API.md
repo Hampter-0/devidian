@@ -7,6 +7,7 @@ A token sees and changes what you can see and change, never more:
 - It reaches projects, tasks, notes, views and decisions, and can look up members and teams.
 - It never reaches your account, chats, inbox or other tokens, nor members, invites, backups, webhooks and settings of the workspace. It can't change who has access to a project or note.
 - A token that only reads can't change anything.
+- When your workspace requires two-step verification, your tokens wait until you have set it up.
 
 Whoever has your token can do all of this, so keep it to yourself. It keeps working when you change your password; delete it when you don't trust it anymore.
 

@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { installFakeApi, renderApp, slow } from "../../testing/fake-api.js";
 
@@ -47,14 +47,14 @@ describe("the registration settings", () => {
     const api = installFakeApi();
     renderApp("/settings/members");
 
-    fireEvent.click(
-      await screen.findByLabelText("People can create an account themselves", {}, slow),
-    );
+    const open = await screen.findByLabelText("People can create an account themselves", {}, slow);
+    const save = within(open.closest("form") ?? document.body).getByRole("button");
+    fireEvent.click(open);
     write("Only with these email domains", "example");
-    press("Save");
+    fireEvent.click(save);
     expect(screen.getByText("Enter domains like example.com")).toBeDefined();
     write("Only with these email domains", "@example.com, Example.org");
-    press("Save");
+    fireEvent.click(save);
 
     await waitFor(() => {
       expect(api.registration).toEqual({ open: true, domains: ["example.com", "example.org"] });
