@@ -16,9 +16,18 @@ export const LIVE_PLACES_MAX = 20;
 export const LIVE_MESSAGE_MAX = 8 * 1024 * 1024;
 
 // Where someone's pointer is, in the measure of the board; null when it left. On a task it is a
-// part of its width and height, as everyone's screen has it somewhere else.
+// part of its width and height, as everyone's screen has it somewhere else. Between tasks it
+// belongs to the nearest one, and is outside of it.
 export const livePointerSchema = z
-  .object({ x: z.number(), y: z.number(), task: z.uuid().optional() })
+  .object({
+    x: z.number(),
+    y: z.number(),
+    task: z.uuid().optional(),
+    // Which one, when the page shows the task more than once.
+    copy: z.number().int().nonnegative().optional(),
+    // The page it is on, such as "board".
+    view: z.string().max(40).optional(),
+  })
   .nullable();
 
 export const liveMessageSchema = z.discriminatedUnion("type", [

@@ -34,3 +34,6 @@ window.matchMedia = (media) =>
     removeListener: () => undefined,
   });
 Element.prototype.setPointerCapture = () => undefined;
+
+// Nothing has a place on the page here.
+document.elementFromPoint = () => null;
