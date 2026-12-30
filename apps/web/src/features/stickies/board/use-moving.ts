@@ -1,8 +1,13 @@
-import type { StickyBoard, StickyNoteChange, StickySection } from "@devidian/shared";
+import {
+  isInSection,
+  type StickyBoard,
+  type StickyNoteChange,
+  type StickySection,
+} from "@devidian/shared";
 import type { NodeChangeset } from "@xyflow/react";
 import { useState } from "react";
 import type { BoardNode, Moving } from "./board-nodes.js";
-import { isInside, topOf, type Place } from "./note-places.js";
+import { topOf, type Place } from "./note-places.js";
 import type { BoardState } from "./use-board.js";
 
 // Every note that moves along when these things move to a new place.
@@ -13,7 +18,7 @@ function movedAlong(board: StickyBoard, places: Map<string, Place>): Moving {
     if (!to) {
       continue;
     }
-    const along = board.notes.filter((note) => !places.has(note.id) && isInside(note, section));
+    const along = board.notes.filter((note) => !places.has(note.id) && isInSection(note, section));
     for (const { id, x, y } of along) {
       moving[id] = { x: x + to.x - section.x, y: y + to.y - section.y };
     }

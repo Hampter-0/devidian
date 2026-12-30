@@ -1,4 +1,4 @@
-import { DEFAULT_STICKY_COLORS, type StickyBoard } from "@devidian/shared";
+import { DEFAULT_STICKY_COLORS, isInSection, type StickyBoard } from "@devidian/shared";
 import { describe, expect, it } from "vitest";
 import {
   fakeStickyBoard,
@@ -6,7 +6,7 @@ import {
   fakeStickySection,
 } from "../../../testing/fake-stickies.js";
 import { inverseOf, withChanges, type BoardChanges } from "./board-changes.js";
-import { freePlace, isInside, textSize, tiltOf } from "./note-places.js";
+import { freePlace, textSize, tiltOf } from "./note-places.js";
 
 const jane = { id: "user-1", name: "Jane Doe", image: null };
 const wheel = fakeStickyNote("Wheel");
@@ -43,8 +43,8 @@ describe("changes to a sticky board", () => {
 
 describe("where notes are", () => {
   it("counts a note as inside a section by its middle", () => {
-    expect(isInside({ x: -80, y: 10 }, section)).toBe(true);
-    expect(isInside({ x: -100, y: 10 }, section)).toBe(false);
+    expect(isInSection({ x: -80, y: 10 }, section)).toBe(true);
+    expect(isInSection({ x: -100, y: 10 }, section)).toBe(false);
   });
 
   it("doesn't put a new note right on top of another", () => {

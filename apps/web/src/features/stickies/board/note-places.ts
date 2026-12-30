@@ -1,21 +1,10 @@
-import { STICKY_SIZE, type StickyNote, type StickySection } from "@devidian/shared";
+import type { StickyNote } from "@devidian/shared";
 
 const GAP = 24;
 
 export interface Place {
   x: number;
   y: number;
-}
-
-// A note is in the section its middle lies on.
-export function isInside({ x, y }: Place, section: Omit<StickySection, "name" | "actions">) {
-  const middle = { x: x + STICKY_SIZE / 2, y: y + STICKY_SIZE / 2 };
-  return (
-    middle.x >= section.x &&
-    middle.x <= section.x + section.width &&
-    middle.y >= section.y &&
-    middle.y <= section.y + section.height
-  );
 }
 
 export function topOf(notes: StickyNote[]) {

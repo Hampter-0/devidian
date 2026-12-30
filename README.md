@@ -381,18 +381,22 @@ Devidian is an [MCP](https://modelcontextprotocol.io) server at `<APP_URL>/api/m
 
 The names in that file differ a little per assistant. Assistants that can only sign in through OAuth, such as most that run on a website, can't connect yet.
 
-| Tool                                    | What it does                                                         |
-| --------------------------------------- | -------------------------------------------------------------------- |
-| `list_projects`, `get_project`          | Projects, and the sections, sprints, labels, fields and people there |
-| `list_tasks`, `my_tasks`, `get_task`    | Tasks, with filters, comments and subtasks                           |
-| `create_task`, `update_task`            | Make, change, complete and reopen tasks                              |
-| `set_task_field`, `comment_on_task`     | Custom fields and comments                                           |
-| `list_vaults`, `list_notes`, `get_note` | Notes                                                                |
-| `create_note`, `update_note`            | Make, rename and change notes                                        |
-| `draw_diagram`                          | Draw a diagram on the canvas of a note, or change one                |
-| `search`                                | Tasks, notes and files by their words                                |
+| Tool                                      | What it does                                                         |
+| ----------------------------------------- | -------------------------------------------------------------------- |
+| `list_projects`, `get_project`            | Projects, and the sections, sprints, labels, fields and people there |
+| `list_tasks`, `my_tasks`, `get_task`      | Tasks, with filters, comments and subtasks                           |
+| `create_task`, `update_task`              | Make, change, complete and reopen tasks                              |
+| `set_task_field`, `comment_on_task`       | Custom fields and comments                                           |
+| `list_vaults`, `list_notes`, `get_note`   | Notes                                                                |
+| `create_note`, `update_note`              | Make, rename and change notes                                        |
+| `draw_diagram`                            | Draw a diagram on the canvas of a note, or change one                |
+| `list_sticky_boards`, `get_sticky_board`  | Boards with sticky notes, by section                                 |
+| `create_sticky_board`, `add_sticky_notes` | Make a board, and put notes on it                                    |
+| `update_sticky_note`                      | Change the text or colour of a note, or move it                      |
+| `make_tasks_from_stickies`                | Make tasks from sticky notes                                         |
+| `search`                                  | Tasks, notes and files by their words                                |
 
-While an assistant works, everyone who has the project or note open sees its logo at the top, and its pointer on the task or drawing it is busy with. What it changes shows up right away. Click its logo to go along with it, from task to note to drawing, until you click somewhere yourself. When your own assistant draws on a note you have open, the note shows its canvas by itself.
+While an assistant works, everyone who has the project, note or board open sees its logo at the top, and its pointer on the task, drawing or sticky note it is busy with. What it changes shows up right away. Click its logo to go along with it, from task to note to board, until you click somewhere yourself. When your own assistant draws on a note you have open, the note shows its canvas by itself.
 
 There is no tool that deletes something. Notes keep their older versions, so a change to one can be undone from its history.
 

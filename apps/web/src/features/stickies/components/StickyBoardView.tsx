@@ -1,4 +1,4 @@
-import type { Person, StickyBoard } from "@devidian/shared";
+import { isInSection, type Person, type StickyBoard } from "@devidian/shared";
 import {
   Background,
   ReactFlow,
@@ -14,10 +14,10 @@ import { showProblem } from "../../../components/ui/toasts.js";
 import { BoardContext, type BoardContextValue } from "../board/board-context.js";
 import { handleBoardKey } from "../board/board-keys.js";
 import { nodesOf, type BoardNode } from "../board/board-nodes.js";
-import { isInside } from "../board/note-places.js";
 import { useBoard } from "../board/use-board.js";
 import { useBoardActions } from "../board/use-board-actions.js";
 import { useBoardCamera } from "../board/use-board-camera.js";
+import { useWatchedSticky } from "../board/use-watched-sticky.js";
 import { useMoving } from "../board/use-moving.js";
 import { useTypists } from "../../../lib/live/use-typists.js";
 import type { SprintPlaces } from "../sprint-places.js";
@@ -51,7 +51,7 @@ function Board({ projectKey, initial, me, sprints, noteId }: StickyBoardViewProp
   const root = useRef<HTMLDivElement>(null);
   const dragged = useRef<string>(undefined);
   const flow = useReactFlow<BoardNode>();
-  const view = useBoardCamera(flow);
+  const view = useBoardCamera(flow, root);
   const state = useBoard(projectKey, initial, me);
   const moving = useMoving(state);
   const place = `board:${projectKey}:${initial.id}`;
@@ -67,11 +67,12 @@ function Board({ projectKey, initial, me, sprints, noteId }: StickyBoardViewProp
         board,
         moving: moving.moving,
         selected: moving.selected,
-        notesIn: (section) => board.notes.filter((note) => isInside(note, section)),
+        notesIn: (section) => board.notes.filter((note) => isInSection(note, section)),
       }),
     [board, moving.moving, moving.selected],
   );
 
+  useWatchedSticky(place, board.notes, view.show);
   const typing = useTypists(place, editing);
 
   const context: BoardContextValue = {

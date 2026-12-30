@@ -1,4 +1,4 @@
-import type { LiveVisitor } from "@devidian/shared";
+import type { AssistantWork, LiveVisitor } from "@devidian/shared";
 
 // An assistant asks one thing at a time and thinks in between.
 const STAYS = 30_000;
@@ -8,13 +8,22 @@ interface AtWork {
   timer: ReturnType<typeof setTimeout>;
 }
 
-// Without new work it stays where it was, and only looking at a note again changes nothing either.
+// Whether it only looks again at the note or board it was on.
+function looksAgain(work: AssistantWork, last: AssistantWork | undefined) {
+  if (last && "note" in work && "note" in last) {
+    return !work.view && last.note === work.note;
+  }
+  if (last && "board" in work && "board" in last) {
+    return !work.sticky && last.board === work.board;
+  }
+  return false;
+}
+
+// Without new work it stays where it was, and looking again changes nothing either.
 function placed(assistant: LiveVisitor, before: LiveVisitor | undefined): LiveVisitor {
   const { work, at } = assistant;
   const last = before?.work;
-  const looks = work && "note" in work && !work.view;
-  const isSame = looks && last && "note" in last && last.note === work.note;
-  if (work && !isSame) {
+  if (work && !looksAgain(work, last)) {
     return { ...assistant, at, work };
   }
   return { ...assistant, at: before?.at, work: last };

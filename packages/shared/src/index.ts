@@ -573,6 +573,7 @@ export {
   STICKY_COLORS_MAX,
   STICKY_NAME_MAX,
   STICKY_SIZE,
+  isInSection,
   STICKY_TEXT_MAX,
   changeStickyBoardSchema,
   createStickyBoardSchema,

@@ -3,6 +3,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { installFakeApi, renderApp, slow, testUser } from "../../testing/fake-api.js";
 import { installFakeLive } from "../../testing/fake-live.js";
 import { fakeProject } from "../../testing/fake-projects.js";
+import { fakeStickyBoard, fakeStickyNote } from "../../testing/fake-stickies.js";
 import { fakeTask } from "../../testing/fake-tasks.js";
 
 afterEach(() => {
@@ -182,6 +183,25 @@ it("shows on which part of an opened task someone is", async () => {
   });
   expect(mark?.style.transform).toBe("translate(150px, 60px)");
   vi.restoreAllMocks();
+});
+
+it("goes along with an assistant to a sticky board", async () => {
+  const live = installFakeLive();
+  const note = fakeStickyNote("Hay");
+  const board = fakeStickyBoard("Ideas", { notes: [note] });
+  installFakeApi({
+    projects: [fakeProject("Devidian", "DEV", { memberIds: [testUser.id] })],
+    stickyBoards: [board],
+  });
+  renderApp("/projects/DEV/list");
+  await screen.findByRole("link", { name: "Sticky notes" }, slow);
+  live.say({ type: "ready", id: "mine" });
+  const assistant = { name: "Cursor", logo: "cursor" };
+  const work = { board: board.id, sticky: note.id };
+  const visitors = [{ id: "assistant:1", person: john, assistant, work }];
+  live.say({ type: "visitors", place: "project:DEV", visitors });
+  fireEvent.click(await screen.findByRole("button", { name: /^Follow Cursor/ }));
+  expect(await screen.findByRole("article", { name: "Hay" }, slow)).toBeDefined();
 });
 
 it("goes along with an assistant after a click on it, until you do something yourself", async () => {

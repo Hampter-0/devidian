@@ -49,3 +49,17 @@ test("is on what it drew last, and nowhere in a list of everything", () => {
   ]);
   expect(workPlaces("/api/my-tasks?filter=incomplete", [])).toEqual([]);
 });
+
+test("is on the sticky note it added last", () => {
+  const color = { id: "yellow", color: "#ffe27a", name: "" };
+  const note = { id, text: "Hay", color: color.id, x: 100, y: 200, z: 1, author: null, task: null };
+  const url = `/api/projects/dev/stickies/boards/${id}`;
+  const board = { id, notes: [note] };
+  const work = { board: id, sticky: id };
+  expect(workPlaces(`${url}/changes`, board, { notes: [{ id, text: "Hay" }] })).toEqual([
+    { place: `board:DEV:${id}`, at: { x: 190, y: 320 }, work },
+    { place: "project:DEV", work },
+  ]);
+  const looks = { board: id };
+  expect(workPlaces(url, board).map((place) => place.work)).toEqual([looks, looks]);
+});

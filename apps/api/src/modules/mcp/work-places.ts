@@ -1,5 +1,6 @@
 import { canvasSchema, taskSchema, type AssistantWork, type LivePointer } from "@devidian/shared";
 import { z } from "zod";
+import { boardWork } from "./board-work.js";
 
 interface WorkPlace {
   place: string;
@@ -85,6 +86,15 @@ export function createWorkPlaces() {
     const project = PROJECT.exec(path)?.[1];
     if (onNotes?.work && "note" in onNotes.work) {
       places.push({ place: `note:${onNotes.work.note}`, ...onNotes });
+    }
+    const onBoard = boardWork(path, answer, sent);
+    if (project && onBoard) {
+      const { board, at, work } = onBoard;
+      const key = project.toUpperCase();
+      return [
+        { place: `board:${key}:${board}`, at, work },
+        { place: `project:${key}`, work },
+      ];
     }
     if (project) {
       const task = taskAnswerSchema.safeParse(answer).data;
