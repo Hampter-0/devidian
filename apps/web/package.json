@@ -39,7 +39,7 @@
     "elkjs": "^0.12.2",
     "emojibase-data": "^18.0.0",
     "fflate": "^0.8.4",
-    "html-to-image": "^2.3.3",
+    "html-to-image": "^2.3.49",
     "lowlight": "^3.3.0",
     "lucide-react": "^1.96.0",
     "numfmt": "^4.2.0",
