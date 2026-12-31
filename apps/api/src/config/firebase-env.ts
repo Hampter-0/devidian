@@ -62,6 +62,7 @@ export const firebaseConfigSchema = jsonFile.pipe(
       const apiKey = app?.api_key[0]?.current_key;
       if (!app || !apiKey) {
         context.addIssue(`has no Android app with the package name ${ANDROID_PACKAGE}`);
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-never -- how Zod ends a failed transform
         return z.NEVER;
       }
       return {

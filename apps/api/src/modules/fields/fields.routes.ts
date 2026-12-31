@@ -9,7 +9,7 @@ import { z } from "zod";
 import type { Auth } from "../auth/auth.js";
 import { requireRole, signedInUser } from "../auth/require-role.js";
 import type { FieldValuesService } from "./field-values.service.js";
-import type { FieldResult, FieldsService } from "./fields.service.js";
+import type { FieldsService } from "./fields.service.js";
 
 interface ProjectParams {
   Params: { key: string };
@@ -75,7 +75,7 @@ export function registerFieldsRoutes(
     if (!fieldId.safeParse(id).success) {
       return reply.code(404).send(NOT_FOUND);
     }
-    const added: FieldResult = await fields.add(signedInUser(request), key, id);
+    const added = await fields.add(signedInUser(request), key, id);
     return sendResult(reply, added, NOT_FOUND);
   });
 

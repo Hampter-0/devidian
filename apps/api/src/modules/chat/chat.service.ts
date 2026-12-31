@@ -14,7 +14,7 @@ import type { StoredFiles } from "../../uploads/stored-files.js";
 import type { LiveHub } from "../live/live-hub.js";
 import type { PollsRepository } from "../polls/polls.repository.js";
 import type { StoredMessage } from "./chat-message-rows.js";
-import type { ChatMessagesRepository, MessagePlace } from "./chat-messages.repository.js";
+import type { ChatMessagesRepository } from "./chat-messages.repository.js";
 import type { ChatNotices } from "./chat-notices.js";
 import type { ChatRooms, Room } from "./chat-rooms.js";
 import type { ChatRoomsRepository } from "./chat-rooms.repository.js";
@@ -114,7 +114,7 @@ export function createChatService(parts: ChatParts): ChatService {
 
   // A reply to a reply joins the same thread.
   async function threadOf(roomId: string, parentId: string): Promise<string | undefined> {
-    const parent: MessagePlace | undefined = await messages.find(parentId);
+    const parent = await messages.find(parentId);
     if (parent) {
       if (parent.roomId !== roomId) {
         return undefined;
