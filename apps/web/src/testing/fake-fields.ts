@@ -52,7 +52,7 @@ function numberTasks(state: FakeFieldsState, projectKey: string, field: FakeFiel
 function create(state: FakeFieldsState, projectKey: string, body: unknown) {
   const input = body as Field & { options?: { id?: string; name: string; color: string }[] };
   const field = fakeField(projectKey, input.name, input.type, {
-    description: input.description ?? null,
+    description: input.description,
     config: input.config,
     options: withOptionIds(input.options),
     inLibrary: input.inLibrary,
