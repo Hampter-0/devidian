@@ -1,5 +1,31 @@
 # Changelog
 
+## [0.5.0](https://github.com/Hampter-0/devidian/compare/v0.4.0...v0.5.0) (2026-12-31)
+
+
+### Features
+
+* give emails a calmer look with a dark mode ([#123](https://github.com/Hampter-0/devidian/issues/123)) ([bd9fe9a](https://github.com/Hampter-0/devidian/commit/bd9fe9a29bebb7dadbe57770e1dd2632b4a457e0))
+* go along with an assistant and see its changes live ([#118](https://github.com/Hampter-0/devidian/issues/118)) ([ff9adbd](https://github.com/Hampter-0/devidian/commit/ff9adbde02ebd3ae7c28f9fcab8ebda271859977))
+* let assistants work on sticky boards ([#122](https://github.com/Hampter-0/devidian/issues/122)) ([79bd259](https://github.com/Hampter-0/devidian/commit/79bd2590c2b47fee5b4809749bd531c12850cb6b))
+* let the owner and admins delete messages of others ([#121](https://github.com/Hampter-0/devidian/issues/121)) ([e3779b7](https://github.com/Hampter-0/devidian/commit/e3779b771442a828d195b9dab94ad2fcd3eb0116))
+* say when a project has no tasks and put the docs in the readme ([#115](https://github.com/Hampter-0/devidian/issues/115)) ([1ae1f07](https://github.com/Hampter-0/devidian/commit/1ae1f07e846d4d70ebb062fb77c99002da3af810))
+* share invite links with more people and mention everyone in a chat ([#128](https://github.com/Hampter-0/devidian/issues/128)) ([cf7e47c](https://github.com/Hampter-0/devidian/commit/cf7e47c31418c40a068ad6e51ecebb9be16f1370))
+* show pointers in an opened task and over menus ([#120](https://github.com/Hampter-0/devidian/issues/120)) ([995d201](https://github.com/Hampter-0/devidian/commit/995d201caeb79a98bd2820b7d4d091ffbd769a0f))
+* show the pointers of people and assistants on tasks ([#117](https://github.com/Hampter-0/devidian/issues/117)) ([ea129eb](https://github.com/Hampter-0/devidian/commit/ea129ebe1718e7d72a403d1b0821fe6a17fa480c))
+
+
+### Bug fixes
+
+* give the timeline the whole width on phones ([#127](https://github.com/Hampter-0/devidian/issues/127)) ([2e0b078](https://github.com/Hampter-0/devidian/commit/2e0b0784c672d99c6c9daccf37a61afa89553a36))
+* let the pointers of others move smoothly between tasks ([#119](https://github.com/Hampter-0/devidian/issues/119)) ([aeb5c77](https://github.com/Hampter-0/devidian/commit/aeb5c77f2f280c01174215d6314ee8b7f5e27aa5))
+* show the chat of a new project right away ([#129](https://github.com/Hampter-0/devidian/issues/129)) ([bb0ce81](https://github.com/Hampter-0/devidian/commit/bb0ce813f640f411f121e1e02ad7571bfaa35f25))
+
+
+### Performance
+
+* stay quick in large projects ([#125](https://github.com/Hampter-0/devidian/issues/125)) ([3acdde2](https://github.com/Hampter-0/devidian/commit/3acdde26ae89e71d98018209d5dceb10a31558ba))
+
 ## [0.4.0](https://github.com/Hampter-0/devidian/compare/v0.3.0...v0.4.0) (2026-12-30)
 
 
