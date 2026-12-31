@@ -26,7 +26,9 @@ export function fakeMembersState(): FakeMembersState {
 }
 
 function createInvite(state: FakeMembersState, body: unknown) {
-  const { email, role, teamIds } = body as Pick<Invite, "role" | "teamIds"> & { email?: string };
+  const { email, role, teamIds, maxUses } = body as Pick<Invite, "role" | "teamIds" | "maxUses"> & {
+    email?: string;
+  };
   const invite: Invite = {
     id: `invite-${String(state.invites.length + 1)}`,
     email: email ?? null,
@@ -34,6 +36,8 @@ function createInvite(state: FakeMembersState, body: unknown) {
     invitedBy: "Jane Doe",
     selfRegistered: false,
     teamIds,
+    maxUses,
+    uses: 0,
     expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
   };
   state.invites.push(invite);

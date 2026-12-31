@@ -8,6 +8,8 @@ export interface ChatActions {
   room: ChatRoom;
   userId: string;
   people: Person[];
+  // Who a message can name: them, or everyone at once.
+  nameable: Person[];
   react: (message: ChatMessage, emoji: string, on: boolean) => void;
   edit: (message: ChatMessage, written: WrittenMessage) => Promise<boolean>;
   askDelete: (message: ChatMessage) => void;

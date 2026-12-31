@@ -1,5 +1,5 @@
-import type { ChatMessage, ChatRoom, Project } from "@devidian/shared";
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { EVERYONE, type ChatMessage, type ChatRoom, type Project } from "@devidian/shared";
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { Alert } from "../../../components/ui/Alert.js";
 import { FileViewer } from "../../../components/ui/files/FileViewer.js";
 import type { ViewerFile } from "../../../components/ui/files/viewer-file.js";
@@ -83,10 +83,12 @@ export function Conversation(props: ConversationProps) {
     return true;
   }
 
+  const nameable = useMemo(() => [...room.people, EVERYONE], [room.people]);
   const actions: ChatActions = {
     room,
     userId,
     people: room.people,
+    nameable,
     react: (message, emoji, on) => void save(() => reactTo(message.id, emoji, on)),
     edit: (message, written) => save(() => editMessage(message.id, written)),
     askDelete: setDeleting,

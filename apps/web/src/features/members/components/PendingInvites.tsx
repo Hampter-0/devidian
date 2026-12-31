@@ -22,6 +22,9 @@ function inviteDetails(invite: Invite, teams: Team[]) {
   if (teamNames.length > 0) {
     parts.push(teamNames.join(", "));
   }
+  if (invite.maxUses > 1) {
+    parts.push(`${String(invite.uses)} of ${String(invite.maxUses)} joined`);
+  }
   parts.push(`expires ${dateFormat.format(invite.expiresAt)}`);
   if (invite.selfRegistered) {
     parts.push("registered themselves");

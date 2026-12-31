@@ -80,6 +80,19 @@ async function openMenu(row: Awaited<ReturnType<typeof message>>, item: string) 
   fireEvent.click(await screen.findByRole("menuitem", { name: item }));
 }
 
+describe("naming everyone", () => {
+  it("is offered after the people and stands out in a message", async () => {
+    api.chatMessages.push(fakeMessage(channel, john, "Lunch @everyone"));
+    renderApp(`/chat/${channel.id}`);
+    await composer();
+    expect((await screen.findByText("@everyone", {}, slow)).dataset.mention).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: "Mention someone" }));
+    const names = within(await screen.findByRole("listbox", { name: "Mention" }));
+    const everyone = names.getAllByRole("option").at(-1);
+    expect(everyone?.textContent).toBe("everyoneAll in this chat");
+  });
+});
+
 describe("the chats", () => {
   it("lists them with what is unread, and opens one", async () => {
     renderApp("/chat");

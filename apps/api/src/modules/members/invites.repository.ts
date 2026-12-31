@@ -7,6 +7,7 @@ import {
   invitation,
   invitationTeam,
   isNull,
+  sql,
   user,
   type Database,
 } from "@devidian/db";
@@ -19,6 +20,8 @@ export interface InviteRow {
   invitedBy: string | null;
   selfRegistered: boolean;
   teamIds: string[];
+  maxUses: number;
+  uses: number;
   expiresAt: Date;
 }
 
@@ -28,6 +31,7 @@ export interface NewInvite {
   tokenHash: string;
   invitedById: string | null;
   selfRegistered?: boolean;
+  maxUses?: number;
   expiresAt: Date;
   teamIds: string[];
 }
@@ -51,6 +55,8 @@ const columns = {
   role: invitation.role,
   invitedBy: user.name,
   selfRegistered: invitation.selfRegistered,
+  maxUses: invitation.maxUses,
+  uses: invitation.uses,
   expiresAt: invitation.expiresAt,
 };
 
@@ -125,17 +131,23 @@ export function createInvitesRepository(db: Database): InvitesRepository {
       const [row] = await withTeams(await select().where(eq(invitation.tokenHash, tokenHash)));
       return row?.teamIds ?? [];
     },
-    // Marks the invite used before the account exists, so two people can't accept one link.
+    // Counts someone before their account exists, so no more people join than it is for.
     claim: async (id) => {
       const rows = await db
         .update(invitation)
-        .set({ acceptedAt: new Date() })
+        .set({
+          uses: sql`${invitation.uses} + 1`,
+          acceptedAt: sql`case when ${invitation.uses} + 1 >= ${invitation.maxUses} then now() end`,
+        })
         .where(and(eq(invitation.id, id), pending()))
         .returning({ id: invitation.id });
       return rows.length > 0;
     },
     release: async (id) => {
-      await db.update(invitation).set({ acceptedAt: null }).where(eq(invitation.id, id));
+      await db
+        .update(invitation)
+        .set({ uses: sql`${invitation.uses} - 1`, acceptedAt: null })
+        .where(eq(invitation.id, id));
     },
   };
 }

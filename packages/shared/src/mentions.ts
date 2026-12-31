@@ -1,5 +1,8 @@
 import type { Person } from "./people.js";
 
+// Stands for everyone in a chat among the people a message can name.
+export const EVERYONE: Person = { id: "everyone", name: "everyone", image: null };
+
 type Named = Pick<Person, "id" | "name">;
 
 function mentionPattern(people: Named[]) {

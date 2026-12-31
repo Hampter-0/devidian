@@ -17,7 +17,7 @@ interface RoomComposerProps {
 
 // Where you write to a chat or thread, with who else is writing there.
 export function RoomComposer({ threadId, onSend, onEditLast }: RoomComposerProps) {
-  const { room, people } = useChat();
+  const { room, nameable } = useChat();
   const place = threadId ?? room.id;
   const [initial] = useState(() => draftIn(place));
   const [text, setText] = useState(initial);
@@ -33,7 +33,7 @@ export function RoomComposer({ threadId, onSend, onEditLast }: RoomComposerProps
         roomId={room.id}
         label={label}
         placeholder={label}
-        people={people}
+        people={nameable}
         initial={initial}
         autoFocus
         onSave={onSend}

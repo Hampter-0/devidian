@@ -261,6 +261,25 @@ describe("notifications", () => {
     expect(await world.inbox(world.john)).toEqual([]);
   });
 
+  it("tells everyone at once, but not who muted the chat", async () => {
+    const { id } = await channel(world.jane);
+    const message = await say(world.jane, id, "Hi");
+    const url = `/api/chat/messages/${message}`;
+    await world.call(world.jane, "PATCH", url, { text: "Hi @everyone" });
+    await world.call(world.jane, "PATCH", url, { text: "Hello @everyone and @John Doe" });
+    expect(await kinds(world.john)).toEqual([
+      ["mentioned", "Hello @everyone and @John Doe", false],
+    ]);
+    expect(await world.inbox(world.jane)).toEqual([]);
+    expect(await world.inbox(jim)).toEqual([]);
+
+    await world.call(world.john, "PATCH", `/api/chat/rooms/${id}`, { muted: true });
+    await say(world.jane, id, "Lunch @everyone");
+    expect(await kinds(world.john)).toHaveLength(1);
+    await say(world.jane, id, "@everyone and @John Doe");
+    expect(await kinds(world.john)).toHaveLength(2);
+  });
+
   it("keeps one about a chat between people, gone once it is read", async () => {
     const id = await direct(world.jane, [world.john]);
     await say(world.jane, id, "Hi");

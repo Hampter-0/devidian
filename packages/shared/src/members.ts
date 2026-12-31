@@ -3,6 +3,8 @@ import { PASSWORD_MIN_LENGTH } from "./setup.js";
 import { teamIdsSchema } from "./teams.js";
 
 export const INVITE_TTL_DAYS = 7;
+export const INVITE_USES_MAX = 1000;
+const USES_ERROR = `Enter a number from 1 to ${String(INVITE_USES_MAX)}`;
 
 export const roleSchema = z.enum(["owner", "admin", "member", "guest"]);
 // The owner role comes from the setup wizard only; guests arrive with projects later.
@@ -45,6 +47,13 @@ export const createInviteSchema = z.object({
   ),
   role: assignableRoleSchema,
   teamIds: teamIdsSchema,
+  // How many people can join with the link. One with an email address is for that person only.
+  maxUses: z.coerce
+    .number(USES_ERROR)
+    .int(USES_ERROR)
+    .min(1, USES_ERROR)
+    .max(INVITE_USES_MAX, USES_ERROR)
+    .default(1),
 });
 
 export const inviteSchema = z.object({
@@ -55,6 +64,8 @@ export const inviteSchema = z.object({
   // They asked for it themselves, as registration is open.
   selfRegistered: z.boolean(),
   teamIds: z.array(z.string()),
+  maxUses: z.number(),
+  uses: z.number(),
   expiresAt: z.coerce.date(),
 });
 
