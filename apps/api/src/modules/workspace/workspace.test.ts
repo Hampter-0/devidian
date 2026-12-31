@@ -132,7 +132,8 @@ describe("workspace", () => {
 
     const { iconUrl } = uploaded.json<{ iconUrl: string }>();
     expect((await app.inject({ method: "GET", url: iconUrl })).statusCode).toBe(200);
-    expect((await emailBrand(services.workspace, testEnv)).logoUrl).toBe(testEnv.APP_URL + iconUrl);
+    const { logo } = await emailBrand(services.workspace, testEnv);
+    expect(logo).toEqual({ content: pngOf(512, 512), contentType: "image/png" });
   });
 
   it("rejects files that are not images, whatever their content type says", async () => {

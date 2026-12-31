@@ -1,5 +1,5 @@
 import type { Email } from "../mailer.js";
-import { heading, paragraph, renderLayout, type EmailBrand } from "./layout.js";
+import { heading, paragraph, createEmail, type EmailBrand } from "./layout.js";
 
 interface PasskeyEmail {
   brand: EmailBrand;
@@ -9,12 +9,13 @@ interface PasskeyEmail {
 
 function passkeyEmail({ brand, to, name }: PasskeyEmail, subject: string, texts: string[]): Email {
   const body = [heading(`Hi ${name},`), ...texts.map(paragraph)].join("\n");
-  return {
+  return createEmail({
+    brand,
     to,
     subject,
-    html: renderLayout(brand, subject, body),
+    body,
     text: `Hi ${name},\n\n${texts.join("\n")}\n`,
-  };
+  });
 }
 
 export const passkeyAddedEmail = (email: PasskeyEmail) =>

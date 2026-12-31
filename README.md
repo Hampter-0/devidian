@@ -178,7 +178,7 @@ Everyone can delete their own messages in a chat and comments on a task. The own
 
 ### Your own name, colours and domain
 
-Under **Settings > Workspace** an admin sets the name, logo, icon and accent colour. They show in the app, on the sign-in page, in the browser tab, in emails and in the app people install on their phone or computer. Phones and computers may keep the old name and icon until someone installs it again.
+Under **Settings > Workspace** an admin sets the name, logo, icon and accent colour. They show in the app, on the sign-in page, in the browser tab, in emails and in the app people install on their phone or computer. Mail apps can't show an SVG logo, so then emails have the icon. Phones and computers may keep the old name and icon until someone installs it again.
 
 The name people see as the sender of emails is the one in `MAIL_FROM`, such as `"Hampter Inc <noreply@example.com>"`.
 

@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { AddressInfo } from "node:net";
 import { LIVE_HEADER, liveEventSchema, type LiveEvent } from "@devidian/shared";
-import { afterAll, beforeAll, expect, test } from "vitest";
+import { afterAll, beforeAll, expect, test, vi } from "vitest";
 import { WebSocket } from "ws";
 import * as Y from "yjs";
 import { addUser } from "../../testing/members-fixture.js";
@@ -74,12 +74,15 @@ async function visit(user: User, places: string[]) {
     heard.push(liveEventSchema.parse(JSON.parse((data as Buffer).toString())));
   });
   await expect.poll(() => heard[0]?.type).toBe("ready");
-  const [ready] = heard;
+  const { id } = heard[0] as { id: string };
+  const watched = vi.spyOn(server.services.live.hub, "watch");
   socket.send(JSON.stringify({ type: "watch", places }));
+  // What changes before this goes unheard.
+  await expect.poll(() => watched.mock.calls.some(([page]) => page.id === id)).toBe(true);
   return {
     socket,
     heard,
-    id: (ready as { id: string }).id,
+    id,
     changes: () => heard.filter((event) => event.type === "changed"),
     visitors: (place: string) =>
       heard

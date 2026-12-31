@@ -14,7 +14,7 @@ const ICONS = ["/icon-192.png", "/apple-touch-icon.png", "/favicon.ico"];
 interface WebAppOptions {
   root: string;
   appUrl: string;
-  workspace: Pick<WorkspaceService, "get" | "readIcon">;
+  workspace: Pick<WorkspaceService, "get" | "readImage">;
 }
 
 function isApiRequest(url: string) {
@@ -60,7 +60,7 @@ export async function registerWebApp(
 
   for (const path of ICONS) {
     app.get(path, async (_request, reply) => {
-      const icon = await workspace.readIcon();
+      const icon = await workspace.readImage("icon");
       if (!icon) {
         return reply.sendFile(path.slice(1));
       }

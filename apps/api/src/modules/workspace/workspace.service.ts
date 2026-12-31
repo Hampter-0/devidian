@@ -14,8 +14,8 @@ export interface WorkspaceService {
   update: (changes: UpdateWorkspaceInput) => Promise<Workspace | undefined>;
   setImage: (kind: BrandImage, file: Buffer) => Promise<ImageResult>;
   removeImage: (kind: BrandImage) => Promise<void>;
-  // The icon as it was uploaded, when there is one.
-  readIcon: () => Promise<Buffer | undefined>;
+  // As it was uploaded, when there is one.
+  readImage: (kind: BrandImage) => Promise<Buffer | undefined>;
 }
 
 function urlOf(kind: BrandImage, row: WorkspaceRow) {
@@ -94,12 +94,12 @@ export function createWorkspaceService(
         await replace(kind, row, null);
       }
     },
-    readIcon: async () => {
-      const row = await repository.find();
-      if (!row?.icon) {
+    readImage: async (kind) => {
+      const file = (await repository.find())?.[kind];
+      if (!file) {
         return undefined;
       }
-      return storage.read(row.icon);
+      return storage.read(file);
     },
   };
 }

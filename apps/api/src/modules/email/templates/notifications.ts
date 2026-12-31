@@ -1,7 +1,15 @@
-import { DEFAULT_ACCENT } from "@devidian/shared";
 import type { Email } from "../mailer.js";
 import { escapeHtml } from "./escape.js";
-import { button, renderLayout, subcopy, type EmailBrand } from "./layout.js";
+import {
+  button,
+  createEmail,
+  lead,
+  link,
+  note,
+  QUIET_LINK,
+  title,
+  type EmailBrand,
+} from "./layout.js";
 
 export interface NotificationEntry {
   title: string;
@@ -24,28 +32,34 @@ interface NotificationsEmail {
   stopAllUrl: string;
 }
 
-const LINK = `color:${DEFAULT_ACCENT};text-decoration:none;`;
+const ROW = "padding:16px 0;border-bottom:1px solid #e2e8f0";
+const NAME = "color:#0f172a;text-decoration:none";
+const QUIET = "font-size:14px;line-height:1.5;color:#64748b";
 
-function link(label: string, url: string, style = LINK) {
-  return `<a href="${escapeHtml(url)}" style="${style}">${escapeHtml(label)}</a>`;
+function detailsHtml({ excerpt, tasks = [] }: NotificationEntry) {
+  const parts = tasks.map(
+    (task) =>
+      `<p style="margin:6px 0 0;${QUIET}">${link(task.title, task.url)} - ${escapeHtml(task.line)}</p>`,
+  );
+  if (excerpt) {
+    const text = `<p style="margin:0;font-size:15px;white-space:pre-line">${escapeHtml(excerpt)}</p>`;
+    parts.unshift(`<div class="panel"><div class="panel-content">${text}</div></div>`);
+  }
+  return parts.join("\n");
 }
 
-function entryHtml({ title, line, excerpt, tasks = [], url }: NotificationEntry) {
-  const parts = [
-    `<div style="font-size:16px;font-weight:600;line-height:1.4;">${link(title, url, "color:#3d4852;text-decoration:none;")}</div>`,
-    `<div style="color:#718096;font-size:14px;line-height:1.5;">${escapeHtml(line)}</div>`,
-  ];
-  if (excerpt) {
-    parts.push(
-      `<div style="margin-top:8px;padding:8px 12px;border-left:3px solid ${DEFAULT_ACCENT};background-color:#f7f7fa;color:#3d4852;font-size:14px;line-height:1.5;white-space:pre-line;">${escapeHtml(excerpt)}</div>`,
-    );
+function entryHtml(entry: NotificationEntry) {
+  const name = `<h2 style="margin:0 0 4px;font-size:16px;line-height:1.4;color:#0f172a">${link(entry.title, entry.url, NAME)}</h2>`;
+  const line = `<p style="margin:0;${QUIET}">${escapeHtml(entry.line)}</p>`;
+  return `<tr><td style="${ROW}">${name}${line}${detailsHtml(entry)}</td></tr>`;
+}
+
+function entriesHtml(entries: NotificationEntry[]) {
+  const [first] = entries;
+  if (first && entries.length === 1) {
+    return [title(first.title), lead(first.line), detailsHtml(first)].join("\n");
   }
-  for (const task of tasks) {
-    parts.push(
-      `<div style="margin-top:6px;color:#718096;font-size:14px;line-height:1.5;">${link(task.title, task.url)} - ${escapeHtml(task.line)}</div>`,
-    );
-  }
-  return `<tr><td style="padding:14px 0;border-bottom:1px solid #e8e5ef;">${parts.join("\n")}</td></tr>`;
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px">${entries.map(entryHtml).join("\n")}</table>`;
 }
 
 function entryText({ title, line, excerpt, tasks = [], url }: NotificationEntry) {
@@ -72,18 +86,19 @@ export function notificationsEmail(input: NotificationsEmail): Email {
   const links = [manage, stop ?? [], { label: "Stop all notification emails", url: stopAllUrl }];
   const footer = links.flat();
   const body = [
-    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${entries.map(entryHtml).join("\n")}</table>`,
+    entriesHtml(entries),
     button(open.label, open.url),
-    subcopy(footer.map(({ label, url }) => link(label, url)).join(" - ")),
+    note(footer.map(({ label, url }) => link(label, url, QUIET_LINK)).join(" - ")),
   ].join("\n");
 
-  return {
+  return createEmail({
+    brand,
     to,
     subject,
-    html: renderLayout(brand, subject, body),
+    body,
     text: [
       ...entries.map(entryText),
       footer.map(({ label, url }) => `${label}: ${url}`).join("\n"),
     ].join("\n\n"),
-  };
+  });
 }
