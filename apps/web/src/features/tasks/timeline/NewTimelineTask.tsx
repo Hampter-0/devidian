@@ -22,7 +22,7 @@ export function NewTimelineTask({ onAdd, onDone }: NewTimelineTaskProps) {
 
   return (
     <div className="flex" style={{ height: ROW_HEIGHT }}>
-      <div className={cn(NAMES, "w-72 pr-2 pl-4 md:w-64 md:pl-8")}>
+      <div className={cn(NAMES, "pr-2 pl-8")}>
         <input
           autoFocus
           aria-label="New task"

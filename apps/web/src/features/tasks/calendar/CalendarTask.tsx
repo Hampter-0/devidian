@@ -18,6 +18,8 @@ interface CalendarTaskProps {
   after?: boolean;
   // Points an end that goes on in another week.
   pointed?: boolean;
+  // Its title is next to it instead.
+  untitled?: boolean;
 }
 
 function look(color: string | undefined) {
@@ -35,7 +37,8 @@ function dayAt(event: DragEvent, days: string[]) {
 
 // A task on the calendar: a click opens it, dragging moves it and its ends stretch it.
 export function CalendarTask(props: CalendarTaskProps) {
-  const { task, days = [], before = false, after = false, pointed = false } = props;
+  const { task, days = [], before = false, after = false } = props;
+  const { pointed = false, untitled = false } = props;
   const context = useTaskListContext();
   const { drag, colorOf } = useCalendarContext();
   const { actions, selection, isOpen, onOpen } = context;
@@ -102,8 +105,8 @@ export function CalendarTask(props: CalendarTaskProps) {
             task.completed && "line-through",
           )}
         >
-          {task.dueTime && <span className="mr-1 opacity-75">{task.dueTime}</span>}
-          {task.title}
+          {task.dueTime && !untitled && <span className="mr-1 opacity-75">{task.dueTime}</span>}
+          {!untitled && task.title}
         </button>
         {days.length > 0 && !before && <StretchHandle task={task} side="start" />}
         {days.length > 0 && !after && <StretchHandle task={task} side="due" />}

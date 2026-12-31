@@ -1,6 +1,10 @@
+import type { Task } from "@devidian/shared";
 import { useMemo, useState } from "react";
 import { todayIsoDate } from "../../../lib/iso-date.js";
+import { cn } from "../../../lib/cn.js";
+import { useMedia } from "../../../lib/use-media.js";
 import { CalendarContext } from "../calendar/calendar-context.js";
+import { spanOf } from "../calendar/calendar-dates.js";
 import { colorOf, colorSource } from "../calendar/task-color.js";
 import { useCalendarDrag } from "../calendar/use-calendar-drag.js";
 import { GroupHeading } from "../components/GroupHeading.js";
@@ -37,7 +41,11 @@ export function TaskTimeline(props: TaskViewProps) {
   const today = todayIsoDate();
   const zoom = options.timelineZoom;
   const dayWidth = DAY_WIDTH[zoom];
-  const tasks = groups.flatMap((group) => group.tasks);
+  const named = !useMedia("(max-width: 767px)");
+  const all = groups.flatMap((group) => group.tasks);
+  // Without its name in front, a row without dates says nothing.
+  const showsIn = (task: Task) => named || spanOf(task) !== undefined;
+  const tasks = all.filter(showsIn);
   const range = daysToShow(tasks, today);
   const [from = today, until = today] = [range[0], range.at(-1)];
   // The same list as long as it covers the same days, so the header isn't drawn again every time.
@@ -52,7 +60,11 @@ export function TaskTimeline(props: TaskViewProps) {
   const source = colorSource(options.calendar.color, myTasks, viewFields);
 
   const shown = groups
-    .map(({ section, tasks: own }) => ({ id: section?.id ?? LOOSE_ID, section, tasks: own }))
+    .map(({ section, tasks: own }) => ({
+      id: section?.id ?? LOOSE_ID,
+      section,
+      tasks: own.filter(showsIn),
+    }))
     .filter((group) => group.section !== null || group.tasks.length > 0);
   const hasSections = shown.some(({ section }) => section !== null);
   const rows = rowPlaces(
@@ -60,6 +72,12 @@ export function TaskTimeline(props: TaskViewProps) {
     { adding, headings: hasSections },
   );
   const width = days.length * dayWidth;
+  const empty = tasks.length === 0 && !adding && (
+    <EmptyTimeline
+      filtered={view.tasks.length > 0 || props.settings.show !== "all"}
+      undated={all.length > 0}
+    />
+  );
 
   return (
     <TaskViewFrame view={view} fill className="-mt-4">
@@ -89,7 +107,8 @@ export function TaskTimeline(props: TaskViewProps) {
           }}
           onSettingsChange={props.onSettingsChange}
         />
-        <div className="relative flex min-h-0 flex-1 flex-col">
+        {!named && empty}
+        <div className="flex min-h-0 flex-1 flex-col">
           <div
             ref={box}
             onScroll={onScroll}
@@ -106,7 +125,7 @@ export function TaskTimeline(props: TaskViewProps) {
               <div className="relative flex flex-1 flex-col">
                 <div
                   aria-hidden
-                  className="pointer-events-none absolute inset-y-0 left-36 md:left-64"
+                  className="pointer-events-none absolute inset-y-0 left-0 md:left-64"
                   style={{ width, ...weekendStripes(dayWidth) }}
                 >
                   <div
@@ -126,7 +145,12 @@ export function TaskTimeline(props: TaskViewProps) {
                   <section key={group.id} aria-label={group.section?.name ?? looseName}>
                     {hasSections && (
                       <div className="flex" style={{ height: HEADING_HEIGHT }}>
-                        <div className={NAMES}>
+                        <div
+                          className={cn(
+                            NAMES,
+                            "max-md:flex max-md:w-fit max-md:border-0 max-md:bg-transparent",
+                          )}
+                        >
                           <GroupHeading
                             narrow
                             title={group.section?.name ?? looseName}
@@ -140,15 +164,20 @@ export function TaskTimeline(props: TaskViewProps) {
                       </div>
                     )}
                     {!folding.isFolded(group.id) && (
-                      <TimelineRows tasks={group.tasks} days={days} dayWidth={dayWidth} />
+                      <TimelineRows
+                        tasks={group.tasks}
+                        days={days}
+                        dayWidth={dayWidth}
+                        named={named}
+                      />
                     )}
                   </section>
                 ))}
                 <div className="flex min-h-10 flex-1">
-                  <div className={NAMES} />
+                  <div className={cn(NAMES, "items-start")}>{named && empty}</div>
                 </div>
                 <div
-                  className="pointer-events-none absolute inset-y-0 left-36 md:left-64"
+                  className="pointer-events-none absolute inset-y-0 left-0 md:left-64"
                   style={{ width }}
                 >
                   <DependencyLines rows={rows} days={days} dayWidth={dayWidth} />
@@ -156,9 +185,6 @@ export function TaskTimeline(props: TaskViewProps) {
               </div>
             </div>
           </div>
-          {tasks.length === 0 && !adding && (
-            <EmptyTimeline hasTasks={view.tasks.length > 0 || props.settings.show !== "all"} />
-          )}
         </div>
       </CalendarContext.Provider>
     </TaskViewFrame>

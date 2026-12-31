@@ -82,11 +82,49 @@ describe("the timeline", () => {
     expect(screen.queryByText("Buy a new wheel")).toBeNull();
   });
 
-  it("says so when there are no tasks, outside the part that scrolls", async () => {
+  it("says at the left, under the names, that there are no tasks", async () => {
     installFakeApi({ projects: [project], members: [jane] });
     renderApp("/projects/DEV/timeline");
     const text = await screen.findByText("No tasks yet", {}, slow);
-    expect(screen.getByRole("region", { name: "Timeline" }).contains(text)).toBe(false);
+    expect(text.closest(".sticky")?.className).toContain("left-0");
+  });
+
+  describe("on a phone", () => {
+    beforeEach(() => {
+      vi.stubGlobal("matchMedia", (query: string) =>
+        Object.assign(new EventTarget(), { matches: query.includes("max-width: 767px") }),
+      );
+    });
+
+    it("has titles next to the bars and only tasks with dates", async () => {
+      const { api } = setUp();
+      await screen.findByRole("region", { name: "Timeline" }, slow);
+      expect(within(track("DEV-1")).getByText("Buy hay")).toBeDefined();
+      expect(document.querySelector('[data-track="DEV-3"]')).toBeNull();
+      const short = api.tasks[1];
+      cleanup();
+      installFakeApi({
+        projects: [project],
+        members: [jane],
+        tasks: [{ ...fakeTask("DEV", 2, "Feed"), ...short, startDate: null }],
+      });
+      renderApp("/projects/DEV/timeline");
+      await screen.findByRole("region", { name: "Timeline" }, slow);
+      const bar = within(track("DEV-2")).getByRole("button", { name: "Open DEV-2" });
+      expect(bar.textContent).toBe("");
+      expect(within(track("DEV-2")).getByText("Feed the hampter")).toBeDefined();
+    });
+
+    it("says above the days that nothing is planned", async () => {
+      installFakeApi({
+        projects: [project],
+        members: [jane],
+        tasks: [fakeTask("DEV", 1, "Buy hay")],
+      });
+      renderApp("/projects/DEV/timeline");
+      const text = await screen.findByText("Nothing planned", {}, slow);
+      expect(screen.getByRole("region", { name: "Timeline" }).contains(text)).toBe(false);
+    });
   });
 
   it("marks a task that starts before it can", async () => {
