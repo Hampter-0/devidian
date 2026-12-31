@@ -35,7 +35,7 @@ export function InsertMenu({ place, onPick, onDrag, onClose }: InsertMenuProps) 
   const searching = query.trim() !== "";
   const top = !searching && !open;
 
-  let items: InsertItem[] = SINGLES;
+  let items = SINGLES;
   if (open) {
     items = firstItems(open.items);
   }
