@@ -4,7 +4,7 @@ import { Calendar } from "../../../components/ui/Calendar.js";
 import type { TaskGroup } from "../task-order.js";
 import { useTaskListContext } from "../task-list-context.js";
 import { useCalendarContext } from "./calendar-context.js";
-import { CalendarTask } from "./CalendarTask.js";
+import { UndatedSection } from "./UndatedSection.js";
 
 interface UndatedPanelProps {
   // The tasks without a date, in their sections.
@@ -39,12 +39,11 @@ export function UndatedPanel({ groups, onGoTo, onClose }: UndatedPanelProps) {
       <Calendar value={null} today={today} onSelect={onGoTo} />
       {count === 0 && <p className="text-sm text-text-muted">Every task has a date.</p>}
       {shown.map(({ section, tasks }) => (
-        <section key={section?.id ?? "loose"} className="space-y-2">
-          <h3 className="text-xs font-semibold">{section?.name ?? looseName}</h3>
-          {tasks.map((task) => (
-            <CalendarTask key={task.id} task={task} />
-          ))}
-        </section>
+        <UndatedSection
+          key={section?.id ?? "loose"}
+          name={section?.name ?? looseName}
+          tasks={tasks}
+        />
       ))}
     </aside>
   );

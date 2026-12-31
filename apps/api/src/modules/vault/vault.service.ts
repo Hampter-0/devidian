@@ -123,7 +123,7 @@ export function createVaultService(parts: VaultParts): VaultService {
         return "not-found";
       }
       const { room, stored } = at;
-      const linking = (await notes.withLinks(room.vaultId)).filter(
+      const linking = (await notes.mayLinkTo(room.vaultId, stored.title)).filter(
         (other) =>
           other.id !== id &&
           room.levelOf(other) !== undefined &&

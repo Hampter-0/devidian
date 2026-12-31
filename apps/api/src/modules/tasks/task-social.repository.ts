@@ -2,7 +2,7 @@ import {
   and,
   desc,
   eq,
-  ilike,
+  contains,
   ne,
   or,
   task,
@@ -92,7 +92,7 @@ export function createTaskSocialRepository(db: Database): TaskSocialRepository {
         );
     },
     search: async (query, exceptId = NO_TASK) => {
-      const name = ilike(task.title, `%${query.replace(/[\\%_]/g, "\\$&")}%`);
+      const name = contains(task.title, query);
       const rows = await selectLinks(db)
         .where(and(name, ne(task.id, exceptId)))
         .orderBy(desc(task.updatedAt))

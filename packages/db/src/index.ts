@@ -6,8 +6,6 @@ export {
   exists,
   gt,
   gte,
-  ilike,
-  inArray,
   isNotNull,
   isNull,
   lt,
@@ -20,7 +18,10 @@ export {
   or,
   sql,
   type SQL,
+  type SQLWrapper,
 } from "drizzle-orm";
+export { contains } from "./contains.js";
+export { inArray } from "./in-list.js";
 export { union } from "drizzle-orm/pg-core";
 export { createDatabase } from "./client.js";
 export type { Database } from "./client.js";

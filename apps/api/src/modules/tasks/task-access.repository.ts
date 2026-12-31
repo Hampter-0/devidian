@@ -45,7 +45,7 @@ const place = {
 // A task opens for whoever sees one of its projects, for collaborators who were added, and for everyone when it
 // is public. Assignees need this only for a task without a project. Subtasks follow their task.
 export function createTaskAccessRepository(db: Database): TaskAccessRepository {
-  async function visibleRoots(userId: string, rootIds: string[]) {
+  async function openedAlone(userId: string, taskIds: string[]) {
     const direct = db
       .select({ id: projectMember.projectId })
       .from(projectMember)
@@ -75,7 +75,7 @@ export function createTaskAccessRepository(db: Database): TaskAccessRepository {
       .innerJoin(project, eq(project.id, task.projectId))
       .where(
         and(
-          inArray(task.id, rootIds),
+          inArray(task.id, taskIds),
           or(
             task.isPublic,
             inArray(task.projectId, direct),
@@ -99,10 +99,10 @@ export function createTaskAccessRepository(db: Database): TaskAccessRepository {
         .from(task)
         .where(inArray(task.id, taskIds));
       // A subtask can also be opened by itself, by someone it is assigned to.
-      const own = await visibleRoots(userId, taskIds);
-      const roots = await visibleRoots(userId, [...new Set(rows.map((row) => row.rootId))]);
+      const ids = new Set(rows.flatMap((row) => [row.id, row.rootId]));
+      const opens = await openedAlone(userId, [...ids]);
       return new Set(
-        rows.filter((row) => own.has(row.id) || roots.has(row.rootId)).map((r) => r.id),
+        rows.filter((row) => opens.has(row.id) || opens.has(row.rootId)).map((row) => row.id),
       );
     },
     byRef: async (key, number) => {

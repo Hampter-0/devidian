@@ -1,4 +1,14 @@
-import { and, eq, ilike, note, or, sql, user, type Database } from "@devidian/db";
+import {
+  and,
+  contains,
+  eq,
+  note,
+  or,
+  sql,
+  user,
+  type Database,
+  type SQLWrapper,
+} from "@devidian/db";
 import {
   canvasSchema,
   notePropertiesSchema,
@@ -40,6 +50,8 @@ export interface NotesRepository {
   save: (vaultId: string, id: string, input: SaveNoteInput, userId: string) => Promise<boolean>;
   remove: (vaultId: string, id: string) => Promise<boolean>;
   withLinks: (vaultId: string) => Promise<NoteText[]>;
+  // Those that may link to a note with this title: they have a link, and the title somewhere.
+  mayLinkTo: (vaultId: string, title: string) => Promise<NoteText[]>;
   search: (vaultId: string, words: string) => Promise<NoteText[]>;
 }
 
@@ -47,13 +59,13 @@ const entry = { id: note.id, title: note.title, folderId: note.folderId };
 const text = { ...entry, content: note.content };
 const byTitle = sql`lower(${note.title})`;
 
-function pattern(words: string) {
-  return `%${words.replace(/[\\%_]/g, "\\$&")}%`;
-}
+// Titles are written with a backslash before some characters.
+const unescaped = (written: SQLWrapper) => sql`replace(${written}, '\\', '')`;
 
 export function createNotesRepository(db: Database): NotesRepository {
   const inVault = (vaultId: string, id: string) => and(eq(note.vaultId, vaultId), eq(note.id, id));
-  const hasLinks = (vaultId: string) => and(eq(note.vaultId, vaultId), ilike(note.content, "%[%"));
+  const hasLinks = (vaultId: string) =>
+    and(eq(note.vaultId, vaultId), sql`strpos(${note.content}, '[') > 0`);
 
   return {
     list: (vaultId) =>
@@ -135,22 +147,28 @@ export function createNotesRepository(db: Database): NotesRepository {
       const removed = await db.delete(note).where(inVault(vaultId, id)).returning({ id: note.id });
       return removed.length > 0;
     },
+    mayLinkTo: (vaultId, title) =>
+      db
+        .select(text)
+        .from(note)
+        .where(
+          and(hasLinks(vaultId), contains(unescaped(note.content), title.replaceAll("\\", ""))),
+        )
+        .orderBy(byTitle),
     withLinks: (vaultId) => db.select(text).from(note).where(hasLinks(vaultId)).orderBy(byTitle),
     search: (vaultId, words) => {
-      const inTitle = ilike(note.title, pattern(words));
-      const inProperties = sql`jsonb_path_query_array(${note.properties}, '$[*].value')::text ilike ${pattern(words)}`;
+      const inTitle = contains(note.title, words);
+      const inProperties = contains(
+        sql`jsonb_path_query_array(${note.properties}, '$[*].value')::text`,
+        words,
+      );
       return db
         .select(text)
         .from(note)
         .where(
           and(
             eq(note.vaultId, vaultId),
-            or(
-              inTitle,
-              ilike(note.content, pattern(words)),
-              inProperties,
-              ilike(canvasText, pattern(words)),
-            ),
+            or(inTitle, contains(note.content, words), inProperties, contains(canvasText, words)),
           ),
         )
         .orderBy(sql`${inTitle} desc`, byTitle);

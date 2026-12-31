@@ -20,6 +20,20 @@ function assignees(state: FakeProjectsState, project: Project): Person[] {
     .map(({ id, name, image }) => ({ id, name, image }));
 }
 
+function partsResponse(state: FakeProjectsState) {
+  const open = state.projects.filter((project) => !project.archived);
+  const parts = open.map((project) => [
+    project.key,
+    {
+      labels: state.labels.filter(({ projectKey }) => projectKey === project.key),
+      peopleIds: assignees(state, project).map(({ id }) => id),
+      fields: state.fields.filter(({ projectKeys }) => projectKeys.includes(project.key)),
+    },
+  ]);
+  const people = open.flatMap((project) => assignees(state, project));
+  return Response.json({ people, projects: Object.fromEntries(parts) as unknown });
+}
+
 interface ProjectBody {
   name?: string;
   key?: string;
@@ -85,6 +99,9 @@ export function projectsResponse(
   method: string,
   body: unknown,
 ) {
+  if (url === "/api/project-parts") {
+    return partsResponse(state);
+  }
   if (!url.startsWith("/api/projects")) {
     return undefined;
   }

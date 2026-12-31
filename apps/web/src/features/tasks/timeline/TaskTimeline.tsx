@@ -13,7 +13,8 @@ import { EmptyTimeline } from "./EmptyTimeline.js";
 import { NewTimelineTask } from "./NewTimelineTask.js";
 import { DAY_WIDTH, daysToShow, HEADING_HEIGHT, rowPlaces } from "./timeline-days.js";
 import { TimelineHeader } from "./TimelineHeader.js";
-import { NAMES, TimelineRow } from "./TimelineRow.js";
+import { NAMES } from "./TimelineRow.js";
+import { TimelineRows } from "./TimelineRows.js";
 import { TimelineToolbar } from "./TimelineToolbar.js";
 import { useTimelineScroll } from "./use-timeline-scroll.js";
 
@@ -139,11 +140,7 @@ export function TaskTimeline(props: TaskViewProps) {
                       </div>
                     )}
                     {!folding.isFolded(group.id) && (
-                      <div role="list">
-                        {group.tasks.map((task) => (
-                          <TimelineRow key={task.id} task={task} days={days} dayWidth={dayWidth} />
-                        ))}
-                      </div>
+                      <TimelineRows tasks={group.tasks} days={days} dayWidth={dayWidth} />
                     )}
                   </section>
                 ))}

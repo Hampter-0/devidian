@@ -133,6 +133,11 @@ import {
   type StickiesService,
 } from "./modules/stickies/stickies.service.js";
 import { createProjectRolesRepository } from "./modules/project-roles/project-roles.repository.js";
+import { createProjectPartsRepository } from "./modules/project-parts/project-parts.repository.js";
+import {
+  createProjectPartsService,
+  type ProjectPartsService,
+} from "./modules/project-parts/project-parts.service.js";
 import {
   createProjectRolesService,
   type ProjectRolesService,
@@ -251,6 +256,7 @@ export interface Services
   stickies: StickiesService;
   views: ViewsService;
   projectRoles: ProjectRolesService;
+  projectParts: ProjectPartsService;
   meetings: MeetingsService;
   meetingInvites: MeetingInvitesService;
   calendarFeed: CalendarFeedService;
@@ -481,6 +487,7 @@ export function createServices(
       personal: myTasksRepository,
       present,
     }),
+    projectParts: createProjectPartsService(projectsRepository, createProjectPartsRepository(db)),
     projectRoles: createProjectRolesService(
       createProjectRolesRepository(db),
       projectsRepository,
