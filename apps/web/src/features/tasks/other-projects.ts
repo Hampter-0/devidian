@@ -1,8 +1,6 @@
-import type { Field, Label, Person } from "@devidian/shared";
-import { listFields } from "./fields/fields.api.js";
-import { listLabels } from "./labels.api.js";
+import { projectPartsSchema, type Field, type Label, type Person } from "@devidian/shared";
+import { apiFetch } from "../../lib/api.js";
 import type { ProjectInfo } from "./task-list-context.js";
-import { listAssignees } from "./tasks.api.js";
 
 // What a view knows of the projects besides its own, by project key.
 export interface OtherProjects {
@@ -12,9 +10,9 @@ export interface OtherProjects {
   fields: Record<string, Field[]>;
 }
 
-async function byKey<T>(keys: string[], load: (key: string) => Promise<T>) {
-  const values = await Promise.all(keys.map(load));
-  return Object.fromEntries(keys.map((key, index) => [key, values[index]])) as Record<string, T>;
+async function listProjectParts() {
+  const response = await apiFetch("/api/project-parts");
+  return projectPartsSchema.parse(await response.json());
 }
 
 // Every project you see, as a task of the view can be in any of them or be added to it.
@@ -22,15 +20,18 @@ export async function loadOtherProjects(
   visible: ProjectInfo[],
   ownKey: string,
 ): Promise<OtherProjects> {
-  const projects: Record<string, ProjectInfo> = {};
+  const others: OtherProjects = { projects: {}, labels: {}, people: {}, fields: {} };
   for (const { key, name, color, isPrivate } of visible) {
-    projects[key] = { key, name, color, isPrivate };
+    others.projects[key] = { key, name, color, isPrivate };
   }
-  const keys = Object.keys(projects).filter((key) => key !== ownKey);
-  const [labels, people, fields] = await Promise.all([
-    byKey<Label[]>(keys, listLabels),
-    byKey<Person[]>(keys, listAssignees),
-    byKey<Field[]>(keys, listFields),
-  ]);
-  return { projects, labels, people, fields };
+  const parts = await listProjectParts();
+  const everyone = new Map(parts.people.map((person) => [person.id, person]));
+  for (const [key, { labels, peopleIds, fields }] of Object.entries(parts.projects)) {
+    if (key !== ownKey) {
+      others.labels[key] = labels;
+      others.people[key] = peopleIds.flatMap((id) => everyone.get(id) ?? []);
+      others.fields[key] = fields;
+    }
+  }
+  return others;
 }

@@ -82,6 +82,7 @@ export function useTaskList(projectKey: string, initial: InitialData) {
   // With `alsoNew` it follows the server: tasks that left the view go and new ones come in.
   async function refresh(alsoNew = false) {
     const fresh = await (initial.reload ?? (() => listTasks(projectKey, "all")))();
+    const byId = new Map(fresh.map((task) => [task.id, task]));
     setTasks((current) => {
       if (alsoNew) {
         const known = new Set(current.map(({ id }) => id));
@@ -89,7 +90,7 @@ export function useTaskList(projectKey: string, initial: InitialData) {
           ({ id, completed }) => known.has(id) || (initial.show !== "completed" && !completed),
         );
       }
-      return current.map((item) => fresh.find((found) => found.id === item.id) ?? item);
+      return current.map((item) => byId.get(item.id) ?? item);
     });
   }
 

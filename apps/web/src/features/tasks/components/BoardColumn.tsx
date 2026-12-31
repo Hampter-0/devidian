@@ -1,5 +1,6 @@
 import { Plus } from "lucide-react";
 import { Fragment } from "react";
+import { useGradualList } from "../../../lib/use-gradual-list.js";
 import { LOOSE_ID } from "../folding.js";
 import { useTaskListContext } from "../task-list-context.js";
 import type { TaskGroup } from "../task-order.js";
@@ -28,6 +29,8 @@ export function BoardColumn(props: BoardColumnProps) {
   const sectionId = group.section?.id ?? null;
   const name = group.section?.name ?? looseName;
   const { spot } = drag;
+  // What is typed goes after the last card.
+  const { shown, more } = useGradualList(group.tasks, { all: adding });
 
   function lineAt(index: number) {
     if (spot?.kind !== "task" || spot.sectionId !== sectionId || spot.index !== index) {
@@ -60,12 +63,13 @@ export function BoardColumn(props: BoardColumnProps) {
       }}
       onDrop={drag.drop}
     >
-      {group.tasks.map((task, index) => (
+      {shown.map((task, index) => (
         <Fragment key={task.id}>
           {lineAt(index)}
           <TaskCard task={task} index={index} />
         </Fragment>
       ))}
+      {more}
       {lineAt(group.tasks.length)}
       {adding && (
         <AddTaskCard onAdd={(title) => actions.add(title, sectionId)} onDone={onAddDone} />

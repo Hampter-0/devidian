@@ -1,8 +1,10 @@
 import type { Task } from "@devidian/shared";
 import { Fragment, type DragEvent } from "react";
+import { useGradualList } from "../../../lib/use-gradual-list.js";
 import { useTaskListContext } from "../task-list-context.js";
 import { AddTaskRow } from "./AddTaskRow.js";
 import { DropLine } from "./DropLine.js";
+import { ROW_HEIGHT } from "./row-highlight.js";
 import { SubtaskRows } from "./SubtaskRows.js";
 import { TaskRow } from "./TaskRow.js";
 
@@ -37,6 +39,8 @@ export function TaskRows(props: TaskRowsProps) {
   } = props;
   const { drag } = useTaskListContext();
   const draggingTask = drag.dragging?.kind === "task" && !fixed;
+  // What is typed goes after the last row.
+  const { shown, more } = useGradualList(tasks, { itemHeight: ROW_HEIGHT, all: adding });
   const showsAdd = props.canAdd && !adding;
 
   function dropAt(index: number) {
@@ -62,7 +66,7 @@ export function TaskRows(props: TaskRowsProps) {
 
   return (
     <ul aria-label={label} className="mx-6 border-t border-border">
-      {tasks.map((task, index) => (
+      {shown.map((task, index) => (
         <Fragment key={task.id}>
           {lineAt(index)}
           <TaskRow task={task} index={index} />
@@ -77,6 +81,7 @@ export function TaskRows(props: TaskRowsProps) {
           {empty}
         </li>
       )}
+      {more}
       {lineAt(tasks.length)}
       {adding && <AddTaskRow onAdd={onAdd} onDone={onAddDone} />}
       {showsAdd && (

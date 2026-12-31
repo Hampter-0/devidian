@@ -89,6 +89,9 @@ server {
     listen 80;
     server_name app.example.com;
     client_max_body_size 100m;
+    gzip on;
+    gzip_proxied any;
+    gzip_types application/json application/javascript text/javascript text/css image/svg+xml;
 
     location / {
         proxy_pass http://127.0.0.1:3000;

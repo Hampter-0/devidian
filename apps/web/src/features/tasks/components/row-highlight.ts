@@ -1,5 +1,6 @@
 // Cells keep inside the row, or the name cell covers the line under it.
 export const ROW_SIZE = "h-9 grid-rows-[100%]";
+export const ROW_HEIGHT = 36;
 
 // A row's colour is solid and shared with its name cell, which slides over the other cells.
 export const ROW_HOVER =

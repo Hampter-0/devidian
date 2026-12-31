@@ -2,7 +2,7 @@ import {
   and,
   asc,
   eq,
-  ilike,
+  contains,
   inArray,
   project,
   sql,
@@ -36,12 +36,11 @@ function isUuid(id: string) {
   return z.uuid().safeParse(id).success;
 }
 
-// Case-insensitive search, with % and _ taken literally.
-function matches(column: Parameters<typeof ilike>[0], query: string | undefined) {
+function matches(column: Parameters<typeof contains>[0], query: string | undefined) {
   if (query === undefined) {
     return undefined;
   }
-  return ilike(column, `%${query.replace(/[\\%_]/g, "\\$&")}%`);
+  return contains(column, query);
 }
 
 async function tasks(db: Database, { query, ids, projectIds }: Scope): Promise<Referent[]> {

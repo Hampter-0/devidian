@@ -44,6 +44,7 @@ import { registerCommentsRoutes } from "./modules/tasks/comments.routes.js";
 import { registerTaskExtrasRoutes } from "./modules/tasks/task-extras.routes.js";
 import { registerTasksRoutes } from "./modules/tasks/tasks.routes.js";
 import { registerMyTasksRoutes } from "./modules/my-tasks/my-tasks.routes.js";
+import { registerProjectPartsRoutes } from "./modules/project-parts/project-parts.routes.js";
 import { registerProjectRolesRoutes } from "./modules/project-roles/project-roles.routes.js";
 import { registerViewsRoutes } from "./modules/views/views.routes.js";
 import { registerTeamsRoutes } from "./modules/teams/teams.routes.js";
@@ -113,6 +114,7 @@ export async function buildServer(
     appUrl: env.APP_URL,
     hub: services.live.hub,
   });
+  registerProjectPartsRoutes(app, services.projectParts, services.auth);
   registerProjectRolesRoutes(app, services.projectRoles, services.auth);
   registerProjectsRoutes(app, services.projects, services.auth);
   registerRegistrationRoutes(app, services.registration, services.auth);

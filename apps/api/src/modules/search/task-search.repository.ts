@@ -10,13 +10,13 @@ import {
   task,
   taskAttachment,
   taskStory,
-  ilike,
+  contains,
   type Database,
   type SQL,
 } from "@devidian/db";
 import type { TaskLink } from "@devidian/shared";
 import { linkColumns, toLink } from "../tasks/task-extras.js";
-import { hasAll, pattern, type Page } from "./matching.js";
+import { hasAll, type Page } from "./matching.js";
 
 export interface TaskMatch {
   link: TaskLink;
@@ -56,7 +56,7 @@ function isReference(words: string[]): SQL {
 const isComment = sql`${taskStory.taskId} = ${task.id} and ${taskStory.kind} = 'comment'`;
 
 function inComment(word: string) {
-  return sql`exists (select 1 from ${taskStory} where ${isComment} and ${ilike(taskStory.text, pattern(word))})`;
+  return sql`exists (select 1 from ${taskStory} where ${isComment} and ${contains(taskStory.text, word)})`;
 }
 
 export function createTaskSearchRepository(db: Database): TaskSearchRepository {
@@ -64,7 +64,7 @@ export function createTaskSearchRepository(db: Database): TaskSearchRepository {
     tasks: async (words, { limit, offset }) => {
       const reference = isReference(words);
       const inTitle = hasAll(words, [task.title]);
-      const anyWord = or(...words.map((word) => ilike(taskStory.text, pattern(word))));
+      const anyWord = or(...words.map((word) => contains(taskStory.text, word)));
       const rows = await db
         .select({
           link: linkColumns,

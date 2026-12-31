@@ -7,7 +7,7 @@ import {
   desc,
   eq,
   exists,
-  ilike,
+  contains,
   inArray,
   isNull,
   or,
@@ -164,20 +164,19 @@ export function createChatMessagesRepository(db: Database): ChatMessagesReposito
       if (roomIds.length === 0) {
         return [];
       }
-      const pattern = `%${text.replace(/[\\%_]/g, "\\$&")}%`;
       const inFiles = db
         .select({ one: sql`1` })
         .from(chatFile)
-        .where(and(eq(chatFile.messageId, chatMessage.id), ilike(chatFile.name, pattern)));
+        .where(and(eq(chatFile.messageId, chatMessage.id), contains(chatFile.name, text)));
       const inPoll = db
         .select({ one: sql`1` })
         .from(poll)
-        .where(and(eq(poll.chatMessageId, chatMessage.id), ilike(poll.question, pattern)));
+        .where(and(eq(poll.chatMessageId, chatMessage.id), contains(poll.question, text)));
       const rows = await select(
         and(
           inArray(chatMessage.roomId, roomIds),
           isNull(chatMessage.deletedAt),
-          or(ilike(chatMessage.text, pattern), exists(inFiles), exists(inPoll)),
+          or(contains(chatMessage.text, text), exists(inFiles), exists(inPoll)),
         ),
         newestFirst,
         limit,

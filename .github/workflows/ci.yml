@@ -72,3 +72,7 @@ jobs:
           curl -fsS http://127.0.0.1:3000/health
           curl -fsS http://127.0.0.1:3000/ | grep -q '<div id="root"'
           docker compose -f docker-compose.prod.yml exec -T devidian node --check restore.js
+          docker compose -f docker-compose.prod.yml down --volumes
+
+      - name: Update the last release to it and restore a backup
+        run: bash .github/scripts/check-update.sh devidian:ci

@@ -3,7 +3,7 @@ import {
   asc,
   customField,
   eq,
-  ilike,
+  contains,
   inArray,
   project,
   projectField,
@@ -105,12 +105,7 @@ export function createFieldsRepository(db: Database): FieldsRepository {
       const rows = await db
         .select(fieldColumns)
         .from(customField)
-        .where(
-          and(
-            eq(customField.inLibrary, true),
-            ilike(customField.name, `%${query.replace(/[\\%_]/g, "\\$&")}%`),
-          ),
-        )
+        .where(and(eq(customField.inLibrary, true), contains(customField.name, query)))
         .orderBy(asc(customField.name));
       return toFields(db, rows);
     },

@@ -122,6 +122,7 @@ export {
   type Label,
   type UpdateLabelInput,
 } from "./labels.js";
+export { projectPartsSchema, type ProjectParts } from "./project-parts.js";
 export { activeSessionSchema, type ActiveSession } from "./sessions.js";
 export {
   APPROVALS,
