@@ -171,7 +171,9 @@ Port 465 uses TLS from the start; other ports upgrade with STARTTLS when the ser
 
 ### Signing in
 
-People join when an admin invites or adds them. To let them create an account themselves, turn that on under **Settings > Members**, for everyone or only for the email domains you name. They get an email to confirm their address, so this needs a working `SMTP_HOST`.
+People join when an admin invites or adds them. An invite link can be for one person or for more, up to the number you choose. To let them create an account themselves, turn that on under **Settings > Members**, for everyone or only for the email domains you name. They get an email to confirm their address, so this needs a working `SMTP_HOST`.
+
+In a chat, `@everyone` tells all who can read along at once, except who muted that chat.
 
 Everyone can delete their own messages in a chat and comments on a task. The owner and admins can delete those of others too, in the chats and on the tasks they can see.
 

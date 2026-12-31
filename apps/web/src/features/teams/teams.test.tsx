@@ -73,7 +73,7 @@ describe("teams on invites", () => {
 
     await waitFor(() => {
       const request = api.requests.find((r) => r.url === "/api/invites" && r.method === "POST");
-      expect(request?.body).toEqual({ role: "member", teamIds: [backend.id] });
+      expect(request?.body).toEqual({ role: "member", teamIds: [backend.id], maxUses: 1 });
     });
   });
 });

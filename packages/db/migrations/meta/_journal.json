@@ -372,6 +372,13 @@
       "when": 1798627804484,
       "tag": "0052_require_two_factor",
       "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1798726520134,
+      "tag": "0053_invite_uses",
+      "breakpoints": true
     }
   ]
 }

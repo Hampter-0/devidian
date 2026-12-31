@@ -45,6 +45,14 @@ interface InvitesDependencies {
   sendInvite: (email: InviteEmail) => Promise<void>;
 }
 
+// One with an email address is for that person only.
+function usesFor(email: string | undefined, maxUses: number) {
+  if (email) {
+    return 1;
+  }
+  return maxUses;
+}
+
 export function createInvitesService(deps: InvitesDependencies): InvitesService {
   const { invites, members } = deps;
 
@@ -64,7 +72,7 @@ export function createInvitesService(deps: InvitesDependencies): InvitesService 
   return {
     listPending: () => invites.listPending(),
 
-    create: async (actor, { email, role, teamIds }) => {
+    create: async (actor, { email, role, teamIds, maxUses }) => {
       if (role === "admin" && actor.role !== "owner") {
         return "forbidden";
       }
@@ -80,6 +88,7 @@ export function createInvitesService(deps: InvitesDependencies): InvitesService 
         role,
         tokenHash: hashInviteToken(token),
         invitedById: actor.id,
+        maxUses: usesFor(email, maxUses),
         expiresAt: new Date(Date.now() + INVITE_TTL_DAYS * DAY_MS),
         teamIds: await deps.teams.existingIds(teamIds),
       });

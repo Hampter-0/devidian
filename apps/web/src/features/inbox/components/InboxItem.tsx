@@ -1,12 +1,13 @@
-import type {
-  InboxChat,
-  InboxDecision,
-  InboxMeeting,
-  InboxNotification,
-  InboxSprint,
-  InboxTask,
-  InboxVaultItem,
-  Person,
+import {
+  EVERYONE,
+  type InboxChat,
+  type InboxDecision,
+  type InboxMeeting,
+  type InboxNotification,
+  type InboxSprint,
+  type InboxTask,
+  type InboxVaultItem,
+  type Person,
 } from "@devidian/shared";
 import { Bell, Bookmark, CalendarCheck, Paperclip, Rocket } from "lucide-react";
 import { Avatar } from "../../../components/ui/Avatar.js";
@@ -91,6 +92,10 @@ export function InboxItem(props: InboxItemProps) {
   const compact = density === "compact";
   const { task, vaultItem, sprint, meeting, chat, decision } = item;
   const openable = (task ?? vaultItem ?? sprint ?? meeting ?? chat ?? decision) !== null;
+  let nameable = people;
+  if (chat) {
+    nameable = [...people, EVERYONE];
+  }
   const hasComment = item.storyId !== null || item.noteCommentId !== null || chat !== null;
   const title = notificationTitle(item, today);
 
@@ -148,7 +153,7 @@ export function InboxItem(props: InboxItemProps) {
           </p>
         )}
         {!compact && hasComment && item.kind !== "attached" && (
-          <CommentExcerpt text={item.text} people={people} />
+          <CommentExcerpt text={item.text} people={nameable} />
         )}
         {item.kind === "today" && (
           <div data-slot="tasks">

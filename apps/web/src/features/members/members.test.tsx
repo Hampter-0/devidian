@@ -40,8 +40,28 @@ describe("members settings", () => {
     const link = await within(dialog).findByLabelText<HTMLInputElement>("Invite link");
     expect(link.value).toBe(api.inviteUrl);
     expect(api.requests.find((r) => r.url === "/api/invites" && r.method === "POST")?.body).toEqual(
-      { role: "admin", teamIds: [] },
+      { role: "admin", teamIds: [], maxUses: 1 },
     );
+  });
+
+  it("makes a link for more people and shows how many joined", async () => {
+    const api = installFakeApi({ members: [owner] });
+    renderApp("/settings/members");
+
+    const dialog = await openInviteDialog();
+    const people = within(dialog).getByLabelText("How many people can use the link");
+    const create = within(dialog).getByRole("button", { name: "Create invite" });
+    fireEvent.change(people, { target: { value: "0" } });
+    fireEvent.click(create);
+    expect(await within(dialog).findByText("Enter a number from 1 to 1000")).toBeDefined();
+    fireEvent.change(people, { target: { value: "5" } });
+    fireEvent.click(create);
+
+    expect(await within(dialog).findByText(/The link works for 5 people/)).toBeDefined();
+    expect(api.invites[0]?.maxUses).toBe(5);
+    fireEvent.click(within(dialog).getByRole("button", { name: "Close" }));
+    const pending = await screen.findByRole("list", { name: "Pending invites" });
+    expect(within(pending).getByText(/0 of 5 joined/)).toBeDefined();
   });
 
   it("emails an invite and lists it as pending", async () => {
@@ -52,6 +72,7 @@ describe("members settings", () => {
     fireEvent.change(within(dialog).getByLabelText("Email"), {
       target: { value: "hampter@example.com" },
     });
+    expect(within(dialog).queryByLabelText("How many people can use the link")).toBeNull();
     fireEvent.click(within(dialog).getByRole("button", { name: "Create invite" }));
 
     expect(

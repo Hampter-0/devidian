@@ -92,6 +92,28 @@ describe("invites", () => {
     expect((await accept(token, { ...newcomer, email: "two@example.com" })).statusCode).toBe(404);
   });
 
+  it("lets as many people join with a link as it is for", async () => {
+    const { created } = await invite(admin, { role: "member", maxUses: 2 });
+    const token = tokenOf(created);
+    const join = (name: string) => accept(token, { ...newcomer, email: `${name}@example.com` });
+
+    expect((await join("one")).statusCode).toBe(201);
+    expect((await join("one")).statusCode).toBe(409);
+    expect((await server.services.invites.listPending())[0]).toMatchObject({ maxUses: 2, uses: 1 });
+    // Two people at the same time, with room for one.
+    const last = await Promise.all([join("two"), join("three")]);
+    expect(last.map(({ statusCode }) => statusCode).sort()).toEqual([201, 404]);
+    expect(await server.services.invites.listPending()).toEqual([]);
+  });
+
+  it("keeps an emailed invite for one person and refuses odd numbers", async () => {
+    const { created } = await invite(admin, { email: "x@example.com", role: "member", maxUses: 5 });
+    expect(created.invite.maxUses).toBe(1);
+    for (const maxUses of [0, 1.5, 1001, "many"]) {
+      expect((await invite(admin, { role: "member", maxUses })).response.statusCode).toBe(400);
+    }
+  });
+
   it("only lets the owner invite admins", async () => {
     const { response } = await invite(admin, { email: "x@example.com", role: "admin" });
 

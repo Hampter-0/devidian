@@ -1,4 +1,4 @@
-import { mentionedIds } from "@devidian/shared";
+import { EVERYONE, mentionedIds } from "@devidian/shared";
 import type { InboxRepository } from "../inbox/inbox.repository.js";
 import type { Notify } from "../inbox/notifier.js";
 import type { ChatMessagesRepository, MessagePlace } from "./chat-messages.repository.js";
@@ -36,21 +36,32 @@ export function createChatNotices(parts: ChatNoticesParts): ChatNotices {
     return messages.writers(parentId);
   }
 
+  // Who muted the chat only hears about it when someone uses their own name.
+  function namedIn(text: string, room: Room, muters: string[]) {
+    const named = mentionedIds(text, [...room.people, EVERYONE]);
+    if (!named.includes(EVERYONE.id)) {
+      return named;
+    }
+    const listening = room.people.map(({ id }) => id).filter((id) => !muters.includes(id));
+    return [...new Set([...mentionedIds(text, room.people), ...listening])];
+  }
+
   const about = ({ roomId, id }: MessagePlace) => ({ chatRoomId: roomId, chatMessageId: id });
 
   return {
     sent: async (actorId, room, message) => {
-      const named = mentionedIds(message.text, room.people);
-      await notify(named, { ...about(message), kind: "mentioned", actorId });
       const [others, muters] = await Promise.all([followers(room, message), rooms.muters(room.id)]);
+      const named = namedIn(message.text, room, muters);
+      await notify(named, { ...about(message), kind: "mentioned", actorId });
       await notify(
         others.filter((id) => !named.includes(id) && !muters.includes(id)),
         { ...about(message), threadId: message.parentId, kind: "chat", actorId },
       );
     },
     edited: async (actorId, room, message, before) => {
-      const known = mentionedIds(before, room.people);
-      const named = mentionedIds(message.text, room.people).filter((id) => !known.includes(id));
+      const muters = await rooms.muters(room.id);
+      const known = namedIn(before, room, muters);
+      const named = namedIn(message.text, room, muters).filter((id) => !known.includes(id));
       await notify(named, { ...about(message), kind: "mentioned", actorId });
     },
     read: async (userId, message) => {

@@ -1,5 +1,6 @@
 import {
   createInviteSchema,
+  INVITE_USES_MAX,
   type CreatedInvite,
   type SessionUser,
   type Team,
@@ -32,6 +33,7 @@ export function InviteForm({ actor, teams, onCreated }: InviteFormProps) {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [failure, setFailure] = useState<string>();
   const [pending, setPending] = useState(false);
+  const [email, setEmail] = useState("");
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -61,8 +63,24 @@ export function InviteForm({ actor, teams, onCreated }: InviteFormProps) {
         placeholder="name@company.com"
         hint="Leave empty to get a link you can share yourself."
         error={errors.email}
+        value={email}
+        onChange={(event) => {
+          setEmail(event.target.value);
+        }}
         autoFocus
       />
+      {email.trim() === "" && (
+        <FormField
+          label="How many people can use the link"
+          name="maxUses"
+          type="number"
+          inputMode="numeric"
+          min={1}
+          max={INVITE_USES_MAX}
+          defaultValue={1}
+          error={errors.maxUses}
+        />
+      )}
       <Select label="Role" name="role" options={roleOptions(actor)} defaultValue="member" />
       <TeamPicker teams={teams} />
       {failure && <Alert>{failure}</Alert>}

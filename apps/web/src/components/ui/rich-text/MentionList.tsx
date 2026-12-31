@@ -1,5 +1,5 @@
-import type { Person } from "@devidian/shared";
-import { CircleCheck, FileText } from "lucide-react";
+import { EVERYONE, type Person } from "@devidian/shared";
+import { CircleCheck, FileText, Users } from "lucide-react";
 import { Avatar } from "../Avatar.js";
 import type { FoundMention } from "./mention-context.js";
 import { MentionOption } from "./MentionOption.js";
@@ -30,6 +30,28 @@ function Heading({ children }: { children: string }) {
   );
 }
 
+function PersonOption({ person }: { person: Person }) {
+  if (person.id === EVERYONE.id) {
+    return (
+      <>
+        <span className="flex size-6 shrink-0 items-center justify-center text-text-muted">
+          <Users aria-hidden className="size-4" />
+        </span>
+        <span>{person.name}</span>
+        <span className="truncate text-xs text-text-muted">All in this chat</span>
+      </>
+    );
+  }
+  return (
+    <>
+      <span aria-hidden className="flex">
+        <Avatar name={person.name} src={person.image} size="sm" />
+      </span>
+      <span className="truncate">{person.name}</span>
+    </>
+  );
+}
+
 // The people, tasks and notes an @ can turn into; the text field keeps the focus.
 export function MentionList(props: MentionListProps) {
   const { people, found, active, onPick, onPickFound } = props;
@@ -45,10 +67,7 @@ export function MentionList(props: MentionListProps) {
             onPick(person);
           }}
         >
-          <span aria-hidden className="flex">
-            <Avatar name={person.name} src={person.image} size="sm" />
-          </span>
-          <span className="truncate">{person.name}</span>
+          <PersonOption person={person} />
         </MentionOption>
       ))}
       {GROUPS.map(({ kind, title }) => {

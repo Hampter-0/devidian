@@ -30,7 +30,7 @@ interface MessageRowProps {
 
 export function MessageRow(props: MessageRowProps) {
   const { message, follows, marked, editing, onEditing, onUnread, threads = true } = props;
-  const { room, userId, people, react, edit } = useChat();
+  const { room, userId, people, nameable, react, edit } = useChat();
   const name = message.author?.name ?? "Someone who left";
   function stopEditing() {
     onEditing(undefined);
@@ -73,7 +73,7 @@ export function MessageRow(props: MessageRowProps) {
               roomId={room.id}
               label="Edit message"
               placeholder="Edit message"
-              people={people}
+              people={nameable}
               initial={message.text}
               autoFocus
               hasFiles={message.files.length > 0 || message.poll !== null}
@@ -90,7 +90,7 @@ export function MessageRow(props: MessageRowProps) {
         )}
         {!editing && message.text !== "" && (
           <div className={cn(message.editedAt && "[&_.rich-text>:last-child]:inline-block")}>
-            <RichText text={message.text} people={people} />
+            <RichText text={message.text} people={nameable} />
             {message.editedAt && <span className="text-[11px] text-text-muted">(edited)</span>}
           </div>
         )}

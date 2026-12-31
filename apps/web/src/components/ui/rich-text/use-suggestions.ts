@@ -1,4 +1,4 @@
-import { sameTag, tagPlaces, uniqueTags, type Person } from "@devidian/shared";
+import { EVERYONE, sameTag, tagPlaces, uniqueTags, type Person } from "@devidian/shared";
 import { useEditorState } from "@tiptap/react";
 import { useState, type KeyboardEvent } from "react";
 import { matchingCommands, type TextCommand } from "./commands.js";
@@ -79,7 +79,11 @@ export function useSuggestions(state: RichTextState, people: Person[]) {
     });
   }
   if (mentioned !== undefined) {
-    persons = matchingPeople(people, mentioned).slice(0, PEOPLE_SHOWN);
+    const fitting = matchingPeople(people, mentioned);
+    persons = [
+      ...fitting.filter(({ id }) => id !== EVERYONE.id).slice(0, PEOPLE_SHOWN),
+      ...fitting.filter(({ id }) => id === EVERYONE.id),
+    ];
   }
   if (trigger?.kind === "note" && trigger.from !== dismissed) {
     notes = matchingNames(noteTitles ?? [], trigger.query);

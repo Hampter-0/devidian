@@ -1,4 +1,4 @@
-import { boolean, index, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, index, integer, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { user, userRole } from "./auth.js";
 import { id, timestamps } from "./columns.js";
 
@@ -15,6 +15,10 @@ export const invitation = pgTable(
     // Asked for by the person, as registration is open.
     selfRegistered: boolean().notNull().default(false),
     expiresAt: timestamp({ withTimezone: true }).notNull(),
+    // How many people can join with it, and how many did.
+    maxUses: integer().notNull().default(1),
+    uses: integer().notNull().default(0),
+    // Set once the last of them joined.
     acceptedAt: timestamp({ withTimezone: true }),
     ...timestamps(),
   },
