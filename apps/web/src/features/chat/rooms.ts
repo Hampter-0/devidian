@@ -59,13 +59,28 @@ function refreshWhenVisible() {
   }
 }
 
+interface ChannelSource {
+  id: string;
+  name: string;
+  memberIds: string[];
+}
+
 // Keeps the chats current while the app is open. Guests have none.
-export function useRoomUpdates(on: boolean) {
+// Each project and team has a channel, so a change in those asks for them again.
+export function useRoomUpdates(on: boolean, sources: ChannelSource[]) {
+  const channels = JSON.stringify(
+    sources.map(({ id, name, memberIds }) => [id, name, ...memberIds]),
+  );
+  useEffect(() => {
+    if (on) {
+      void refreshRooms();
+    }
+  }, [on, channels]);
+
   useEffect(() => {
     if (!on) {
       return undefined;
     }
-    void refreshRooms();
     const timer = setInterval(refreshWhenVisible, EVERY);
     document.addEventListener("visibilitychange", refreshWhenVisible);
     const stop = watchChats(() => void refreshRooms());

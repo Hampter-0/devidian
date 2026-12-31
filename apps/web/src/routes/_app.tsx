@@ -67,7 +67,7 @@ function AppLayout() {
   useReportTimezone(user);
   usePushMessages(user.id);
   const isGuest = user.role === "guest";
-  useRoomUpdates(!isGuest);
+  useRoomUpdates(!isGuest, [...projects, ...teams]);
   const messages = useUnreadMessages();
   let unreadMessages: number | undefined;
   if (!isGuest) {

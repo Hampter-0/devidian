@@ -144,6 +144,22 @@ describe("the chats", () => {
     expect((await message("John Doe")).getByText(/feeds/)).toBeDefined();
   });
 
+  it("are there right away for a project the list doesn't have yet", async () => {
+    api.chatRooms = [direct];
+    const router = renderApp("/chat");
+    await screen.findByRole("link", { name: /^John Doe/ }, slow);
+    api.chatRooms = [channel, direct];
+    await router.navigate({ to: "/projects/$key/chat", params: { key: "CAGE" } });
+    expect((await message("John Doe")).getByText(/feeds/)).toBeDefined();
+    expect(screen.queryByText(/An archived project/)).toBeNull();
+  });
+
+  it("are gone while the project is archived", async () => {
+    api.projects = [fakeProject("Hampter cage", "CAGE", { archived: true })];
+    renderApp("/projects/CAGE/chat");
+    expect(await screen.findByText(/An archived project has no chat/, {}, slow)).toBeDefined();
+  });
+
   it("open from the inbox at the message", async () => {
     api.notifications = [
       fakeNotification("chat", null, {
