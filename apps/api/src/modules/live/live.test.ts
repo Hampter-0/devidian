@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { AddressInfo } from "node:net";
 import { LIVE_HEADER, liveEventSchema, type LiveEvent } from "@devidian/shared";
-import { afterAll, beforeAll, expect, test } from "vitest";
+import { afterAll, beforeAll, expect, test, vi } from "vitest";
 import { WebSocket } from "ws";
 import * as Y from "yjs";
 import { addUser } from "../../testing/members-fixture.js";
@@ -74,12 +74,15 @@ async function visit(user: User, places: string[]) {
     heard.push(liveEventSchema.parse(JSON.parse((data as Buffer).toString())));
   });
   await expect.poll(() => heard[0]?.type).toBe("ready");
-  const [ready] = heard;
+  const { id } = heard[0] as { id: string };
+  const watched = vi.spyOn(server.services.live.hub, "watch");
   socket.send(JSON.stringify({ type: "watch", places }));
+  // What changes before this goes unheard.
+  await expect.poll(() => watched.mock.calls.some(([page]) => page.id === id)).toBe(true);
   return {
     socket,
     heard,
-    id: (ready as { id: string }).id,
+    id,
     changes: () => heard.filter((event) => event.type === "changed"),
     visitors: (place: string) =>
       heard
@@ -259,12 +262,11 @@ test("lets people write in a note together, and readers only read", async () => 
 test("keeps strangers out of a note", async () => {
   const note = await post(jane, "/api/vault/notes", { title: "Private" });
   const place = `note:${note.id}`;
-  const page = await visit(john, [place, "project:HAM"]);
-  await expect.poll(() => page.visitors("project:HAM")).toEqual(["John Doe"]);
+  const page = await visit(john, [place, "tasks"]);
   page.socket.send(JSON.stringify({ type: "join", place, origin: null, update: null }));
   await post(jane, "/api/projects/HAM/tasks", { title: "Wait" });
   await expect.poll(page.changes).toHaveLength(1);
-  expect(page.visitors(place)).toBeUndefined();
+  expect(page.heard.some(({ type }) => type === "visitors")).toBe(false);
   expect(page.heard).toContainEqual({ type: "joined", place, origin: null, update: null });
   page.socket.close();
 });
