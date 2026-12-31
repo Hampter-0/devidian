@@ -35,7 +35,7 @@ export function TimelineToolbar(props: TimelineToolbarProps) {
     <>
       <div className="flex flex-wrap items-center gap-2 px-6 pb-3 md:px-10">
         {view.canAdd && (
-          <Button size="sm" onClick={onAdd}>
+          <Button size="sm" className="max-md:hidden" onClick={onAdd}>
             <Plus />
             Add task
           </Button>

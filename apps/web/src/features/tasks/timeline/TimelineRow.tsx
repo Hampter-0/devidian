@@ -9,27 +9,34 @@ import { placeOf, ROW_HEIGHT } from "./timeline-days.js";
 // Thinner than this a task can't be picked up anymore.
 const THINNEST = 20;
 
+// Below this its title goes next to it on phones, which have no column with names.
+const ROOM_FOR_TITLE = 120;
+
 export const NAMES =
-  "sticky left-0 z-20 flex w-36 shrink-0 items-center border-r border-border bg-bg md:w-64";
+  "sticky left-0 z-20 hidden w-64 shrink-0 items-center border-r border-border bg-bg md:flex";
 
 interface TimelineRowProps {
   task: Task;
   days: string[];
   dayWidth: number;
+  named: boolean;
 }
 
-// One task: its name, and next to it the days it takes. Without dates a click on a day plans it.
-export function TimelineRow({ task, days, dayWidth }: TimelineRowProps) {
+// One task: its name if there is a column for it, and the days it takes. Without dates a click on
+// a day plans it.
+export function TimelineRow({ task, days, dayWidth, named }: TimelineRowProps) {
   const { actions, onOpen, isOpen } = useTaskListContext();
   const { drag } = useCalendarContext();
   const ref = taskRef(task.projectKey, task.number);
   const span = spanOf(task);
   const place = span && placeOf(span, days);
+  const width = Math.max(THINNEST, (place?.count ?? 0) * dayWidth);
+  const beside = !named && width < ROOM_FOR_TITLE;
   return (
     <div role="listitem" className="group/row flex" style={{ height: ROW_HEIGHT }}>
       <div
         data-task={task.id}
-        className={cn(NAMES, "pr-2 pl-4 md:pl-8", isOpen(task) && "bg-panel-raised")}
+        className={cn(NAMES, "pr-2 pl-8", isOpen(task) && "bg-panel-raised")}
       >
         <button
           type="button"
@@ -70,10 +77,28 @@ export function TimelineRow({ task, days, dayWidth }: TimelineRowProps) {
             className="absolute top-1 z-10"
             style={{
               left: place.start * dayWidth,
-              width: Math.max(THINNEST, place.count * dayWidth),
+              width,
             }}
           >
-            <CalendarTask task={task} days={days.slice(place.start, place.start + place.count)} />
+            <CalendarTask
+              task={task}
+              days={days.slice(place.start, place.start + place.count)}
+              untitled={beside}
+            />
+            {beside && (
+              <button
+                type="button"
+                onClick={() => {
+                  onOpen(task);
+                }}
+                className={cn(
+                  "absolute inset-y-0 left-full max-w-56 cursor-pointer truncate pr-2 pl-3.5 text-left text-xs font-medium",
+                  task.completed && "text-text-muted line-through",
+                )}
+              >
+                {task.title}
+              </button>
+            )}
           </div>
         )}
       </div>
